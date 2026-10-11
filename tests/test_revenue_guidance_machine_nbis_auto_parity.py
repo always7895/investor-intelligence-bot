@@ -12,6 +12,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT))
 import order_claims
 import publish_sealed_snapshot as publisher
+import revenue_guidance
 import revenue_guidance_machine as machine
 import revenue_guidance_overlay as overlay
 from tests import nbis_e2e_support as h
@@ -82,6 +83,21 @@ class NbisAutoProducerTests(unittest.TestCase):
             self.assertEqual(actual, ("RESULT", (
                 "SYNTHETIC_NBIS_AUTO_NOT_GENUINE_NATIVE_OR_LIVE", 10, "NBIS", "AVAILABLE",
                 3700000000.0, 7400000000.0, "AUTO_VERIFIED", True, True, None, None, None)))
+
+    def test_n4_5_evidence_stays_below_the_limit(self):
+        # Direct evidence-limit row (G4b-2 MP10): the produced NBIS payload is not on the EVIDENCE_LIMIT path, and its
+        # canonical evidence is above 10_000 B and within order_forecast's 100_000 B limit; reads no key the limit path drops.
+        with tempfile.TemporaryDirectory(prefix="synthetic-nbis-limit-") as tmp:
+            def invoke():
+                env = json.loads(produce(Path(tmp))["report"])["top"][2]["outlook"]["order_forecast_v3"]
+                payload, evidence = env["payload"], env["payload"]["evidence"]
+                size = len(revenue_guidance.canonical_json(evidence).encode("utf-8"))
+                return (payload["revenue_status"], payload["revenue_reason"], len(evidence["documents"]) > 0,
+                        len(payload["reported_quarters"]) > 0, evidence["fy_reconciliation"] is not None,
+                        10_000 < size <= 100_000)
+            actual = f.outcome_of(invoke)
+            f.observe_boundary("N4-5", actual)
+            self.assertEqual(actual, ("RESULT", ("AVAILABLE", None, True, True, True, True)))
 
     def test_n4_2_frozen_bytes_and_fresh_root_determinism(self):
         with tempfile.TemporaryDirectory(prefix="synthetic-nbis-a-") as a, tempfile.TemporaryDirectory(prefix="synthetic-nbis-b-") as b:
