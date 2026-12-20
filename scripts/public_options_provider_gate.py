@@ -30,16 +30,22 @@ def _j9(b,e,c,d,j,f=_j8,q=0.0):
  e=_g8(e,d,q);g=_i3(e,c,d,0.0,f,j);i=_dt(lambda:c*math.exp(-f*d)if j else e,None,(ValueError,OverflowError))
  if g is None or not _r(i)or b<g or(b>=i):return
  if b==g:return 0.0
- h=0.0;a=1.0
- while(m:=_i3(e,c,d,a,f,j))is not None and m<b:
-  h=a;a=a*2
-  if not _cz(a):return
- if m is None:return
- for _ in range(100):
-  if(k:=(h/2+a/2))in(h,a):break
-  if(n:=_i3(e,c,d,k,f,j))is None:return
-  h,a=(k,a)if n<b else(h,k)
- return l if _M((l:=(h/2+a/2)))else None
+ # Halley/Newton from the Brenner-Subrahmanyam guess (floored at the Manaster-Koehler inflection point) inside a
+ # bisection bracket [h,a] that every evaluated sigma tightens; ~5 BS evaluations instead of ~55 bisection steps
+ h=0.0;a=math.inf;x=max(math.sqrt(2*math.pi/d)*b/e,math.sqrt(2*abs(math.log(e/c)+f*d)/d))
+ for _ in range(200):
+  if not h<x<a:x=h/2+a/2 if a<math.inf else max(2*h,1.0)
+  if x in(h,a)or not _cz(x):break
+  if(k:=_k5(e,c,d,x,f))is None:return
+  if(n:=max(k[2]*_k3(-k[1])-e*_k3(-k[0])if j else e*_k3(k[0])-k[2]*_k3(k[1]),0.0))==b:break
+  if n<b:h=x
+  else:a=x
+  if(v:=e*math.exp(-k[0]*k[0]/2)*math.sqrt(d/(2*math.pi)))<=1e-300:x=h/2+a/2 if a<math.inf else 2*x;continue
+  s=(n-b)/v;t=1-s*k[0]*k[1]/(2*x);y=x-(s/t if t>0.5 else s)
+  if abs(y-x)<=1e-9*x:
+   x=y if h<y<a else x;break
+  x=y
+ return x if _M(x)and _cz(x)else None
 implied_vol=lambda p,s,k,y:_j9(p,s,k,y,False);_Z=lambda p,s,k,y:_j9(p,s,k,y,True);_d1=lambda history:(history['hv20'],history['hv60'])if isinstance(history,dict)and _r(history.get('observations'))and(history['observations']==61)and _r(history.get('hv20'))and _r(history.get('hv60'))and(min(history['hv20'],history['hv60'])>=0)else None;DELTA_UNCERTAINTY_TRIGGER=0.1;_j7={'SOURCE_IV':'QUOTED_IV','SOURCE_DELTA':'QUOTED','MID_IV':'QUOTE_IMPLIED','HISTORICAL_VOL':'HISTORICAL_VOL'};_d0='Delta 不確定性過高的履約價非單調；僅剔除此不確定合約';_E='Delta 不確定側缺少經核驗的 61 筆調整後收盤價 HV20/HV60，不提供該側策略';_b1='該雙邊報價不能建立可核驗的逐腿 IV 區間；僅剔除此合約';_e5='買賣價差過寬致 Delta 不確定性過高；僅剔除此寬價差合約，同側窄價差合約仍以報價隱含波動率計算';_k4=lambda b,a:a is not None and a[0]-1e-06<=round(b,4)<=a[1]+1e-06;_k1=_bn('E1\\|[QH-],[0-9]{1,5},(?:-|[0-9]+(?:\\.[0-9]+)?)\\|[QH-],[0-9]{1,5},(?:-|[0-9]+(?:\\.[0-9]+)?)');_e9=lambda a:isinstance(a,str)and a.startswith('E1|');_h0=lambda a,history:_b4(a)is not None;cycle_model_wire=lambda calls,puts,call_chosen,put_chosen:f'E1|{_d4(calls,call_chosen)}|{_d4(puts,put_chosen)}';_k6=lambda a,b,put:a['delta_exact']<=b['delta_exact']+1e-12 if put else a['delta_exact']>=b['delta_exact']-1e-12;_entry=lambda row,*,mode,sigma,bounds,exact:{'strike':row['strike'],'bid':row['bid'],'ask':row['ask'],'mode':mode,'sigma':sigma,'iv_bid':bounds[0],'iv_ask':bounds[1],'delta_exact':exact};_j5=lambda c,b,a,sigma:{**c,'delta':round(b,3),'delta_exact':b,'delta_basis':a,'iv':None if a in('HISTORICAL_VOL','QUOTED')else round(sigma,4)if sigma is not None else None}
 def _U(d,e,b,g):f=_Z if g else implied_vol;c=f(d['bid'],e,d['strike'],b);a=f(d['ask'],e,d['strike'],b);return(c,a)if c is not None and a is not None and finite(c)and positive(a)and(0<=c<=a)else None
 _g7=lambda d,a,c,b,e:(1-v if e and v is not None else v)if(v:=bs_call_delta(d,a,c,b,digits=None))is not None else None
@@ -221,7 +227,7 @@ def _d2(d,p,*,j,n,k=_c8,g=_a5,f=lambda e:((e['instrument_kind']not in _b6,'scope
  return b
 _e8={'automated_access_prohibited':(False,'==','not_permitted','prohibited source must set automated_access_allowed=false','prohibited source requires a review date','prohibited source adapter must be not_permitted'),'licence_required':(False,'==','not_permitted','licence-required source cannot allow unlicensed automated access','licence-required source requires a review date','licence-required source adapter must be not_permitted'),'reviewed_public_access':(True,'!=','not_permitted','reviewed public access requires automated_access_allowed=true','reviewed public access requires a review date','reviewed public access cannot use a not_permitted adapter')};_i9={'official_authority':False,'rights_status':'unreviewed','production_eligible':False,'line_live_fetch_eligible':False,'runtime_enabled':False,'paid':False,'ibkr_or_broker_derived':False,'may_be_used_when_current_public_data_enabled':False,'may_be_published_as_current':False,'replacement_required_before_external_live_options':True}
 def audit_public_options_providers(root=ROOT,today=None):
- a=[];a1=today or _gk().date();c=_object(root/'config'/'public-options-provider-candidates.json');h=_object(root/'config'/'public-options-development-provider.json');y=_object(root/'config'/'runtime-policy.json');u=tomllib.loads((root/'cloud'/'wrangler.toml').read_text('utf-8'));s=(root/'scripts'/'workbench_cli.py').read_text('utf-8');G=set('schema_version purpose automatic_activation owner_watchlist_inheritance ibkr_or_broker_account_fallback paid_fallback production_quote_provider_selected providers'.split());H=sorted(set(c)-G);a.extend((f'public-options-provider-candidates.json: {d}' for m,d in((H,f"unknown top-level field(s): {', '.join(H)}"),(c.get('schema_version')!=2,'schema_version must be 2'),*((c.get(k)is not False,f'{k} must be false')for k in('automatic_activation','owner_watchlist_inheritance','ibkr_or_broker_account_fallback','paid_fallback')),(type(c.get('production_quote_provider_selected'))is not bool,'production_quote_provider_selected must be a boolean'))if m));req(isinstance((g:=c.get('providers')),list),'public options candidates require a providers array',PublicOptionsProviderError)
+ a=[];a1=today or _gk().date();c=_object(root/'config'/'public-options-provider-candidates.json');h=_object(root/'config'/'public-options-development-provider.json');y=_object(root/'config'/'runtime-policy.json');u=tomllib.loads((root/'cloud'/'wrangler.v342.production.template.toml').read_text('utf-8'));s=(root/'scripts'/'build_market_quotes_options.py').read_text('utf-8');G=set('schema_version purpose automatic_activation owner_watchlist_inheritance ibkr_or_broker_account_fallback paid_fallback production_quote_provider_selected providers'.split());H=sorted(set(c)-G);a.extend((f'public-options-provider-candidates.json: {d}' for m,d in((H,f"unknown top-level field(s): {', '.join(H)}"),(c.get('schema_version')!=2,'schema_version must be 2'),*((c.get(k)is not False,f'{k} must be false')for k in('automatic_activation','owner_watchlist_inheritance','ibkr_or_broker_account_fallback','paid_fallback')),(type(c.get('production_quote_provider_selected'))is not bool,'production_quote_provider_selected must be a boolean'))if m));req(isinstance((g:=c.get('providers')),list),'public options candidates require a providers array',PublicOptionsProviderError)
  if len(g)<8:a.append('public options candidate catalog must contain at least eight providers')
  N=set();F=set();z=set();w=set();l=[];b={'full':0,'rev_elig':0,'attempt':0,'rej':0,'pend':0,'rev_acc':0,'op_acc':0}
  for i,p in enumerate(g):
@@ -248,7 +254,7 @@ def audit_public_options_providers(root=ROOT,today=None):
  if _i.difference(N):a.append('automation-prohibited provider decisions were removed from the catalog')
  a.extend((d for m,d in((len(F)<6,'public options candidates lack jurisdictional diversity'),(len(z)<8,'public options candidates lack authority diversity'),(not any(('quote'in r for r in w)),'public options candidates lack quote-oriented roles'),(not any(('open_interest'in r for r in w)),'public options candidates lack open-interest roles'))if m));a.extend((f'public-options-development-provider.json: {k} must be {U!r}' for k,U in _i9.items()if h.get(k)!=U))
  if h.get('provider_id')!='yfinance_unreviewed_delayed':a.append('Development provider must be explicitly identified as unreviewed yfinance')
- D=u.get('vars')if isinstance(u.get('vars'),dict)else{};I=str(D.get('CURRENT_PUBLIC_DATA_ENABLED')or '').casefold()=='true';L,S=(y.get(k)if isinstance(y.get(k),dict)else{}for k in('line','data'));a.extend((d for m,d in((b['rev_elig']==0 and I,'cloud/wrangler.toml: CURRENT_PUBLIC_DATA_ENABLED must remain false without an eligible provider'),(b['full']==0 and c.get('production_quote_provider_selected')is not False,'production_quote_provider_selected must remain false'),(b['full']>0 and c.get('production_quote_provider_selected')is not True,'eligible provider requires explicit production_quote_provider_selected=true'),('import yfinance as yf'not in s,'Public option builder development-provider classification is stale'),('fetch_options_ibkr'in s or 'options_service'in s,'Public option builder must not import broker/provider orchestration'),(L.get('ibkr_bridge')is not False or L.get('brokerage_connection')is not False,'runtime-policy.json: LINE broker boundary must remain false'),(S.get('required_sources_must_be_free')is not True,'runtime-policy.json: public option sources must remain free-only'))if m));return(a,{'candidate_count':len(g),'authority_count':len(z),'jurisdiction_count':len(F),'data_role_count':len(w),'pending_rights_count':b['pend'],'automation_prohibited_count':b['rej'],'reviewed_public_access_count':b['rev_acc'],'operator_accepted_count':b['op_acc'],'runtime_enabled_count':sum((isinstance(v,dict)and v.get('runtime_enabled')is True for v in g)),'line_quote_eligible_count':sum((isinstance(v,dict)and v.get('line_quote_eligible')is True for v in g)),'attempted_activation_count':b['attempt'],'fully_eligible_count':b['full'],'fully_eligible_provider_ids':sorted(l),'development_provider':h.get('provider_id'),'production_provider_selected':c.get('production_quote_provider_selected')})
+ D=u.get('vars')if isinstance(u.get('vars'),dict)else{};I=str(D.get('CURRENT_PUBLIC_DATA_ENABLED')or '').casefold()=='true';L,S=(y.get(k)if isinstance(y.get(k),dict)else{}for k in('line','data'));a.extend((d for m,d in((b['rev_elig']==0 and I,'cloud/wrangler.v342.production.template.toml: CURRENT_PUBLIC_DATA_ENABLED must remain false without an eligible provider'),(b['full']==0 and c.get('production_quote_provider_selected')is not False,'production_quote_provider_selected must remain false'),(b['full']>0 and c.get('production_quote_provider_selected')is not True,'eligible provider requires explicit production_quote_provider_selected=true'),('import yfinance as yf'not in s,'Public option builder development-provider classification is stale'),('fetch_options_ibkr'in s or 'options_service'in s,'Public option builder must not import broker/provider orchestration'),(L.get('ibkr_bridge')is not False or L.get('brokerage_connection')is not False,'runtime-policy.json: LINE broker boundary must remain false'),(S.get('required_sources_must_be_free')is not True,'runtime-policy.json: public option sources must remain free-only'))if m));return(a,{'candidate_count':len(g),'authority_count':len(z),'jurisdiction_count':len(F),'data_role_count':len(w),'pending_rights_count':b['pend'],'automation_prohibited_count':b['rej'],'reviewed_public_access_count':b['rev_acc'],'operator_accepted_count':b['op_acc'],'runtime_enabled_count':sum((isinstance(v,dict)and v.get('runtime_enabled')is True for v in g)),'line_quote_eligible_count':sum((isinstance(v,dict)and v.get('line_quote_eligible')is True for v in g)),'attempted_activation_count':b['attempt'],'fully_eligible_count':b['full'],'fully_eligible_provider_ids':sorted(l),'development_provider':h.get('provider_id'),'production_provider_selected':c.get('production_quote_provider_selected')})
 class PublicOptionPolicy:
  __slots__=('_providers',);__init__=lambda self,providers:object.__setattr__(self,'_providers',copy.deepcopy(providers));provider_ids=lambda self:sorted(self._providers);provider=lambda self,provider_id:copy.deepcopy(self._providers.get(provider_id))
  def __setattr__(self,name,value):raise AttributeError('PublicOptionPolicy is immutable')
@@ -303,18 +309,3 @@ def public_data_source_admission(claim,policy):
  a={c:claim.get(c)for c in _d7}
  if any((type(v)is not str or not v for v in a.values())):return DATA_RIGHTS_NOT_ADMITTED
  p=policy.provider(a['provider_id']);b=p.get('admitted_scopes')if p else None;return None if isinstance(b,list)and any((isinstance(s,dict)and all((s.get(k)==a[k]for k in DATA_SCOPE_KEYS))for s in b))else DATA_RIGHTS_NOT_ADMITTED
-def main(argv=None):
- c=sys.argv[1:]if argv is None else list(argv)
- if c:
-  fp=Path(c[0])
-  if not fp.exists():print(f"File not found: {c[0]}");return 1
-  try:validate_options_coverage_document(cp.rjson(fp));print("Options coverage validation PASSED.");return 0
-  except Exception as e:print(f"Validation FAILED: {e}");return 1
- try:a,b=audit_public_options_providers()
- except(FileNotFoundError,json.JSONDecodeError,tomllib.TOMLDecodeError,PublicOptionsProviderError,OSError)as exc:print(f"PUBLIC OPTIONS PROVIDER GATE FAILED\n- {exc}");return 1
- if a:
-  print("PUBLIC OPTIONS PROVIDER GATE FAILED")
-  for f in a:print(f"- {f}")
-  return 1
- print("PUBLIC OPTIONS PROVIDER GATE PASSED");print(json.dumps(b,ensure_ascii=False,sort_keys=True));return 0
-if __name__=="__main__":raise SystemExit(main())

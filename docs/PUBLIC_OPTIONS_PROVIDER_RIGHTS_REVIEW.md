@@ -6,6 +6,10 @@ Provider-admission decisions for the shared public LINE Bot ([STATUS](../state/S
 
 ## Admission summary
 
-- **Operator-accepted delayed option cards only (`operator_accepted_unlicensed`)**: Yahoo Finance option chains, Nasdaq Nordic (`SE`/`SEK`), and Nasdaq US fallback (`api.nasdaq.com`) run in `01/09/17Z` slots and opt-in delayed Worker edge lookup (`V342_GLOBAL_LIVE_ENABLED`) solely for public option-observation cards (`<= 8h30m` max age, `0` KV writes); no redistribution license is claimed.
+- **Operator-accepted delayed option cards only (`operator_accepted_unlicensed`)**: Yahoo Finance option chains, Nasdaq Nordic (`SE`/`SEK`), and Nasdaq US fallback (`api.nasdaq.com`) run in `01/09/17Z` slots and opt-in delayed Worker edge lookup (`V342_GLOBAL_LIVE_ENABLED`) solely for public option-observation cards (`<= 12h` sealed max age, `0` KV writes); no redistribution license is claimed.
 - **TAIFEX dataset 11320**: Free daily EOD settlement observations only; non-executable and isolated from live bid/ask limit cards ([TAIFEX underlyings](../config/taifex-stock-option-underlyings-v1.json)).
 - **Disabled / rejected for shared automation**: Cboe (`cboe_public_options_market_data`), OCC (`occ_public_market_data`), Market Data Free Forever, Eurex, JPX/OSE, HKEX, KRX, ICE/LSE, TMX/Montreal, NSE, NYSE, CME. No IBKR, brokerage, or private portfolio data ever enters Worker, LINE, or public KV.
+
+## Recorded operator decisions
+
+`OPERATOR-DECISION-OPTIONS-DISPLAY-ALL-20261013` (Yahoo US), `OPERATOR-DECISION-OPTIONS-NORDIC-DISPLAY-20261017` (Nasdaq Nordic `SE`), `OPERATOR-DECISION-V18-BOUNDARY-ITEMS-A1-A4-C1-C3-20261019` (Nasdaq US), `OPERATOR-DECISION-V35-RESTORE-SCOPE-20261126` (D1 daily quotes, D2 earnings trend). Each ID is pinned with this file as its `record` in `scripts/public_options_provider_gate.py`; none grants redistribution rights.

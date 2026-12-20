@@ -2,7 +2,7 @@
 
 ## Project and authority
 
-Public research (`v14.5.3`): Python collectors and gates (`scripts/`, `tests/`), LINE Worker (`cloud/`), Windows runtime (`tools/golive/`, root `*.ps1`). [README](README.md) serves users; [STATUS](state/STATUS.md) is current acceptance; the README index links every Markdown file; [RUNBOOK](RUNBOOK.md) is the go-live procedure.
+Public research (`v15.0.0`): Python collectors and gates (`scripts/`, `tests/`), LINE Worker (`cloud/`), Windows runtime (`tools/golive/`, root `*.ps1`). [README](README.md) serves users; [STATUS](state/STATUS.md) is current acceptance; the README index links every Markdown file; [RUNBOOK](RUNBOOK.md) is the go-live procedure.
 
 - Respond to the operator in **Traditional Chinese (zh-TW)**. Code, commits and agent task files may use English; preserve bilingual documents.
 - **Done = the master (Opus 5.5) and an independent reviewer (Carbon, else a separate-session Opus 5.5) accept the SAME fixed snapshot**; otherwise IMPLEMENTED_UNVERIFIED. Known P0 must be zero before shipping; BLOCKED never means PASS.
@@ -12,14 +12,13 @@ Public research (`v14.5.3`): Python collectors and gates (`scripts/`, `tests/`),
 
 ## Setup, checks and acceptance
 
-Use the hash-locked 64-bit CPython 3.12.10 resolver with `-B` / `-p no:cacheprovider` (zero `.pyc`/`__pycache__`); Node commands come from `cloud/package.json`:
+Use 64-bit CPython 3.12.10 with `-B` / `-p no:cacheprovider` (zero `.pyc`/`__pycache__`), dependencies from hash-locked `requirements-ci.txt`; Node commands come from `cloud/package.json`:
 
 ```powershell
-& .\scripts\resolve_python.ps1 -VenvPath .venv-local-gates -InstallLockedDependencies
-$env:PYTHONUTF8 = '1'
-& $env:PROJECT_PYTHON -B scripts/security_check.py
-& $env:PROJECT_PYTHON -B scripts/documentation_structure_gate.py
-& $env:PROJECT_PYTHON -B -m pytest -q -p no:cacheprovider
+$env:PYTHONUTF8 = '1'; $env:PYTHONDONTWRITEBYTECODE = '1'
+python -B scripts/security_check.py
+python -B scripts/documentation_structure_gate.py
+python -B -m pytest -q -p no:cacheprovider
 ```
 
 From `cloud/`: `npm ci --ignore-scripts --no-audit --no-fund`, `npx tsc -p tsconfig.json --noEmit`, `npx vitest run`. Go-live harness: `tests/golive` (L1, L2b, L3). Stop at first nonzero; full security/doc gates + pytest + Cloud vitest are mandatory (`requirements-ci.txt`, `cloud/package-lock.json`). A healthy endpoint is not a completed answer; focused tests are not Production proof.

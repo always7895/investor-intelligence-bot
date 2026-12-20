@@ -1,4 +1,4 @@
-# Serenity Public Research Lens (`v14.4.0`)
+# Serenity Public Research Lens (`v15.0.0`)
 
 ## Identity and Attribution Boundary
 
@@ -12,7 +12,7 @@ Studies **Serenity / `@aleabitoreddit`** from public material only:
 1. **System change before ticker**: define dated transitions without permanent sector seeds (`config/markets-v1.json`).
 2. **Value-chain layer before ticker**: trace end demand to equipment/grid across 13-layer / 73-capturer `config/bottleneck-layers-v3.json` and 13-theme `config/bottleneck-search-catalog-v1.json`.
 3. **Relationship vs scarcity**: require binding lead times, allocation, or low qualified supplier count.
-4. **Qualified vs effective substitutes**: `qualified_substitute_exists` does not prove usable current capacity (`SEMI_MONOPOLY`, `QUALIFICATION_CONSTRAINED`, `CAPACITY_BOTTLENECK` fail closed).
+4. **Qualified vs effective substitutes**: `qualified_substitute_exists` does not prove usable current capacity (`SOLE_SUPPLIER`, `QUALIFICATION_CONSTRAINED`, `CAPACITY_BOTTLENECK` fail closed).
 5. **Qualification cycle vs realized revenue**: separate signed LTAs, RPO, and prepayments from scenarios.
 6. **Operating thesis vs equity capture**: grade financing (`NONE`, `MATERIAL_OVERHANG`, `STRUCTURAL_DISQUALIFIER`, `DESTROYED`) alongside buybacks, dividends, SBC, and period-windowed `config/corporate-actions-v1.json` (`DEAL_PENDING_TARGET`).
 7. **Source-view lifecycle**: track URL, timestamp, supersession, and lifecycle (`ACTIVE`, `AGING`, `STALE`, `SUPERSEDED`, `REVERSED`, `ARCHIVE_ONLY`).

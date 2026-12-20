@@ -81,13 +81,13 @@ def actual_sync(root,run):
  if b==0 and a.get('status')=='RETAINED_LAST_GOOD'and(a.get('phase')=='COMPLETE')and(a.get('retention_reason')=='NO_CHANGE'):return{'status':'RETAINED_LAST_GOOD','retention_reason':'NO_CHANGE','objects_verified':0,'pointer_state':'READBACK_CONFIRMED','real_sync':False}
  _req(b==0 and a.get('status')=='SUCCEEDED'and(a.get('phase')=='COMPLETE')and(a.get('pointer_state')=='READBACK_CONFIRMED'),'V342_SYNC_READBACK_NOT_CONFIRMED');return{'status':'PUBLISHED_READBACK_CONFIRMED','objects_verified':a.get('objects_verified',0),'pointer_state':'READBACK_CONFIRMED','real_sync':True}
 def cycle(root=None,*,mode='scheduled',now=None):
- root=runtime_root(root);config(root);now=cadence.utc(now or clock.now());_req(mode!='recovery','V342_RECOVERY_DISABLED');_req(mode=='scheduled','V342_MODE_INVALID');g=root/'data/v342-publication/cadence-state.json';b,_=_deny(lambda:cadence.evaluate(cadence.read_state(g,now),now,'scheduled'),(cadence.CadenceDenied,OSError,ValueError),'V342_CADENCE_PREFLIGHT_REJECTED')
+ root=runtime_root(root);config(root);now=cadence.utc(now or clock.now());_req(mode!='recovery','V342_RECOVERY_DISABLED');_req(mode=='scheduled','V342_MODE_INVALID');g=root/'data/v342-publication/cadence-state.json';sa=_snapshot_age(root,now)if now.hour==0 else None;b,_=_deny(lambda:cadence.evaluate(cadence.read_state(g,now),now,'scheduled',snapshot_age_hours=sa),(cadence.CadenceDenied,OSError,ValueError),'V342_CADENCE_PREFLIGHT_REJECTED')
  rt=b not in cadence.ADMITTED and _retry_due(root,now,g)
  if b not in cadence.ADMITTED and not rt:return{'status':b,'publication_attempted':False,'kv_puts':0}
  if b=='ADMITTED_CATCHUP'and(not _x(lambda:(put_ledger.enabled(root),put_ledger.read(put_ledger.ledger_path(root),now))[0],False,(put_ledger.LedgerDenied,OSError,ValueError))):return{'status':'CATCHUP_SKIPPED_PUBLICATION_UNAVAILABLE','publication_attempted':False,'kv_puts':0}
  _req(put_ledger.enabled(root),'V342_PUBLICATION_NOT_ENABLED');_deny(lambda:put_ledger.read(put_ledger.ledger_path(root),now),(put_ledger.LedgerDenied,OSError,ValueError),'V342_PUT_LEDGER_UNAVAILABLE')
  if rt:_x(lambda:_rt(root).unlink(),None,OSError)
- h,_=_deny(lambda:cadence.admit(g,now,'recovery'if rt else'scheduled',signed_allowance=rt,commit=True),(cadence.CadenceDenied,OSError,ValueError),'V342_CADENCE_ADMISSION_REFUSED');_req(h in cadence.ADMITTED,'V342_CADENCE_ALREADY_SPENT')
+ h,_=_deny(lambda:cadence.admit(g,now,'recovery'if rt else'scheduled',signed_allowance=rt,commit=True,snapshot_age_hours=sa),(cadence.CadenceDenied,OSError,ValueError),'V342_CADENCE_ADMISSION_REFUSED');_req(h in cadence.ADMITTED,'V342_CADENCE_ALREADY_SPENT')
  if rt:cadence.append_run_log(root,'retry','ADMITTED','recovery')
  try:r=_publish(root,now)
  except BaseException:
@@ -96,8 +96,19 @@ def cycle(root=None,*,mode='scheduled',now=None):
   raise
  _x(lambda:_rt(root).unlink(),None,OSError);return r
 _rt=lambda root:root/'data/v342-publication/slot-retry.json'
-# retry a later hour only while RECOVERY_MAX admits
-_retry_due=lambda root,now,g:now.minute<15 and _x(lambda:(m:=_j(_rt(root)))['utc_day']==now.strftime('%Y-%m-%d')and int(m['hour'])<now.hour and cadence.evaluate(cadence.read_state(g,now),now,'recovery',signed_allowance=True)[0]in cadence.ADMITTED,False,(OSError,ValueError,AttributeError,KeyError,TypeError))
+def _snapshot_age(root,now):
+ # local confirmed snapshot only (0 KV/network); inf when absent or unreadable
+ try:d=carry.confirmed_snapshot(root/'data/v342-snapshots');return(now-datetime.strptime(d['run_id'][:16],'%Y%m%dT%H%M%SZ').replace(tzinfo=timezone.utc)).total_seconds()/3600
+ except(OSError,ValueError,KeyError,TypeError):return float('inf')
+def _retry_due(root,now,g):
+ # any minute, >=15 min after the failure (marker mtime, else slot hour) on the same UTC day; stale markers are cleared
+ try:
+  m=_j(p:=_rt(root));d=m['utc_day'];y=now.strftime('%Y-%m-%d')
+  if d<y:p.unlink();return False
+  t=datetime.fromtimestamp(p.stat().st_mtime,timezone.utc)
+  if t.strftime('%Y-%m-%d')!=d:t=datetime.strptime(d,'%Y-%m-%d').replace(hour=int(m['hour']),tzinfo=timezone.utc)
+  return d==y and now-t>=timedelta(minutes=15)and cadence.evaluate(cadence.read_state(g,now),now,'recovery',signed_allowance=True)[0]in cadence.ADMITTED
+ except(OSError,ValueError,AttributeError,KeyError,TypeError):return False
 def _step(root,name,fn):
  t,ok=time.monotonic(),'FAILED'
  try:v=fn();ok='OK';return v

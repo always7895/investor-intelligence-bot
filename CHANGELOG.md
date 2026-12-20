@@ -2,21 +2,10 @@
 
 Changes here describe source history, not installed or Production equivalence. [STATUS](state/STATUS.md) is the acceptance ledger.
 
-## v14.5.3 (2026-12-19: Stale Pool First / 過期觀察池優先)
-- **繁中**：觀察池逾 `8h` 時，離峰先封存觀察池再跑收集；長時間關機後收集會用光任務時間，v14.5.2 首次實跑即因此逾時。
-- **English**: an off-slot run seals a stale (`>8h`) pool before the collectors, which used the whole task budget after a long power-off (first v14.5.2 run timed out).
+## v15.0.0 (2026-12-20: 100x Engine & Zero-Gap Automation / 百倍引擎與零缺口自動化)
+- **繁中**：`sec_core_b33.py` 單程序 `run-all`（暖 `0.53s`／子程序 `<3.5s`）、`v342_sec_seal.py` 單趟記憶體與按市場分片封存（完整實測 `2.43s`，舊版 `>180s`）、期權 12 工作緒 `curl_cffi` + Halley 6 步 IV（`16x` 加速）、`liquidity_screen` `WITHOUT ROWID` 主鍵遞迴跳躍掃描（`1.91GB` SQLite `0.89s`）與公式範圍 `engine_sig`、Worker `WeakMap` + `caches.default` isolate 快取（暖讀 `0.016ms`、零 `JSON.parse`、Top20 Flex `1.4ms`）。Serenity 精度 `CE-V14-34..43`（`T50`/`T51` 雙端同構與新定理 `T61-T75`）。任一分鐘 `ADMITTED_CATCHUP`、`00:xxZ` 跨日 `slot 1`、台指 EOD 與 Nordic 期權離峰自癒、期權封存窗 `12h`、台灣主管機關公告 `36h`、`HK`／`CANADA`／歐陸 `EUROPE` 價格分片（`.SW`／`.CO`／`.OL`／`.WA` 併入 `EUROPE`）、12 個 Wikidata 交易所、B3 25 頁、`option-adr-map-v1.json` 90 筆。退役 `workbench_cli.py`、X 貼文 NLP、回測／四向期權、v4 期權帳本、`etron.com`、`AccountPutCap`、未接線 `global_free_sources` 原型與 `cloud/wrangler.toml`。`PF-1..24`、`Theorem 1-75`；`PUTS_PER_CYCLE == 102`、`ACCOUNT_WORST == 870`、零新 KV 鍵。
+- **English**: single-process `run-all` (`0.53s` warm / `<3.5s` subprocess), single-pass memory & selective-shard seal (`2.43s` full live-replica seal vs `>180s`), 12-worker pooled `curl_cffi` options with Halley 6-step IV (`16x` faster), `WITHOUT ROWID` PK skip-scan `liquidity_screen` (`0.89s` on `1.91GB` SQLite) with formula-scoped `engine_sig`, Worker isolate cache (`0.016ms` warm read, `0` `JSON.parse`, `1.4ms` Top20 Flex). Serenity precision `CE-V14-34..43` (Py/TS parity on historical `T50`/`T51` plus new `v15.0.0` `T61-T75`): Py/TS `T50`/`T61` interest-windfall isomorphism, `T51` `[1.25, 1.60]` ramp & $C^0$ stock-swap ramp, `_psc_ok` per-share compounding relief, 5-lane `DEAL_PENDING_TARGET` zero-leak (`T67`), `g_backed` RPO-backed inventory relief (`T62`), bounded-inversion `sticky_rank` (`T63`), $C^0$ `MILESTONE_MIRAGE_CLAMP` and 52/53w 4Q TTM daily-rate normalization (`T64`, `T66`), discrete split-step price-ratio calibration (`T65`), same-market A/B, exact-ISIN and A+H dedup (`T68`), `is_synthetic_full_gm` (`T69`), Yahoo IV no-arbitrage clamp (`T71`). Any-minute `ADMITTED_CATCHUP`, `00:xxZ` `slot 1` advance, off-slot TAIFEX EOD and Nordic universe self-heal, `12h` option window, `36h` TW notices, `HK`/`CANADA`/continental `EUROPE` price shards, 12 Wikidata venues, 25-page B3, 90 ADR listings. Retired `workbench_cli.py`, X-post NLP, backtest/4-way options, v4 option ledger, `etron.com`, `AccountPutCap`, unwired `global_free_sources` prototypes, `cloud/wrangler.toml`. `PF-1..24`, `Theorems 1-75`.
 
-## v14.5.2 (2026-12-19: Boot Catch-Up / 開機補跑)
-- **繁中**：Install 對台指 EOD 排程自動開 `StartWhenAvailable`；離峰收集只在時段真的執行中才讓開（看 `run.log` 的 `cycle` 結束行），補發後的 `:20` 即重算觀察池；觀察池封存一次補最多 5 個漏掉的交易日。
-- **English**: Install sets `StartWhenAvailable` on the TAIFEX EOD task; off-slot only yields while a cycle is really running (finished `cycle` line in `run.log`), so the first `:20` after a catch-up refreshes the pool; pool seal replays up to 5 missed trading days.
-
-## v14.5.1 (2026-12-18: Serenity Logic Only / 只留 Serenity 邏輯)
-- **繁中**：停抓 Serenity 公開貼文（移除離峰後置步驟、`6h` 補抓、鏡像停更 stale 行與「Serenity 來源停更」卡片字樣）；貼文不再准入候選、不再寫入 `lead`／`lifecycle`／`source_view` 欄位；`serenity_lead_admission` 與 news radar `serenity` 設定刪除。r4 SEC 評分、階段引擎、稀釋 `>=20%`／ATM `>=50%` `BROKEN`、併購待完成排除、供應鏈領先圖皆不變；`model_version` 仍為 `"14.3.0"`，名單變動走每日上限。
-- **English**: stop fetching Serenity public posts (off-slot post-step, `6h` refresh, mirror stale line and "source stalled" card text removed); posts no longer admit candidates or emit `lead`/`lifecycle`/`source_view`; `serenity_lead_admission` and news-radar `serenity` config deleted. Method rules unchanged; `model_version` stays `"14.3.0"`, membership changes roll in through daily caps.
-
-## v14.5.0 (2026-12-18: A15 Zero-Blind-Spot Fixes / A15 零死角修補)
-- **繁中**：時段只封存、失敗重試一次；離峰失敗計數；觀察池逾 `8h` 標示與 owner 告警；雷達無 Serenity 加分或繞過；死鏡像不標 `FRESH`；輪動稀釋／ATM 判 `BROKEN`；暴跌只標示（`A15-01..19`）。
-- **English**: seal-only slot, one retry; off-slot failure counting; stale-pool flag and owner alert; no Serenity bonus; dead-mirror state; dilution/ATM `BROKEN`; drawdown flag only.
-
-## v14.4.0 .. v3.4.2 (2026-11-22 .. 2026-12-18)
+## v14.5.3 .. v3.4.2 (2026-11-22 .. 2026-12-19)
+- v14.5.x 開機補跑、過期觀察池優先、停抓 Serenity 貼文只留邏輯、A15 零死角修補 / boot catch-up, stale pool first, Serenity logic only (no post fetch), A15 fixes: `git show 95c90a06:CHANGELOG.md`.
 - Per-version notes (`CE-1..149`, `CE-V14-01..33`, `T1-60`, `PF-1..12`): `git show a4803846:CHANGELOG.md`.

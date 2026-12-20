@@ -1,4 +1,4 @@
-import hashlib,json,math,os,re,statistics,sys;from datetime import date,datetime,timedelta,timezone;from pathlib import Path;ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'scripts'));import build_identity_shards as build_zh_names,core_primitives as cp;from v342_cadence import PRICE_MARKETS;_bk,_dv,_gj,_gu,_gv,_hp=(timezone.utc,cp.try_call,cp.finite_float,cp.throw,hashlib.sha256,cp.sha256_hex);MACRO_KEY='v213:macro-industry:latest';_P='v213-stored-snapshot-v1';GENERATED_AT='2026-09-15T12:00:00Z';CLAIMED_AT='2026-09-15T12:00:00Z';PUBLISHED_DATA_AS_OF='2026-09-15T12:00:00Z';PROMOTED_AT='2026-09-15T13:00:00Z';SEAL_KEY='v213:snapshot-seal:v1';COVERAGE_KEY='v213:options-coverage:v1';_b='@';_h=timedelta(hours=8,minutes=30);PRICE_SHARD_MAX_AGE=timedelta(days=3);_e=1900000;OBJECT_KEYS='v21:top20:latest scores:latest source_views:latest source_plan:latest reports:latest reports:morning:latest reports:evening:latest last_successful_pipeline_timestamp v212:top20-report:latest v213:top20-report:latest v213:source-federation:latest v213:source-independence:latest v213:activation-claim'.split();PAYLOAD_NAMES='top20_json source_plan_json report_text v212_top20_report_json v213_top20_report_json source_federation_json source_independence_json'.split();PAYLOAD_OBJECT=dict(zip(PAYLOAD_NAMES,'v21:top20:latest source_plan:latest reports:latest v212:top20-report:latest v213:top20-report:latest v213:source-federation:latest v213:source-independence:latest'.split()));_a=tuple('ticker currency hv20 hv60 observations start_date_20 start_date_60 asof_date source_url source_sha256 price_basis'.split());_x='CATALOG_COUNT_IS_NOT_INDEPENDENT_CONFIRMATION DECLARED_IS_NOT_COLLECTED_OR_LIVE EOD_INDEX_AND_DELTA_NOT_ADMITTED_BY_THIS_VIEW NO_RAW_QUOTES_IN_THIS_OBJECT ORIGIN_LINEAGE_UNKNOWN_NO_CORROBORATION_METRIC UNCATALOGUED_JURISDICTIONS_ARE_NOT_COVERAGE'.split();_req=cp.req;_sha=_hp;_sha256=_hp;_try=_dv;_w=_dv;_T=lambda b,a=True:json.dumps(b,ensure_ascii=False,separators=(',',':'),allow_nan=a);_jd=lambda a:_T(a,False);_a7=lambda s:datetime.strptime(s,'%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=_bk);_V=lambda v:_gj(v)is not None;_d=date.fromisoformat;_n=cp.pos_float;_j=lambda v:isinstance(v,(int,float))and(not isinstance(v,bool))
+import hashlib,json,math,os,re,statistics,sys;from datetime import date,datetime,timedelta,timezone;from pathlib import Path;ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'scripts'));import build_identity_shards as build_zh_names,core_primitives as cp;from v342_cadence import PRICE_MARKETS;_bk,_dv,_gj,_gu,_gv,_hp=(timezone.utc,cp.try_call,cp.finite_float,cp.throw,hashlib.sha256,cp.sha256_hex);MACRO_KEY='v213:macro-industry:latest';_P='v213-stored-snapshot-v1';GENERATED_AT='2026-09-15T12:00:00Z';CLAIMED_AT='2026-09-15T12:00:00Z';PUBLISHED_DATA_AS_OF='2026-09-15T12:00:00Z';PROMOTED_AT='2026-09-15T13:00:00Z';SEAL_KEY='v213:snapshot-seal:v1';COVERAGE_KEY='v213:options-coverage:v1';_b='@';_h=timedelta(hours=12);PRICE_SHARD_MAX_AGE=timedelta(days=3);_e=1900000;OBJECT_KEYS='v21:top20:latest scores:latest source_views:latest source_plan:latest reports:latest reports:morning:latest reports:evening:latest last_successful_pipeline_timestamp v212:top20-report:latest v213:top20-report:latest v213:source-federation:latest v213:source-independence:latest v213:activation-claim'.split();PAYLOAD_NAMES='top20_json source_plan_json report_text v212_top20_report_json v213_top20_report_json source_federation_json source_independence_json'.split();PAYLOAD_OBJECT=dict(zip(PAYLOAD_NAMES,'v21:top20:latest source_plan:latest reports:latest v212:top20-report:latest v213:top20-report:latest v213:source-federation:latest v213:source-independence:latest'.split()));_a=tuple('ticker currency hv20 hv60 observations start_date_20 start_date_60 asof_date source_url source_sha256 price_basis'.split());_x='CATALOG_COUNT_IS_NOT_INDEPENDENT_CONFIRMATION DECLARED_IS_NOT_COLLECTED_OR_LIVE EOD_INDEX_AND_DELTA_NOT_ADMITTED_BY_THIS_VIEW NO_RAW_QUOTES_IN_THIS_OBJECT ORIGIN_LINEAGE_UNKNOWN_NO_CORROBORATION_METRIC UNCATALOGUED_JURISDICTIONS_ARE_NOT_COVERAGE'.split();_req=cp.req;_sha=_hp;_sha256=_hp;_try=_dv;_w=_dv;_T=lambda b,a=True:json.dumps(b,ensure_ascii=False,separators=(',',':'),allow_nan=a);_jd=lambda a:_T(a,False);_a7=lambda s:datetime.strptime(s,'%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=_bk);_V=lambda v:_gj(v)is not None;_d=date.fromisoformat;_n=cp.pos_float;_j=lambda v:isinstance(v,(int,float))and(not isinstance(v,bool))
 class CapturedInput:
  __slots__=('_raw',)
  def __init__(self,raw):_req(raw is None or(type(raw)is bytes and len(raw)<=16*1024*1024),'CAPTURED_INPUT_BOUND');object.__setattr__(self,'_raw',raw);return
@@ -29,27 +29,30 @@ def _s(g):
    a['_hv']=b
    for p in('weekly','monthly'):
     if isinstance(a.get(p),dict)and isinstance(a[p].get('historical_volatility'),list):a[p]['historical_volatility']=_b
-def lazy_market_bodies(path,now):
- import public_options_provider_gate as option_rights;from public_options_provider_gate import MarketProductValidationError,degrade_bad_strategy_blocks,validate_covered_call_cycle;i=option_rights.load_public_option_policy(ROOT,today=now.astimezone(_bk).date())
+def market_options(g,now,i=None):
+ # one in-memory validation pass per cycle; i: preloaded option policy
+ import public_options_provider_gate as option_rights;from public_options_provider_gate import MarketProductValidationError,degrade_bad_strategy_blocks,validate_covered_call_cycle;i=i or option_rights.load_public_option_policy(ROOT,today=now.astimezone(_bk).date());a={}
+ for d,h in((t,m)for t,m in g['options'].items()if isinstance(m,dict)):
+  a[d]={}
+  for e,c in h.items():
+   try:
+    if isinstance(c,dict)and'unavailable'in c:a[d][e]={'unavailable':str(c['unavailable'])[:200],**({'strategy_reasons':{k:r[k]for k in('cc','csp','collar')}}if isinstance(r:=c.get('strategy_reasons'),dict)and set(r)=={'cc','csp','collar'}and all(isinstance(r[k],str)and 0<len(r[k])<=180 for k in r)else{})};continue
+    if isinstance(c,dict)and option_rights.public_option_cycle_admission(c,i)is not None:a[d][e]={'unavailable':option_rights.OPTION_RIGHTS_UNAVAILABLE_ZH};continue
+    c=degrade_bad_strategy_blocks(c);validate_covered_call_cycle(c,evaluated_at=now,document_at=g['generated_at'],period=e,allow_previous_session=True,max_age_seconds=43200)
+    if isinstance(c,dict)and isinstance(c.get('delta_model'),str)and c['delta_model'].startswith('E1|')and isinstance(c.get('historical_volatility'),dict):c={**c,'historical_volatility':[c['historical_volatility'][k]for k in _a]}
+    a[d][e]=c
+   except MarketProductValidationError as j:a[d][e]={'unavailable':f'報價未通過驗證（{str(j)[:60]}）'}
+ _s(a);return a
+fresh_observations=lambda g,now:isinstance(g,dict)and g.get('schema')=='v213-market-observations-v2'and timedelta(0)<=now-_a7(g['generated_at'])<=_h
+def lazy_market_bodies(path,now,doc=None):
  try:
-  g=json.loads(path.read_bytes().decode())
-  if g.get('schema')!='v213-market-observations-v2'or not timedelta(0)<=now-_a7(g['generated_at'])<=_h:return{}
-  a={}
-  for d,h in((t,m)for t,m in g['options'].items()if isinstance(m,dict)):
-   a[d]={}
-   for e,c in h.items():
-    try:
-     if isinstance(c,dict)and 'unavailable'in c:a[d][e]={'unavailable':str(c['unavailable'])[:200],**({'strategy_reasons':{k:r[k]for k in('cc','csp','collar')}}if isinstance((r:=c.get('strategy_reasons')),dict)and set(r)=={'cc','csp','collar'}and all((isinstance(r[k],str)and 0<len(r[k])<=180 for k in r))else{})};continue
-     if isinstance(c,dict)and option_rights.public_option_cycle_admission(c,i)is not None:a[d][e]={'unavailable':option_rights.OPTION_RIGHTS_UNAVAILABLE_ZH};continue
-     c=degrade_bad_strategy_blocks(c);validate_covered_call_cycle(c,evaluated_at=now,document_at=g['generated_at'],period=e,allow_previous_session=True,max_age_seconds=30600)
-     if isinstance(c,dict)and isinstance(c.get('delta_model'),str)and c['delta_model'].startswith('E1|')and isinstance(c.get('historical_volatility'),dict):c={**c,'historical_volatility':[c['historical_volatility'][k]for k in _a]}
-     a[d][e]=c
-    except MarketProductValidationError as j:a[d][e]={'unavailable':f'報價未通過驗證（{str(j)[:60]}）'}
-  _s(a);f={k:_jd(v)for k,v in(('v213:quotes:v1',{'schema':'v213-quotes-v1','generated_at':g['generated_at'],'quotes':g['quotes']}),('v213:options:v2',{'schema':'v213-options-v2','generated_at':g['generated_at'],'options':a}))};_req((l:=len(f['v213:options:v2'].encode()))<=_e,f'STAGE1F_OPTIONS_CAP_EXCEEDED: {l}/{_e}',RuntimeError)
+  g=doc if doc is not None else json.loads(path.read_bytes().decode())
+  if not fresh_observations(g,now):return{}
+  f={k:_jd(v)for k,v in(('v213:quotes:v1',{'schema':'v213-quotes-v1','generated_at':g['generated_at'],'quotes':g['quotes']}),('v213:options:v2',{'schema':'v213-options-v2','generated_at':g['generated_at'],'options':market_options(g,now)}))}
  except(OSError,ValueError,KeyError,TypeError,AttributeError):return{}
  for k,b in f.items():_req((l:=len(b.encode()))<=_e,f'STAGE1F_LAZY_BODY_CAP_EXCEEDED: {k}:{l}',RuntimeError)
  return f
-def _B(a,n,r,f=()):
+def _B(a,n,r,f=(),v=False):
  import public_options_provider_gate as option_rights;from public_options_provider_gate import MarketProductValidationError,coverage_instant,validate_covered_call_cycle
  if a is None:return([],None)
  q={'key':'v213:options:v2','sha256':_sha(a),'utf8_bytes':len(a.encode())};e=json.loads(a)
@@ -59,21 +62,21 @@ def _B(a,n,r,f=()):
   if not isinstance(p,dict)or p.get('schema')!='v213-options-v2'or(not isinstance(p.get('options'),dict))or(p.get('generated_at')!=e['generated_at']):return([],None)
   e['options']={**p['options'],**e['options']}
  j=r.astimezone(_bk)
- if not-300<=(j-_a7(e['generated_at'][:19]+'Z')).total_seconds()<=30600:return([],None)
+ if not-300<=(j-_a7(e['generated_at'][:19]+'Z')).total_seconds()<=43200:return([],None)
  m={}
  for i,d in e['options'].items():
   if not isinstance(d,dict):return([],None)
   if re.fullmatch('[A-Z0-9.\\- ]{1,16}',i)is None:continue
   for b in(b for b in('weekly','monthly')if not(b not in d or(isinstance((c:=d[b]),dict)and isinstance(c.get('unavailable'),str)))):
    try:
-    h=_z(c,d.get('_hv'));validate_covered_call_cycle(h,evaluated_at=j,document_at=e['generated_at'],period=b,allow_previous_session=True,max_age_seconds=30600)
+    h=_z(c,d.get('_hv'));v or validate_covered_call_cycle(h,evaluated_at=j,document_at=e['generated_at'],period=b,allow_previous_session=True,max_age_seconds=43200)
     if h.get('ticker')!=i:continue
    except(MarketProductValidationError,TypeError,ValueError,KeyError,AttributeError,OverflowError):continue
    if not(not coverage_instant(h['timestamp'])or option_rights.public_option_cycle_admission(h,n)is not None):
     o=tuple((h[k]for k in('provider_id','jurisdiction','venue','instrument_kind','quote_basis','publication_scope')));l=datetime.strptime(h['timestamp'][:-1],'%Y-%m-%dT%H:%M:%S'+('.%f'if len(h['timestamp'])==24 else ''));g=m.setdefault(o,{'cycles':0,'tickers':set(),'as_of':h['timestamp'],'stamp':l});g['cycles']=g['cycles']+1;g['tickers'].add(i)
     if l>g['stamp']:g['stamp'],g['as_of']=(l,h['timestamp'])
  return([{**dict(zip(('provider_id','jurisdiction','venue','instrument_kind','quote_basis','publication_scope'),k)),'cycle_count':g['cycles'],'ticker_key_count':len(g['tickers']),'quote_as_of_max':g['as_of']}for k,g in sorted(m.items(),key=lambda t:'|'.join(t[0]))],q)
-def lazy_options_coverage_body(options_body,now,extra_bodies=()):
+def lazy_options_coverage_body(options_body,now,extra_bodies=(),prevalidated=False):
  import public_options_provider_gate as option_rights;from public_options_provider_gate import MAX_COVERAGE_BODY_BYTES,MarketProductValidationError,validate_options_coverage_document
  try:
   o=now.astimezone(_bk).date()
@@ -82,7 +85,7 @@ def lazy_options_coverage_body(options_body,now,extra_bodies=()):
   for p in l['providers']:
    j=str(p['id']);a.append({**{k:p[k]for k in tuple('name authority rights_status rights_reviewed_at adapter_status runtime_enabled line_quote_eligible'.split())},'provider_id':j,'jurisdictions':list(p['jurisdictions']),'data_roles':list(p['data_roles']),'public_admission':'ADMITTED'if j in b else 'NOT_ADMITTED','declared':'CATALOG_DECLARED_UNVERIFIED'})
    for n in p['jurisdictions']:d.setdefault(str(n),[]).append(j)
-  h,(f,s)=(json.loads((ROOT/'config/option-adr-map-v1.json').read_text('utf-8')),_B(options_body,e,now,tuple(extra_bodies)));q={'schema':'v213-options-coverage-v2','catalog_version':'sha256:'+_gv(g.read_bytes()).hexdigest(),'generated_at':now.astimezone(_bk).strftime('%Y-%m-%dT%H:%M:%SZ'),'purpose':'SOURCE_COVERAGE_METADATA_ONLY','options_link':s,'catalog_summary':{'catalog_provider_count':len(a),'public_admitted_provider_count':len(b),'production_provider_selected':l['production_quote_provider_selected']},'providers':a,'jurisdictions':[{'code':c,'provider_ids':r,'catalog_provider_count':len(r)}for c,r in sorted(d.items())],'local_capabilities':[{'market':m,'capability':'COVERED_CALL_DELAYED_LOCAL_CANDIDATE','status':'LOCAL_UNADMITTED_NO_CATALOG_IDENTITY'}for m in sorted(h['covered_markets'])],'observed':f,'data_completeness':'NOT_REAUDITED','notes':list(_x)};validate_options_coverage_document(q);i=_jd(q)
+  h,(f,s)=(json.loads((ROOT/'config/option-adr-map-v1.json').read_text('utf-8')),_B(options_body,e,now,tuple(extra_bodies),prevalidated));q={'schema':'v213-options-coverage-v2','catalog_version':'sha256:'+_gv(g.read_bytes()).hexdigest(),'generated_at':now.astimezone(_bk).strftime('%Y-%m-%dT%H:%M:%SZ'),'purpose':'SOURCE_COVERAGE_METADATA_ONLY','options_link':s,'catalog_summary':{'catalog_provider_count':len(a),'public_admitted_provider_count':len(b),'production_provider_selected':l['production_quote_provider_selected']},'providers':a,'jurisdictions':[{'code':c,'provider_ids':r,'catalog_provider_count':len(r)}for c,r in sorted(d.items())],'local_capabilities':[{'market':m,'capability':'COVERED_CALL_DELAYED_LOCAL_CANDIDATE','status':'LOCAL_UNADMITTED_NO_CATALOG_IDENTITY'}for m in sorted(h['covered_markets'])],'observed':f,'data_completeness':'NOT_REAUDITED','notes':list(_x)};validate_options_coverage_document(q);i=_jd(q)
  except(OSError,ValueError,KeyError,TypeError,AttributeError,MarketProductValidationError):return{}
  return{COVERAGE_KEY:i}if len(i.encode())<=MAX_COVERAGE_BODY_BYTES else{}
 def build_seal(bodies,meta,lazy=None):c={**{k:{'sha256':_sha(bodies[k]),'utf8_bytes':len(bodies[k].encode())}for k in[*OBJECT_KEYS,MACRO_KEY]},**{k:{'sha256':_sha(b),'utf8_bytes':len(b.encode())}for k,b in sorted((lazy or{}).items())}};a=_T({'schema_version':1,'contract_id':_P,'run_id':meta['run_id'],'transaction_id':meta['transaction_id'],'generated_at':GENERATED_AT,'public_data_as_of':PUBLISHED_DATA_AS_OF,'provider_scope':'public_only','owner_watchlist_inherited':False,'objects':c});return(a,_sha(a))
@@ -94,9 +97,11 @@ def evaluate_candidates(candidates):
   if g:c['admission_status']='ADMITTED';a.append(c)
   else:c.update({'admission_status':'NOT_PUBLICATION_QUALIFIED','disqualification_reason':b,'rank':None,'growth':None});e.append(c)
  a.sort(key=lambda c:(-c['opportunity_score'],c.get('rotation_rank',0)));[c.__setitem__('rank',f)for f,c in enumerate(a,1)];return(a,e)
-def load_rotation_candidates(path=None):
+def load_rotation_candidates(path=None,doc=None):
  import industry_rotation
- if not(f:=industry_rotation.load_rotation(path or industry_rotation.OUTPUT_PATH)):return([],{},None)
+ # doc: in-memory rotation, same schema/age gate as industry_rotation.load_rotation
+ f=industry_rotation.load_rotation(path or industry_rotation.OUTPUT_PATH)if doc is None else doc if _try(lambda:doc['schema_version']==1 and date.today()-date.fromisoformat(doc['as_of'])<=timedelta(days=int(industry_rotation.load_config()['thresholds']['rotation_max_age_days'])),False)else None
+ if not f:return([],{},None)
  b=list(f.get('macro_candidates',[]));d=dict(f.get('deep_analyses',{}));g={c.get('industry_id')for c in b if isinstance(c,dict)};e=None
  for a in f.get('emerging_clusters')or():
   if not(not isinstance(a,dict)or not a.get('industry_id')or a['industry_id']in g):

@@ -1,4 +1,4 @@
-import sys as _sys_p,pathlib as _pl_p;_sd_p=str(_pl_p.Path(__file__).resolve().parent);_sd_p in _sys_p.path or _sys_p.path.insert(0,_sd_p);import argparse,itertools,json,os,re,shutil,subprocess,sys,time;from datetime import datetime,timezone;from pathlib import Path;import core_primitives as cp_mod,public_options_provider_gate as core,ranking_write_policy as write_policy,ranking_write_policy as carry;ROOT=Path(__file__).resolve().parents[1];_3,_4,_H,_af,_ap,_cq=(carry.plain_path,core.req,timezone.utc,re.compile,re.search,re.fullmatch);CLOUD_DIR=ROOT/'cloud';NS='96142af40b5d4213862d5483fe3a66da';REMOTE='--remote';ATTEMPTS=3;RETRY_SECONDS=5.0;AUTH_RETRY_SECONDS=15.0;LAST_ERROR=[];LAST_CALL={'attempts':0,'exit_code':None,'error_category':'NONE'};LAST_CALL_DETAIL={'http_status':None,'provider_code':None};TOTAL_ATTEMPTS=PUT_ATTEMPTS=0;ACTIVE_WRITE_BUDGET=ACTIVE_WRITE_RESERVATION=ACTIVE_PUT_GATE=None;BLOB_PREFIX='blob:v1:';RUN_KEY_TTL_SECONDS=14*86400;BLOB_TTL_SECONDS=30*86400;BLOB_REUSE_SECONDS=20*86400;LEDGER=ROOT/'data'/'cache'/'kv-blob-ledger.json';RUN_ID=_af('\\d{8}T\\d{6}Z-[0-9a-f]{12}');_l=_af('[0-9a-f]{64}');KV_DAILY_LIMIT='DAILY_KV_LIMIT';TRANSIENT_CATEGORIES={'NETWORK_FAILURE','TRANSIENT_HTTP','TIMEOUT'};KV_GET_HTTP_STATUS=_af('Failed to fetch \\S+ - (\\d{3}):');_n=_af('\\x1b\\[[0-?]*[ -/]*[@-~]');CRLF='\r\n';_m=frozenset(set('NONE AUTHENTICATION_ERROR DAILY_KV_LIMIT NETWORK_FAILURE TRANSIENT_HTTP TIMEOUT UNKNOWN CLI_UNAVAILABLE CLI_LAUNCH_FAILED LOCAL_IO_FAILURE OUTCOME_WRITE_FAILED'.split()));OUTCOME_WIRE_VALUES={'SYNC':{'status':frozenset({'FAILED','SUCCEEDED','RETAINED_LAST_GOOD'}),'phase':frozenset(set('INPUT PREFLIGHT OBJECT_PUT OBJECT_READBACK POINTER_PUT POINTER_READBACK LOCAL_LEDGER COMPLETE'.split())),'pointer_state':frozenset({'NOT_ATTEMPTED','ATTEMPTED_UNCONFIRMED','READBACK_CONFIRMED'}),'error_category':_m|{'READBACK_MISMATCH','INPUT_INVALID','BOOTSTRAP_REQUIRED','WRITE_BUDGET_UNAVAILABLE'},'retention_reason':frozenset({None,'NO_CHANGE','WRITE_BUDGET','DAILY_KV_LIMIT','CANDIDATE_UNAVAILABLE'})},'WATCHDOG':{'status':frozenset({'FAILED','SUCCEEDED'}),'phase':frozenset(set('INPUT POINTER_READ POINTER_PARSE REPORT_READ REPORT_PARSE COMPLETE'.split())),'pointer_state':frozenset({'NOT_ATTEMPTED'}),'error_category':_m|{'PARSE_FAILED'},'retention_reason':frozenset({None})}};sha=core.sha256_text;_try=cp_mod._try;CliUnavailable=type('CliUnavailable',(RuntimeError,),{});WriteBudgetUnavailable=type('WriteBudgetUnavailable',(RuntimeError,),{})
+import sys as _sys_p,pathlib as _pl_p;_sd_p=str(_pl_p.Path(__file__).resolve().parent);_sd_p in _sys_p.path or _sys_p.path.insert(0,_sd_p);import argparse,itertools,json,os,re,shutil,subprocess,sys,time;from datetime import datetime,timezone;from pathlib import Path;import core_primitives as cp_mod,public_options_provider_gate as core,ranking_write_policy as write_policy,ranking_write_policy as carry;ROOT=Path(__file__).resolve().parents[1];_3,_4,_H,_af,_ap,_cq=(carry.plain_path,core.req,timezone.utc,re.compile,re.search,re.fullmatch);CLOUD_DIR=ROOT/'cloud';NS='96142af40b5d4213862d5483fe3a66da';REMOTE='--remote';ATTEMPTS=3;RETRY_SECONDS=5.0;AUTH_RETRY_SECONDS=15.0;LAST_ERROR=[];LAST_CALL={'attempts':0,'exit_code':None,'error_category':'NONE'};LAST_CALL_DETAIL={'http_status':None,'provider_code':None};TOTAL_ATTEMPTS=PUT_ATTEMPTS=0;ACTIVE_WRITE_BUDGET=ACTIVE_WRITE_RESERVATION=ACTIVE_PUT_GATE=None;BLOB_PREFIX='blob:v1:';RUN_KEY_TTL_SECONDS=14*86400;BLOB_TTL_SECONDS=30*86400;BLOB_REUSE_SECONDS=20*86400;LEDGER=ROOT/'data'/'cache'/'kv-blob-ledger.json';RUN_ID=_af('\\d{8}T\\d{6}Z-[0-9a-f]{12}');_l=_af('[0-9a-f]{64}');KV_DAILY_LIMIT='DAILY_KV_LIMIT';TRANSIENT_CATEGORIES={'NETWORK_FAILURE','TRANSIENT_HTTP','TIMEOUT'};KV_GET_HTTP_STATUS=_af('Failed to fetch \\S+ - (\\d{3}):');_n=_af('\\x1b\\[[0-?]*[ -/]*[@-~]');CRLF='\r\n';_m=frozenset(set('NONE AUTHENTICATION_ERROR DAILY_KV_LIMIT NETWORK_FAILURE TRANSIENT_HTTP TIMEOUT UNKNOWN CLI_UNAVAILABLE CLI_LAUNCH_FAILED LOCAL_IO_FAILURE OUTCOME_WRITE_FAILED'.split()));OUTCOME_WIRE_VALUES={'SYNC':{'status':frozenset({'FAILED','SUCCEEDED','RETAINED_LAST_GOOD'}),'phase':frozenset(set('INPUT PREFLIGHT OBJECT_PUT OBJECT_READBACK POINTER_PUT POINTER_READBACK LOCAL_LEDGER COMPLETE'.split())),'pointer_state':frozenset({'NOT_ATTEMPTED','ATTEMPTED_UNCONFIRMED','READBACK_CONFIRMED'}),'error_category':_m|{'READBACK_MISMATCH','INPUT_INVALID','BOOTSTRAP_REQUIRED','WRITE_BUDGET_UNAVAILABLE'},'retention_reason':frozenset({None,'NO_CHANGE','WRITE_BUDGET','DAILY_KV_LIMIT','CANDIDATE_UNAVAILABLE'})}};sha=core.sha256_text;_try=cp_mod._try;CliUnavailable=type('CliUnavailable',(RuntimeError,),{});WriteBudgetUnavailable=type('WriteBudgetUnavailable',(RuntimeError,),{})
 def _cli_command():
  try:j=lambda p:json.loads(p.read_text('utf-8'));d=CLOUD_DIR/'node_modules'/'wrangler';b=CLOUD_DIR/'node_modules'/'wrangler'/'bin'/'wrangler.js';a=os.getenv('PROJECT_NODE')or os.getenv('NODE_FOR_RUNNER')or shutil.which('node');v=j(CLOUD_DIR/'package-lock.json')['packages']['node_modules/wrangler']['version'];_4(a and Path(a).is_file()and b.is_file()and(j(CLOUD_DIR/'package.json')['devDependencies']['wrangler']==v==j(d/'package.json')['version']),'',CliUnavailable);return[str(Path(a).resolve()),str(b)]
  except(OSError,ValueError,KeyError,TypeError)as c:raise CliUnavailable()from c
@@ -61,15 +61,11 @@ def _i(b,a,c):
  _a(b,'BOOTSTRAP_REQUIRED'if a is None else 'NONE');b['retention_reason']=c
  if a is not None:b.update(status='RETAINED_LAST_GOOD',phase='COMPLETE',retained_run_id=a['run_id'])
  return 1 if a is None else 0
-def _d(b,e,a=None):_4(isinstance(b,dict)and isinstance((d:=b.get('sha256')),str)and _l.fullmatch(d)and(type((f:=b.get('utf8_bytes')))is int)and(0<=f)and(a is None or f<=a),'');c=client_get(e);_4(c is None or(len(c.encode())==f and sha(c)==d),'');return c
-def _e(a=None):
- if a is not None:a['phase']='POINTER_READ'
+def _d(b,e):_4(isinstance(b,dict)and isinstance(d:=b.get('sha256'),str)and _l.fullmatch(d)and type(f:=b.get('utf8_bytes'))is int and 0<=f,'');c=client_get(e);_4(c is None or(len(c.encode())==f and sha(c)==d),'');return c
+def _e():
  if(h:=client_get('snapshot:current'))is None:return
- if a is not None:a['phase']='POINTER_PARSE'
- e=json.loads(h);_4(isinstance(e,dict)and isinstance((g:=e.get('run_id')),str)and RUN_ID.fullmatch(g),'')
- if a is not None:_4(isinstance(e.get('seal_sha256'),str)and _l.fullmatch(e['seal_sha256']),'')or a.__setitem__('phase','POINTER_READ')
- if(c:=client_get((f:=f'snapshot:{g}:{carry.SEALED_MANIFEST_KEY}')))is None:return
- if a is not None:a['phase']='POINTER_PARSE';_4(len(c.encode())<=32768,'')
+ e=json.loads(h);_4(isinstance(e,dict)and isinstance(g:=e.get('run_id'),str)and RUN_ID.fullmatch(g),'')
+ if(c:=client_get(f:=f'snapshot:{g}:{carry.SEALED_MANIFEST_KEY}'))is None:return
  _4(sha(c)==e.get('seal_sha256'),'');b=json.loads(c);d=b.get('core_run_id',g);_4(isinstance(b,dict)and b.get('run_id')==g and isinstance(b.get('objects'),dict)and isinstance(d,str)and RUN_ID.fullmatch(d),'');return(h,e,f,c,b,d)
 READBACK_TRIES=12;READBACK_POLL_SECONDS=10.0;READBACK_BUDGET_SECONDS=120.0;_RB_SPENT=[0.0]
 def _readback(key,want_sha):
@@ -159,29 +155,14 @@ def sync_run(c,a):
  a['phase']='POINTER_READBACK'
  if(u:=_readback('snapshot:current',sha(t)))is None or sha(u)!=sha(t):return _j(a,'snapshot:current','READBACK_MISMATCH'if u is not None else None)
  a['pointer_state']='READBACK_CONFIRMED';print(f"POINTER_LAST {a['run_id']}");a['phase']='LOCAL_LEDGER';w.update({k[len(BLOB_PREFIX):]:H for k in j if k.startswith(BLOB_PREFIX)and k not in o});save_ledger(w);carry.confirm_snapshot(c);_h(c.parent);shutil.rmtree(p,ignore_errors=True);_prune_snapshots(c);_a(a,'NONE');a.update(status='SUCCEEDED',phase='COMPLETE');return 0
-_b=lambda a:None if not isinstance(a,str)or not _cq('\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?(?:Z|\\+00:00)',a)else _try(lambda:datetime.fromisoformat(a.replace('Z','+00:00')).astimezone(_H).isoformat(),None,ValueError)
-def read_freshness(a):
- if(o:=_e(a))is None:return _j(a)
- g,l,_,_,c,d=o;_4(type(c.get('schema_version'))is int and c['schema_version']==1 and(c.get('transaction_id')==l.get('transaction_id')),'');q=_b(c.get('generated_at'));b=_b(c.get('public_data_as_of'));e='core_run_id'in c;_4(e==('ranking_persisted_at'in c)and q is not None and(q==_b(l.get('promoted_at')))and(b is not None)and(b==_b(l.get('public_data_as_of'))),'')
- if e:_4((m:=_b(c['ranking_persisted_at']))is not None and datetime.fromisoformat(m)<=datetime.fromisoformat(q),'')
- k=lambda h,s:_d(c['objects'].get(h),f'snapshot:{s}:{h}',2*1024*1024);a['phase']='POINTER_READ'
- if(j:=k('last_successful_pipeline_timestamp',l['run_id']if e else d))is None:return _j(a)
- _4(j==c['generated_at'if e else 'public_data_as_of'],'');a.update(run_id=l['run_id'],core_run_id=d,anchor=_b(j),public_data_as_of=b,top20_state='UNKNOWN',report_generated_at=None);a['phase']='REPORT_READ'
- if(r:=k('v213:top20-report:latest',d))is None:_a(a);a['top20_state']='REPORT_READ_FAILED';return 1
- a['phase'],f=('REPORT_PARSE',json.loads(r));_4(isinstance(f,dict),'')
- if f.get('status')=='INSUFFICIENT_EVIDENCE':a['top20_state']='INSUFFICIENT'
- else:p=f.get('records');n=_b(f.get('generated_at'));_4(isinstance(p,list)and n is not None,'');a.update(top20_state=f'RECORDS_{len(p)}',report_generated_at=n)
- a['phase']='POINTER_READ'
- if(i:=client_get('snapshot:current'))is None:return _j(a)
- _4(i==g,'');_a(a,'NONE');a.update(status='SUCCEEDED',phase='COMPLETE');return 0
 def main():
- global TOTAL_ATTEMPTS,PUT_ATTEMPTS,ACTIVE_WRITE_BUDGET,ACTIVE_WRITE_RESERVATION;TOTAL_ATTEMPTS=PUT_ATTEMPTS=0;ACTIVE_WRITE_BUDGET=ACTIVE_WRITE_RESERVATION=None;LAST_CALL.update(attempts=0,exit_code=None,error_category='NONE');LAST_CALL_DETAIL.update(http_status=None,provider_code=None);g=argparse.ArgumentParser();f=g.add_mutually_exclusive_group(required=True);f.add_argument('--run-dir');f.add_argument('--read-freshness',action='store_true');g.add_argument('--outcome-path',type=Path);c=g.parse_args();a=_o('WATCHDOG'if c.read_freshness else 'SYNC');b=None;d=1
+ global TOTAL_ATTEMPTS,PUT_ATTEMPTS,ACTIVE_WRITE_BUDGET,ACTIVE_WRITE_RESERVATION;TOTAL_ATTEMPTS=PUT_ATTEMPTS=0;ACTIVE_WRITE_BUDGET=ACTIVE_WRITE_RESERVATION=None;LAST_CALL.update(attempts=0,exit_code=None,error_category='NONE');LAST_CALL_DETAIL.update(http_status=None,provider_code=None);g=argparse.ArgumentParser();g.add_argument('--run-dir',required=True);g.add_argument('--outcome-path',type=Path);c=g.parse_args();a=_o('SYNC');b=None;d=1
  if c.outcome_path is not None:
   try:b=c.outcome_path.open('x',encoding='utf-8')
   except(OSError,ValueError):_a(a,'OUTCOME_WRITE_FAILED')
  try:
-  if c.outcome_path is None or b is not None:d=read_freshness(a)if c.read_freshness else sync_run(Path(c.run_dir),a)
- except(ValueError,KeyError,TypeError):_a(a,'PARSE_FAILED'if c.read_freshness else 'INPUT_INVALID')
+  if c.outcome_path is None or b is not None:d=sync_run(Path(c.run_dir),a)
+ except(ValueError,KeyError,TypeError):_a(a,'INPUT_INVALID')
  except OSError:_a(a,'LOCAL_IO_FAILURE')
  except Exception:_a(a,'UNKNOWN')
  ACTIVE_WRITE_BUDGET=ACTIVE_WRITE_RESERVATION=None;validate_outcome_wire(a)
@@ -189,7 +170,7 @@ def main():
   try:
    with b:json.dump(a,b,separators=(',',':'),allow_nan=False)
   except(OSError,ValueError):a.update(status='FAILED',error_category='OUTCOME_WRITE_FAILED');d=1
- e='WATCHDOG_OUTCOME'if c.read_freshness else 'SYNC_OUTCOME';print(e+' '+json.dumps(a,separators=(',',':'),allow_nan=False))
- if d:print(f"{e}_FAILED phase={a['phase']} category={a['error_category']} attempts={a['last_cli_attempts']} pointer_state={a['pointer_state']}",file=sys.stderr)
+ print('SYNC_OUTCOME '+json.dumps(a,separators=(',',':'),allow_nan=False))
+ if d:print(f"SYNC_OUTCOME_FAILED phase={a['phase']} category={a['error_category']} attempts={a['last_cli_attempts']} pointer_state={a['pointer_state']}",file=sys.stderr)
  return d
 if __name__=='__main__':sys.exit(main())

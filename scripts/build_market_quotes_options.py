@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-import sys as _sys_p,pathlib as _pl_p;_sd_p=str(_pl_p.Path(__file__).resolve().parent);_sd_p in _sys_p.path or _sys_p.path.insert(0,_sd_p);import argparse,copy,json,math,os,re,sys,threading,time,urllib.parse,urllib.request;from datetime import date,datetime,timedelta,timezone;from decimal import ROUND_FLOOR,Decimal;from pathlib import Path;import core_primitives as cp;import public_options_provider_gate as core;_4,_bg,_br,_cg,_cl,_dv,_fb,_fk,_jk=(core.health_entry,re.compile,timezone.utc,core.req,core.atomic_write_json,re.fullmatch,core.iso_date,core.quote_limit_price,math.isfinite);_A=_b4=rules=_b8=core;from public_options_provider_gate import CARRIED_MAX_AGE_SECONDS,CARRIED_QUOTE_BASIS,MarketProductValidationError,has_two_sided_recommendations,validate_covered_call_cycle,validate_strategies;ROOT=Path(__file__).resolve().parents[1];OUTPUT=ROOT/'data/cache/market_quotes_options.json';BROAD=ROOT/'data/cache/options_universe.json';LAYERS=ROOT/'config/bottleneck-layers-v3.json';ADR_MAP=ROOT/'config/option-adr-map-v1.json';_i0='https://api.nasdaq.com/api/nordic/search?searchText={symbol}';_a0='https://api.nasdaq.com/api/nordic/instruments/{orderbook}/option-chain';_g0='https://api.nasdaq.com/api/screener/stocks?tableonly=true&download=true';_X='https://api.nasdaq.com/api/nordic/screener/shares?category=MAIN_MARKET&tableonly=false&market=STO&segment=LARGE_CAP';_c8='https://api.nasdaq.com/api/quote/{symbol}/option-chain?assetclass=stocks&limit=5000&fromdate={start}&todate={end}&excode=oprac&callput=callput&money=all&type=all';_U='https://www.alphavantage.co/query?function=GLOBAL_QUOTE&symbol={symbol}';_v=20;_s=ROOT/'data/cache/alphavantage-budget.json';_c1='alphavantage-key.local.txt';_h3=200;_e1=12;_d4=7;_k1=8;_Y=20*60;_g4=0.25;_b9=20;_e2=0.5;_e0=[math.inf];_j1=threading.local();_CARRY=[None];_i5=threading.Lock();_w={'weekly':rules.WEEKLY_DTE_BUCKET,'monthly':rules.MONTHLY_DTE_BUCKET};_b5=0.15;_r=0.2;_h1=0.3;MIDDLE_DELTA=rules.MIDDLE_DELTA;_f7={'instrument_kind':'equity_option','publication_scope':'public_line_quote'};_F={'provider_id':'yahoo_finance_option_chain','jurisdiction':'US','venue':'US_LISTED_OPTIONS',**_f7};_c3={'provider_id':'nasdaq_nordic_option_chain','jurisdiction':'SE','venue':'NASDAQ_STOCKHOLM_OPTIONS',**_f7};_b1={'provider_id':'nasdaq_public_option_chain','jurisdiction':'US','venue':'US_LISTED_OPTIONS',**_f7};_a2=_e3=_c2='operator_accepted_unlicensed';_Z=4;_d5='Nasdaq 報價日期過舊或無法確認';_j9=_bg('\\bAS OF\\s+([A-Za-z]{3,9})\\.?\\s+(\\d{1,2}),?\\s+(\\d{4})(?=[\\s)]|$)',re.I);_i4={n:num for num,names in enumerate((('JAN','JANUARY'),('FEB','FEBRUARY'),('MAR','MARCH'),('APR','APRIL'),('MAY',),('JUN','JUNE'),('JUL','JULY'),('AUG','AUGUST'),('SEP','SEPT','SEPTEMBER'),('OCT','OCTOBER'),('NOV','NOVEMBER'),('DEC','DECEMBER')),1)for n in names};_q=1;_n=10;SEK='SEK';_h5=object();_j5=object();_i1='Nasdaq Nordic option chain (exchange public web API, delayed)';_E='BLANK_FOLLOWS_UNDERLYING';_f8=_bg('^([A-Z0-9]{1,12}) ([0-3][0-9])([A-Z]{3})([0-9]{2}) ([0-9]{1,6}(?:\\.[0-9]{1,4})?)P$');_f4=_bg('^([A-Z0-9]{1,12}) ([0-3][0-9])([A-Z]{3})([0-9]{2}) ([0-9]{1,6}(?:\\.[0-9]{1,4})?)C$');_e8={n:i for i,n in enumerate(tuple('JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC'.split()),1)};_e9=_bg('(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?');_f3=32;_h4=Decimal(100);_e5='ABCDEFGHIJKL';_f1='MNOPQRSTUVWX';_G='Y';_c4='(?:0|[1-9][0-9]{0,5})(?:\\.[0-9]{1,4})?';_d6=_bg('(?:'+_c4+'|[1-9][0-9]{0,2},[0-9]{3}\\.[0-9]{1,4})');_d3=_bg('([0-9])([A-L])(?:([0-9]{2})'+_G+')?('+_c4+')');_f0=_bg('([0-9])([M-X])(?:([0-9]{2})'+_G+')?('+_c4+')');_a=core.is_positive;_l=core.is_two_sided;_g1=core.cent_exact;utc_now=core.utc_now;iso=core.iso_utc;_i6=cp.open_nasdaq;_j7=core.parse_int;_R=lambda v:core.parse_float(v,strip_commas=True)
+import sys as _sys_p,pathlib as _pl_p;_sd_p=str(_pl_p.Path(__file__).resolve().parent);_sd_p in _sys_p.path or _sys_p.path.insert(0,_sd_p);import argparse,copy,json,math,os,re,sys,threading,time,urllib.parse,urllib.request;from datetime import date,datetime,timedelta,timezone;from decimal import ROUND_FLOOR,Decimal;from pathlib import Path;import core_primitives as cp;import public_options_provider_gate as core;_4,_bg,_br,_cg,_cl,_dv,_fb,_fk,_jk=(core.health_entry,re.compile,timezone.utc,core.req,core.atomic_write_json,re.fullmatch,core.iso_date,core.quote_limit_price,math.isfinite);_A=_b4=rules=_b8=core;from public_options_provider_gate import CARRIED_MAX_AGE_SECONDS,CARRIED_QUOTE_BASIS,MarketProductValidationError,has_two_sided_recommendations,validate_covered_call_cycle,validate_strategies;ROOT=Path(__file__).resolve().parents[1];OUTPUT=ROOT/'data/cache/market_quotes_options.json';BROAD=ROOT/'data/cache/options_universe.json';LAYERS=ROOT/'config/bottleneck-layers-v3.json';ADR_MAP=ROOT/'config/option-adr-map-v1.json';_i0='https://api.nasdaq.com/api/nordic/search?searchText={symbol}';_a0='https://api.nasdaq.com/api/nordic/instruments/{orderbook}/option-chain';_g0='https://api.nasdaq.com/api/screener/stocks?tableonly=true&download=true';_X='https://api.nasdaq.com/api/nordic/screener/shares?category=MAIN_MARKET&tableonly=false&market=STO&segment=LARGE_CAP';_c8='https://api.nasdaq.com/api/quote/{symbol}/option-chain?assetclass=stocks&limit=5000&fromdate={start}&todate={end}&excode=oprac&callput=callput&money=all&type=all';_U='https://www.alphavantage.co/query?function=GLOBAL_QUOTE&symbol={symbol}';_v=20;_s=ROOT/'data/cache/alphavantage-budget.json';_c1='alphavantage-key.local.txt';_h3=200;_e1=12;_d4=7;_k1=12;_Y=20*60;_g4=0.25;_b9=20;_e2=0.5;_e0=[math.inf];_j1=threading.local();_CARRY=[None];_i5=threading.Lock();_w={'weekly':rules.WEEKLY_DTE_BUCKET,'monthly':rules.MONTHLY_DTE_BUCKET};_b5=0.15;_r=0.2;_h1=0.3;MIDDLE_DELTA=rules.MIDDLE_DELTA;_f7={'instrument_kind':'equity_option','publication_scope':'public_line_quote'};_F={'provider_id':'yahoo_finance_option_chain','jurisdiction':'US','venue':'US_LISTED_OPTIONS',**_f7};_c3={'provider_id':'nasdaq_nordic_option_chain','jurisdiction':'SE','venue':'NASDAQ_STOCKHOLM_OPTIONS',**_f7};_b1={'provider_id':'nasdaq_public_option_chain','jurisdiction':'US','venue':'US_LISTED_OPTIONS',**_f7};_a2=_e3=_c2='operator_accepted_unlicensed';_Z=4;_d5='Nasdaq 報價日期過舊或無法確認';_j9=_bg('\\bAS OF\\s+([A-Za-z]{3,9})\\.?\\s+(\\d{1,2}),?\\s+(\\d{4})(?=[\\s)]|$)',re.I);_i4={n:num for num,names in enumerate((('JAN','JANUARY'),('FEB','FEBRUARY'),('MAR','MARCH'),('APR','APRIL'),('MAY',),('JUN','JUNE'),('JUL','JULY'),('AUG','AUGUST'),('SEP','SEPT','SEPTEMBER'),('OCT','OCTOBER'),('NOV','NOVEMBER'),('DEC','DECEMBER')),1)for n in names};_q=1;_n=10;SEK='SEK';_h5=object();_j5=object();_i1='Nasdaq Nordic option chain (exchange public web API, delayed)';_E='BLANK_FOLLOWS_UNDERLYING';_f8=_bg('^([A-Z0-9]{1,12}) ([0-3][0-9])([A-Z]{3})([0-9]{2}) ([0-9]{1,6}(?:\\.[0-9]{1,4})?)P$');_f4=_bg('^([A-Z0-9]{1,12}) ([0-3][0-9])([A-Z]{3})([0-9]{2}) ([0-9]{1,6}(?:\\.[0-9]{1,4})?)C$');_e8={n:i for i,n in enumerate(tuple('JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC'.split()),1)};_e9=_bg('(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?');_f3=32;_h4=Decimal(100);_e5='ABCDEFGHIJKL';_f1='MNOPQRSTUVWX';_G='Y';_c4='(?:0|[1-9][0-9]{0,5})(?:\\.[0-9]{1,4})?';_d6=_bg('(?:'+_c4+'|[1-9][0-9]{0,2},[0-9]{3}\\.[0-9]{1,4})');_d3=_bg('([0-9])([A-L])(?:([0-9]{2})'+_G+')?('+_c4+')');_f0=_bg('([0-9])([M-X])(?:([0-9]{2})'+_G+')?('+_c4+')');_a=core.is_positive;_l=core.is_two_sided;_g1=core.cent_exact;utc_now=core.utc_now;iso=core.iso_utc;_i6=cp.open_nasdaq;_j7=core.parse_int;_R=lambda v:core.parse_float(v,strip_commas=True)
 def _sell_limit(b,a):return _fk(b,a,buy=False)if not(_l(b,a)and(d:=_rel_spread(b,a))>0.2)else b if d>0.4 else max(b,float((((c:=Decimal(str(b)))+Decimal('0.25')*(Decimal(str(a))-c))*_h4).to_integral_value(rounding=ROUND_FLOOR)/_h4))
 _j2=lambda b,a:_fk(b,a,buy=True);_rel_spread=lambda b,a:(a-b)/((a+b)/2);_k0=lambda r,a:(b:=r.get('oi'))is None or(_a(b)and b>=a)
 def _filter_liquid(rows,currency):b=currency==SEK;a=[r for r in rows if _rel_spread(r['bid'],r['ask'])<=(0.5 if b else 0.4)and r['bid']>=(0.1 if b else 0.05)and _k0(r,5)];return a or[r for r in rows if _rel_spread(r['bid'],r['ask'])<=0.6 and r['bid']>=0.05 and _k0(r,1)]
@@ -13,8 +13,20 @@ _try=cp.try_do
 def _h8():
  if(a:=min((b:=time.monotonic())+_b9,getattr(_j1,'deadline',_e0[0])))>b:return a
  raise TimeoutError('COLLECTION_DEADLINE')
+def _nq(d,timeout=None):
+ # Nasdaq via one keep-alive curl_cffi session per worker thread (open_nasdaq opens a new session per call)
+ if(s:=getattr(_j1,'nq',None))is None:from curl_cffi import requests as q;s=_j1.nq=q.Session(impersonate='chrome')
+ for w in(0.5,0.0):
+  a=s.get(d.full_url,timeout=timeout,allow_redirects=False,stream=True,headers=dict(d.header_items()))
+  try:
+   if a.status_code==429 and w:time.sleep(w);continue
+   if a.status_code>=300:raise urllib.error.HTTPError(d.full_url,a.status_code,'HTTP error',None,None)
+   b=bytearray()
+   for c in a.iter_content(chunk_size=65536):b+=c;_cg(len(b)<=cp.NASDAQ_MAX_BYTES,'PUBLIC_RESPONSE_SIZE_LIMIT')
+   return __import__('io').BytesIO(bytes(b))
+  finally:a.close()
 def _g2(h,*,a=None,b=None):
- d=urllib.request.Request(h,headers={'User-Agent':'Mozilla/5.0 (InvestorIntelligence public observation)'});e=_h8();b=b or(_i6 if urllib.parse.urlsplit(h).hostname=='api.nasdaq.com'else urllib.request.urlopen);c=bytearray()
+ d=urllib.request.Request(h,headers={'User-Agent':'Mozilla/5.0 (InvestorIntelligence public observation)'});e=_h8();b=b or(_nq if urllib.parse.urlsplit(h).hostname=='api.nasdaq.com'else urllib.request.urlopen);c=bytearray()
  with b(d,timeout=e-time.monotonic())as g:
   while(f:=g.read(65536)):c+=f;_cg(a is None or len(c)<=a,'PUBLIC_RESPONSE_SIZE_LIMIT');_cg(time.monotonic()<=e,'RESPONSE_BODY_DEADLINE',TimeoutError)
   return bytes(c)
@@ -22,7 +34,7 @@ class _c(urllib.request.HTTPRedirectHandler):
  def redirect_request(self,*a):raise ValueError('PRICE_HISTORY_REDIRECT_DENIED')
 def _bars_history(symbol,currency,cap,src,root):
  def c():
-  p=root/'universe_prices/bars'/(symbol+'.json')
+  p=root/'universe_prices/bars'/cp.bar_cache_name(symbol)
   if any((x.is_symlink()or(hasattr(x,'is_junction')and x.is_junction())for x in(p,*p.parents)))or not p.is_file()or p.stat().st_size>8*1024*1024:return
   if currency!=('SEK'if symbol.endswith('.ST')else 'USD'if '.'not in symbol else None):return
   b=[r for r in json.loads(p.read_bytes())if int(r[0])<cap.year*10000+cap.month*100+cap.day][-130:];a=[int(datetime.strptime(str(r[0]),'%Y%m%d').replace(hour=12,tzinfo=_br).timestamp())for r in b];return _b4.from_yahoo_chart(json.dumps({'chart':{'result':[{'meta':{'symbol':symbol,'currency':currency,'instrumentType':'EQUITY','dataGranularity':'1d'},'timestamp':a,'indicators':{'adjclose':[{'adjclose':[r[2]for r in b]}]}}],'error':None}}).encode(),symbol,currency,cap,src)
@@ -39,10 +51,12 @@ pending_deals=lambda:set(__import__('bottleneck_top20_v3').pending_targets(__imp
 _e6=lambda orderbook:_try(lambda:any((r.get('assetClass')=='OPTIONS' for r in((_M(_a0.format(orderbook=orderbook)).get('data')or{}).get('instrumentListing')or{}).get('rows')or[])))
 def _j0(e):g=[str(r['symbol']).strip().upper().replace('/','-')for r in sorted((r for r in _M(_g0)['data']['rows']if _market_cap(r)>0),key=_market_cap,reverse=True)[:_h3]];a=[r for r in _M(_X)['data']['instrumentListing']['rows']if r.get('assetClass')=='SHARES'and r.get('currency')=='SEK'and r.get('orderbookId')];d=collect([r['orderbookId']for r in a],_e6,getattr(_j1,'deadline',_e0[0]));b=[d.get(r['orderbookId'])for r in a];_cg(sum((1 for f in b if f is None))*10<=len(a),'BROAD_OPTION_CHECK_FAILED');c={str(r['symbol']).strip().upper().replace(' ','-')+'.ST':r['orderbookId']for r,f in zip(a,b)if f};_cg(len(g)>=_h3//2 and c,'BROAD_UNIVERSE_TOO_SMALL');return{'schema':'v213-options-universe-v1','generated_at':iso(e),'us':g,'sweden':c,'sources':[_g0,_X,_a0]}
 _d7=lambda b,e,a=None:_try(lambda:c if(c:=json.loads(b.read_text('utf-8'))).get('schema')=='v213-options-universe-v1'and isinstance(c.get('us'),list)and isinstance(c.get('sweden'),dict)and((d:=(e-datetime.strptime(c['generated_at'],'%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=_br))).days<_d4)and(a is None or(c['us']and c['sweden']and(d.total_seconds()<a*3600)))else None,None,(OSError,ValueError,KeyError,TypeError))
-def _h9(e,a=None):
- if(d:=_d7((a:=(a or BROAD)),e,a=_e1)):return d
+_SLOT=[False]
+def _h9(e,a=None,max_age_hours=_e1):
+ if(d:=_d7((a:=(a or BROAD)),e,a=max_age_hours)):return d
  b=c if(c:=_d7(a,e))and c.get('us')and c.get('sweden')else None
- if(f:=_try(lambda:_j0(e)))is None:return b or{'us':[],'sweden':{}}
+ # in-slot builds never block on the Stockholm scan when a <7-day cache exists; the off-slot collector refreshes it
+ if _SLOT[0]and b or(f:=_try(lambda:_j0(e)))is None:return b or{'us':[],'sweden':{}}
  _try(lambda:_cl(a,f,ensure_ascii=False),None,OSError);return f
 _y=lambda a,c=_R:None if a is None or(isinstance(a,str)and a.strip()in('','-','--','N/A'))else a if(b:=c(a))is None else None if b==0 else b
 def _N(k,g,i,*,j=False,l=False,f=None,h=None,c=None,a=True,d=False):b,e=(c,None)if c is not None else(_cg(h is None,'STAGE1F_PRODUCER_LEGACY_COMMON_SIGMA_MODEL_REJECTED'),(m:=_A.calculate_side(k,g,i,None,put=j,cent_exact_only=a))['computed'],m['reason'])[1:];b=[r for r in b if(f is None or _i8(r,f))and _f5(r,g,i,put=j,buy=l)];return(b,e)if d else b
@@ -127,7 +141,8 @@ def nasdaq_us_options(symbol,spot,today,stamp,*,historical_volatility=None):
     if 'p_Bid'in l or 'p_Ask'in l:saw_put_side=True;n.append(m('p'))
   return
  h(x,z)
- if not _m([r['expiry']for r in i+n],today,stamp,'US'):
+ # one limit=5000 read covers [today, today+60d]; per-expiry re-reads when a server page cap truncated the monthly expiry
+ if len(x)>=200 and not _m([r['expiry']for r in i+n],today,stamp,'US'):
   for f,_ in _g(today,stamp,'US'):
    if any((r['expiry']==f for r in i+n)):break
    try:
@@ -298,9 +313,9 @@ def collect(symbols,work,deadline):
  with d:return dict(b)
 def build(now,deadline_seconds=None):
  try:return _k2(now,_Y if deadline_seconds is None else deadline_seconds)
- finally:_e0[0]=math.inf
+ finally:_e0[0]=math.inf;_SLOT[0]=False
 def _k2(q,b):
- p=_CARRY[0];l=time.monotonic();i=_e0[0]=l+b;t=iso(q);o=collect(['universe'],lambda _:_h9(q),l+b*_g4).get('universe')or _h0(q);e=dict(o.get('sweden')or{});d=[s for s in dict.fromkeys(universe()+list(o.get('us')or[])+list(e))if s not in pending_deals()];j=collect(d,lambda s:_g9(s,rules.exchange_date(q,'STOCKHOLM'if s.endswith('.ST')else 'US'),t,e.get(s),i),i);n={};h={};c=[]
+ p=_CARRY[0];l=time.monotonic();i=_e0[0]=l+b;t=iso(q);_SLOT[0]=True;o=collect(['universe'],lambda _:_h9(q),l+b*_g4).get('universe')or _h0(q);e=dict(o.get('sweden')or{});d=[s for s in dict.fromkeys(universe()+list(o.get('us')or[])+list(e))if s not in pending_deals()];j=collect(d,lambda s:_g9(s,rules.exchange_date(q,'STOCKHOLM'if s.endswith('.ST')else 'US'),t,e.get(s),i),i);n={};h={};c=[]
  for u in d:
   if(r:=j.get(u))is not None:
    n[u]=r[0]

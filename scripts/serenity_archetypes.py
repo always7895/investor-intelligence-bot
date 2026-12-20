@@ -21,6 +21,13 @@ def _compiled_kw_pairs(keywords):
 _e=lru_cache(maxsize=1<<16)(lambda text,kws:(lambda t:tuple(k for k,a in _compiled_kw_pairs(kws)if(a.search(t)is not None if a is not None else k in t)))(text.lower()))
 _kw_hits=lambda text,keywords:list(_e(text,tuple(keywords)))
 _i=lambda sic:""if isinstance(sic,bool)or not isinstance(sic,(int,str))else(f"{sic:04d}"if sic>0 else "")if isinstance(sic,int)else(s if(s:=sic.strip()).isascii()and s.isdigit()else "")
+def _fin_shape(m,cfg):
+ """CE-V14-34: no gross-profit/cost line plus a valid pre-tax or operating margin, on a financial sector tag or a zero inventory/COGS chart."""
+ if _f(m,"gross_margin")is not None or m.get("has_cost")is True:return False
+ r=_f(m,"revenue_ttm")or _f(m,"revenue");g=next((v for k in("pretax_margin","operating_margin")if(v:=_f(m,k))is not None),None)
+ if g is None and r and r>0:g=next((v/r for k in("pretax_ttm","oi_ttm","ebit_ttm")if(v:=_f(m,k))is not None),None)
+ if g is None or not-1.0<=g<=1.0:return False
+ return bool(_kw_hits(" ".join(str(m.get(k)or "")for k in("sector","industry","sic_description")),cfg["archetypes"]["FINANCIAL_EXCHANGE_INFRA"]["keywords"]))or(not _f(m,"inventory")and m.get("inventory_yoy")is None and not _f(m,"cost_of_revenue"))
 def classify_archetype(symbol,sic=None,industry_text="",metrics=None,cfg=None):
  cfg,e,b=cfg or load_config(),str(symbol or "").upper(),_i(sic)
  for n in(4,3,2):
@@ -33,15 +40,25 @@ def classify_archetype(symbol,sic=None,industry_text="",metrics=None,cfg=None):
  m=metrics or{}
  if(gm:=_f(m,"gross_margin"))is not None and cfg["archetypes"]["SOFTWARE_CLOUD_NETWORK"]["thresholds"]["gross_margin_min"]<=gm<0.985 and(_f(m,"capex_to_revenue")or 0.0)<0.08 and m.get("inventory_yoy")is None:
   return{"symbol":e,"archetype":"SOFTWARE_CLOUD_NETWORK","basis":"METRIC_SHAPE","evidence":["GROSS_MARGIN_SOFTWARE_GRADE"]}
+ if _fin_shape(m,cfg):
+  return{"symbol":e,"archetype":"FINANCIAL_EXCHANGE_INFRA","basis":"METRIC_SHAPE","evidence":["NO_COST_LINE_FINANCIAL_SHAPE"]}
  return{"symbol":e,"archetype":cfg["default_archetype"],"basis":"DEFAULT","evidence":["ARCHETYPE_DEFAULT_NO_EVIDENCE"]}
 _wcr=lambda x,r:None if x is None or r is None else((1.0+x)/(1.0+r)-1.0 if r>0 else x-r)
-bullwhip_blocked=lambda m,arch=None,acc=None,sloan=None:(g:=_wcr(_f(m,"inventory_yoy"),_f(m,"revenue_yoy")))is not None and g>0.20 and not(arch=="HARDWARE_SUPPLY_BOTTLENECK"and acc is not None and acc>0 and sloan is not None and sloan<=-0.02)
+def g_backed(m,g):
+ """Theorem 62: demand growth backed by contract liabilities, prepayments or RPO (>=5% of TTM revenue or aligned RPO, with positive CFO); equals g when unbacked."""
+ r,cl=_f(m,"revenue_ttm"),next((v for k in("contract_liabilities","customer_prepayments","contract_liability","prepayments")if(v:=_f(m,k))is not None),None)
+ if g is None or(_f(m,"cfo_ttm")or 0.0)<=0.0 or not((cl is not None and r and r>0 and cl/r>=0.05)or _f(m,"rpo_yoy")is not None):return g
+ return max(g,min(g+0.60,0.5*g+0.5*max(v if v is not None else-math.inf for v in(_f(m,"rpo_yoy"),_f(m,"prepayment_yoy")))))
+def inv_gap(m,x,g):
+ """Inventory-vs-demand gap: _wcr evaluated at g_backed(m, g), C0-continuous at 0 and non-increasing in demand backing."""
+ return None if x is None or g is None else _wcr(x,g_backed(m,g))
+bullwhip_blocked=lambda m,arch=None,acc=None,sloan=None:(g:=inv_gap(m,_f(m,"inventory_yoy"),_f(m,"revenue_yoy")))is not None and g>0.20 and not(arch=="HARDWARE_SUPPLY_BOTTLENECK"and acc is not None and acc>0 and sloan is not None and sloan<=-0.02)
 _c=lambda m,a,b:v if(v:=_f(m,a))is not None else _f(m,b)
 _k=lambda m,a,b,sg:None if(x:=_f(m,a))is None or(y:=_f(m,b))is None else x+sg*y
 _l=lambda m,th=None:v if(v:=_f(m,"sbc_to_revenue"))is not None else next((s/r for a,b in(("sbc_ttm","revenue_ttm"),("sbc","revenue"))if(s:=_f(m,a))is not None and(r:=_f(m,b))and r>0),None)
 _shares_yoy=lambda m:sy if(sy:=_f(m,"shares_yoy"))is not None else(None if(a:=_f(m,"net_share_change_yoy_pct"))is None else a/100.0)
 _h=lambda m:{str(x).upper()for x in fl}if(fl:=m.get("flags"))and isinstance(fl,(list,tuple,set,frozenset))else set()
-_DERIVED:dict[str,Any]={"_inv_gap":lambda m,th:_wcr(_f(m,"inventory_yoy"),_f(m,"revenue_yoy")),"_ar_gap":lambda m,th:_wcr(_f(m,"ar_yoy"),_f(m,"revenue_yoy")),"_rule40":lambda m,th:_k(m,"revenue_yoy","fcf_margin",1.0),"_runway":lambda m,th:r if(r:=_f(m,"runway_quarters"))is not None or(a:=_f(m,"cfo_ttm"))is None else 99.0 if a>=0 else(c/(abs(a)/4.0)if(c:=_f(m,"cash"))is not None and c>=0 else None),"_gm_pct":lambda m,th:sum(h<=gm for h in a)/len(a)if(gm:=_f(m,"gross_margin"))is not None and len(a:=[x for x in(cp.finite_float(v)for v in(m.get("gm_history")if isinstance(m.get("gm_history"),(list,tuple))else()))if x is not None])>=int(th.get("min_gm_history",3))else None,"_roe":lambda m,th:v if(v:=_c(m,"roe","rotce"))is not None else None if(n:=v if(v:=_f(m,"ni_ttm"))is not None else(_f(m,"net_income")or 0.0)*(4.0 if m.get("ni_basis")=="1Q"else 1.0)or None)is None else n/e if(ic:=_f(m,"invested_capital"))is not None and(e:=ic+(_f(m,"cash")or 0.0)-(_f(m,"short_term_debt")or 0.0)-(_f(m,"long_term_debt")or 0.0))>0 else 2.5*n/ta if(ta:=_f(m,"total_assets"))else None,"_cfo_ni":lambda m,th:v if(v:=_f(m,"cfo_to_ni"))is not None else next((c/n for a,b in(("cfo_ttm","ni_ttm"),("cfo","net_income"))if(c:=_f(m,a))is not None and(n:=_f(m,b))is not None and n>0),None)}
+_DERIVED:dict[str,Any]={"_inv_gap":lambda m,th:inv_gap(m,_f(m,"inventory_yoy"),_f(m,"revenue_yoy")),"_ar_gap":lambda m,th:_wcr(_f(m,"ar_yoy"),_f(m,"revenue_yoy")),"_rule40":lambda m,th:_k(m,"revenue_yoy","fcf_margin",1.0),"_runway":lambda m,th:r if(r:=_f(m,"runway_quarters"))is not None or(a:=_f(m,"cfo_ttm"))is None else 99.0 if a>=0 else(c/(abs(a)/4.0)if(c:=_f(m,"cash"))is not None and c>=0 else None),"_gm_pct":lambda m,th:sum(h<=gm for h in a)/len(a)if(gm:=_f(m,"gross_margin"))is not None and len(a:=[x for x in(cp.finite_float(v)for v in(m.get("gm_history")if isinstance(m.get("gm_history"),(list,tuple))else()))if x is not None])>=int(th.get("min_gm_history",3))else None,"_roe":lambda m,th:v if(v:=_c(m,"roe","rotce"))is not None else None if(n:=v if(v:=_f(m,"ni_ttm"))is not None else(_f(m,"net_income")or 0.0)*(4.0 if m.get("ni_basis")=="1Q"else 1.0)or None)is None else n/e if(ic:=_f(m,"invested_capital"))is not None and(e:=ic+(_f(m,"cash")or 0.0)-(_f(m,"short_term_debt")or 0.0)-(_f(m,"long_term_debt")or 0.0))>0 else 2.5*n/ta if(ta:=_f(m,"total_assets"))else None,"_cfo_ni":lambda m,th:v if(v:=_f(m,"cfo_to_ni"))is not None else next((c/n for a,b in(("cfo_ttm","ni_ttm"),("cfo","net_income"))if(c:=_f(m,a))is not None and(n:=_f(m,b))is not None and n>0),None)}
 _V5_GET:dict[str,Any]={**_DERIVED,"rpo_or_prepayment_yoy":lambda m,th:_c(m,"rpo_yoy","prepayment_yoy"),"rpo_or_crpo_yoy":lambda m,th:v if(v:=_c(m,"rpo_yoy","crpo_yoy"))is not None else _f(m,"prepayment_yoy"),"ramp_growth":lambda m,th:_c(m,"revenue_qoq_step","revenue_yoy"),"shares_yoy":lambda m,th:_shares_yoy(m),"sbc_to_revenue":_l,"_net_buyback_spread":lambda m,th:(lambda by,sy:None if by is None and sy is None else(by or 0.0)-(sy or 0.0))(_f(m,"net_buyback_yield"),_shares_yoy(m)),"_rule40_sbc":lambda m,th:None if(a:=_k(m,"revenue_yoy","fcf_margin",1.0))is None else a-(s if(s:=_l(m))is not None else float(th.get("sbc_prior",0.15)))}
 _j=lambda m,th:{k:g(m,th)for k,g in _DERIVED.items()}
 def archetype_checks(archetype,metrics,cfg=None):
@@ -73,9 +90,9 @@ class ForensicQualityEngine:
   n,w,q,p=self._t;a,b=[],[];ni,s,l,f,ar,t,u,d,h,r1,r0=fv or[_f(m,k)for k in _FQ_KEYS];c=(ni-s)/i if ni is not None and s is not None and(i:=_f(m,"total_assets_avg")or l)and i>0 else None
   if c is None:b.append("MISSING_SLOAN_INPUTS")
   elif c>n:a.append("SLOAN_ACCRUAL_HIGH")
-  for v,r,o in((ar,"AR_DIVERGENCE","MISSING_AR_YOY"),(t,"INVENTORY_DIVERGENCE","MISSING_INVENTORY_YOY")):
+  for v,r,o,gp in((ar,"AR_DIVERGENCE","MISSING_AR_YOY",_wcr),(t,"INVENTORY_DIVERGENCE","MISSING_INVENTORY_YOY",lambda x,y:inv_gap(m,x,y))):
    if v is None or f is None:b.append(o)
-   elif _wcr(v,f)>w:a.append(r)
+   elif gp(v,f)>w:a.append(r)
   if("AR_DIVERGENCE"in a or "INVENTORY_DIVERGENCE"in a)and(u or 0.0)>=q:
    a.append("MARGIN_ANOMALY")
   e=d is not None and(gp:=_f(m,"gross_profit"))is not None and gp>0 and d>gp*float(self.th.get("ebit_above_gp_max",1.02));g=(d-h)/(r1-r0)if not e and None not in(d,h,r1,r0)and r1-r0>0 else None
@@ -154,13 +171,13 @@ def organic_growth_haircut(metrics,pre=None,floor=0.65):
  d,a,l,h=_f(m,"assets_yoy"),_f(m,"goodwill_delta"),_f(m,"revenue_ttm"),_f(m,"total_assets")
  if a is None and(gw:=_f(m,"goodwill"))is not None and(ar:=_f(m,"goodwill_prior"))is not None:
   a=gw-ar
- g=_f(m,"revenue_ttm_prior")or(l/(1.0+c)if l is not None and c>-0.9 else None if n is None else 4.0*n);ao=_f(m,"intangibles_ex_gw_delta");a=None if a is None and ao is None else max(0.0,a or 0.0)+max(0.0,ao or 0.0);w=a/g if a is not None and g is not None and g>0 else None;ai=v if(v:=_f(m,"ocf"))is not None else _c(m,"cfo","cfo_ttm");mf=m.get("ma_flag");k=bool((_h(m)|({mf.upper()if isinstance(mf,str)else "ACQUISITION_UNQUANTIFIED"}if mf is True or(isinstance(mf,str)and mf.strip())else set()))&_MA_TOKENS);x=((h-c1)/aq-1.0)if h is not None and d is not None and d>-0.9 and(c1:=_f(m,"cash"))is not None and c1>=0 and(c0:=_f(m,"cash_prior"))is not None and c0>=0 and(aq:=h/(1.0+d)-c0)>0.1*h/(1.0+d)else None;ag=q or 0.0;y=_b(ag,0.05,0.09);s=max((l or 0.0)*0.005,(h or 0.0)*0.005,1e6);z=_b(-ai,0.0,s)if ai is not None and ai<0 else 0.0;am=_b(-(_f(m,"fcf_margin")or 0.0),0.0,0.05);al=_b(w,0.03,0.08)if w is not None else((_b(a/h,0.01,0.05)if h and h>0 else 1.0)if a is not None and a>0 else 0.0);p=max(0.35,1.35*c);af=_b(x,p,p+0.08)*max(y,_b(x,max(0.50,1.5*c)-0.05,max(0.50,1.5*c)+0.05)if a is None else 0.0)if(x is not None and c>0)else 0.0;ap=_b(d,p,p+0.08)if(d is not None and c>0)else 0.0;an=max(1.0 if k else 0.0,al,y,z,am);rd=g*c if g is not None else(v if(v:=_c(m,"rev_delta","revenue_delta"))is not None else _k(m,"revenue","revenue_prior",-1.0));aa=_b(c,1.25,1.50)*_b(a/rd,1.0,1.5)if(a is not None and a>0 and rd is not None and rd>0)else 0.0;o=_b(c,1.75,2.0)*z;r=(_b(c,0.35,0.50)*y)if k else 0.0;ah=_b(w,0.15,0.30)if w is not None else 0.0;i=max(af,ap*an,aa,o,r,ah);f,ab,j=c,1.0,[]
+ g=_f(m,"revenue_ttm_prior")or(l/(1.0+c)if l is not None and c>-0.9 else None if n is None else 4.0*n);ao=_f(m,"intangibles_ex_gw_delta");a=None if a is None and ao is None else max(0.0,a or 0.0)+max(0.0,ao or 0.0);w=a/g if a is not None and g is not None and g>0 else None;ai=v if(v:=_f(m,"ocf"))is not None else _c(m,"cfo","cfo_ttm");mf=m.get("ma_flag");k=bool((_h(m)|({mf.upper()if isinstance(mf,str)else "ACQUISITION_UNQUANTIFIED"}if mf is True or(isinstance(mf,str)and mf.strip())else set()))&_MA_TOKENS);x=((h-c1)/aq-1.0)if h is not None and d is not None and d>-0.9 and(c1:=_f(m,"cash"))is not None and c1>=0 and(c0:=_f(m,"cash_prior"))is not None and c0>=0 and(aq:=h/(1.0+d)-c0)>0.1*h/(1.0+d)else None;ag=q or 0.0;y=_b(ag,0.05,0.09);s=max((l or 0.0)*0.005,(h or 0.0)*0.005,1e6);z=_b(-ai,0.0,s)if ai is not None and ai<0 else 0.0;am=_b(-(_f(m,"fcf_margin")or 0.0),0.0,0.05);al=_b(w,0.03,0.08)if w is not None else((_b(a/h,0.01,0.05)if h and h>0 else 1.0)if a is not None and a>0 else 0.0);p=max(0.35,1.35*c);af=_b(x,p,p+0.08)*max(y,_b(x,max(0.50,1.5*c)-0.05,max(0.50,1.5*c)+0.05)if a is None else 0.0)if(x is not None and c>0)else 0.0;ap=_b(d,p,p+0.08)if(d is not None and c>0)else 0.0;an=max(1.0 if k else 0.0,al,y,z,am);rd=g*c if g is not None else(v if(v:=_c(m,"rev_delta","revenue_delta"))is not None else _k(m,"revenue","revenue_prior",-1.0));aa=_b(c,1.25,1.50)*_b(a/rd,1.0,1.5)if(a is not None and a>0 and rd is not None and rd>0)else 0.0;o=_b(c,1.75,2.0)*z;r=(_b(c,0.35,0.50)*y)if k else 0.0;ah=_b(w,0.15,0.30)if w is not None else 0.0;sw=_b(ag,0.08,0.12)*_b(d,(th:=max(0.25,max(e or 0.0,0.0)+0.20)),th+0.10)if a is None and not k and d is not None and q is not None else 0.0;i=max(af,ap*an,aa,o,r,ah,sw);f,ab,j=c,1.0,[]
  if i>0.0 and not(m.get("verified_organic_split")or m.get("organic_split_verified")):
-  t=af>0.0;ae=k or(a or 0.0)>0 or t;ak=max(0.0,(x if t else d or 0.0)-0.20)
+  t=af>0.0;ev=k or(a or 0.0)>0 or t;ae=ev or sw>0.0;wi=i if ev else sw;ak=max(0.0,(x if t else d or 0.0)-0.20)
   if not k and not t and h and h>0 and d is not None and d>-0.9 and(a or 0.0)>0:
    ak=min(ak,a/(h/(1.0+d)))
   if ae:
-   ac=min(c,(1.0+c)/(1.0+0.75*max(0.0,ak,max(0.0,ag)))-1.0);f=ac if i>=1.0 else i*ac+(1.0-i)*c
+   ac=min(c,(1.0+c)/(1.0+0.75*max(0.0,ak,max(0.0,ag)))-1.0);f=ac if wi>=1.0 else wi*ac+(1.0-wi)*c
   ab=floor if i>=1.0 else 1.0-(1.0-floor)*i;j.append("MA_INORGANIC_DISCOUNT")
  if e is not None and e<0.0 and f>e:
   b=min(1.0,-e/0.20)/2.0;f=min(f,(1.0+max(-0.9,f))**(1.0-b)*(1.0+max(-0.9,e))**b-1.0);j.append("BASE_EFFECT_2Y_STACK")
@@ -170,9 +187,15 @@ def organic_growth_haircut(metrics,pre=None,floor=0.65):
    ad,aj=(r1/r2)**0.5-1.0,f;f=u*min(f,ad)+(1.0-u)*f
    if ad<aj and "BASE_EFFECT_2Y_STACK"not in j:
     j.append("BASE_EFFECT_2Y_STACK")
- if c>3.0 and e is not None and e<=0.0:
-  f=min(f,math.sqrt((1.0+max(-0.9,c))*(1.0+max(-0.9,e)))-1.0);j.append("MILESTONE_MIRAGE_CLAMP")
+ # Theorem 64: C0 ramp alpha(c,e) replaces the c>3 cliff toward the two-year geometric mean
+ if e is not None and(al:=min(1.0,max(0.0,(c-2.0)/1.5))*min(1.0,max(0.0,(0.05-e)/0.15)))>0.0:
+  f=(1.0-al)*f+al*min(f,math.sqrt(max(0.0,(1.0+c)*(1.0+max(-0.9,e))))-1.0);j.append("MILESTONE_MIRAGE_CLAMP")
  return f,ab,j
+_PRIOR_KEYS=("assets_yoy","goodwill_delta","shares_yoy","ma_flag")
+def _prior_organic(m,rev_prev,floor):
+ """Prior-period growth through the same organic haircut when prior M&A fields exist (keys suffixed _prior), else the reported prior growth."""
+ if rev_prev is None or not any(m.get(k+"_prior")is not None for k in _PRIOR_KEYS):return rev_prev
+ return organic_growth_haircut({"revenue_yoy":rev_prev,**{k:m.get(k+"_prior")for k in _PRIOR_KEYS}},None,floor)[0]
 def _g(cfg):
  if(i:=_PV5_CACHE.get(id(cfg)))is not None and i[0]is cfg:return i
  a=cfg.get("precision_v5")or load_config()["precision_v5"];cw,gk,e,eb,ue,cy=a["core_weights"],a["growth_kernel"],a["dampers"],a["evidence_eb"],a["unit_econ"],a["cyclical_guard"];j=tuple((float(gk[k]["w"]),float(gk[k]["mu"]),float(gk[k]["tau"]))for k in("rev_yoy","rev_accel","margin_lift"));fl=lambda d,ks:tuple(float(d[k])for k in ks.split());b={f:(tuple((d,_V5_GET.get(d),float(mu),float(g),float(w),float(k))for d,mu,g,w,k in c),sum(float(r[3])for r in c),cfg["archetypes"][f]["thresholds"])for f,c in a["kernels"].items()};h=(cfg,float(a["missing_prior"]),fl(cw,"growth unit_econ lead"),j,sum(g[0]for g in j)or 1.0,(float(e.get("organic_haircut_mult",0.65)),*fl(e,"dil_missing atm_slope dil_slope dil_tau sloan_missing sloan_slope sloan_tau wc_slope wc_tau margin_anomaly_slope_mult")),(float(eb["prior_strength"]),float(eb.get("full_tag_cap",a["missing_prior"])),float(eb["structural_cap"]),frozenset(str(x).upper()for x in eb["full_tag_regimes"])),fl(ue,"passthrough_gm_max passthrough_tol passthrough_igm_ratio passthrough_slope coverage_min coverage_slope coverage_floor capex_heavy iroic_hurdle bloat_slope"),fl(cy,"peak_pct trough_pct inv_ref slope inv_gap_min"),b,ForensicQualityEngine(cfg),{})
@@ -185,7 +208,7 @@ def valuation_payback_multiplier(metrics,g_org,vcfg=None):
 def precision_score_v5(symbol,sic=None,industry_text="",metrics=None,*,lead_confidence=None,freshness=1.0,tier1_eligible=True,cfg=None):
  cfg=cfg or load_config();_,prior,(cw_g,cw_u,cw_l),((w1,mu1,t1),(w2,mu2,t2),(w3,mu3,t3)),gk_wsum,(org_mult,dil_missing,atm_slope,dil_slope,dil_tau,sloan_missing,sloan_slope,sloan_tau,wc_slope,wc_tau,ma_slope),(kappa,rho_f,rho_s,full_regimes),ue,(cy_peak,cy_trough,cy_inv,cy_slope,cy_gap),kernels,fq_engine,acache=_g(cfg);m:Mapping[str,Any]=metrics if type(metrics)is dict or isinstance(metrics,Mapping)else{};fm_raw=_f(m,"fcf_margin");m,ffl=({**m,"fcf_margin":None,"fcf_ttm":None},["CASHFLOW_FLOAT_ANOMALY"])if(fm_raw is not None and fm_raw>1.0)or((ft0:=_f(m,"fcf_ttm"))is not None and(rt0:=_f(m,"revenue_ttm"))is not None and 0<rt0<ft0)else(m,[]);m_ue=m;rt_v=_f(m,"revenue_ttm");ft_v=ft_x if(ft_x:=_f(m,"fcf_ttm"))is not None else(fm_x*rt_v if(fm_x:=_f(m,"fcf_margin"))is not None and rt_v is not None else None)
  if not ffl and rt_v is not None and rt_v>0 and ft_v is not None and(ni_t:=_f(m,"ni_ttm"))is not None and(eb_t:=_c(m,"ebit_ttm","oi_ttm"))is not None and(c_v:=_f(m,"cash"))is not None:
-  liq_c=c_v+(_f(m,"short_term_investments")or 0.0);w_liq=min(1.0,max(0.0,(liq_c/rt_v-0.50)/0.50));w_eb=min(1.0,max(0.0,(0.12-eb_t/rt_v)/0.06));iw_ex=max(0.0,min(max(ni_t-max(eb_t,0.0),0.0),liq_c*0.06)-0.04*rt_v);cut=w_liq*w_eb*iw_ex
+  liq_c=c_v+(_f(m,"short_term_investments")or 0.0);ii_t=max(0.0,_c(m,"interest_income_ttm","interest_income")or 0.0);w_liq=min(1.0,max(0.0,(liq_c/rt_v-0.50)/0.50));w_eb=min(1.0,max(0.0,(0.12-eb_t/rt_v)/0.06));iw_ex=max(0.0,min(max(ii_t,ni_t-max(eb_t,0.0),0.0),liq_c*0.06)-0.04*rt_v);cut=w_liq*w_eb*iw_ex
   if cut>0.0:
    fcf_op,of_v=ft_v-cut,_f(m,"owner_fcf_ttm");m_ue={**m,"fcf_margin":fcf_op/rt_v,"fcf_ttm":fcf_op,**({"owner_fcf_ttm":of_v-cut}if of_v is not None else{})}
    if cut>=0.01*rt_v:
@@ -196,7 +219,7 @@ def precision_score_v5(symbol,sic=None,industry_text="",metrics=None,*,lead_conf
   cls=classify_archetype(symbol,sic,industry_text,m,cfg);hit=(cls["archetype"],cls["basis"])
   if ck is not None and len(acache)<65536:
    acache[ck]=hit if cls["basis"]in("SIC","KEYWORD")else False
- arch,cls_basis=hit;fv=(_,_,_,rev_y,ar_y,inv_y,gmc,ebit,e0,r1,r0)=(_f(m,"net_income"),_f(m,"cfo"),_f(m,"total_assets"),_f(m,"revenue_yoy"),_f(m,"ar_yoy"),_f(m,"inventory_yoy"),_f(m,"gross_margin_change"),_f(m,"ebit"),_f(m,"ebit_prior"),_f(m,"revenue"),_f(m,"revenue_prior"));rev_prev,sy,gm,gp1,gp0=_f(m,"revenue_yoy_prev"),_shares_yoy(m),_f(m,"gross_margin"),_f(m,"gross_profit"),_f(m,"gross_profit_prior");forensic,(g_org,m_org,org_flags)=fq_engine.evaluate(m,fv),organic_growth_haircut(m,(rev_y,rev_prev,r0,sy),org_mult);gm_c,gm_b,igm=(gp1/r1,gp0/r0,((gp1-gp0)/(r1-r0)if r1>r0 else None))if gp1 is not None and gp0 is not None and r1 is not None and r0 is not None and r1>0 and r0>0 else(gm,(None if gm is None or gmc is None else gm-gmc),None);iom,acc=forensic["incremental_operating_margin"],(None if g_org is None or rev_prev is None else g_org-max(rev_prev,0.0));lift,asinh,sqrt,exp=(iom-ebit/r1)if iom is not None and ebit is not None and r1 is not None and r1>0 else(igm-gm_c)if igm is not None else gmc,math.asinh,math.sqrt,math.exp
+ arch,cls_basis=hit;fv=(_,_,_,rev_y,ar_y,inv_y,gmc,ebit,e0,r1,r0)=(_f(m,"net_income"),_f(m,"cfo"),_f(m,"total_assets"),_f(m,"revenue_yoy"),_f(m,"ar_yoy"),_f(m,"inventory_yoy"),_f(m,"gross_margin_change"),_f(m,"ebit"),_f(m,"ebit_prior"),_f(m,"revenue"),_f(m,"revenue_prior"));rev_prev,sy,gm,gp1,gp0=_f(m,"revenue_yoy_prev"),_shares_yoy(m),_f(m,"gross_margin"),_f(m,"gross_profit"),_f(m,"gross_profit_prior");forensic,(g_org,m_org,org_flags)=fq_engine.evaluate(m,fv),organic_growth_haircut(m,(rev_y,rev_prev,r0,sy),org_mult);gm_c,gm_b,igm=(gp1/r1,gp0/r0,((gp1-gp0)/(r1-r0)if r1>r0 else None))if gp1 is not None and gp0 is not None and r1 is not None and r0 is not None and r1>0 and r0>0 else(gm,(None if gm is None or gmc is None else gm-gmc),None);iom,acc=forensic["incremental_operating_margin"],(None if g_org is None or(gpo:=_prior_organic(m,rev_prev,org_mult))is None else g_org-max(gpo,-0.25));lift,asinh,sqrt,exp=(iom-ebit/r1)if iom is not None and ebit is not None and r1 is not None and r1>0 else(igm-gm_c)if igm is not None else gmc,math.asinh,math.sqrt,math.exp
  if _f(m,"operating_leverage")is None and iom is not None and ebit is not None and r1 is not None and r1>0:
   m={**m,"operating_leverage":lift};m_ue={**m_ue,"operating_leverage":lift}
  g_kernel=(w1*(prior if g_org is None else 0.5*(1.0+(z:=asinh((g_org-mu1)/t1))/sqrt(1.0+z*z)))+w2*(prior if acc is None else 0.5*(1.0+(z:=asinh((acc-mu2)/t2))/sqrt(1.0+z*z)))+w3*(prior if lift is None else 0.5*(1.0+(z:=asinh((lift-mu3)/t3))/sqrt(1.0+z*z))))/gk_wsum;(rows,wsum,th),num,wp=kernels[arch],0.0,0.0
@@ -207,7 +230,7 @@ def precision_score_v5(symbol,sic=None,industry_text="",metrics=None,*,lead_conf
  u_a=prior if cls_basis=="DEFAULT"else((num+(wsum-wp)*min((num+kappa*prior)/(wp+kappa)if wp+kappa>0.0 else prior,rho_f if str(m.get("disclosure_regime")or "").upper()in full_regimes else rho_s))/wsum)if wp<wsum else(num/wp if wp>0.0 else prior);flags,lc=forensic["flags"]+org_flags+ffl,None if lead_confidence is None else cp.finite_float(lead_confidence);l_tilde=0.0 if not tier1_eligible else prior if lc is None else(0.5*(1.0+(w0:=asinh(lc/0.35))/sqrt(1.0+w0*w0)))
  if tier1_eligible and lc is not None and lc>0 and bullwhip_blocked(m,arch,acc,forensic["sloan_accrual"]):
   l_tilde=min(l_tilde,0.5);flags.append("LEAD_BULLWHIP_BLOCKED")
- b,p_pt,p_fr,p_cy=cw_g*g_kernel+cw_u*u_a+cw_l*l_tilde,1.0,1.0,1.0;d_dil=dil_missing if sy is None else 1.0 if sy<=dil_tau else exp(-(atm_slope if(m.get("atm_overhang")or m.get("atm_sales_overhang")or bool({"ATM_SALES_OVERHANG","SERIAL_ATM_OVERHANG"}&_h(m))or(m.get("has_atm")and m.get("equity_capture")=="MATERIAL_OVERHANG"))else dil_slope)*(sy-dil_tau));sloan,ni_v,cfo_v=forensic["sloan_accrual"],fv[0],fv[1];sig=lambda x:0.5*(1.0+math.tanh(0.5*x));e_sl=(ni_v-cfo_v)/((a0:=_f(m,"total_assets_avg")or fv[2])+sig((rev_y-0.35)/0.05)*sig((cfo_v/ni_v-0.60)/0.05)*max(0.0,(2.5+1.5*sig(((_f(m_ue,"fcf_margin")or 0.0)-0.25)/0.03)if(_f(m_ue,"fcf_ttm")or 0.0)>0 else 2.5)*ni_v*(4.0 if m.get("ni_basis")=="1Q"else 1.0)-a0))if(sloan is not None and rev_y is not None and ni_v is not None and cfo_v is not None and ni_v>0)else sloan;p_sloan=sloan_missing if sloan is None else 1.0 if e_sl<=sloan_tau else exp(-sloan_slope*(e_sl-sloan_tau));dso_adj=(lambda g,dso:g if g is None or dso is None else(w:=min(1.0,max(0.0,(75.0-dso)/20.0)))*min(g,max(0.0,(dso-35.0)/55.0))+(1.0-w)*g)(_wcr(ar_y,rev_y),_f(m,"dso_days"))or 0.0;inv_adj=(_wcr(inv_y,rev_y)or 0.0)*(1.0-min(1.0,max(0.0,acc or 0.0)/0.05)*max(min(0.65,4.0*max(0.0,-0.02-sloan)),0.65*sig((g_org-0.35)/0.05)*sig((0.03-sloan)/0.015)if g_org is not None else 0.0)if arch=="HARDWARE_SUPPLY_BOTTLENECK"and cls_basis!="DEFAULT"and sloan is not None else 1.0);g_wc=max(0.0,dso_adj,inv_adj);p_wc=exp(-wc_slope*(max(0.0,g_wc-wc_tau)+((ma_slope-1.0)*max(0.0,g_wc-fq_engine._t[1])if "MARGIN_ANOMALY"in forensic["flags"]else 0.0)));f_fresh=1.0 if freshness==1.0 else max(0.0,min(1.0,1.0 if(f_raw:=cp.finite_float(freshness))is None else f_raw));pt_gm_max,pt_tol,pt_ratio,pt_slope,cov_min,cov_slope,cov_floor,capex_heavy,hurdle,bloat_slope=ue
+ b,p_pt,p_fr,p_cy=cw_g*g_kernel+cw_u*u_a+cw_l*l_tilde,1.0,1.0,1.0;d_dil=dil_missing if sy is None else 1.0 if sy<=dil_tau else exp(-(atm_slope if(m.get("atm_overhang")or m.get("atm_sales_overhang")or bool({"ATM_SALES_OVERHANG","SERIAL_ATM_OVERHANG"}&_h(m))or(m.get("has_atm")and m.get("equity_capture")=="MATERIAL_OVERHANG"))else dil_slope)*(sy-dil_tau));sloan,ni_v,cfo_v=forensic["sloan_accrual"],fv[0],fv[1];sig=lambda x:0.5*(1.0+math.tanh(0.5*x));e_sl=(ni_v-cfo_v)/((a0:=_f(m,"total_assets_avg")or fv[2])+sig((rev_y-0.35)/0.05)*sig((cfo_v/ni_v-0.60)/0.05)*max(0.0,(2.5+1.5*sig(((_f(m_ue,"fcf_margin")or 0.0)-0.25)/0.03)if(_f(m_ue,"fcf_ttm")or 0.0)>0 else 2.5)*ni_v*(4.0 if m.get("ni_basis")=="1Q"else 1.0)-a0))if(sloan is not None and rev_y is not None and ni_v is not None and cfo_v is not None and ni_v>0)else sloan;p_sloan=sloan_missing if sloan is None else 1.0 if e_sl<=sloan_tau else exp(-sloan_slope*(e_sl-sloan_tau));dso_adj=(lambda g,dso:g if g is None or dso is None else(w:=min(1.0,max(0.0,(75.0-dso)/20.0)))*min(g,max(0.0,(dso-35.0)/55.0))+(1.0-w)*g)(_wcr(ar_y,rev_y),_f(m,"dso_days"))or 0.0;inv_adj=(inv_gap(m,inv_y,rev_y)or 0.0)*(1.0-min(1.0,max(0.0,acc or 0.0)/0.05)*max(min(0.65,4.0*max(0.0,-0.02-sloan)),0.65*sig((g_org-0.35)/0.05)*sig((0.03-sloan)/0.015)if g_org is not None else 0.0)if arch=="HARDWARE_SUPPLY_BOTTLENECK"and cls_basis!="DEFAULT"and sloan is not None else 1.0);g_wc=max(0.0,dso_adj,inv_adj);p_wc=exp(-wc_slope*(max(0.0,g_wc-wc_tau)+((ma_slope-1.0)*max(0.0,g_wc-fq_engine._t[1])if "MARGIN_ANOMALY"in forensic["flags"]else 0.0)));f_fresh=1.0 if freshness==1.0 else max(0.0,min(1.0,1.0 if(f_raw:=cp.finite_float(freshness))is None else f_raw));pt_gm_max,pt_tol,pt_ratio,pt_slope,cov_min,cov_slope,cov_floor,capex_heavy,hurdle,bloat_slope=ue
  if gm_b is not None and gm_c is not None and(pt:=gm_b-gm_c-pt_tol)>0.0 and(gm_c<pt_gm_max or(igm is not None and igm<pt_ratio*gm_b)):
   p_pt=exp(-pt_slope*pt);flags.append("LOW_MARGIN_PASSTHROUGH_DRAG")
  if(fcf_ue:=_f(m_ue,"fcf_margin"))is not None and(fcf_ue>0.0 or(_f(m,"fcf_margin")or 0.0)>0.0)and(sbc:=_l(m_ue))is not None and sbc>0.0 and fcf_ue<=sbc:
@@ -240,15 +263,6 @@ def precision_score_v5(symbol,sic=None,industry_text="",metrics=None,*,lead_conf
  if "SLOAN_ACCRUAL_HIGH"in flags and e_sl<=sloan_tau:
   flags[flags.index("SLOAN_ACCRUAL_HIGH")]="SLOAN_ROA_SPARED"
  sc=min(99.999999,round(100.0*b*f_fresh*d_dil*p_sloan*p_wc*m_org*p_pt*p_fr*p_cy*p_val,6));return{"symbol":str(symbol or "").upper(),"archetype":arch,"score":sc,"base":round(b,6),"archetype_basis":cls_basis,"coverage":0.0 if cls_basis=="DEFAULT"else round(wp/wsum,6)if wp<wsum else float(wsum>0.0),"kernels":{"growth":round(g_kernel,6),"unit_econ":round(u_a,6),"lead":round(l_tilde,6)},"dampers":{"dilution":d_dil if d_dil==1.0 else round(d_dil,6),"sloan":p_sloan if p_sloan==1.0 else round(p_sloan,6),"wc":p_wc if p_wc==1.0 else round(p_wc,6),"organic":m_org if m_org in(1.0,org_mult)else round(m_org,6),"freshness":f_fresh if f_fresh==1.0 else round(f_fresh,6),"passthrough":p_pt if p_pt==1.0 else round(p_pt,6),"fragility":p_fr if p_fr==1.0 else round(p_fr,6),"cycle":p_cy if p_cy==1.0 else round(p_cy,6)},"forensic":forensic,"flags":flags,**({"valuation_asymmetry":val_meta}if val_meta else{})}
-def workbench_payload(root,as_of,out_dir=None):
- b=cp.safe_read_json(Path(root)/"data/cache/active_pool.json",{})or{};a=[]
- for m in b.get("members")or():
-  if isinstance(m,Mapping)and m.get("symbol"):
-   mx=m.get("metrics")or m;r=assess(str(m.get("symbol")or ""),m.get("sic"),str(m.get("industry")or m.get("layer")or ""),{**mx,"revenue_yoy":v if(v:=_f(mx,"revenue_yoy"))is not None else _f(m,"yoy")})
-   if r.get("basis")=="DEFAULT":
-    r["archetype"]=None
-   a.append(r)
- return{"available":bool(a),"archetypes":list(ARCHETYPES),"assessed":a[:30],"as_of":as_of.isoformat()}
 CONFIDENCE6_AXES=("factual_evidence_confidence","dependency_confidence","company_capture_confidence","source_view_freshness","timing_confidence","identity_confidence")
 SOURCE_VIEW_STATES=("ACTIVE","AGING","STALE","SUPERSEDED","REVERSED","ARCHIVE_ONLY")
 ORD_NOW_NONE,ORD_EST_NONE=["未揭露（無可靠公開訂單數字）","UNSUPPORTED"],["無可靠公開預估","UNSUPPORTED"]
@@ -265,10 +279,6 @@ def confidence6(row):
  else:
   rd,t=cp.parse_iso_day(str(p or "")[:10]),cp.parse_iso_day(str(row.get("as_of")or row.get("asof")or "")[:10])or date.today();f="HIGH"if rd is not None and rd>=t else "MEDIUM"
  k="HIGH"if isinstance(l,int)and not isinstance(l,bool)and l>0 else("MEDIUM"if "."in i and(row.get("exchange")or row.get("market"))else "LOW");return dict(zip(CONFIDENCE6_AXES,(n,h,b,g,f,k)))
-def bottleneck_assessment(row):
- b=("demand_ramp","effective_supply","substitution_time");import v342_sec_seal as seal;c={k:v for k in b if isinstance(v:=row.get(k),Mapping)and(d:=(s.strip()if isinstance(s:=v.get("source"),str)else s))and cp.pos_float(v.get("value"),allow_str=True)is not None and not seal._sr_is_t3(dict(v),str(d))and not seal._sr_is_t3(d)};a=[k for k in b if k not in c]
- if a:return{"position":"UNKNOWN","substitution_years":None,"missing":a}
- return{"position":"EVIDENCE_BOUND","substitution_years":cp.pos_float(c["substitution_time"]["value"],allow_str=True),"missing":[]}
 def _d(amount,currency):
  b=str(currency or "USD").upper();a="$"if b=="USD"else f"{b} ";return f"{a}{amount / 1e9:.1f}B"if amount>=1e9 else f"{a}{amount / 1e6:.1f}M"
 def order_claims(row):
@@ -289,5 +299,3 @@ def serenity_evidence(row):
  if b["source_view_freshness"]in SOURCE_VIEW_STATES:
   c["sv"]=b["source_view_freshness"]
  return c
-if __name__=="__main__":
- import sys;print(json.dumps(assess(*(sys.argv[1:3]or["NVDA","3674"])),ensure_ascii=False,indent=2))
