@@ -1,6 +1,6 @@
 # Public Options Provider Rights Review
 
-_Last reviewed: 2026-12-21 (`v17.1.0`)_
+_Last reviewed: 2026-12-21 (`v17.1.1`)_
 
 v17.1.0: the TAIFEX underlying list is synced from TAIFEX's official public `stockLists` page (public open data, same TAIFEX open-data terms as dataset 11320); it only names contracts and grants no quote redistribution beyond the admitted EOD scope.
 

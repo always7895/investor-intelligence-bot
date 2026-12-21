@@ -126,6 +126,13 @@ def confirm_snapshot(run_dir):
    try:os.fsync(f)
    finally:os.close(f)
 def _aux_digest(seal,objects):
- try:h=seal[_n]['v213:vm:top20:v1'][_y];b=objects[_E+h];_req(sha256_hex(b)==h,'AUX');a=json.loads(b);return{_U6:{k:[r[1]for r in a[k]['rows']]for k in('gt20','rdr')if isinstance(a.get(k),dict)}}
+ try:
+  o=seal[_n];h=o['v213:vm:top20:v1'][_y];b=objects[_E+h];_req(sha256_hex(b)==h,'AUX');a=json.loads(b);g=lambda k:a[k]if isinstance(a.get(k),dict)else{};d={k:[r[1]for r in a[k]['rows']]for k in('gt20','rdr')if isinstance(a.get(k),dict)}
+  # hash content, never timestamps (TAIFEX generated_at), so NO_CHANGE saves KV writes
+  try:t=(o.get('v213:taifex-eod:v1')or{}).get(_y);x=objects.get(_E+str(t));_req(sha256_hex(x)==t,'AUX');x=json.loads(x);x={'trade_date':x.get('trade_date'),'symbols':x['symbols']}if isinstance(x.get('symbols'),dict)else None
+  except Exception:x=None
+  for k,v in(('nm',{k:g(k)['names']for k in('gt20','rdr')if isinstance(g(k).get('names'),dict)}),('bnk',g('bnk').get('items')),('taifex',x)):
+   if v:d[k]=sha256_hex(json.dumps(v,sort_keys=True,separators=(',',':'),ensure_ascii=False))[:16]
+  return{_U6:d}
  except Exception:return{}
 def _l(a,b):a=plain_path(a);plain_path(a.with_name(a.name+'.tmp'));atomic_write_bytes(a,b,fsync_dir=True)

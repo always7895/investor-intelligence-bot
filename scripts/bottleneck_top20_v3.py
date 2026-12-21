@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bottleneck Top20 v3: SEC-only layer ranker and corporate actions (v17.1.0)."""
+"""Bottleneck Top20 v3: SEC-only layer ranker and corporate actions (v17.1.1)."""
 from __future__ import annotations;_A,_B,_C,_D,_E,_F,_G,_H,_I,_J,_K,_L,_M,_N,_O,_P,_Q,_R,_S,_T,_U,_V,_W,_X,_Y,_Z,_a,_b,_c,_e,_f,_g,_h,_i,_j,_k,_m,_n,_p,_q,_r,_t,_v,_w,_x,_y,_z,_aa,_ab,_ac,_ad,_ae,_af,_ag,_ah,_ai,_aj,_ak,_al="currency","expected_close","fundamentals","id","leopold","corporate_action","exchange_ratio","facts","revenue_yoy_prev","schema_version","shares_per_share","target_market","ALL_STOCK","CASH","CLOSED","announced_on","cash_per_share","chain_rank","filing","flags","form","gross_margin_change","rank","role","rpo_yoy","units","val","end","symbol","filed","kind","target_symbol","status","layer","source_url","entries","revenue_yoy","review_by","unit","distribution_date","related_symbol","score","source_date","start","MIXED","PENDING","acquirer_symbol","CORPORATE_ACTION_ENTRY_FIELDS","DILUTED_WEIGHTED_AVERAGE","DISTRIBUTION","OUTSTANDING","chain_weights","config/bottleneck-layers-v3.json","explosiveness","leopold_constraint","leopold_constraint_zh","long_weight","related_market","shares_yoy"
 import json,math,statistics,sys,urllib.parse
 from datetime import date,datetime,timedelta,timezone

@@ -185,9 +185,9 @@ def _d5(d):
  if not isinstance(c,dict):return[]
  a=[f for f in c.get(_cE)or()if isinstance(f,dict)];b={str(f.get('id'))for f in a}|{str(f.get(_dT))for f in a if f.get(_dT)};b|={str(f)for f in[*(c.get('skipped_optional_feeds')or()),*(c.get(_bR)or())]};return sorted(set(bis.FEEDS)-b)
 def collect_identity_shards(root,now,*,runner=_g,force=False):
- k=_a[_aF];e=load_fresh_cache(root,_aF,now);c=_b(root,root/_dA);a=_d5(c);b=DEGRADED_RETRY_HOURS if bool(e and e[_aw].get(_el))else k[_ai]
- if not force and(not a)and _e(root,_aF,now,b):return{_k:_aF,_i:_az}
- c.parent.mkdir(parents=True,exist_ok=True);j=0.0 if force or a else b;h=runner([sys.executable,'-B',str(root/'scripts/build_identity_shards.py'),_cM,str(j),_de,str(c)],root,int(k[_at]),_N())
+ import build_identity_shards as bis;k=_a[_aF];e=load_fresh_cache(root,_aF,now);c=_b(root,root/_dA);a=_d5(c);z=_try(lambda:(_rj(c).get(_cr)or{}).get('sha256')!=(bis._w(root/'data/cache/zh_names_latest.json',root/_cw/'company-zh-names-v1.json')[1]or{}).get('sha256'),False);b=DEGRADED_RETRY_HOURS if bool(e and e[_aw].get(_el))else k[_ai]
+ if not force and(not a)and(not z)and _e(root,_aF,now,b):return{_k:_aF,_i:_az}
+ c.parent.mkdir(parents=True,exist_ok=True);j=0.0 if force or a or z else b;h=runner([sys.executable,'-B',str(root/'scripts/build_identity_shards.py'),_cM,str(j),_de,str(c)],root,int(k[_at]),_N())
  if h not in(0,2)or not c.is_file():return{_k:_aF,_i:_aJ,'exit_code':h}
  m=c.read_bytes();d=json.loads(m);i={_bb:d.get(_bb),_be:d.get(_be),_an:d.get(_an,0),_fz:len(d.get(_fz,{})),_fT:len(d.get(_fT,{})),_fK:len(d.get(_fK,{})),_el:(g:=(h==2 or bool(d.get(_bR))or d.get(_el)is True)),_bR:d.get(_bR,[]),'native_sha256':_F(m)};write_stamped_cache(root,_aF,i,now=now,max_age_hours=k[_ad],source_meta={_fo:_dA})
  if not g:return{_k:_aF,_i:_ab,**({'new_feeds':a}if a else{})}
