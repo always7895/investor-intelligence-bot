@@ -1,19 +1,5 @@
 _K0,_K1,_K2,_K3,_K4,_K5,_K6,_K7,_K8,_K9,_K10,_K11,_K12,_K13,_K14,_K15,_K16,_K17,_K18,_K19,_K20,_K21,_K22,_K23,_K24,_K25,_K26,_K27,_K28,_K29,_K30,_K31,_K32,_K33='end','generated_at','industry_id','ticker','as_of','schema','historical_volatility','options','net_income_margin','unavailable','price_state','NO_QUOTE','timestamp','schema_version','original_layer','annual_revenue_usd','prior_annual_revenue_usd','jurisdictions','transaction_id','data_strength','revenue_yoy','period_end','2026-09-15T12:00:00Z','v213:options:v2','phase_knowledge_withheld','affected_industries','sec_annual_retrieved_at','v213-options-v2','opportunity_score','emerging_clusters','admission_status','INVALID_PHASE_KNOWLEDGE_WITHHELD','COMPANY_SHARD_SIZE_EXCEEDED','config/option-adr-map-v1.json'
 import hashlib,json,math,os,re,statistics,sys;from datetime import date,datetime,timedelta,timezone;from pathlib import Path;ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'scripts'));import build_identity_shards as build_zh_names,core_primitives as cp;from v342_cadence import PRICE_MARKETS;_bk,_dv,_gj,_gu,_gv,_hp=(timezone.utc,cp.try_call,cp.finite_float,cp.throw,hashlib.sha256,cp.sha256_hex);MACRO_KEY='v213:macro-industry:latest';_P='v213-stored-snapshot-v1';GENERATED_AT=_K22;CLAIMED_AT=_K22;PUBLISHED_DATA_AS_OF=_K22;PROMOTED_AT='2026-09-15T13:00:00Z';SEAL_KEY='v213:snapshot-seal:v1';COVERAGE_KEY='v213:options-coverage:v1';_b='@';_h=timedelta(hours=12);PRICE_SHARD_MAX_AGE=timedelta(days=3);_e=1900000;OBJECT_KEYS='v21:top20:latest scores:latest source_views:latest source_plan:latest reports:latest reports:morning:latest reports:evening:latest last_successful_pipeline_timestamp v212:top20-report:latest v213:top20-report:latest v213:source-federation:latest v213:source-independence:latest v213:activation-claim'.split();PAYLOAD_NAMES='top20_json source_plan_json report_text v212_top20_report_json v213_top20_report_json source_federation_json source_independence_json'.split();PAYLOAD_OBJECT=dict(zip(PAYLOAD_NAMES,'v21:top20:latest source_plan:latest reports:latest v212:top20-report:latest v213:top20-report:latest v213:source-federation:latest v213:source-independence:latest'.split()));_a=tuple('ticker currency hv20 hv60 observations start_date_20 start_date_60 asof_date source_url source_sha256 price_basis'.split());_x='CATALOG_COUNT_IS_NOT_INDEPENDENT_CONFIRMATION DECLARED_IS_NOT_COLLECTED_OR_LIVE EOD_INDEX_AND_DELTA_NOT_ADMITTED_BY_THIS_VIEW NO_RAW_QUOTES_IN_THIS_OBJECT ORIGIN_LINEAGE_UNKNOWN_NO_CORROBORATION_METRIC UNCATALOGUED_JURISDICTIONS_ARE_NOT_COVERAGE'.split();_req=cp.req;_sha=_hp;_sha256=_hp;_try=_dv;_w=_dv;_T=lambda b,a=True:json.dumps(b,ensure_ascii=False,separators=(',',':'),allow_nan=a);_jd=lambda a:_T(a,False);_a7=lambda s:datetime.strptime(s,'%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=_bk);_V=lambda v:_gj(v)is not None;_d=date.fromisoformat;_n=cp.pos_float;_j=lambda v:isinstance(v,(int,float))and(not isinstance(v,bool))
-class CapturedInput:
- __slots__=('_raw',)
- def __init__(self,raw):_req(raw is None or(type(raw)is bytes and len(raw)<=16*1024*1024),'CAPTURED_INPUT_BOUND');object.__setattr__(self,'_raw',raw);return
- def __setattr__(self,name,value):_gu(AttributeError('CAPTURED_INPUT_IMMUTABLE'));return
- exists=lambda self:self._raw is not None;__str__=lambda self:'CAPTURED_INPUT'
- def read_bytes(self):
-  if self._raw is not None:return self._raw
-  raise FileNotFoundError('CAPTURED_INPUT_ABSENT')
- def read_text(self,encoding='utf-8'):_req(encoding in('utf-8','utf-8-sig'),'CAPTURED_INPUT_ENCODING');return self.read_bytes().decode(encoding,'strict')
-class CapturedPublicationInputs:
- __slots__=('_entries',)
- def __init__(self,entries):_req(type(entries)is dict and 1<=len(entries)<=1024,'CAPTURED_CATALOG_BOUND');object.__setattr__(self,'_entries',tuple(((k,CapturedInput(v))for k,v in sorted(entries.items()))));return
- def __setattr__(self,name,value):_gu(AttributeError('CAPTURED_CATALOG_IMMUTABLE'));return
- manifest=lambda self:{n:_gv(v.read_bytes()).hexdigest()if v.exists()else 'ABSENT' for n,v in self._entries};operand=lambda self,name:cp.try_do(lambda:next((v for k,v in self._entries if k==name)),lambda:(_gu(ValueError('CAPTURED_INPUT_NOT_SELECTED'),None),None)[-1],StopIteration)
 def _z(b,a=None):
  if not isinstance(b,dict)or((d:=b.get(_K6))!=_b and(not isinstance(d,list))):return b
  c=a if d==_b else d;return{**b,_K6:dict(zip(_a,c))}if isinstance(c,list)and len(c)==len(_a)else b
@@ -137,20 +123,21 @@ def _C(a):
     if(h:=str(t).upper())not in c and isinstance(b,dict)and any((isinstance(b.get(p),dict)and _K9 not in b[p]for p in('weekly','monthly'))):c[h]=g
  return c
 _L=lambda e:[e[0],e[1]]if isinstance(e,(list,tuple))and len(e)==2 and all((isinstance(x,str)for x in e))and(0<len(e[0])<=40)and(0<len(e[1])<=24)else None
+_st=lambda n:re.sub('\\s*/[A-Za-z]{2,3}/?\\s*$','',n.strip())
 def english_name_fallback(zh,tickers,identity,key_of,lookup=None,sec_titles=None):
  a=dict(zh);c={x.upper()for x in tickers};g=lambda n:isinstance(n,str)and 0<len(n.strip())<=40
  try:
   f={key_of(t):t.upper()for t in tickers if t.upper()not in a}
   for e in identity['symbol_shards'].values():
    for b in e['rows']:
-    if(t:=f.get(f'{b[2]}:{b[0]}'))and t not in a and g(b[4]):a[t]=[b[4].strip(),'EN']
+    if(t:=f.get(f'{b[2]}:{b[0]}'))and t not in a and g(b[4]):a[t]=[_st(b[4]),'EN']
  except(KeyError,TypeError,AttributeError,IndexError):pass
  try:
   for b in lookup['rows']:
-   if(t:=str(b['s']).upper())in c and t not in a and g(b.get('n')):a[t]=[b['n'].strip(),'EN']
+   if(t:=str(b['s']).upper())in c and t not in a and g(b.get('n')):a[t]=[_st(b['n']),'EN']
  except(KeyError,TypeError,AttributeError):pass
  for t in(x.upper()for x in tickers):
-  if t not in a and g((d:=(sec_titles or{}).get(t))):a[t]=[d.strip().title()if d.strip().isupper()else d.strip(),'EN']
+  if t not in a and g((d:=(sec_titles or{}).get(t))):a[t]=[n.title()if(n:=_st(d)).isupper()else n,'EN']
  return a
 _a4=lambda a:a if not isinstance(a,dict)else{k:int(v)if k in('m12','m6')and isinstance(v,float)and v.is_integer()and(abs(v)<1000000000000000.0)else v for k,v in a.items()if k!='tried'and(not(k=='m6_note'and v is None))};_H=lambda b:b if not isinstance(b,dict)or not isinstance(b.get('px'),dict)else{**b,'rev':_a4(b.get('rev')),'ord':_a4(b.get('ord')),'px':{'v':None,'reason':PX_WITHDRAWN},**({'cov':{**a,'px':[0,a['px'][1]]}}if isinstance((a:=b.get('cov')),dict)and isinstance(a.get('px'),list)and(len(a['px'])==2)else{})};_Y=lambda a:isinstance(a,list)and len(a)in(4,5)and(a[0]in('A','B'))and _V(a[1])and(-100<a[1]<100000)and(len(a)==4 or a[4]=='V')and all((x is None or(_V(x)and-100<x<100000)for x in a[2:4]))and((a[2]is None)==(a[3]is None))and(a[2]is None or a[2]<=a[1]<=a[3])
 def compact_estimate(block):block=_H(block);b=block.get('rev')or{};a=block.get('ord')or{};e=b.get('fy');c=block.get('pp');g=block.get('pg');d=block.get('pot');f=block.get('ph');return _dv(lambda:{'rev':[b['lv'],b['ccy'],b['m12']]if b.get('lv')else None,'ord':[a['lv'],a['ccy'],a['m12']]if a.get('lv')else None,'px':None,**({'rg':b['g12']}if b.get('lv')and _V(b.get('g12'))and(abs(b['g12'])<100000)else{}),**({'fy':[e[0],e[1],e[2]]}if not b.get('lv')and isinstance(e,list)and(len(e)==3)and _V(e[0])and(abs(e[0])<100000)and(e[1]in('T','Q','Y','X','M','C'))and(e[2]in('CAP','INV','MEM','STALE'))else{}),**({'pp':c[0]}if isinstance(c,list)and len(c)==2 and _V(c[0])and(0<=c[0]<=100)else{}),**({'pk':1}if block.get('pk')==1 and isinstance(c,list)and(len(c)==2)else{}),**({'pw':c[1]}if isinstance(c,list)and len(c)==2 and(type(c[1])is int)and(1<=c[1]<100)else{}),**({'pg':list(g)}if _Y(g)else{}),**({'ph':[f[0],f[1]]}if isinstance(f,list)and len(f)==2 and(f[0]in('CAP','INV','MEM'))and _V(f[1])and(-100<f[1]<100000)and _Y(g)else{}),**({'pt':[d[0],d[1]]}if isinstance(d,list)and len(d)==2 and all((isinstance(x,str)for x in d))else{}),**({'oc':{'CAP':1,'INV':2,'MEM':3}[a['hd']]}if a.get('cap')is True and a.get('lv')and(a.get('hd')in('CAP','INV','MEM'))else{})},None,(KeyError,IndexError,TypeError))
@@ -209,7 +196,7 @@ def _company_blobs(report,*,report_sha256,option_index,zh_names=None,ladders=Non
  cp.req(not raise_on_exceed,_K32);return{}
 def build_view_model_lazy(report,*,report_body,option_lazy=None,zh_names=None,ladders=None,extras=None,quotes=None,lookup=None,deep=None,badges=None,metrics=None,split=False,u4=None,evicted=None,serenity=None,deep_extra=None):
  try:
-  e=_sha256(report_body);c=_C(option_lazy);u8=lambda v:_try(lambda:(_jd(v).encode('utf-8'),True)[1],False,Exception);cm=lambda m:({mk:mv for mk,mv in m.items()if u8({mk:mv})}or None)if isinstance(m,dict)else(m if m is None or u8(m)else None);extras,ladders,quotes,badges,metrics,zh_names,u4,evicted,serenity,deep=(cm(x)for x in(extras,ladders,quotes,badges,metrics,zh_names,u4,evicted,serenity,deep));ps={'pst':extras['pst']}if isinstance(extras,dict)and 'pst'in extras else None
+  e=_sha256(report_body);c=_C(option_lazy);u8=lambda v:_try(lambda:(_jd(v).encode('utf-8'),True)[1],False,Exception);cm=lambda m:(m if m and u8(m)else{mk:mv for mk,mv in m.items()if u8({mk:mv})}or None)if isinstance(m,dict)else(m if m is None or u8(m)else None);extras,ladders,quotes,badges,metrics,zh_names,u4,evicted,serenity,deep=(cm(x)for x in(extras,ladders,quotes,badges,metrics,zh_names,u4,evicted,serenity,deep));ps={'pst':extras['pst']}if isinstance(extras,dict)and 'pst'in extras else None
   if not(a:=build_company_view_models(report,report_sha256=e,option_index=c,zh_names=zh_names,ladders=ladders,quotes=quotes,lookup=lookup,deep=None if split else deep,metrics=metrics,u4=u4,evicted=evicted,serenity=serenity)):return{}
   if split and(d:=build_company_deep(report,deep,extra_tickers=deep_extra)):a[VM_COMPANY_DEEP_KEY]=d
   f=None if deep and(not split or not a.get(VM_COMPANY_DEEP_KEY))and(not any(('"dc":'in b for b in a.values())))else badges;return next(({VM_TOP20_KEY:i,**a}for k,g,l,j,h in((ladders,extras,quotes,f,metrics),(ladders,{k:extras[k]for k in('gt20','pst')if k in extras}if isinstance(extras,dict)and 'gt20'in extras else None,quotes,f,metrics),(ladders,ps,quotes,f,metrics),(ladders,ps,quotes,None,metrics),(None,ps,quotes,None,metrics),(None,ps,quotes,None,None),(None,ps,None,None,None))if len((i:=_jd({**_q(report,b=e,c=c,f=zh_names,d=k,h=l,e=j,g=h),**(g or{})})).encode('utf-8'))<=VM_BLOB_MAX_BYTES),{})

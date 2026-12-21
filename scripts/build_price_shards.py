@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 _K0,_K1,_K2,_K3,_K4,_K5,_K6,_K7,_K8,_K9,_K10,_K11,_K12,_K13,_K14,_K15,_K16,_K17,_K18,_K19,_K20,_K21,_K22,_K23,_K24,_K25,_K26,_K27,_K28,_K29,_K30,_K31,_K32,_K33,_K34,_K35,_K36,_K37,_K38,_K39,_K40,_K41,_K42,_K43,_K44,_K45,_K46,_K47,_K48,_K49,_K50,_K51,_K52,_K53,_K54='rows','EUROPE','date','generated_at','sources','cagr_2y','outlier_note','ret_6m','symbol','usd_per_unit','source','price_state','status','shards','splits','schema','market','QUOTED','regular_way_start','ret_2y','reason','currency','source_url','retrieved_at','PENDING','event_date','max_drawdown_12m','long_term_basis','complete','FETCH_FAILED','suspect_split','asOfDate','reportedValue','nasdaq-us-screener','twse-day-all','related_entity','market_cap_usd','history_start','common_shares','drawdown_start','benchmarks','denominator','yahoo-daily-close','NO_TERMINAL_FORM','tpex-daily-close','euronext-equities','lse-main-market','skipped_optional_feeds','history_request_start','YAHOO_CHART_EMPTY','https://query1.finance.yahoo.com/','https://query2.finance.yahoo.com/','OUTLIER_MOVE_GT_60PCT_NO_SPLIT','nasdaq-stockholm-first-north','company_tickers_exchange.json'
-import sys as _sys_p,pathlib as _pl_p;_sd_p=str(_pl_p.Path(__file__).resolve().parent);_sd_p in _sys_p.path or _sys_p.path.insert(0,_sd_p);import argparse,csv,http.client,io,json,math,os,re,ssl,statistics,sys,time,urllib.error,urllib.parse,urllib.request,xml.etree.ElementTree as ET;from collections import Counter;from datetime import date,datetime,timedelta,timezone;from pathlib import Path;from typing import Mapping;import core_primitives as cp,public_options_provider_gate as price_gate;from core_primitives import LSE_API,LSE_COMPONENT,atomic_write_bytes,finite_float,lse_rows,opener_for,parse_utc_iso,sha256_hex;ROOT=Path(__file__).resolve().parents[1];_5,_ac,_fc,_fl,_hm,_hn,_ho,_jo=(cp.pos_float,timezone.utc,math.isfinite,re.fullmatch,cp.parse_iso_day,cp.try_do,cp.parse_utc_iso,cp.sha256_hex);OUTPUT=Path(__file__).resolve().parents[1]/'data/cache/price_shards_latest.json';_d5=Path(__file__).resolve().parents[1]/'data/cache/identity_shards_latest.json';_d0='https://finance.yahoo.com/';_J={'JAPAN':{'TSE':'T'},'KOREA':{'KRX':'KS','KOSDAQ':'KQ'},'UK':{'LSE':'L'},'HK':{'HKEX':'HK'},'CANADA':{'TSX':'TO','TSXV':'V'},_K1:{'SIX':'SW','NASDAQ COPENHAGEN':'CO','NASDAQ HELSINKI':'HE','OSLO BORS':'OL','EURONEXT OSLO':'OL','GPW':'WA','BME':'MC','EURONEXT LISBON':'LS','EURONEXT DUBLIN':'IR','WBAG':'VI','XETRA':'DE'}};_XM={x:m for m,v in _J.items()for x in v};_a5={'JAPAN':2000,'KOREA':1200,'UK':300,'HK':1500,'CANADA':1000,_K1:800};_R=400;_c9={'JAPAN':'JPY','KOREA':'KRW','UK':'GBX','HK':'HKD','CANADA':'CAD'};_M=timedelta(days=5);SCHEMA='v213-price-shard-v1';_a0='Mozilla/5.0 (Windows NT 10.0; Win64; x64) InvestorIntelligence public price directory';FEEDS={_K33:('US','https://api.nasdaq.com/api/screener/stocks?tableonly=true&download=true'),_K34:('TAIWAN','https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL'),_K44:('TAIWAN','https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes'),'nasdaq-stockholm-main':('SWEDEN','https://api.nasdaq.com/api/nordic/screener/shares?category=MAIN_MARKET&tableonly=false&market=STO'),_K53:('SWEDEN','https://api.nasdaq.com/api/nordic/screener/shares?category=FIRST_NORTH&tableonly=false&market=STO'),_K45:(_K1,'https://live.euronext.com/en/pd_es/data/stocks/download?mics=dm_all_stock&initialLetter=&fe_type=csv&fe_decimal_separator=.&fe_date_format=d%2Fm%2FY'),_K46:('UK','https://api.londonstockexchange.com/api/v1/components/refresh#markets=MAINMARKET'),'lse-aim':('UK','https://api.londonstockexchange.com/api/v1/components/refresh#markets=AIM')};_c0='https://api.nasdaq.com/api/screener/stocks?tableonly=true&limit=1';OPTIONAL_FEEDS={_K46,'lse-aim'};MINIMUM_ROWS={_K33:3000,_K34:800,_K44:600,'nasdaq-stockholm-main':250,_K53:150,_K45:800,_K46:800,'lse-aim':400};_y={'Euronext Paris':'EURONEXT PARIS','Euronext Growth Paris':'EURONEXT PARIS','Euronext Amsterdam':'EURONEXT AMSTERDAM','Euronext Brussels':'EURONEXT BRUSSELS','Euronext Growth Brussels':'EURONEXT BRUSSELS','Euronext Milan':'BORSA ITALIANA','Euronext Growth Milan':'BORSA ITALIANA'};_d6={m:i for i,m in enumerate(tuple('Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split()),1)};PriceShardError=type('PriceShardError',(RuntimeError,),{});_try=cp.try_call;_req=cp.req;_rj=cp.rjson;_jd=cp.compact_json;write_cache_atomic=lambda path,doc:cp.atomic_write_bytes(path,_jd(doc).encode(),fsync_dir=False);lse_post=lambda url:cp.lse_post(url,_a0)
+import sys as _sys_p,pathlib as _pl_p;_sd_p=str(_pl_p.Path(__file__).resolve().parent);_sd_p in _sys_p.path or _sys_p.path.insert(0,_sd_p);import argparse,csv,http.client,io,json,math,os,re,sqlite3,ssl,statistics,sys,time,urllib.error,urllib.parse,urllib.request,xml.etree.ElementTree as ET;from collections import Counter;from datetime import date,datetime,timedelta,timezone;from pathlib import Path;from typing import Mapping;import core_primitives as cp,public_options_provider_gate as price_gate;from core_primitives import LSE_API,LSE_COMPONENT,atomic_write_bytes,finite_float,lse_rows,opener_for,parse_utc_iso,sha256_hex;ROOT=Path(__file__).resolve().parents[1];_5,_ac,_fc,_fl,_hm,_hn,_ho,_jo=(cp.pos_float,timezone.utc,math.isfinite,re.fullmatch,cp.parse_iso_day,cp.try_do,cp.parse_utc_iso,cp.sha256_hex);OUTPUT=Path(__file__).resolve().parents[1]/'data/cache/price_shards_latest.json';_d5=Path(__file__).resolve().parents[1]/'data/cache/identity_shards_latest.json';_d0='https://finance.yahoo.com/';_J={'JAPAN':{'TSE':'T'},'KOREA':{'KRX':'KS','KOSDAQ':'KQ'},'UK':{'LSE':'L'},'HK':{'HKEX':'HK'},'CANADA':{'TSX':'TO','TSXV':'V'},_K1:{'SIX':'SW','NASDAQ COPENHAGEN':'CO','NASDAQ HELSINKI':'HE','OSLO BORS':'OL','EURONEXT OSLO':'OL','GPW':'WA','BME':'MC','EURONEXT LISBON':'LS','EURONEXT DUBLIN':'IR','WBAG':'VI','XETRA':'DE'}};_XM={x:m for m,v in _J.items()for x in v};_a5={'JAPAN':2000,'KOREA':1200,'UK':300,'HK':1500,'CANADA':1000,_K1:800};_R=40;_c9={'JAPAN':'JPY','KOREA':'KRW','UK':'GBX','HK':'HKD','CANADA':'CAD'};_M=timedelta(days=5);SCHEMA='v213-price-shard-v1';_a0='Mozilla/5.0 (Windows NT 10.0; Win64; x64) InvestorIntelligence public price directory';FEEDS={_K33:('US','https://api.nasdaq.com/api/screener/stocks?tableonly=true&download=true'),_K34:('TAIWAN','https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL'),_K44:('TAIWAN','https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes'),'nasdaq-stockholm-main':('SWEDEN','https://api.nasdaq.com/api/nordic/screener/shares?category=MAIN_MARKET&tableonly=false&market=STO'),_K53:('SWEDEN','https://api.nasdaq.com/api/nordic/screener/shares?category=FIRST_NORTH&tableonly=false&market=STO'),_K45:(_K1,'https://live.euronext.com/en/pd_es/data/stocks/download?mics=dm_all_stock&initialLetter=&fe_type=csv&fe_decimal_separator=.&fe_date_format=d%2Fm%2FY'),_K46:('UK','https://api.londonstockexchange.com/api/v1/components/refresh#markets=MAINMARKET'),'lse-aim':('UK','https://api.londonstockexchange.com/api/v1/components/refresh#markets=AIM')};_c0='https://api.nasdaq.com/api/screener/stocks?tableonly=true&limit=1';OPTIONAL_FEEDS={_K46,'lse-aim'};MINIMUM_ROWS={_K33:3000,_K34:800,_K44:600,'nasdaq-stockholm-main':250,_K53:150,_K45:800,_K46:800,'lse-aim':400};_y={'Euronext Paris':'EURONEXT PARIS','Euronext Growth Paris':'EURONEXT PARIS','Euronext Amsterdam':'EURONEXT AMSTERDAM','Euronext Brussels':'EURONEXT BRUSSELS','Euronext Growth Brussels':'EURONEXT BRUSSELS','Euronext Milan':'BORSA ITALIANA','Euronext Growth Milan':'BORSA ITALIANA','Euronext Lisbon':'EURONEXT LISBON','Euronext Growth Lisbon':'EURONEXT LISBON','Euronext Dublin':'EURONEXT DUBLIN','Euronext Growth Dublin':'EURONEXT DUBLIN','Oslo Børs':'EURONEXT OSLO','Euronext Growth Oslo':'EURONEXT OSLO'};_d6={m:i for i,m in enumerate(tuple('Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split()),1)};PriceShardError=type('PriceShardError',(RuntimeError,),{});_try=cp.try_call;_req=cp.req;_rj=cp.rjson;_jd=cp.compact_json;write_cache_atomic=lambda path,doc:cp.atomic_write_bytes(path,_jd(doc).encode(),fsync_dir=False);lse_post=lambda url:cp.lse_post(url,_a0)
 def http_get(url):
  if url.startswith(LSE_API):return lse_post(url)
  for a in range(3):
@@ -15,6 +15,24 @@ def parse_feed(feed,raw,retrieved,asof_hint=None):
  if feed in(_K34,_K44):l,j=('Code','ClosingPrice')if feed==_K34 else('SecuritiesCompanyCode','Close');return{str(r[l]).strip():[a,_X(a,number(r.get('Change'))),_e1(r.get('Date')),'TWD']for r in json.loads(raw.decode())if r.get(l)and(a:=number(r.get(j)))and(a>0)}
  if feed.startswith(('nasdaq-stockholm','lse-')):k,n,j,h,m,c,i=(json.loads(raw.decode())['data']['instrumentListing'][_K0],_K8,'lastSalePrice','percentageChange','assetClass','SHARES','SEK')if feed.startswith('nasdaq-stockholm')else(lse_rows(raw),'tidm','lastprice','percentualchange','category','EQUITY','GBX');return{f:[d,number(r.get(h)),None,str(r.get(_K21)or i)]for r in k if(f:=str(r.get(n)or '').strip().upper())and(d:=number(r.get(j)))and(d>0)and(str(r.get(m)or c).upper()==c)}
  return{f'{_y[r[3]]}|{r[2].strip().upper()}':[d,None,f'{e.group(3)}-{e.group(2)}-{e.group(1)}'if(e:=_fl('(\\d{2})/(\\d{2})/(\\d{4})',r[14].strip()[:10]))else None,r[4].strip()or 'EUR']for r in csv.reader(io.StringIO(raw.decode('utf-8-sig','replace')),delimiter=';')if len(r)>=15 and r[3]in _y and r[2].strip()and(d:=(number(r[13])or number(r[8])))and(d>0)}if feed==_K45 else{}
+YAHOO_STATE=ROOT/'data'/'cache'/'yahoo_rate_state.json';_RL=re.compile('RateLimit|Too Many Requests|429');_YB=(15,45,120);_ys=lambda p:_try(lambda:json.loads(p.read_text('utf-8')),{})or{}
+def yahoo_cooldown(now=None,path=None):return max(0.0,float(_ys(path or YAHOO_STATE).get('until')or 0)-(time.time()if now is None else now))
+def yahoo_mark(hit,now=None,path=None):
+ p=path or YAHOO_STATE;t=time.time()if now is None else now;o=_ys(p);n=int(o.get('strikes')or 0)+1 if hit else 0
+ if not(hit or o.get('strikes')or o.get('until')):return 0
+ _try(lambda:(p.parent.mkdir(parents=True,exist_ok=True),atomic_write_bytes(p,json.dumps({'until':t+_YB[min(n,3)-1]if n else 0,'strikes':n}).encode(),fsync_dir=False)));return n
+def _cap(s,keep,limit=245000):
+ # shortcut: rows carry no liquidity, so non-priority rows go oldest quote first; rank by ADV once rows carry it
+ r=s[_K0];x=sorted((k for k in r if k.rpartition('|')[2]not in keep),key=lambda k:(str(r[k][2]if isinstance(r[k],list)and len(r[k])>2 else ''),k))
+ while x and(z:=len(_jd(s).encode()))>limit:n=max(50,(z-limit)//64);[r.pop(k,None)for k in x[:n]];x=x[n:]
+ return s
+def _carry(s,p):
+ f=p.get(_K4)or[];m={}
+ for k,v in(p.get(_K0)or{}).items():
+  if k not in s[_K0]and isinstance(v,list)and v and type(v[-1])is int and 0<=v[-1]<len(f):
+   if v[-1]not in m:m[v[-1]]=len(s[_K4]);s[_K4].append({**f[v[-1]],'partial_carry':True})
+   s[_K0][k]=[*v[:-1],m[v[-1]]]
+ return s
 def build(fetch=http_get,now=None):
  now=now or datetime.now(_ac);f=now.strftime('%Y-%m-%dT%H:%M:%SZ');e={};c=[];b=[]
  for a,(i,m)in FEEDS.items():
@@ -25,7 +43,6 @@ def build(fetch=http_get,now=None):
   else:
    g=e.setdefault(i,{_K15:SCHEMA,_K16:i,_K3:f,_K4:[],_K0:{}});o=len(g[_K4]);g[_K4].append({'id':a,'url':m,_K23:f,'sha256':sha256_hex(l),_K0:len(d)})
    for k,r in d.items():g[_K0].setdefault(k,[*r,o])
- for a in[*c,*b]:e.pop(FEEDS[a.split(':',1)[0]][0],None)
  _req(e,'PRICE_FEEDS_ALL_FAILED '+','.join([*c,*b]),PriceShardError);return{_K15:SCHEMA,_K3:f,'failed':c,_K47:b,_K13:e}
 def yahoo_symbols(identity=_d5):
  d={m:{}for m in _J};a={}
@@ -35,12 +52,17 @@ def yahoo_symbols(identity=_d5):
   if(m:=_XM.get(c))and len({r[2]for r in f})==1 and all(r[6]=='COMMON_STOCK' for r in f):d[m][(e if m in('JAPAN','KOREA','UK')else e.replace('.','-').replace(' ','-'))+'.'+_J[m][c]]=(f'{c}|{e}'if m==_K1 else e,f[0][7]if m in('HK',_K1)else _c9[m])
  return d
 def yahoo_shard(market,symbols,now,download=None):
- if download is None:download=__import__('yfinance').download
- g=now.strftime('%Y-%m-%dT%H:%M:%SZ');a={};e=sorted(symbols,key=lambda y:(y.endswith('.DE'),y))
+ if(r:=download is None):download=__import__('yfinance').download
+ g=now.strftime('%Y-%m-%dT%H:%M:%SZ');a={};e=sorted(symbols,key=lambda y:(y.endswith('.DE'),y));L=[];H=__import__('logging').Handler();H.emit=lambda z:L.append(z.getMessage());r and __import__('logging').getLogger('yfinance').addHandler(H)
  for c in(e[i:i+_R]for i in range(0,len(e),_R)):
-  d=_try(lambda b=c:download(b,period='7d',interval='1d',group_by='column',threads=True,progress=False,auto_adjust=False)['Close'])
+  if r and yahoo_cooldown()>0:break
+  L.clear()
+  try:d=download(c,period='7d',interval='1d',group_by='column',threads=2,progress=False,auto_adjust=False)['Close']
+  except Exception as z:d=None;L.append(repr(z))
+  if r and((rl:=any(_RL.search(z)for z in L))or not getattr(d,'empty',True)):yahoo_mark(rl)
   for y in c if d is not None else():
    if y in getattr(d,'columns',[])and not(s:=d[y].dropna()).empty and(h:=float(s.iloc[-1]))>0:f=float(s.iloc[-2])if len(s)>1 else None;k,j=symbols[y];a[k]=[round(h,4),round((h/f-1)*100,3)if f else None,str(s.index[-1].date()),j,0]
+ r and __import__('logging').getLogger('yfinance').removeHandler(H)
  return{_K15:SCHEMA,_K16:market,_K3:g,_K4:[{'id':_K42,'url':_d0,_K23:g,'sha256':sha256_hex(json.dumps(a,sort_keys=True)),_K0:len(a)}],_K0:a}if len(a)>=_a5[market]else None
 def _eu_merge(t,y,yr,limit=245000):
  t[_K0]={**{k:v for k,v in t[_K0].items()if k.split('|')[0]not in _J[_K1]},**yr};t[_K4]=[*(s for s in t[_K4]if s.get('id')!=_K42),y];x=[k for k in yr][::-1]
@@ -60,6 +82,8 @@ def main(argv=None):
   if f!=_K1 and not f in a[_K13]and(not((j:=_try(lambda m=f:h(q.get(m))))is not None and j<c.yahoo_every_hours)):
    if(o:=yahoo_shard(f,l,g)):a[_K13][f]=o
    else:a['failed'].append(f'yahoo-{f.lower()}:TOO_SMALL')
+ for x in[*a['failed'],*a[_K47]]:
+  if(m:=FEEDS.get(x.split(':',1)[0],(None,))[0])in a[_K13]and isinstance(q.get(m),dict)and _try(lambda m=m:g-parse_utc_iso(q[m][_K3])<=_M,False):_carry(a[_K13][m],q[m])
  for m,s in q.items():
   if _try(lambda s=s:g-parse_utc_iso(s[_K3])<=_M,False):a[_K13].setdefault(m,s)
  if ys.get(_K1):
@@ -68,6 +92,8 @@ def main(argv=None):
    if(o:=yahoo_shard(_K1,ys[_K1],g)):y,yr=o[_K4][0],o[_K0]
    else:a['failed'].append('yahoo-europe:TOO_SMALL')
   if y and yr:a[_K13][_K1]=_eu_merge(a[_K13].get(_K1)or{_K15:SCHEMA,_K16:_K1,_K3:y[_K23],_K4:[],_K0:{}},y,yr)
+ K=_try(lambda:{y.rsplit('.',1)[0]if symbol_market_currency(y)[0]!='US'else y for y in[*_a7(ROOT),*(v for k,o in load_adr_map().items()for v in(k,*o.get('all_listings',())))]},set())
+ for o in a[_K13].values():_cap(o,K)
  if(b:=max((len(_jd(o).encode())for o in a[_K13].values())))>1900000:print(json.dumps({_K12:'FAILED','error':f'PRICE_SHARD_TOO_LARGE {b}'}));return 1
  write_cache_atomic(c.output,a);print(json.dumps({_K12:'OK','markets':{m:len(s[_K0])for m,s in a[_K13].items()},'failed':a['failed'],_K47:a[_K47],'largest_shard_bytes':b}));return 0 if not a['failed']else 2
 _e5=ROOT/'config'/'listing-lineage-v1.json';KINDS=('SPINOFF','RESUMPTION','IPO','NEW_EQUITY');_d4=('kind',_K25,_K18,_K35);_U=('kind',_K25,_K18);_r=60;_x=7;_L=365;_D=730;_b9=4;_e2=re.compile('^[A-Z0-9][A-Z0-9.\\-]{0,11}$');_g=_hm;_l=cp.finite_float;_e4=lambda v,b,a:v if isinstance(v,str)and b<=len(v.strip())<=a else None
@@ -87,7 +113,7 @@ def long_term_returns(bars,lineage,requested_from):
  if g[_K5]is not None:g[_K27]='TWO_YEAR'
  else:h is not None and b==h and((o:=_d1(a[0][1],i,(m:=(e-b).days)))is not None)and g.update(cagr_listed=o,cagr_listed_start=str(b),cagr_listed_span_days=m,long_term_basis='SINCE_REGULAR_WAY')
  return g
-BASES_Q=tuple('TotalRevenue OperatingRevenue CostOfRevenue GrossProfit NetIncome OperatingIncome PretaxIncome FreeCashFlow OperatingCashFlow CapitalExpenditure EBITDA TotalDebt CashAndCashEquivalents CashCashEquivalentsAndShortTermInvestments StockholdersEquity AccountsReceivable OrdinarySharesNumber Inventory CurrentDeferredRevenue DeferredRevenue TotalAssets CurrentDebt LongTermDebt InterestExpense InterestIncomeNonOperating InterestIncome StockBasedCompensation RepurchaseOfCapitalStock CashDividendsPaid Goodwill OtherIntangibleAssets'.split());BASES_A=tuple('TotalRevenue OperatingRevenue CostOfRevenue GrossProfit NetIncome OperatingIncome PretaxIncome FreeCashFlow EBITDA TotalDebt CashAndCashEquivalents CashCashEquivalentsAndShortTermInvestments StockholdersEquity AccountsReceivable OrdinarySharesNumber Inventory CurrentDeferredRevenue DeferredRevenue TotalAssets OperatingCashFlow CapitalExpenditure CurrentDebt LongTermDebt InterestExpense InterestIncomeNonOperating InterestIncome StockBasedCompensation RepurchaseOfCapitalStock CashDividendsPaid Goodwill OtherIntangibleAssets'.split());TYPES=tuple(('quarterly'+b for b in BASES_Q))+tuple(('annual'+b for b in BASES_A))+tuple((p+b for b in('NonCurrentDeferredRevenue','NetIncomeContinuousOperations','NetIncomeDiscontinuousOperations','CashFlowFromContinuingOperatingActivities','IssuanceOfCapitalStock')for p in('quarterly','annual')))+tuple(('trailing'+b for b in('TotalRevenue','OperatingRevenue','GrossProfit','OperatingIncome','NetIncome','OperatingCashFlow','FreeCashFlow')));URL='https://query1.finance.yahoo.com/ws/fundamentals-timeseries/v1/finance/timeseries/{symbol}?symbol={symbol}&type={types}&period1={p1}&period2={p2}&merge=false';NON_SEC_SUFFIXES=tuple((s for s,m in cp.markets_registry().items()if m['non_sec']));url_for,url_windows_for=(lambda symbol,p1,p2:URL.format(symbol=urllib.parse.quote(symbol,safe=''),types=','.join(TYPES),p1=p1,p2=p2),lambda symbol,now_ts:(url_for(symbol,now_ts-8*365*86400,now_ts-487*86400),url_for(symbol,now_ts-4*365*86400,now_ts)))
+BASES_Q=tuple('TotalRevenue OperatingRevenue CostOfRevenue GrossProfit NetIncome OperatingIncome PretaxIncome FreeCashFlow OperatingCashFlow CapitalExpenditure EBITDA TotalDebt CashAndCashEquivalents CashCashEquivalentsAndShortTermInvestments StockholdersEquity AccountsReceivable OrdinarySharesNumber Inventory CurrentDeferredRevenue DeferredRevenue TotalAssets CurrentDebt LongTermDebt InterestExpense InterestIncomeNonOperating InterestIncome StockBasedCompensation RepurchaseOfCapitalStock CashDividendsPaid Goodwill OtherIntangibleAssets RepaymentOfCapitalLeaseObligations FinanceLeasePrincipalPayments'.split());BASES_A=BASES_Q;TYPES=tuple(('quarterly'+b for b in BASES_Q))+tuple(('annual'+b for b in BASES_A))+tuple((p+b for b in('NonCurrentDeferredRevenue','NetIncomeContinuousOperations','NetIncomeDiscontinuousOperations','CashFlowFromContinuingOperatingActivities','IssuanceOfCapitalStock')for p in('quarterly','annual')))+tuple(('trailing'+b for b in('TotalRevenue','OperatingRevenue','GrossProfit','OperatingIncome','NetIncome','OperatingCashFlow','FreeCashFlow')));URL='https://query1.finance.yahoo.com/ws/fundamentals-timeseries/v1/finance/timeseries/{symbol}?symbol={symbol}&type={types}&period1={p1}&period2={p2}&merge=false';NON_SEC_SUFFIXES=tuple((s for s,m in cp.markets_registry().items()if m['non_sec']));url_for,url_windows_for=(lambda symbol,p1,p2:URL.format(symbol=urllib.parse.quote(symbol,safe=''),types=','.join(TYPES),p1=p1,p2=p2),lambda symbol,now_ts:(url_for(symbol,now_ts-8*365*86400,now_ts-487*86400),url_for(symbol,now_ts-4*365*86400,now_ts)))
 def parse(raw):
  a={}
  for e in json.loads(raw.decode())['timeseries']['result']or[]:
@@ -175,7 +201,6 @@ def _jump_sy(info,jumps):
   if b0 is None or a0 is None or(a0[0]-b0[0]).days>460 or not-0.25<=(r0:=a0[1]/b0[1]-1.0)<=0.35:return None
   if abs(r0)>abs(ws):ws=r0
  return ws
-_shares_cont=lambda info,jumps=None:_jump_sy(info,jumps)is not None
 def adjudicate_price_jumps(root,symbol,bars,splits,jumps,shares_info=None):
  if not jumps:return(False,[],'NO_JUMPS')
  if(sy:=_jump_sy(shares_info,jumps))is None:return(False,list(jumps),'SUSPECT_SPLIT_OR_DISCONTINUOUS_SHARES')
@@ -240,16 +265,38 @@ def _C(e,*,a=_O,b=_a3,root=None):
 def compute_market_cap(price_local,fx_usd_per_unit,shares_info,*,adr_ratio=None):
  if price_local is None or(a:=(_5(shares_info.get('shares'))if shares_info else None))is None:return{'market_cap_local':None,_K36:None,'shares':None,'effective_shares':None,'shares_source':None,'adr_ratio':adr_ratio}
  c=str(shares_info.get('basis')or _K38);d=a/adr_ratio if adr_ratio is not None and adr_ratio>0 and(adr_ratio!=1.0)and(c!='ads')else a;b=round(price_local*d,2);return{'market_cap_local':b,_K36:round(b*fx_usd_per_unit,2)if _5(fx_usd_per_unit)else None,'shares':a,'effective_shares':d,'shares_asof':shares_info.get('asof'),'shares_basis':c,'shares_source':shares_info.get(_K10)or shares_info.get('tag'),'adr_ratio':adr_ratio}
+def _tw_alt(l,Y,f,G,e):a,_,b=l.rpartition('.');n=f'{a}.{"TW"if b=="TWO"else "TWO"}';return _try(lambda:r if(r:=(lambda W:(W,_s(W)))(_m(Y.replace(urllib.parse.quote(l,safe=''),urllib.parse.quote(n,safe=''),1),f,G,e=e)[0]))[1]['bars']else None)
+def _pit_fb(root,l,ccy,asof_iso):
+ db=Path(root)/'data/cache/global_pit.sqlite'
+ if not db.is_file():return None
+ def _go():
+  con=pit_store.connect(db,readonly=True);Q='SELECT trade_date,adj_close,close,ccy FROM prices_daily WHERE symbol=? AND trade_date<=? ORDER BY trade_date'
+  try:
+   rows=con.execute(Q,(l,asof_iso)).fetchall()
+   if not rows and l.endswith(('.TW','.TWO')):
+    a,_,b=l.rpartition('.');rows=con.execute(Q,(f'{a}.{"TWO"if b=="TW"else"TW"}',asof_iso)).fetchall()
+   bs=[(date.fromisoformat(d),float(ac if ac is not None else cl),float(cl if cl is not None else ac))for d,ac,cl,_ in rows if(ac or cl)and(ac or cl)>0]
+   return(b'PIT_FALLBACK',{'bars':bs,'splits':{},'meta':{_K21:rows[-1][3]or ccy},'missing_bars':0})if bs else None
+  finally:con.close()
+ return _try(_go)
 def collect_prices_fx(*,now=None,symbols=None,fetch_fn=default_http_fetch,shares_map=None,lineage_map=None,adr_map=None,min_interval=_n,monotonic_fn=time.monotonic,sleep_fn=time.sleep,root=ROOT,pit_conn=None,deadline=None):
  i=(now or _e0()).astimezone(_ac).replace(microsecond=0);_req(price_gate.price_provider_admitted(PROVIDER_ID,root,today=i.date()),'YAHOO_PRICES_PROVIDER_NOT_ADMITTED',price_gate.PublicPricesProviderError);G=RateLimiter(min_interval,monotonic_fn=monotonic_fn,sleep_fn=sleep_fn);y=list(symbols)if symbols is not None else _a7(root);T=dict(adr_map)if adr_map is not None else load_adr_map(root/'config'/'option-adr-map-v1.json');lineage_map=_try(lambda:load(root/'config'/'listing-lineage-v1.json'),{})if lineage_map is None else lineage_map;u=_C(y,a=root/'data'/'cache'/'v21'/_K54,b=root/'data'/'cache'/'v3'/'companyfacts',root=root)
  if shares_map:u.update({k.upper():dict(v)for k,v in shares_map.items()})
  C=_W(t=i,j=fetch_fn,n=G,l=sleep_fn,k=pit_conn)
  if pit_conn is None and Path(root).resolve()!=ROOT.resolve()and(O:=(Path(root)/'data'/'cache'/'global_pit.sqlite')).is_file():sync_fx_to_pit_store(C,db_path=O)
  z=C['rates'];h=request_start(i.date(),years=3);p2=int(i.timestamp());p1=int(datetime(h.year,h.month,h.day,tzinfo=_ac).timestamp());q=lambda l,K,B,st,Z,**Q:{_K8:l,_K16:K,_K21:B,_K11:'NO_QUOTE',_K12:st,_K20:Z,_K10:_q,_K22:f'https://finance.yahoo.com/quote/{l}',**Q}
+ yp=Path(root)/'data/cache/yahoo_rate_state.json';yl=fetch_fn is default_http_fetch;ad=i.date().isoformat()
  def x(l):
-  K,F=symbol_market_currency(l);Y=_z.format(symbol=urllib.parse.quote(l,safe=''),period1=p1,period2=p2)
-  try:W,_=_m(Y,fetch_fn,G,e=sleep_fn);w=_s(W)
-  except Exception as X:return q(l,K,F,_K29,type(X).__name__)
+  K,F=symbol_market_currency(l);Y=_z.format(symbol=urllib.parse.quote(l,safe=''),period1=p1,period2=p2);cd=yl and yahoo_cooldown(path=yp)>0
+  try:_req(not cd,'YAHOO_COOLDOWN');W,_=_m(Y,fetch_fn,G,e=sleep_fn);w=_s(W);yl and yahoo_mark(False,path=yp)
+  except Exception as X:
+   yl and getattr(X,'code',0)==429 and yahoo_mark(True,path=yp)
+   V=(_tw_alt(l,Y,fetch_fn,G,sleep_fn)if K=='TAIWAN'and not cd else None)or(_pit_fb(root,l,F,ad)if yl else None)
+   if not V:return q(l,K,F,_K29,type(X).__name__)
+   W,w=V
+  if not w['bars']:
+   V=(_tw_alt(l,Y,fetch_fn,G,sleep_fn)if K=='TAIWAN'and not cd else None)or(_pit_fb(root,l,F,ad)if yl else None)
+   if V:W,w=V
   p=w['bars'];B=normalize_quote_currency(w['meta'].get(_K21),F)
   if not p:return q(l,K,B,'EMPTY_HISTORY','NO_BARS')
   g,A=_P(p,w[_K14]);m=[];e=None

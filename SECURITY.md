@@ -1,12 +1,6 @@
-# Security policy / 安全政策
+# Security Policy
 
-## 支援範圍與通報 / Scope & Reporting
-
-僅 [STATUS](state/STATUS.md) 所載且具不可變憑據之已驗收正式線版本具備運作狀態。請透過 GitHub Private Vulnerability Reporting 私密通報漏洞；嚴禁於公開 Issue/PR 張貼密鑰、帳號或 KV ID、個人持倉/LINE 細節或攻擊載荷（本儲存庫無公開安全信箱）。
-
-## 硬性邊界與規範標記 / Non-negotiable Boundaries
-
-LINE 與 Cloudflare Worker 僅處理公開研究資料；IBKR 僅限本機唯讀，零路徑通往 LINE、Worker、公開 KV 或模型上下文。禁止自動下單、雲端推論與付費 API 回退；准入僅支援 `disabled` 與 `allowlist`（群組與第一人稱財務揭露前置丟棄）；`V342_GLOBAL_LIVE_ENABLED` 預設 `"false"`（零 KV 寫入）；手動期權試算僅接受封閉 `key=value`、零 KV 寫入並標註 `USER_SUPPLIED_NOT_VERIFIED`。正式環境變更一律須當次明確授權。由 `scripts/security_check.py` 強制查驗：
+Only live versions recorded in [STATUS](state/STATUS.md) carry operational status. Report vulnerabilities via GitHub Private Vulnerability Reporting; never post secrets, KV IDs, or private positions publicly. All boundaries below are enforced by `scripts/security_check.py` and `config/runtime-policy.json`:
 
 ```text
 LINE_DATA_SCOPE=PUBLIC_ONLY

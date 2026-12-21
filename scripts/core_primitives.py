@@ -266,7 +266,7 @@ def scan_unit_quarter_buckets(rows,unit):
   c,b=e[_K0],e[_K2];h=f(c)-f(b)
   if 80<=h<=105:
    k=d.get(c)
-   if k is None or(e[_K5],fact_revision_key(e))>(k[_K5],fact_revision_key(k)):
+   if k is None or e[_K5]>k[_K5]or e[_K5]==k[_K5]and fact_revision_key(e)>fact_revision_key(k):
     d[c]={**e,"unit":unit}
   elif 170<=h<=195:
    j[(b,c)]=e
@@ -393,9 +393,9 @@ _g=frozenset("ABCUWRK")
 def market_record(symbol):
  b,up=_markets(),str(symbol).strip().upper();a=""if "."not in up else ".SS"if(s:="."+up.rsplit(".",1)[1])==".SH"else s;m=b.get(a)or(b[""]if len(a)==2 and a[1]in _g else None);return None if m is None else _f(m)
 def derive_ytd_gap_candidates(series,six_m,nine_m,annual,conflicted,unit):
- m,o={},_day_ord
+ m,o={},_day_ord;qs=[(o(q[_K2]),o(q[_K0]),q)for q in sorted((q for q in series.values()if not q.get(_K15)),key=lambda q:q[_K2])]
  for g in sorted([*six_m.values(),*nine_m.values(),*annual],key=lambda r:(r[_K5],r[_K0])):
-  lo,hi=o(g[_K2]),o(g[_K0]);c=sorted((q for q in series.values()if not q.get(_K15)and o(q[_K2])>=lo-5 and o(q[_K0])<=hi+5),key=lambda q:q[_K2]);h=list(zip([lo]+[o(q[_K0])+1 for q in c],[o(q[_K2])for q in c]+[hi+1]));f=[(a,b-1)for a,b in h if b-a>5]
+  lo,hi=o(g[_K2]),o(g[_K0]);c=[q for a,b,q in qs if a>=lo-5 and b<=hi+5];h=list(zip([lo]+[o(q[_K0])+1 for q in c],[o(q[_K2])for q in c]+[hi+1]));f=[(a,b-1)for a,b in h if b-a>5]
   if g[_K0]in conflicted or any(q[_K0]in conflicted for q in c)or any(b-a<-5 for a,b in h)or len(c)!=round((hi-lo)/91.3)-1 or len(f)!=1 or not 80<=f[0][1]-f[0][0]<=119:
    continue
   i,e=(date.fromordinal(d).isoformat()for d in f[0]);j=g[_K3]-sum(q[_K3]for q in c);p=[r[_K3]for k,r in series.items()if 65<=abs(o(k)-f[0][1])<=125 and r[_K3]>0]
@@ -409,13 +409,13 @@ def ltm_from_ytd(pit,tag_name,series,*,signed=False):
  if not series or not tag_name or ":"not in tag_name:return None
  c,o=max(series),_day_ord;n,p=tag_name.split(":",1);j=series[c].get("unit");l=pit.get("facts",{}).get(n,{}).get(p,{}).get("units",{}).get(j)
  if not l:return None
- _,m,f,h,b=scan_unit_quarter_buckets(l,j);i=sorted((r for r in[*m.values(),*f.values()]if r[_K0]not in b),key=lambda r:(r[_K5],r[_K0]),reverse=True);g=series[c].get(_K3)or 0
+ _,m,f,h,b=scan_unit_quarter_buckets(l,j);ai=[r for r in sorted((r for r in[*m.values(),*f.values()]if r[_K0]not in b),key=lambda r:(r[_K5],r[_K0]),reverse=True)if valid_filed_fact(r)];di=[r for r in ai if r[_K0]==c];g=series[c].get(_K3)or 0
  for fy in reversed(_b(h)):
   if not valid_filed_fact(fy)or fy[_K0]in b:continue
   if fy[_K0]==c:return fy[_K3]if signed or fy[_K3]>0 else None
-  for d in i:
-   for a in i:
-    if d[_K0]==c and valid_filed_fact(d)and valid_filed_fact(a)and abs(o(d[_K2])-o(fy[_K0])-1)<=5 and abs(o(a[_K2])-o(fy[_K2]))<=5 and abs(o(a[_K0])-o(a[_K2])-o(d[_K0])+o(d[_K2]))<=10:
+  for d in di:
+   for a in ai:
+    if abs(o(d[_K2])-o(fy[_K0])-1)<=5 and abs(o(a[_K2])-o(fy[_K2]))<=5 and abs(o(a[_K0])-o(a[_K2])-o(d[_K0])+o(d[_K2]))<=10:
      v=fy[_K3]+d[_K3]-a[_K3]
      if signed:return v
      k,e=fy[_K3]-a[_K3],round((o(d[_K0])-o(d[_K2]))/91.3);ok=d[_K3]>0 and a[_K3]>0 and d[_K3]>=max(g,0)and k>0 and 1<=e<=3 and 0.25<=(k/(4-e))/(d[_K3]/e)<=4.0;return v if ok and v>0 else None
@@ -440,7 +440,7 @@ def price_target_symbols(root,layers_path=None):
     for it in d.get(k)or():
      if isinstance(it,Mapping)and(s:=str(it.get("ticker")or it.get(_K10)or"").strip().upper()):o.append(s)
  return list(dict.fromkeys(o))
-_S1_PORTS,_S1_LOCK,_S1_MEMO,_S1_SPAWNED,_S1_DEC_MEMO=(9931,9932,10615,8781),threading.Lock(),{},{},{}
+_S1_PORTS,_S1_LOCK,_S1_MEMO,_S1_SPAWNED,_S1_DEC_MEMO,_S1_DB=(9931,9932,10615,8781),threading.Lock(),{},{},{},[None,None]
 _LOOPBACK_OPENER=urllib.request.build_opener(urllib.request.ProxyHandler({}),NoRedirectHandler())
 def _loopback_base(raw):
  if not(s:=str(raw or"").strip().rstrip("/")):return None
@@ -495,7 +495,7 @@ def detect_system_one(root=None,*,force_refresh=False):
   cs=[]
   for u in(ek[2],ek[3],*(f"http://127.0.0.1:{p}"for p in _S1_PORTS),*(v[_K13]for v in _S1_SPAWNED.values())):
    if(b:=_loopback_base(u))and b not in cs:cs.append(b)
-  es=[x for b in cs if(x:=_probe_s1_base(b))is not None]
+  with ThreadPoolExecutor(max_workers=4)as ex:es=[x for x in ex.map(_probe_s1_base,cs)if x is not None]
   re0=next((e for e in es if e[_K13]==_loopback_base(ek[2])),None)or next((e for e in es if e["role"]==_K11),None)
   ve0=next((e for e in es if e[_K13]==_loopback_base(ek[3])),None)or next((e for e in es if e["role"]==_K6),None)
   md="dual_complementary"if(re0 and ve0 and re0[_K13]!=ve0[_K13])else"single_nemotron"if re0 else"single_piccolo_vl"if ve0 else _K20
@@ -503,7 +503,7 @@ def detect_system_one(root=None,*,force_refresh=False):
  with _S1_LOCK:_S1_MEMO[ek]=(tm,res)
  return dict(res)
 def shutdown_spawned_system_one():
- with _S1_LOCK:its=list(_S1_SPAWNED.values());_S1_SPAWNED.clear();_S1_MEMO.clear();_S1_DEC_MEMO.clear()
+ with _S1_LOCK:its=list(_S1_SPAWNED.values());_S1_SPAWNED.clear();_S1_MEMO.clear();_S1_DEC_MEMO.clear();_s1_db_close()
  for inf in its:
   if(pr:=inf.get("proc"))is not None and pr.poll()is None:
    with suppress(OSError):pr.terminate();pr.wait(timeout=5)
@@ -542,8 +542,14 @@ def _s1_cache_db(root=None):
  if root is not None and(rr:=try_call(lambda:Path(root).resolve()))is not None and(dr:=try_call(d.resolve))is not None and(dr==rr or rr in dr.parents):return None
  try:
   assert_no_reparse(d,check_file=False);d.mkdir(parents=True,exist_ok=True);dbp=d/"system_one_cache.sqlite";assert_no_reparse(dbp,check_file=False)
-  c=sqlite3.connect(str(dbp),timeout=2.0);c.execute("CREATE TABLE IF NOT EXISTS s1_decisions (k TEXT PRIMARY KEY, mode TEXT NOT NULL, val TEXT NOT NULL, ts INTEGER NOT NULL)");return c
+  with _S1_LOCK:
+   if _S1_DB[0]!=str(dbp):
+    _s1_db_close();c=sqlite3.connect(str(dbp),timeout=5.0,check_same_thread=False);c.executescript("PRAGMA journal_mode=WAL;PRAGMA synchronous=NORMAL;PRAGMA busy_timeout=5000;CREATE TABLE IF NOT EXISTS s1_decisions (k TEXT PRIMARY KEY, mode TEXT NOT NULL, val TEXT NOT NULL, ts INTEGER NOT NULL)");_S1_DB[:]=[str(dbp),c]
+   return _S1_DB[1]
  except Exception:return None
+def _s1_db_close():
+ with suppress(Exception):_S1_DB[1].close()
+ _S1_DB[:]=[None,None]
 def _norm_simplex(probs,keys):
  raw=[finite_float(probs.get(k))if isinstance(probs,Mapping)else None for k in keys]
  if any(v is None or v<-1e-6 for v in raw):return None
@@ -573,118 +579,118 @@ def _call_s1_engine(eng,payload,meta,*,has_images=False,timeout=15.0):
   if qt==_K8:
    p=finite_float(a.get(_K8))
    if p is None or not(-1e-6<=p<=1.0+1e-6):return None
-   p=min(1.0,max(0.0,float(p)));cf=finite_float(a.get(_K16));out[qid]={_K9:_K8,_K8:round(p,6),"verdict":p>=0.5,_K16:round(cf if cf is not None and 0.0<=cf<=1.0 else abs(2.0*p-1.0),6)}
+   p=min(1.0,max(0.0,float(p)));cf=finite_float(a.get(_K16));out[qid]=_nl(p,cf if cf is not None and 0.0<=cf<=1.0 else abs(2.0*p-1.0))
   elif qt==_K12:
    pr=_norm_simplex(a.get(_K23),keys)
    if pr is None or not keys:return None
-   best=max(keys,key=lambda k:(pr[k],-keys.index(k)));out[qid]={_K9:_K12,_K12:best,_K23:pr,_K16:pr[best]}
+   out[qid]=_ch(pr,keys)
   elif qt=="score":
    ik=tuple(str(i)for i in range(len(keys)))
    if keys and(pr:=_norm_simplex(a.get(_K23),ik))is not None:
-    sv=sum(i*pr[str(i)]for i in range(len(keys)));out[qid]={_K9:"score","score":round(sv,6),"norm":round(sv/max(1,len(keys)-1),6),_K23:pr,_K16:max(pr.values())}
+    out[qid]=_sv(pr,len(keys))
    elif isinstance(sc:=a.get("scores"),Mapping)and len(sm:={k:round(min(1.0,max(0.0,float(v))),6)for k in keys if(v:=finite_float(sc.get(k)))is not None})==len(keys):
-    out[qid]={_K9:"score","scores":sm,_K16:round(sum(abs(2.0*v-1.0)for v in sm.values())/max(1,len(sm)),6)}
+    out[qid]=_ss(sm)
    else:return None
  return out
 _ORIG_CALL_S1=_call_s1_engine
+_nl=lambda p,cf:{_K9:_K8,_K8:round(p,6),"verdict":p>=0.5,_K16:round(cf,6)}
+_ch=lambda pr,keys:{_K9:_K12,_K12:(b:=max(keys,key=lambda k:(pr[k],-keys.index(k)))),_K23:pr,_K16:pr[b]}
+_sv=lambda pr,n:{_K9:"score","score":round(sv:=sum(i*pr[str(i)]for i in range(n)),6),"norm":round(sv/max(1,n-1),6),_K23:pr,_K16:max(pr.values())}
+_ss=lambda sm:{_K9:"score","scores":sm,_K16:round(sum(abs(2.0*v-1.0)for v in sm.values())/max(1,len(sm)),6)}
+_tg=lambda me:min(768,max(640,try_call(lambda:int(me),728)))
 def _prep_vl_image(raw,max_edge=728):
- b=bytes(raw);fmt="png"if b[:8]==b"\x89PNG\r\n\x1a\n"else"jpeg"if b[:2]==b"\xff\xd8"else"webp"if b[:4]==b"RIFF"else"png";tg=min(768,max(640,int(max_edge)))
+ b=bytes(raw);fmt="png"if b[:8]==b"\x89PNG\r\n\x1a\n"else"jpeg"if b[:2]==b"\xff\xd8"else"webp"if b[:4]==b"RIFF"else"png";tg=_tg(max_edge)
  def _go():
-  from PIL import Image
-  with Image.open(io.BytesIO(b))as im:
+  from PIL import Image,ImageOps
+  with Image.open(io.BytesIO(b))as im0:
+   im=ImageOps.exif_transpose(im0)
    if im.mode in("RGBA","LA")or(im.mode=="P"and"transparency"in im.info):
     ra=im.convert("RGBA");bg=Image.new("RGB",ra.size,(255,255,255));bg.paste(ra,mask=ra.split()[3]);im=bg
    else:im=im.convert("RGB")
    w,h=im.size;mx=max(w,h);s=tg/float(mx)if mx>tg else 1.0;nw=min(756,max(28,int(round(w*s/28.0))*28));nh=min(756,max(28,int(round(h*s/28.0))*28))
-   if(nw,nh)!=(w,h):im=im.resize((nw,nh),Image.Resampling.BILINEAR)
+   if(nw,nh)!=(w,h):im=im.resize((nw,nh),Image.Resampling.LANCZOS)
    buf=io.BytesIO();im.save(buf,format="JPEG",quality=85,subsampling=0);return buf.getvalue(),"jpeg",(nw,nh)
  return try_call(_go,(b,fmt,None))
 def _s1_cache_get(ck,root,mode):
  if not ck or _call_s1_engine is not _ORIG_CALL_S1 or os.getenv("II_FAST_CACHE_DISABLE")=="1":return None
  with _S1_LOCK:hit=_S1_DEC_MEMO.get(ck)
  if hit and(cd:=try_call(lambda:json.loads(hit[1]))):return{"status":"OK","cached":True,"mode":mode,"engine":hit[0],_K21:cd}
- conn=_s1_cache_db(root)
- if conn is None:return None
- try:
+ if(conn:=_s1_cache_db(root))is None:return None
+ with _S1_LOCK:
   row=try_call(lambda:conn.execute("SELECT mode, val FROM s1_decisions WHERE k = ?",(ck,)).fetchone())
   if row and(cd:=try_call(lambda:json.loads(row[1]))):
-   with _S1_LOCK:
-    if len(_S1_DEC_MEMO)>=512:_S1_DEC_MEMO.clear()
-    _S1_DEC_MEMO[ck]=(row[0],row[1])
-   return{"status":"OK","cached":True,"mode":mode,"engine":row[0],_K21:cd}
-  return None
- finally:
-  with suppress(Exception):conn.close()
+   if len(_S1_DEC_MEMO)>=512:_S1_DEC_MEMO.clear()
+   _S1_DEC_MEMO[ck]=(row[0],row[1]);return{"status":"OK","cached":True,"mode":mode,"engine":row[0],_K21:cd}
 def _s1_cache_put(ck,eng,val,root):
  if not ck or _call_s1_engine is not _ORIG_CALL_S1 or os.getenv("II_FAST_CACHE_DISABLE")=="1":return
  js=compact_json(val)
  with _S1_LOCK:
   if len(_S1_DEC_MEMO)>=512:_S1_DEC_MEMO.clear()
   _S1_DEC_MEMO[ck]=(eng,js)
- conn=_s1_cache_db(root)
- if conn is not None:
-  try:
-   with suppress(Exception):conn.execute("INSERT OR REPLACE INTO s1_decisions (k, mode, val, ts) VALUES (?, ?, ?, ?)",(ck,eng,js,int(time.time())));conn.commit()
-  finally:
-   with suppress(Exception):conn.close()
+ if(conn:=_s1_cache_db(root))is not None:
+  with _S1_LOCK,suppress(Exception):conn.execute("INSERT OR REPLACE INTO s1_decisions (k, mode, val, ts) VALUES (?, ?, ?, ?)",(ck,eng,js,int(time.time())));conn.commit()
 def combine_system_one_answers(a_pri,a_sec,meta,weight_primary=0.6):
  if a_sec is None:return a_pri
  if a_pri is None:return a_sec
  w1=min(1.0,max(0.0,float(weight_primary)));w2=1.0-w1;out={}
  for qid,(qt,keys)in meta.items():
   a1,a2=a_pri[qid],a_sec[qid]
-  if qt==_K8:p=min(1.0,max(0.0,w1*a1[_K8]+w2*a2[_K8]));out[qid]={_K9:_K8,_K8:round(p,6),"verdict":p>=0.5,_K16:round(abs(2.0*p-1.0),6),"agreement":a1.get("verdict")==a2.get("verdict")}
-  elif qt==_K12:
-   raw={k:w1*a1[_K23][k]+w2*a2[_K23][k]for k in keys};s=sum(raw.values())or 1.0;pr={k:round(v/s,6)for k,v in raw.items()}
-   best=max(keys,key=lambda k:(pr[k],-keys.index(k)));out[qid]={_K9:_K12,_K12:best,_K23:pr,_K16:pr[best],"agreement":a1.get(_K12)==a2.get(_K12)}
-  elif _K23 in a1 and _K23 in a2:
-   ik=tuple(str(i)for i in range(len(keys)));raw={k:w1*a1[_K23][k]+w2*a2[_K23][k]for k in ik};s=sum(raw.values())or 1.0;pr={k:round(v/s,6)for k,v in raw.items()};sv=sum(i*pr[str(i)]for i in range(len(keys)))
-   out[qid]={_K9:"score","score":round(sv,6),"norm":round(sv/max(1,len(keys)-1),6),_K23:pr,_K16:max(pr.values())}
-  elif"scores"in a1 and"scores"in a2:sm={k:round(min(1.0,max(0.0,w1*a1["scores"][k]+w2*a2["scores"][k])),6)for k in keys};out[qid]={_K9:"score","scores":sm,_K16:round(sum(abs(2.0*v-1.0)for v in sm.values())/max(1,len(sm)),6)}
+  mx=lambda ks:(lambda raw:{k:round(v/(sum(raw.values())or 1.0),6)for k,v in raw.items()})({k:w1*a1[_K23][k]+w2*a2[_K23][k]for k in ks})
+  if qt==_K8:p=min(1.0,max(0.0,w1*a1[_K8]+w2*a2[_K8]));out[qid]={**_nl(p,abs(2.0*p-1.0)),"agreement":a1.get("verdict")==a2.get("verdict")}
+  elif qt==_K12:out[qid]={**_ch(mx(keys),keys),"agreement":a1.get(_K12)==a2.get(_K12)}
+  elif _K23 in a1 and _K23 in a2:out[qid]=_sv(mx(tuple(str(i)for i in range(len(keys)))),len(keys))
+  elif"scores"in a1 and"scores"in a2:out[qid]=_ss({k:round(min(1.0,max(0.0,w1*a1["scores"][k]+w2*a2["scores"][k])),6)for k in keys})
   else:out[qid]=a1
  return out
-def system_one_decide(state,questions,*,instructions="",root=None,fallback=None,cross_check=False,assets=None,allow_spawn=False,timeout=15.0):
+def system_one_decide(state,questions,*,instructions="",root=None,fallback=None,cross_check=False,assets=None,allow_spawn=False,timeout=15.0,_det=None,_nocache=False):
  fb=lambda r="STANDALONE_FALLBACK":{"status":"FALLBACK","mode":_K20,"engine":_K20,"reason":r,_K21:fallback()if callable(fallback)else(fallback or{})}
  nq,meta=_normalize_s1_questions(questions,instructions)
  if not nq:return fb("EMPTY_QUESTIONS")
- hi=bool(assets);det=ensure_system_one_live(_K6 if hi else"any",root=root,allow_spawn=allow_spawn)
+ hi=bool(assets);det=_det or ensure_system_one_live(_K6 if hi else"any",root=root,allow_spawn=allow_spawn)
  if not det["enabled"]:return fb(det.get("reason")or"NO_ENGINE_ONLINE")
  if hi and det[_K6]is None:return fb("NO_VISION_VL_ONLINE")
  asig={str(k):sha256_hex(compact_json(v).encode(_K7))for k,v in sorted((assets or{}).items())}if hi else None
- ck=sha256_hex(canon_bytes({"m":det["mode"],"s":state,"q":nq,"x":bool(cross_check),**({"a":asig}if hi else{})}))
+ pri=det[_K6]if hi else det[_K11]or det[_K6];alt=det[_K6]if(not hi and det[_K11]and det[_K6]and det[_K11][_K13]!=det[_K6][_K13])else None;sec=alt if cross_check else None;pe=pri["model"]+(f"+{sec['model']}"if sec else"")
+ ck=None if _nocache else sha256_hex(canon_bytes({"m":det["mode"],"e":pe,"s":state,"q":nq,"x":bool(cross_check),**({"a":asig}if hi else{})}))
  if(hit:=_s1_cache_get(ck,root,det["mode"]))is not None:return hit
  pl={"state":state,"questions":nq,**({"assets":assets}if hi else{})}
  if hi:
-  av=_call_s1_engine(det[_K6],pl,meta,has_images=True,timeout=max(timeout,45.0))
+  av=_call_s1_engine(pri,pl,meta,has_images=True,timeout=max(timeout,45.0))
   if av is None:return fb("VISION_CALL_FAILED")
-  _s1_cache_put(ck,det[_K6]["model"],av,root);return{"status":"OK","cached":False,"mode":det["mode"],"engine":det[_K6]["model"],_K21:av}
- pri=det[_K11]or det[_K6];sec=det[_K6]if(det[_K11]and det[_K6]and det[_K11][_K13]!=det[_K6][_K13])else None
- a1=_call_s1_engine(pri,pl,meta,timeout=timeout)
- if a1 is None and sec is not None:a1,pri,sec=_call_s1_engine(sec,pl,meta,timeout=timeout),sec,None
+  _s1_cache_put(ck,pe,av,root);return{"status":"OK","cached":False,"mode":det["mode"],"engine":pe,_K21:av}
+ if sec:
+  with ThreadPoolExecutor(max_workers=2)as ex:f2=ex.submit(_call_s1_engine,sec,pl,meta,timeout=max(timeout,25.0));a1=_call_s1_engine(pri,pl,meta,timeout=timeout);a2=f2.result()
+  if a1 is None:a1,a2,pri,sec=a2,None,sec,None
+ else:
+  a1,a2=_call_s1_engine(pri,pl,meta,timeout=timeout),None
+  if a1 is None and alt:a1,pri=_call_s1_engine(alt,pl,meta,timeout=timeout),alt
  if a1 is None:return fb("ENGINE_CALL_FAILED")
- a2=_call_s1_engine(sec,pl,meta,timeout=max(timeout,25.0))if(sec is not None and cross_check)else None
  fa=combine_system_one_answers(a1,a2,meta,0.6)if a2 is not None else a1;ue=f"{pri['model']}+{sec['model']}"if a2 is not None else pri["model"]
- _s1_cache_put(ck,ue,fa,root);return{"status":"OK","cached":False,"mode":det["mode"],"engine":ue,"dual_consensus":a2 is not None,_K21:fa}
+ if ue==pe:_s1_cache_put(ck,ue,fa,root)
+ return{"status":"OK","cached":False,"mode":det["mode"],"engine":ue,"dual_consensus":a2 is not None,_K21:fa}
 def _fill_vl_complete(res):
  am=res.get(_K21)
  if isinstance(am,dict)and isinstance(dc:=am.get("defect_class"),Mapping)and"card_complete"not in am:
   pr=dc.get(_K23)if isinstance(dc.get(_K23),Mapping)else{};p0=round(min(1.0,max(0.0,float(finite_float(pr.get(_K28))or 0.0))),6)
-  am["card_complete"]={_K9:_K8,_K8:p0,"verdict":dc.get(_K12)==_K28 and p0>=0.5,_K16:round(abs(2.0*p0-1.0),6)}
+  am["card_complete"]={**_nl(p0,abs(2.0*p0-1.0)),"verdict":dc.get(_K12)==_K28 and p0>=0.5}
  return res
-def system_one_visual_audit(image_source,*,symbol="",expected_summary="",root=None,allow_spawn=False,timeout=45.0,max_edge=728,_prepped=None):
+def system_one_visual_audit(image_source,*,symbol="",expected_summary="",root=None,allow_spawn=False,timeout=None,max_edge=728,_prepped=None,_det=None):
  raw=image_source if isinstance(image_source,(bytes,bytearray))else try_call(lambda:Path(image_source).read_bytes())
  if not raw or len(raw)>12_000_000:return{"status":"INVALID_IMAGE","mode":_K20,"engine":_K20,_K21:{}}
- sym,tg=str(symbol or"").upper(),min(768,max(640,int(max_edge)));det=ensure_system_one_live(_K6,root=root,allow_spawn=allow_spawn)
- vk=sha256_hex(canon_bytes({"v":"vl2","b":sha256_hex(bytes(raw)),"s":sym,"e":expected_summary,"g":tg}))if det["enabled"]and det[_K6]is not None else None
- if vk and(hit:=_s1_cache_get(vk,root,det["mode"]))is not None:return _fill_vl_complete(hit)
+ sym,tg=str(symbol or"").upper(),_tg(max_edge);det=_det or ensure_system_one_live(_K6,root=root,allow_spawn=allow_spawn);vk=_vk(det,sha256_hex(bytes(raw)),sym,expected_summary,tg)
+ if vk and(hit:=_s1_cache_get(vk,root,det["mode"]))is not None:return _vl_hit(hit)
  rb,fmt,sz=_prepped if _prepped is not None else _prep_vl_image(raw,tg)
  cr={_K28:"Complete Chinese stock card with valid returns, localized industry, clean percentages, and valid confidence/bottleneck data.","FALSE_UNDER_2Y_OR_JUMP_WIPE":"Shows '股價歷史不足兩年' or wiped 1Y/2Y returns on a multi-year listing.","RAW_SIC_OR_TEXT_DEFECT":"Shows raw 'sic-' code, '+0.0%'/'-0.0%', duplicate '非已簽約', or '來源無｜時點未知'.","DATE_SHIFT_OR_MISSING_BOTTLENECK":"Shows shifted prior-day close date or lacks bottleneck supply-chain section."}
- res=_fill_vl_complete(system_one_decide({_K10:sym,"card_image":"<image:1>",**({"expected":expected_summary}if expected_summary else{})},{"defect_class":{_K9:_K12,_K22:"Classify the visual state of <image:1>.",_K26:cr}},instructions="Inspect <image:1> with OCR and layout reading before judging completeness.",root=root,assets={"<image:1>":{_K9:"image","format":fmt,"data_base64":base64.b64encode(rb).decode("ascii")}},allow_spawn=allow_spawn,timeout=timeout,fallback={"card_complete":{_K9:_K8,_K8:0.5,"verdict":True,_K16:0.0},"defect_class":{_K9:_K12,_K12:_K28,_K23:{k:1.0 if k==_K28 else 0.0 for k in cr},_K16:0.0}}))
+ res=_fill_vl_complete(system_one_decide({_K10:sym,"card_image":"<image:1>",**({"expected":expected_summary}if expected_summary else{})},{"defect_class":{_K9:_K12,_K22:"Classify the visual state of <image:1>.",_K26:cr}},instructions="Inspect <image:1> with OCR and layout reading before judging completeness.",root=root,assets={"<image:1>":{_K9:"image","format":fmt,"data_base64":base64.b64encode(rb).decode("ascii")}},allow_spawn=allow_spawn,timeout=(45.0 if sz else 90.0)if timeout is None else timeout,_det=det,_nocache=True,fallback={"defect_class":{_K9:_K12,_K12:_K28,_K23:{k:0.5 if k==_K28 else round(0.5/3,6)for k in cr},_K16:0.0}}))
  if sz:res["resized_wh"]=list(sz)
- if vk and res.get("status")=="OK":_s1_cache_put(vk,res["engine"],res[_K21],root)
+ if vk and res.get("status")=="OK":_s1_cache_put(vk,res["engine"],{**res[_K21],**({"_wh":list(sz)}if sz else{})},root)
  return res
-def system_one_visual_audit_batch(items,*,root=None,allow_spawn=False,timeout=45.0,max_edge=728):
- tg=min(768,max(640,int(max_edge)));norm=[(x["image"],str(x.get(_K10)or""),str(x.get("expected_summary")or""))if isinstance(x,Mapping)else(x[0],str(x[1])if len(x)>1 else"",str(x[2])if len(x)>2 else"")if isinstance(x,(tuple,list))else(x,"","")for x in items]
+_vk=lambda det,h,sym,exp,tg:sha256_hex(canon_bytes({"v":"vl3","b":h,"s":sym,"e":exp,"g":tg,"m":det["mode"],"md":det[_K6]["model"]}))if det["enabled"]and det[_K6]is not None else None
+def _vl_hit(hit):
+ if w:=hit[_K21].pop("_wh",None):hit["resized_wh"]=w
+ return _fill_vl_complete(hit)
+def system_one_visual_audit_batch(items,*,root=None,allow_spawn=False,timeout=None,max_edge=728):
+ tg=_tg(max_edge);norm=[(x["image"],str(x.get(_K10)or""),str(x.get("expected_summary")or""))if isinstance(x,Mapping)else(x[0],str(x[1])if len(x)>1 else"",str(x[2])if len(x)>2 else"")if isinstance(x,(tuple,list))else(x,"","")for x in items]
  raws=[im if isinstance(im,(bytes,bytearray))else try_call(lambda p=im:Path(p).read_bytes())for im,_,_ in norm];uniq,out={},[None]*len(norm)
  for i,(raw,(_,sym,exp))in enumerate(zip(raws,norm)):
   k=(sha256_hex(bytes(raw)),sym.upper(),exp)if raw and len(raw)<=12_000_000 else None
@@ -693,13 +699,12 @@ def system_one_visual_audit_batch(items,*,root=None,allow_spawn=False,timeout=45
  if uniq:
   det=ensure_system_one_live(_K6,root=root,allow_spawn=allow_spawn);todo=[]
   for k,(raw,sym,exp,idxs)in uniq.items():
-   vk=sha256_hex(canon_bytes({"v":"vl2","b":k[0],"s":k[1],"e":exp,"g":tg}))if det["enabled"]and det[_K6]is not None else None
-   if vk and(hit:=_s1_cache_get(vk,root,det["mode"]))is not None:
-    for j in idxs:out[j]=_fill_vl_complete(json.loads(compact_json(hit)))
+   if(vk:=_vk(det,k[0],k[1],exp,tg))and(hit:=_s1_cache_get(vk,root,det["mode"]))is not None:_fan(out,idxs,_vl_hit(hit))
    else:todo.append((raw,sym,exp,idxs))
   if todo:
    with ThreadPoolExecutor(max_workers=min(4,max(1,len(todo))))as ex:preps=list(ex.map(lambda t:_prep_vl_image(t[0],tg),todo))
    for(raw,sym,exp,idxs),pr in zip(todo,preps):
-    r=system_one_visual_audit(raw,symbol=sym,expected_summary=exp,root=root,allow_spawn=allow_spawn,timeout=timeout,max_edge=tg,_prepped=pr)
-    for j in idxs:out[j]=json.loads(compact_json(r))
+    _fan(out,idxs,system_one_visual_audit(raw,symbol=sym,expected_summary=exp,root=root,allow_spawn=allow_spawn,timeout=timeout,max_edge=tg,_prepped=pr,_det=det))
  return out
+def _fan(out,idxs,r):
+ for n,j in enumerate(idxs):out[j]=r if n==0 else json.loads(compact_json(r))

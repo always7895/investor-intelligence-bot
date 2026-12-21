@@ -113,6 +113,21 @@ def _step(root,name,fn):
  t,ok=time.monotonic(),'FAILED'
  try:v=fn();ok='OK';return v
  finally:cadence.append_run_log(root,'step',name,f'{ok}:s={int(time.monotonic()-t)}')
+_TWS=lambda s:str(s).upper().endswith(('.TW','.TWO'));_TWB=lambda n:bool(re.search(r'&#\d+;|\b(?:Inc|Ltd|Limited|Corp|Corporation|Holding|Holdings|Technology|Technologies|Co\.)(?!\w)',str(n)))
+def _tw_leaks(o,p=''):
+ # Taiwan names live in gt20/rdr .names, lk.rows {s,n} and company-deep {sym:{nm}}; TWSE short names like GIS-KY/M31 are legitimate
+ if isinstance(o,list):return sum(_tw_leaks(v,p)for v in o)
+ return sum(_TWB(v[0]if isinstance(v,list)and v else v)if p=='names'and _TWS(k)else _tw_leaks(v,k)for k,v in o.items())+(_TWS(o.get('s',''))and _TWB(o.get('n')))+(_TWS(p)and 'nm'in o and _TWB(o['nm']))if isinstance(o,dict)else 0
+def _s1_publish_gate(root,run):
+ # v17 W4b: advisory System One seal triage; never blocks (0 engines -> deterministic, no network)
+ cs='CLEAN','WARN_PARTIAL','WARN_ANOMALY'
+ try:
+  a=_j(run/'objects.json');g=products.parts(a,_j(run/'pointer.raw.json'))['lazy'];ps=[json.loads(v)for k,v in g.items()if k.startswith('v213:prices:v1:')];tw=sum(_tw_leaks(_x(lambda:json.loads(v),0))for v in(*a.values(),*g.values()))
+  m={'objects':len(a),'price_shards':len(ps),'markets_nonempty':sum(bool(v.get('rows'))for v in ps),'option_blobs':sum(k.startswith('v213:options:v2')for k in g),'tw_name_leaks':tw};fv=cs[0]if ps and m['markets_nonempty']==len(ps)and not tw else cs[1]
+  r=core.system_one_decide(m,{'seal_health':{'type':'choice','question':'Staged snapshot health?','criteria':cs}},root=root,timeout=3.0,fallback={'seal_health':{'choice':fv}})
+  v=r['answers']['seal_health'].get('choice');res={'status':r['status'],'mode':r['mode'],'verdict':v if v in cs else fv,**m}
+ except Exception as e:res={'status':'SKIPPED','mode':'standalone_deterministic','verdict':'UNKNOWN','reason':type(e).__name__}
+ cadence.append_run_log(root,'s1_gate',res['mode'],res['verdict']);return res
 def _publish(root,now):
  # A15-01: no dynamic_pool here (cold run hit 600 s); off-slot owns it
  e=time.monotonic();_step(root,'refresh',lambda:real_refresh(root))
@@ -129,7 +144,8 @@ def _publish(root,now):
    pass
   elif time.monotonic()-e<=_e and upload_option_blobs(root,run):a=True
   else:_req((f:=_s(root,run))is not None,'V342_OPTION_FALLBACK_UNAVAILABLE');run=f;c=_l(run)
- resp=_step(root,'sync',lambda:actual_sync(root,run));_req(resp.get("status") in ("PUBLISHED_READBACK_CONFIRMED", "RETAINED_LAST_GOOD")and resp.get('pointer_state')=='READBACK_CONFIRMED','V342_POINTER_UNCONFIRMED');return{'status':resp['status'],'publication_attempted':True,'kv_plan_max':c,'pointer_state':'READBACK_CONFIRMED','source':'SEC_ACC_BOUND','options_published':a,'real_sync':bool(resp.get('real_sync',False))}
+ s1=_s1_publish_gate(root,run)
+ resp=_step(root,'sync',lambda:actual_sync(root,run));_req(resp.get("status") in ("PUBLISHED_READBACK_CONFIRMED", "RETAINED_LAST_GOOD")and resp.get('pointer_state')=='READBACK_CONFIRMED','V342_POINTER_UNCONFIRMED');return{'status':resp['status'],'publication_attempted':True,'kv_plan_max':c,'pointer_state':'READBACK_CONFIRMED','source':'SEC_ACC_BOUND','options_published':a,'real_sync':bool(resp.get('real_sync',False)),'system_one_gate':s1}
 def main(argv=None):
  p=argparse.ArgumentParser()
  for a,d in((('--runtime-root',),{'type':Path,'default':ROOT}),(('--mode',),{'choices':['scheduled','recovery'],'default':'scheduled'}),(('--preflight-only',),{'action':'store_true'})):p.add_argument(*a,**d)

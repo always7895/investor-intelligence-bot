@@ -48,11 +48,13 @@ class SameAllowedRedirect(urllib.request.HTTPRedirectHandler):
 _OPENER=urllib.request.build_opener(urllib.request.ProxyHandler({}),SameAllowedRedirect)
 def _gunzip(raw):
  d=zlib.decompressobj(16+zlib.MAX_WBITS);b=d.decompress(raw,MAX_SOURCE_BYTES+1);_req(len(b)<=MAX_SOURCE_BYTES and not d.unconsumed_tail,'PUBLIC_RESPONSE_TOO_LARGE');return b
+_SHA_OK={}
 def _cached(n,url,ttl):
  b,c=CACHE/f'{n}.body',CACHE/f'{n}.meta.json'
  if not(b.exists()and c.exists()):return None
- f=cp.safe_read_json(c)or{};h=_try(b.read_bytes,b'',OSError);p=cp.parse_utc_iso(str(f.get(_K11)or''))
- return(h,{**f,_K20:'VERIFIED_CACHE'})if f.get(_K24)==url and f.get(_K6)==sha(h)and f.get('status_code')==200 and p and 0<=(utcnow()-p).total_seconds()<=ttl*3600 else None
+ f=cp.safe_read_json(c)or{};h=_try(b.read_bytes,b'',OSError);p=cp.parse_utc_iso(str(f.get(_K11)or''));k=(_try(lambda:(b.stat().st_mtime_ns,len(h))),f.get(_K6))
+ if not(o:=k[0]is not None and _SHA_OK.get(n)==k)and(o:=f.get(_K6)==sha(h))and k[0]is not None:_SHA_OK[n]=k
+ return(h,{**f,_K20:'VERIFIED_CACHE'})if f.get(_K24)==url and o and f.get('status_code')==200 and p and 0<=(utcnow()-p).total_seconds()<=ttl*3600 else None
 def source_get(d,*,a=CACHE_TTL_HOURS,i=False):
  """Bounded, allow-listed GET with a verified on-disk cache; gzip is accepted and inflated under the same byte cap."""
  assert_allowed_url(d);_req(isinstance(a,(int,float))and 0<=a<=24,'INVALID_CACHE_TTL');n=sha(d.encode());CACHE.mkdir(parents=True,exist_ok=True)
@@ -134,9 +136,9 @@ exact_accession_match=lambda b,a:(d:=parse_date(b.get(_K16)))is not None and(c:=
 def load_historical(f,b,a):
  if(d:=(f,b['name']))not in a:c,e=from_sec_json(f"https://data.sec.gov/submissions/{b['name']}");_req(isinstance(c,dict),'SEC_HISTORY_PAGE_INVALID');a[d]=(submissions_rows(c),e)
  return a[d]
-def bind_fact_to_submissions(d,b,c):
+def bind_fact_to_submissions(d,b,c,ix=None):
  if b.get('cik')!=d.get('cik'):return(False,'CROSS_CIK_REFUSED')
- if(a:=[r for r in b.get('recent',[])if r.get(_K4)==d.get(_K4)]):return(len(a)==1 and exact_accession_match(d,a[0]),'FULL_RECENT')
+ if(a:=ix.get(d.get(_K4))if ix is not None else[r for r in b.get('recent',[])if r.get(_K4)==d.get(_K4)]):return(len(a)==1 and exact_accession_match(d,a[0]),'FULL_RECENT')
  if(e:=parse_date(d.get(_K1)))is None:return(False,'INVALID_FACT_FILED')
  for f in(h for h in b.get('history',[])if h['filingFrom']<=e.isoformat()<=h['filingTo']):
   if(a:=[r for r in load_historical(b['cik'],f,c)[0]if r.get(_K4)==d.get(_K4)]):return(len(a)==1 and exact_accession_match(d,a[0]),'SEC_HISTORY_PAGE')
@@ -146,11 +148,12 @@ def strict_net_margin(b,a):
  if not isinstance((d:=b.get('facts',{}).get(f,{}).get(e,{}).get('units',{}).get('USD',[])),list):return
  c=[float(i['val'])for i in d if isinstance(i,dict)and i.get('accn')==a[_K4]and(i.get('form')==a['form'])and(i.get(_K1)==a[_K1])and(i.get('start')==a[_K16])and(i.get('end')==a[_K3])and(_af(i.get('val'))is not None)];return c[0]/a[_K7]if len(c)==1 and a[_K7]>0 else None
 def choose_bound_pair(d,h,g):
- a=[];c={'FULL_RECENT':0,'SEC_HISTORY_PAGE':0};l=utcnow().date()
+ a=[];c={'FULL_RECENT':0,'SEC_HISTORY_PAGE':0};l=utcnow().date();ix={}
+ for r in h.get('recent',[]):ix.setdefault(r.get(_K4),[]).append(r)
  for j in d.values():
   for r in j:
    for f in({**r,'cik':h['cik']},):
-    for s,o in(bind_fact_to_submissions(f,h,g),):
+    for s,o in(bind_fact_to_submissions(f,h,g,ix),):
      if s:a.append(f);c[o]=c[o]+1
  if not a:return(None,c)
  e=None;n=lambda x:(x[_K3],x[_K1],x['form']=='10-K/A')
