@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bottleneck Top20 v3: SEC-only layer ranker and corporate actions (v17.0.0)."""
+"""Bottleneck Top20 v3: SEC-only layer ranker and corporate actions (v17.1.0)."""
 from __future__ import annotations;_A,_B,_C,_D,_E,_F,_G,_H,_I,_J,_K,_L,_M,_N,_O,_P,_Q,_R,_S,_T,_U,_V,_W,_X,_Y,_Z,_a,_b,_c,_e,_f,_g,_h,_i,_j,_k,_m,_n,_p,_q,_r,_t,_v,_w,_x,_y,_z,_aa,_ab,_ac,_ad,_ae,_af,_ag,_ah,_ai,_aj,_ak,_al="currency","expected_close","fundamentals","id","leopold","corporate_action","exchange_ratio","facts","revenue_yoy_prev","schema_version","shares_per_share","target_market","ALL_STOCK","CASH","CLOSED","announced_on","cash_per_share","chain_rank","filing","flags","form","gross_margin_change","rank","role","rpo_yoy","units","val","end","symbol","filed","kind","target_symbol","status","layer","source_url","entries","revenue_yoy","review_by","unit","distribution_date","related_symbol","score","source_date","start","MIXED","PENDING","acquirer_symbol","CORPORATE_ACTION_ENTRY_FIELDS","DILUTED_WEIGHTED_AVERAGE","DISTRIBUTION","OUTSTANDING","chain_weights","config/bottleneck-layers-v3.json","explosiveness","leopold_constraint","leopold_constraint_zh","long_weight","related_market","shares_yoy"
 import json,math,statistics,sys,urllib.parse
 from datetime import date,datetime,timedelta,timezone
@@ -9,7 +9,8 @@ import re
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/"scripts"))
 import core_primitives as cp
 LAYERS=ROOT/_af
-SERENITY,LEOPOLD,TICKERS=ROOT/"data/cache/serenity_signals_latest.json",ROOT/"data/cache/leopold_positions_latest.json",ROOT/"data/cache/v21/company_tickers_exchange.json"
+_leopold_path=lambda:_lp if(_lp:=ROOT/"data/cache/leopold_13f_t10_latest.json").exists()else ROOT/"data/cache/leopold_positions_latest.json"
+SERENITY,LEOPOLD,TICKERS=ROOT/"data/cache/serenity_signals_latest.json",_leopold_path(),ROOT/"data/cache/v21/company_tickers_exchange.json"
 COMPANYFACTS="https://data.sec.gov/api/xbrl/companyfacts/CIK{cik:010d}.json"
 REVENUE_TAGS=cp.REVENUE_TAGS
 
@@ -111,7 +112,7 @@ def build(fetch,now,with_news=False,*,ciks=None,fundamentals=None,leopold=None):
  o=load_actions(today=now.date());ad,af=pending_targets(o),public_notes(o,asof=now.date())
  a=cp.apply_pool(ROOT,load_json(LAYERS));ak,by=a["layers"],chain_weights(a)
  q={m[_c].upper():m[_W]for m in(cp.load(ROOT)or{"members":[]})["members"]}
- aq=leopold if leopold is not None else(load_json(LEOPOLD)if LEOPOLD.exists()else{"positions":[],_S:None})
+ aq=leopold if leopold is not None else(load_json(L)if(L:=_leopold_path()).exists()else{"positions":[],_S:None})
  bd={r["ticker"]:r for r in aq["positions"]if r.get("ticker")}if aq.get("refresh_status")!="PARTIAL"else{}
  bm=cik_index()if ciks is None else ciks
  fundamentals=fundamentals or(lambda s,c:sec_fundamentals(s,c,f)if(f:=_try(lambda:json.loads(fetch(COMPANYFACTS.format(cik=c))),None))else None)

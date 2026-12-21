@@ -1,11 +1,12 @@
-# RUNBOOK (v17.0.0)
+# RUNBOOK (v17.1.0)
 
 ## A. Bootstrap & Install (outside `$Base`)
 - Clean OS Bootstrap: `powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools\golive\v342.ps1 -Mode Bootstrap -InstallRoot $Base` (or standalone `.\install-v342-runtime.ps1 -Bootstrap`; add `-DryRun` for preflight). Auto-detects pure-CPU dual System One (`Nemotron-3.5-Decision-8B` + `Piccolo-4B-VL`) with `2`/`1`/`0`-engine standalone fallback.
-- Release loop (explicit operator authorization required): `build_v342_package.py --twice` -> `render_worker_config.py` & `worker_config_diff.py` -> `kv_snapshot.py capture` -> `Quiesce` -> `Install -DryRun` -> `Install` -> `wrangler deploy -c wrangler.v342.production.toml` -> `/health` (`product_version: "17.0.0"`) -> `Verify` -> `kv_snapshot.py livecheck`.
+- Release loop (explicit operator authorization required): `build_v342_package.py --twice` -> `render_worker_config.py` & `worker_config_diff.py` -> `kv_snapshot.py capture` -> `Quiesce` -> `Install -DryRun` -> `Install` -> `wrangler deploy -c wrangler.v342.production.toml` -> `/health` (`product_version: "17.1.0"`) -> `Verify` -> `kv_snapshot.py livecheck`.
 
 ## B. Operations
 - Per-cycle PUT budget is 102 retry-inclusive tries (48 ranking + (4 options + 3 view models (up to 5 across up to 3 company shards <= 60 KB each) + 9 price shards) x3); UTC day ledger cap `600` (market partition cap `630` under D2).
+- TAIFEX underlyings auto-sync from the official `stockLists` into `data/cache/taifex_underlyings_latest.json` (overrides the config map). Optional `EDINET_API_KEY` / `OPENDART_API_KEY` enable an optional archive fetch to `data/cache/{edinet,opendart}_filings_latest.json` (no downstream consumer yet); unset means `SKIPPED_NO_API_KEY`, zero network.
 
 ### B3 Contain and rollback (order matters)
 Run outside `$Base`:
