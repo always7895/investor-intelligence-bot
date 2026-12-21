@@ -49,7 +49,7 @@ def yahoo_symbols(identity=_d5):
  for g in _rj(identity)['symbol_shards'].values():
   for r in g[_c]:a.setdefault((r[1],r[0]),[]).append(r)
  for(c,e),f in a.items():
-  if(m:=_XM.get(c))and len({r[2]for r in f})==1 and all(r[6]=='COMMON_STOCK' for r in f):d[m][(e if m in(_bu,_bv,'UK')else e.replace('.','-').replace(' ','-'))+'.'+_J[m][c]]=(f'{c}|{e}'if m==_u else e,f[0][7]if m in('HK',_u)else _c9[m])
+  if(m:=_XM.get(c))and len({r[2]for r in f})==1 and all(r[6]=='COMMON_STOCK'or(r[6]=='REVIEW_REQUIRED'and c in('HKEX','TSX','TSXV'))for r in f):d[m][(e.zfill(4)if m=='HK'and e.isdigit()and len(e)<4 else e if m in(_bu,_bv)else e.rstrip('.').replace('.','-').replace(' ','-'))+'.'+_J[m][c]]=(f'{c}|{e}'if m==_u else e,f[0][7]if m in('HK',_u)else _c9[m])
  return d
 def yahoo_shard(market,symbols,now,download=None):
  if(r:=download is None):download=__import__('yfinance').download
@@ -359,7 +359,7 @@ class SortedBars(list):
  sort=list.sort
 def load_bars(bars_dir,ticker):return _hn(lambda:[]if not isinstance((a:=json.loads(bars_file(bars_dir,ticker).read_text('utf-8'))),list)else SortedBars(a,sorted_ok=True)if((c:=0),bool(a)and all((type(b)is list and len(b)>=2 and(type(b[0])is int)and(19000101<=b[0]<=99991231)and(b[0]>=c)and[(c:=b[0])]for b in a)))[-1]else a,list,(OSError,ValueError))
 _fetch_bars_with_meta=lambda ticker,fetch_fn,limiter,start,end,sleep_fn:(lambda a:parse_bars_with_meta(_m(_z.format(symbol=urllib.parse.quote(ticker,safe=''),period1=a(start),period2=a(end)+86400),fetch_fn,limiter,e=sleep_fn)[0]))(lambda d:int(datetime(d.year,d.month,d.day,tzinfo=_ac).timestamp()));fetch_bars=lambda ticker,fetch_fn,limiter,start,end,sleep_fn:_fetch_bars_with_meta(ticker,fetch_fn,limiter,start,end,sleep_fn)[0];_H=fetch_bars
-def liquidity(bars,asof):return None if not(a:=[b for b in bars if b[0]<=_Z(asof)])else(lambda c,d:{'last':_b5(a[-1][0]).isoformat(),'px':a[-1][1],_aE:round(d,2),'n60':len(c),'price_ok':a[-1][1]>=_G,'dv_ok':len(c)>=_e and d>=_b,'tiers':{k:len(c)>=_e and d>=v for k,v in _d7.items()}})(a[-_d8:],statistics.median((b[1]*b[3]for b in a[-_d8:])))
+def liquidity(bars,asof):return None if not(a:=[b for b in bars if b[0]<=_Z(asof)])else(lambda c,vs:(lambda d:{'last':_b5(a[-1][0]).isoformat(),'px':a[-1][1],_aE:round(d,2),'n60':len(c),'price_ok':a[-1][1]>=_G,'dv_ok':len(c)>=_e and d>=_b,'tiers':{k:len(c)>=_e and d>=v for k,v in _d7.items()}})(statistics.median(vs)if vs else 0.0))(a[-_d8:],[b[1]*b[3]for b in a[-_d8:]if b[3]is not None])
 def terminal_reason(recent,last_bar,today,sic=None):
  m=pit_store;p=(last_bar or request_start(today,HISTORY_YEARS))-timedelta(days=365);o=(last_bar or today)+timedelta(days=120);c=[];h=set();a=set();n=len(recent.get(_aM,[]))
  for b,j,i,l in zip(recent.get(_aM,[]),recent.get(_bP,[]),recent.get('items',[])or['']*n,recent.get('primaryDocDescription',[])or['']*n):

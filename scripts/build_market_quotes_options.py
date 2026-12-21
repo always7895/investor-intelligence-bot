@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
+_Q=isinstance
 _k,_u,_aa,_ab,_ac,_ad,_af,_ag,_ah,_ai,_aj,_ak,_al,_am,_an,_ao,_ap,_aq,_ar,_as,_at,_au,_av,_aw,_ay,_az,_aA,_aB,_aC,_aD,_aE,_aF,_aG,_aH,_aI,_aJ,_aK,_aL,_aM,_aN,_aO,_aP,_aQ,_aR,_aS,_aT,_aU,_aV,_aW,_aX,_aY,_aZ,_ba,_bb,_bc,_bd,_be,_bf,_bh,_bi,_bj,_bk,_bl,_bm,_bn,_bo,_bp,_bs,_bt,_bu,_bv,_bw,_bx,_by,_bz,_bB,_bC,_bD,_bE,_bF,_bG,_bH,_bI,_bK,_bL,_bM,_bN,_bO,_bP,_bQ,_bR,_bS,_bT,_bU,_bV,_bW,_bX,_bY,_bZ,_ca,_cb,_cc,_cd,_K14,_K18,_U36,_U5,_U6,_U9='unavailable','strike','expiry','US','bid','ask','monthly','symbol','size','dte','STOCKHOLM','currency','strategies','READ_ERROR','weekly','volume','status','cycle','data','oi','OK','provider_id','suggestions','timestamp','UNKNOWN','read','computed','collar','USD','strategy_reasons','EMPTY_RESPONSE','delta_exact','assetClass','NO_EXPIRY','sweden','generated_at','delayed','healthy','schema','reason','rows','SEK','quote_observation','EXPIRY_LIST_ERROR','delta_basis','orderbookId','health','cycles','venue','delta','error','READ','rights_status','limit_price','NONSTANDARD','MALFORMED','two_sided','options','source','FAILED','kind','instrumentListing','middle_suggestion','annualized_yield','expirationDate','MALFORMED_ROWS','jurisdiction','NO_TWO_SIDED','underlyings','collection','underlying','lastPrice','CONFLICT','OPTIONS','carried','default','期權鏈讀取失敗','ticker','無 {low}-{high} 天到期的上市期權（Yahoo Finance 期權到期日清單）','yahoo_finance_option_chain','PUBLIC_RESPONSE_SIZE_LIMIT','v213-options-universe-v1','本次來源回應無可用之買權紀錄；是否上市未確認','historical_volatility','premium_per_contract','%Y-%m-%dT%H:%M:%SZ','US_LISTED_OPTIONS','previous_close','NO_INST_FOUND','COVERED_CALL','monthly_rule','chain_health','contractSize','openInterest','delta_model','expirygroup','is_junction','multiplier','provenance','unfinished','change_pct','fetched_at','source_url','quote_basis','quotes','state_entries','.ST','utf-8','last'
 import sys as _sys_p,pathlib as _pl_p;_sd_p=str(_pl_p.Path(__file__).resolve().parent);_sd_p in _sys_p.path or _sys_p.path.insert(0,_sd_p);import argparse,copy,json,math,os,re,sys,threading,time,urllib.parse,urllib.request;from datetime import date,datetime,timedelta,timezone;from decimal import ROUND_FLOOR,Decimal;from pathlib import Path;import core_primitives as cp;import public_options_provider_gate as core;_4,_bg,_br,_cg,_cl,_dv,_fb,_fk,_jk=(core.health_entry,re.compile,timezone.utc,core.req,core.atomic_write_json,re.fullmatch,core.iso_date,core.quote_limit_price,math.isfinite);_A=_b4=rules=_b8=core;from public_options_provider_gate import CARRIED_MAX_AGE_SECONDS,CARRIED_QUOTE_BASIS,MarketProductValidationError,has_two_sided_recommendations,validate_covered_call_cycle,validate_strategies;ROOT=Path(__file__).resolve().parents[1];OUTPUT=ROOT/'data/cache/market_quotes_options.json';BROAD=ROOT/'data/cache/options_universe.json';LAYERS=ROOT/'config/bottleneck-layers-v3.json';ADR_MAP=ROOT/'config/option-adr-map-v1.json';_i0='https://api.nasdaq.com/api/nordic/search?searchText={symbol}';_a0='https://api.nasdaq.com/api/nordic/instruments/{orderbook}/option-chain';_g0='https://api.nasdaq.com/api/screener/stocks?tableonly=true&download=true';_X='https://api.nasdaq.com/api/nordic/screener/shares?category=MAIN_MARKET&tableonly=false&market=STO&segment=LARGE_CAP';_c8='https://api.nasdaq.com/api/quote/{symbol}/option-chain?assetclass=stocks&limit=5000&fromdate={start}&todate={end}&excode=oprac&callput=callput&money=all&type=all';_U='https://www.alphavantage.co/query?function=GLOBAL_QUOTE&symbol={symbol}';_v=20;_s=ROOT/'data/cache/alphavantage-budget.json';_c1='alphavantage-key.local.txt';_h3=200;_e1=12;_d4=7;_k1=7;_YS,_NS=threading.BoundedSemaphore(3),threading.BoundedSemaphore(4);_Y=20*60;_g4=0.25;_b9=20;_e2=0.5;_e0=[math.inf];_j1=threading.local();_CARRY=[None];_i5=threading.Lock();_w={_an:rules.WEEKLY_DTE_BUCKET,_af:rules.MONTHLY_DTE_BUCKET};_b5=0.15;_r=0.2;_h1=0.3;MIDDLE_DELTA=rules.MIDDLE_DELTA;_f7={'instrument_kind':'equity_option','publication_scope':'public_line_quote'};_F={_au:_bF,_bp:_ab,_aW:_bN,**_f7};_c3={_au:'nasdaq_nordic_option_chain',_bp:'SE',_aW:'NASDAQ_STOCKHOLM_OPTIONS',**_f7};_b1={_au:'nasdaq_public_option_chain',_bp:_ab,_aW:_bN,**_f7};_a2=_e3=_c2='operator_accepted_unlicensed';_Z=4;_d5='Nasdaq 報價日期過舊或無法確認';_j9=_bg('\\bAS OF\\s+([A-Za-z]{3,9})\\.?\\s+(\\d{1,2}),?\\s+(\\d{4})(?=[\\s)]|$)',re.I);_i4={n:num for num,names in enumerate((('JAN','JANUARY'),('FEB','FEBRUARY'),('MAR','MARCH'),('APR','APRIL'),('MAY',),('JUN','JUNE'),('JUL','JULY'),('AUG','AUGUST'),('SEP','SEPT','SEPTEMBER'),('OCT','OCTOBER'),('NOV','NOVEMBER'),('DEC','DECEMBER')),1)for n in names};_q=1;_n=10;SEK=_aP;_h5=object();_j5=object();_i1='Nasdaq Nordic option chain (exchange public web API, delayed)';_E='BLANK_FOLLOWS_UNDERLYING';_f8=_bg('^([A-Z0-9]{1,12}) ([0-3][0-9])([A-Z]{3})([0-9]{2}) ([0-9]{1,6}(?:\\.[0-9]{1,4})?)P$');_f4=_bg('^([A-Z0-9]{1,12}) ([0-3][0-9])([A-Z]{3})([0-9]{2}) ([0-9]{1,6}(?:\\.[0-9]{1,4})?)C$');_e8={n:i for i,n in enumerate(tuple('JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC'.split()),1)};_e9=_bg('(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?');_f3=32;_h4=Decimal(100);_e5='ABCDEFGHIJKL';_f1='MNOPQRSTUVWX';_G='Y';_c4='(?:0|[1-9][0-9]{0,5})(?:\\.[0-9]{1,4})?';_d6=_bg('(?:'+_c4+'|[1-9][0-9]{0,2},[0-9]{3}\\.[0-9]{1,4})');_d3=_bg('([0-9])([A-L])(?:([0-9]{2})'+_G+')?('+_c4+')');_f0=_bg('([0-9])([M-X])(?:([0-9]{2})'+_G+')?('+_c4+')');_a=core.is_positive;_l=core.is_two_sided;_g1=core.cent_exact;utc_now=core.utc_now;iso=core.iso_utc;_i6=cp.open_nasdaq;_j7=core.parse_int;_R=lambda v:core.parse_float(v,strip_commas=True)
 def _sell_limit(b,a):return _fk(b,a,buy=False)if not(_l(b,a)and(d:=_rel_spread(b,a))>0.2)else b if d>0.4 else max(b,float((((c:=Decimal(str(b)))+Decimal('0.25')*(Decimal(str(a))-c))*_h4).to_integral_value(rounding=ROUND_FLOOR)/_h4))
 _j2=lambda b,a:_fk(b,a,buy=True);_rel_spread=lambda b,a:(a-b)/((a+b)/2);_k0=lambda r,a:(b:=r.get(_as))is None or(_a(b)and b>=a)
 def _filter_liquid(rows,currency):b=currency==SEK;a=[r for r in rows if _rel_spread(r[_ac],r[_ad])<=(0.5 if b else 0.4)and r[_ac]>=(0.1 if b else 0.05)and _k0(r,5)];return a or[r for r in rows if _rel_spread(r[_ac],r[_ad])<=0.6 and r[_ac]>=0.05 and _k0(r,1)]
-_diag=lambda text:text if len(text)<=180 else text[:180];_h6=lambda a,target:min(a,key=lambda r:(abs(r[_aF]-target),r[_u]));_i8=lambda a,band:a.get(_aF)is not None and band[0]-1e-12<=a[_aF]<=band[1]+1e-12;_f5=lambda a,b,dte,put=False,buy=False:a.get(_aS)!='HISTORICAL_VOL'or _A.limit_from_computed(a,b,dte,put=put,buy=buy)is not None;_k3=lambda a,b:{_u:a[_u],_ac:a[_ac],_ad:a[_ad],_bb:b,_aX:a.get(_aX),_aS:a.get(_aS)};_L=lambda a,c,d,*,e,b:f if(f:=_A.limit_from_computed(a,c,d,put=e,buy=b))is not None else(_j2 if b else _sell_limit)(a[_ac],a[_ad]);_market_cap=lambda row:_R(row.get('marketCap'))or 0.0;_c9=lambda a:_fb(a)is not None and _fb(a).isoformat()==a;_a1=lambda a:isinstance((s:=getattr(a,_bT,None)),str)and isinstance((c:=getattr(a,_ak,None)),str)and(s=='REGULAR')and(c==_aC);_b0=lambda r,h:r>0 and h*_n<r*_q;_M=lambda a:json.loads(_g2(a).decode());_h0=lambda b,a=None:_d7(a or BROAD,b)or{'us':[],_aI:{}}
+_diag=lambda text:text if len(text)<=180 else text[:180];_h6=lambda a,target:min(a,key=lambda r:(abs(r[_aF]-target),r[_u]));_i8=lambda a,band:a.get(_aF)is not None and band[0]-1e-12<=a[_aF]<=band[1]+1e-12;_f5=lambda a,b,dte,put=False,buy=False:a.get(_aS)!='HISTORICAL_VOL'or _A.limit_from_computed(a,b,dte,put=put,buy=buy)is not None;_k3=lambda a,b:{_u:a[_u],_ac:a[_ac],_ad:a[_ad],_bb:b,_aX:a.get(_aX),_aS:a.get(_aS)};_L=lambda a,c,d,*,e,b:f if(f:=_A.limit_from_computed(a,c,d,put=e,buy=b))is not None else(_j2 if b else _sell_limit)(a[_ac],a[_ad]);_market_cap=lambda row:_R(row.get('marketCap'))or 0.0;_c9=lambda a:_fb(a)is not None and _fb(a).isoformat()==a;_a1=lambda a:_Q((s:=getattr(a,_bT,None)),str)and _Q((c:=getattr(a,_ak,None)),str)and(s=='REGULAR')and(c==_aC);_b0=lambda r,h:r>0 and h*_n<r*_q;_M=lambda a:json.loads(_g2(a).decode());_h0=lambda b,a=None:_d7(a or BROAD,b)or{'us':[],_aI:{}}
 class CyclesResult(dict):
  def __init__(self,*args,health=None,**kwargs):super().__init__(*args,**kwargs);self.health=list(health or[])
 class Observation(tuple):
@@ -46,14 +47,14 @@ def load_historical_volatility(symbol,currency,stamp):return None if currency no
 _K=lambda a,b,currency,stamp:_try(lambda:None if a is None else a if _b4.valid_historical_volatility(a,b,currency,rules.exchange_date(rules.parse_utc_instant(stamp),_aj if currency==_aP else _ab))else None,None,(TypeError,ValueError))
 def universe():
  import core_primitives as active_pool;a=[];g=(OSError,ValueError,KeyError,TypeError,IndexError)
- for h in(lambda:[r[_ag]for b in active_pool.layers_doc(ROOT,LAYERS)['layers']for r in b['capturers']]+[s for s in active_pool.symbols(ROOT,LAYERS)if '.'not in s]+[s for s in sorted(active_pool.evicted(ROOT,date.today()))if '.'not in s][:20]+[str(r[_ag]).upper()for k in('discovery_radar','bottleneck_watchlist')for r in(active_pool.load(ROOT)or{}).get(k)or()if isinstance(r,dict)and r.get(_ag)and('.'not in str(r[_ag]))]+[s for r in(active_pool.load(ROOT)or{}).get('global_top20')or()if isinstance(r,dict)for s in(str(r.get(_ag)or '').strip().upper(),)if s and('.'not in s or s.endswith(_U5))],lambda:[str(c[_ag]).upper()for b in json.loads(LAYERS.read_text(_U6)).get('layers')or()for c in b.get('capturers')or()if isinstance(c,dict)and c.get(_ag)and('.'not in str(c[_ag])or str(c[_ag]).upper().endswith(_U5))],lambda:[r['adr']for r in json.loads(ADR_MAP.read_text(_U6))['listings'].values()]):_try(lambda f=h:a.extend(f()),None,g)
+ for h in(lambda:[r[_ag]for b in active_pool.layers_doc(ROOT,LAYERS)['layers']for r in b['capturers']]+[s for s in active_pool.symbols(ROOT,LAYERS)if '.'not in s]+[s for s in sorted(active_pool.evicted(ROOT,date.today()))if '.'not in s][:20]+[str(r[_ag]).upper()for k in('discovery_radar','bottleneck_watchlist')for r in(active_pool.load(ROOT)or{}).get(k)or()if _Q(r,dict)and r.get(_ag)and('.'not in str(r[_ag]))]+[s for r in(active_pool.load(ROOT)or{}).get('global_top20')or()if _Q(r,dict)for s in(str(r.get(_ag)or '').strip().upper(),)if s and('.'not in s or s.endswith(_U5))],lambda:[str(c[_ag]).upper()for b in json.loads(LAYERS.read_text(_U6)).get('layers')or()for c in b.get('capturers')or()if _Q(c,dict)and c.get(_ag)and('.'not in str(c[_ag])or str(c[_ag]).upper().endswith(_U5))],lambda:[r['adr']for r in json.loads(ADR_MAP.read_text(_U6))['listings'].values()]):_try(lambda f=h:a.extend(f()),None,g)
  x=pending_deals()
  return[s for s in dict.fromkeys((str(s).upper()for s in a))if s not in x]
 # A15-14: no option card for deal targets; fail closed
 pending_deals=lambda:set(__import__('bottleneck_top20_v3').pending_targets(__import__('bottleneck_top20_v3').load_actions(ROOT/'config/corporate-actions-v1.json',today=date.today())))
 _e6=lambda orderbook:_try(lambda:any((r.get(_aG)==_by for r in((_M(_a0.format(orderbook=orderbook)).get(_ar)or{}).get(_bk)or{}).get(_aO)or[])))
 def _j0(e):g=[str(r[_ag]).strip().upper().replace('/','-')for r in sorted((r for r in _M(_g0)[_ar][_aO]if _market_cap(r)>0),key=_market_cap,reverse=True)[:_h3]];a=[r for r in _M(_X)[_ar][_bk][_aO]if r.get(_aG)=='SHARES'and r.get(_ak)==_aP and r.get(_aT)];d=collect([r[_aT]for r in a],_e6,getattr(_j1,'deadline',_e0[0]));b=[d.get(r[_aT])for r in a];_cg(sum((1 for f in b if f is None))*10<=len(a),'BROAD_OPTION_CHECK_FAILED');c={str(r[_ag]).strip().upper().replace(' ','-')+_U5:r[_aT]for r,f in zip(a,b)if f};_cg(len(g)>=_h3//2 and c,'BROAD_UNIVERSE_TOO_SMALL');return{_aM:_bH,_aJ:iso(e),'us':g,_aI:c,'sources':[_g0,_X,_a0]}
-_d7=lambda b,e,a=None:_try(lambda:c if(c:=json.loads(b.read_text(_U6))).get(_aM)==_bH and isinstance(c.get('us'),list)and isinstance(c.get(_aI),dict)and((d:=(e-datetime.strptime(c[_aJ],_bM).replace(tzinfo=_br))).days<_d4)and(a is None or(c['us']and c[_aI]and(d.total_seconds()<a*3600)))else None,None,(OSError,ValueError,KeyError,TypeError))
+_d7=lambda b,e,a=None:_try(lambda:c if(c:=json.loads(b.read_text(_U6))).get(_aM)==_bH and _Q(c.get('us'),list)and _Q(c.get(_aI),dict)and((d:=(e-datetime.strptime(c[_aJ],_bM).replace(tzinfo=_br))).days<_d4)and(a is None or(c['us']and c[_aI]and(d.total_seconds()<a*3600)))else None,None,(OSError,ValueError,KeyError,TypeError))
 _SLOT=[False]
 def _h9(e,a=None,max_age_hours=_e1):
  if(d:=_d7((a:=(a or BROAD)),e,a=max_age_hours)):return d
@@ -61,7 +62,7 @@ def _h9(e,a=None,max_age_hours=_e1):
  # in-slot builds never block on the Stockholm scan when a <7-day cache exists; the off-slot collector refreshes it
  if _SLOT[0]and b or(f:=_try(lambda:_j0(e)))is None:return b or{'us':[],_aI:{}}
  _try(lambda:_cl(a,f,ensure_ascii=False),None,OSError);return f
-_y=lambda a,c=_R:None if a is None or(isinstance(a,str)and a.strip()in('','-','--','N/A'))else a if(b:=c(a))is None else None if b==0 else b
+_y=lambda a,c=_R:None if a is None or(_Q(a,str)and a.strip()in('','-','--','N/A'))else a if(b:=c(a))is None else None if b==0 else b
 def _N(k,g,i,*,j=False,l=False,f=None,h=None,c=None,a=True,d=False):b,e=(c,None)if c is not None else(_cg(h is None,'STAGE1F_PRODUCER_LEGACY_COMMON_SIGMA_MODEL_REJECTED'),(m:=_A.calculate_side(k,g,i,None,put=j,cent_exact_only=a))[_aA],m[_aN])[1:];b=[r for r in b if(f is None or _i8(r,f))and _f5(r,g,i,put=j,buy=l)];return(b,e)if d else b
 _d8=lambda i,a,c,h:((g:=rules.effective_days(h)),(e:=a[_ac]),(d:=a[_ad]),(f:=((e+d)/2 if d is not None else None)),(b:=_L(a,c,h,e=False,b=False)),(j:=(b/c)))and{'role':i,_u:a[_u],_ac:e,_ad:d,'mid':f,_bb:b,_bL:round(b*100,2),'period_yield':round(j,6),_bm:round(j*365/g,6),'upside_to_strike':round(a[_u]/c-1,6),_aX:a.get(_aX),_aS:a.get(_aS),'iv':a.get('iv')or None,_as:a.get(_as),_ao:a.get(_ao),'spread_pct':round((d-e)/f,4)if f is not None else None}
 def covered_call_tiers(rows,spot,dte,*,cent_exact_only=True,model=None,prepared=None,currency=_aC):
@@ -90,8 +91,8 @@ _b6=lambda a,b,low,high:(lambda c:c.replace(f' {low}-{high} 天','本週或下�
 def _a5(v,g,o,x,s,D,*,m,A,p,u,h,q,z=None,b=None):
  if not _a(g)or not o:return
  k={c.expiry.isoformat():c for c in o}
- if not(e:=[r for r in x if r.get(_aa)in k and r.get(_ah)==100 and _g1(r.get(_u))and(r[_u]>g)and isinstance(r.get(_ai),int)and(0<=r[_ai]<=60)]):return
- w=[r for r in e if _l(r.get(_ac),r.get(_ad))];a=max(w,key=lambda r:r[_ac]/g*365/rules.effective_days(r[_ai]))if w else max(K,key=lambda r:r[_U9]/g*365/rules.effective_days(r[_ai]))if(K:=[r for r in e if _a(r.get(_U9))])else min(e,key=lambda r:(r[_ai],r[_u]));y=a[_ai];d=a in w;B=a.get(_U9)if _a(a.get(_U9))else None;t=a[_ac]if d else B;H={_bj:'TWO_SIDED'if d else _bs,_u:a[_u],_ac:a[_ac]if d else None,_ad:a[_ad]if d else None,_U9:B if not d else None,_bm:round(t/g*365/rules.effective_days(y),6)if t is not None else None,_as:a.get(_as)if isinstance(a.get(_as),int)and a[_as]>=0 else None,_ao:a.get(_ao)if isinstance(a.get(_ao),int)and a[_ao]>=0 else None};j={_bD:v,'strategy':_bQ,_aa:a[_aa],_ai:y,'spot':g,_ak:m,_bY:100,_K14:_aK,_aw:s,_bh:A,_bZ:p,_ba:u,_av:[],_aQ:H,'asof_date':D.isoformat(),_bR:k[a[_aa]].rule,**(h or{})};i=[r for r in x if r.get(_aa)==a[_aa]and r.get(_ah)==100];l=[r for r in z or[]if r.get(_aa)==a[_aa]and r.get(_ah)==100]
+ if not(e:=[r for r in x if r.get(_aa)in k and r.get(_ah)==100 and _g1(r.get(_u))and(r[_u]>g)and _Q(r.get(_ai),int)and(0<=r[_ai]<=60)]):return
+ w=[r for r in e if _l(r.get(_ac),r.get(_ad))];a=max(w,key=lambda r:r[_ac]/g*365/rules.effective_days(r[_ai]))if w else max(K,key=lambda r:r[_U9]/g*365/rules.effective_days(r[_ai]))if(K:=[r for r in e if _a(r.get(_U9))])else min(e,key=lambda r:(r[_ai],r[_u]));y=a[_ai];d=a in w;B=a.get(_U9)if _a(a.get(_U9))else None;t=a[_ac]if d else B;H={_bj:'TWO_SIDED'if d else _bs,_u:a[_u],_ac:a[_ac]if d else None,_ad:a[_ad]if d else None,_U9:B if not d else None,_bm:round(t/g*365/rules.effective_days(y),6)if t is not None else None,_as:a.get(_as)if _Q(a.get(_as),int)and a[_as]>=0 else None,_ao:a.get(_ao)if _Q(a.get(_ao),int)and a[_ao]>=0 else None};j={_bD:v,'strategy':_bQ,_aa:a[_aa],_ai:y,'spot':g,_ak:m,_bY:100,_K14:_aK,_aw:s,_bh:A,_bZ:p,_ba:u,_av:[],_aQ:H,'asof_date':D.isoformat(),_bR:k[a[_aa]].rule,**(h or{})};i=[r for r in x if r.get(_aa)==a[_aa]and r.get(_ah)==100];l=[r for r in z or[]if r.get(_aa)==a[_aa]and r.get(_ah)==100]
  if h is not None and z is not None:
   C={_ba:u,_au:h[_au],_K14:_aK,_aw:s};f=_K(b,v,m,s);F=_A.calculate_side(i,g,y,f);G=_A.calculate_side(l,g,y,f,put=True);n=_d2(i,l,g,y,C,prepared_calls=F[_aA],prepared_puts=G[_aA],call_reason=F[_aN],put_reason=G[_aN]);I,J=_C(n,F,G,k=False)
   if I or J:j[_bV]=_A.cycle_model_wire(F,G,I,J)
@@ -110,22 +111,22 @@ def _B(m,p,H,n,*,l,B,k,A,G,o=_ab,D=None,v=None,g=None,e=None,s=None,z=None,h=(),
   if not(x:=[r for r in E if _a(r.get(_u))and r.get(_ah)==100]):a.append(_4(o,J,b,'EMPTY',expiry=c));w[b]={_k:_diag(f'{c} 到期之上市買權無有效履約價')};continue
   a.append(_4(o,J,b,_aZ,expiry=c,read=True,two_sided=any((_l(r.get(_ac),r.get(_ad))for r in x)),eligible_rows=len(x)));w[b]=_c7(p,c,F,H,E,h=l,x=B,p=k,r=A,q=n,y=g.isoformat()if g else None,z=M,i=s,w=None if z is None else[r for r in z if r.get(_aa)==c and r.get(_ah)==100],l=i,f=u)
   if b==_af and d is not None and(not w[b].get(_av)):
-   K=w[b].get(_al,{}).get('cc')if isinstance(w[b].get(_al),dict)else None;N=(K.get(_k)if isinstance(K,dict)else None)or w[b].get(_aD,{}).get('cc')or w[b].get(_k)
+   K=w[b].get(_al,{}).get('cc')if _Q(w[b].get(_al),dict)else None;N=(K.get(_k)if _Q(K,dict)else None)or w[b].get(_aD,{}).get('cc')or w[b].get(_k)
    if(P:=_a5(p,H,[d],m,n,g,m=l,A=B,p=k,u=A,h=s,q=N,z=z,b=u))is not None:w[b]=P;a[-1][_be]=P[_aQ][_bj]=='TWO_SIDED'
  return CyclesResult(w,health=a)
 def _g8(c):
  def e(g,a):
-  if not isinstance(a,str)or len(a)>180:return
+  if not _Q(a,str)or len(a)>180:return
   b=re.findall('\\bAS OF\\b',a,re.I);return date(int(h[0].group(3)),m,int(h[0].group(2)))if len((h:=list(_j9.finditer(a))))==1 and len(b)==1 and((m:=_i4.get(h[0].group(1).upper()))is not None)else date.fromisoformat(a)if _c9(a)else date.min if g==0 and(not b)and(not re.match('^\\d{4}-',a))else None
  return _try(lambda:next(iter(f))if len((f:={d for g,t in enumerate((c[_ar].get('lastTrade'),(c[_ar].get('table')or{}).get('asOf')))if t not in(None,'')and(d:=e(g,t))!=date.min}))==1 and None not in f else None,None,(KeyError,TypeError,ValueError,AttributeError))
-_I=lambda a:next((d for c in('%B %d, %Y','%b %d, %Y','%Y-%m-%d')if(d:=_try(lambda f=c:datetime.strptime(b,f).date(),None,ValueError))is not None),None)if isinstance(a,str)and 8<=len((b:=a.strip()))<=40 else None;_x=lambda a:None if isinstance(a,str)and(len((t:=a.strip()))>32 or not _dv('\\$?(?:[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+)(?:\\.[0-9]{1,4})?',t))else _R(t.lstrip('$').replace(',','')if isinstance(a,str)else a)
+_I=lambda a:next((d for c in('%B %d, %Y','%b %d, %Y','%Y-%m-%d')if(d:=_try(lambda f=c:datetime.strptime(b,f).date(),None,ValueError))is not None),None)if _Q(a,str)and 8<=len((b:=a.strip()))<=40 else None;_x=lambda a:None if _Q(a,str)and(len((t:=a.strip()))>32 or not _dv('\\$?(?:[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+)(?:\\.[0-9]{1,4})?',t))else _R(t.lstrip('$').replace(',','')if _Q(a,str)else a)
 def _i(a,c,b,d):
  if _k in a.get(_af,{}):
   a[_af]={_k:_diag(f'{_h(c,b,d)}；補查讀取失敗；是否上市未確認')}
   for h in a.health:
    if h[_aq]==_af:h.update(status=_am,read=False,two_sided=False)
  return a
-def _c0(c):a=_M(c);b=[]if a[_ar]['table'][_aO]is None else a[_ar]['table'][_aO];_cg(isinstance(b,list),'UNREADABLE_OPTION_ROWS');return(b,_g8(a))
+def _c0(c):a=_M(c);b=[]if a[_ar]['table'][_aO]is None else a[_ar]['table'][_aO];_cg(_Q(b,list),'UNREADABLE_OPTION_ROWS');return(b,_g8(a))
 def nasdaq_us_options(symbol,spot,today,stamp,*,historical_volatility=None):
  E=min((w[0]for w in _w.values()));B=max((w[1]for w in _w.values()));A=urllib.parse.quote(symbol.replace('-','.').lower())
  try:x,z=_c0(_c8.format(symbol=A,start=(today+timedelta(days=E)).isoformat(),end=(today+timedelta(days=B)).isoformat()))
@@ -135,7 +136,7 @@ def nasdaq_us_options(symbol,spot,today,stamp,*,historical_volatility=None):
  i=[];n=[];saw_put_side=False;a=bool(x);e={};b=False
  def h(g,q,expected_expiry=None):
   nonlocal saw_put_side;t=None
-  for l in(r for r in g if isinstance(r,dict)):
+  for l in(r for r in g if _Q(r,dict)):
    if l.get(_bW):t=_I(l[_bW])
    elif not((j:=(_I(l.get(_bn))or t))is None or(expected_expiry is not None and j.isoformat()!=expected_expiry)or(not _a((y:=_x(l.get(_u)))))):
     v=j.isoformat();D=(j-today).days
@@ -158,10 +159,10 @@ def nasdaq_us_options(symbol,spot,today,stamp,*,historical_volatility=None):
  for c in u.values():
   if _k not in c and c.get(_aa)in e:c['source_quote_date']=e[c[_aa]]
  return _i(u,today,stamp,_ab)if b else u
-_i3=lambda a:isinstance(a,dict)and((_k in a and any((b in str(t)for t in(a.get(_k,''),*((a.get(_aD)or{}).values()if isinstance(a.get(_aD),dict)else()))for b in('讀取失敗','Yahoo Finance 期權到期日清單','標準月選鏈無可驗證合約資料','無有效雙邊報價','缺少有效'))))or(_k not in a and not a.get(_av)and isinstance(q:=a.get(_aQ),dict)and q.get(_bj)==_bs))
+_i3=lambda a:_Q(a,dict)and((_k in a and any((b in str(t)for t in(a.get(_k,''),*((a.get(_aD)or{}).values()if _Q(a.get(_aD),dict)else()))for b in('讀取失敗','Yahoo Finance 期權到期日清單','標準月選鏈無可驗證合約資料','無有效雙邊報價','缺少有效'))))or(_k not in a and not a.get(_av)and _Q(q:=a.get(_aQ),dict)and q.get(_bj)==_bs))
 def _j8(b,j,i,g,*,a=None):
  d=_try(lambda:_j4(b,j,i,g,d=a),lambda:CyclesResult({c:{_k:_bC}for c in _w},health=[_4(_ab,b,c,_am)for c in _w]));l=list(getattr(d,_aU,[])or[])
- if not(e:=[c for c in _w if _i3(d.get(c))]):return d if isinstance(d,CyclesResult)else CyclesResult(d,health=l)
+ if not(e:=[c for c in _w if _i3(d.get(c))]):return d if _Q(d,CyclesResult)else CyclesResult(d,health=l)
  m=nasdaq_us_options(b,j,i,g,historical_volatility=a);n=list(getattr(m,_aU,[])or[]);f=[h for h in l if h.get(_aq)not in e]
  for c in e:
   k=m.get(c)or{_k:''};y_rd=any((h.get(_aq)==c and h.get(_ap)==_aZ and h.get(_az)is True for h in l))
@@ -178,11 +179,11 @@ def _f9(blob):
 _f6=lambda:a if(a:=os.getenv('ALPHAVANTAGE_API_KEY','').strip())else _try(lambda:_f9(bytes.fromhex((Path(json.loads(Path(os.environ['LOCALAPPDATA'],'InvestorIntelligence','install-state.json').read_text('utf-8-sig'))['user_config_root'])/_c1).read_text('utf-8-sig').strip())).strip()or None)
 def _H(d,a=False):
  with _i5:
-  b=_try(lambda:json.loads(_s.read_text(_U6)),{},(OSError,ValueError));c=int(b.get('calls',0))if isinstance(b,dict)and b.get('date')==d else 0
+  b=_try(lambda:json.loads(_s.read_text(_U6)),{},(OSError,ValueError));c=int(b.get('calls',0))if _Q(b,dict)and b.get('date')==d else 0
   if not a and c>=_v:return False
   _s.parent.mkdir(parents=True,exist_ok=True);_s.write_text(json.dumps({'date':d,'calls':_v if a else c+1}),_U6);return True
 def _e7(b,d):
- if not(h:=_f6())or not _H(d[:10])or(not isinstance((e:=_try(lambda:_M(_U.format(symbol=urllib.parse.quote(b))+'&'+urllib.parse.urlencode({'apikey':h})))),dict)):return
+ if not(h:=_f6())or not _H(d[:10])or(not _Q((e:=_try(lambda:_M(_U.format(symbol=urllib.parse.quote(b))+'&'+urllib.parse.urlencode({'apikey':h})))),dict)):return
  if 'Information'in e or 'Note'in e:_H(d[:10],a=True);return
  return(lambda f:(lambda c,a,g:None if _fb(g)is None or not c or c<=0 else{_ag:b,'display':b,'price':c,_bO:a,_cb:c/a-1 if a else None,_ak:_aC,'asof':g,_cc:iso(utc_now()),_bh:'Alpha Vantage GLOBAL_QUOTE（免費金鑰，最近交易日；Yahoo 備援）',_cd:_U.format(symbol=urllib.parse.quote(b))})(_R(f.get('05. price')),_R(f.get('08. previous close')),f.get('07. latest trading day')))(e.get('Global Quote')or{})
 _d9,_d1=(lambda table,*,expiry=None,dte=None,include_last=False:[{_u:float(b),_ac:_y(getattr(a,_ac,None)),_ad:_y(getattr(a,_ad,None)),'iv':_R(getattr(a,'impliedVolatility',None)),_as:_j7(getattr(a,_bU,None)),_ao:_j7(getattr(a,_ao,None)),**({_U9:_R(getattr(a,_bw,None))}if include_last else{}),**({_aa:expiry,_ai:dte,_ah:100}if expiry is not None else{})}for a in table.itertuples()if _a1(a)and(b:=_R(getattr(a,_u,None)))is not None and _a(b)],lambda option_chain:_try(lambda:None if(t:=getattr(option_chain,'puts',None))is None else _d9(t)))
@@ -212,35 +213,35 @@ def _j40(e,E,j,o,*,d=None):
   if not y:a.append(_4(_ab,e,c,_aE,expiry=l));v[c]={_k:'Yahoo 本次有鏈回應但買權欄位／標準100股美元合約無法解析（非證明未上市）'}
   else:a.append(_4(_ab,e,c,_aZ,expiry=l,read=True,two_sided=any((_l(r[_ac],r[_ad])for r in y)),eligible_rows=len(y)));v[c]=_c7(e,l,K,E,y,h=_aC,x=I,p=f'{D}?date={l}',r=_a2,q=o,y=j.isoformat(),z=J,i=_F,w=z,l=q,f=d)
  return CyclesResult(v,health=a)
-_T=lambda v:_ay if not isinstance(v,str)or not v.strip()else _at if v==SEK else _bx if _dv('[A-Z]{3}',v)else _ay;_b3=lambda a:_E if a is _j5 or(isinstance(a,str)and a=='')else _T(a);_P=lambda b,a,today:_J(b,a,today,c=False);_O=lambda c,b,a:d if(e:=_J(c,b,a,c=True))[0]==_at and(d:=e[1])is not None else e[0];_b=lambda symbol,status,a:CyclesResult({c:{_k:_diag(a)}for c in _w},health=[_4(_aj,symbol,c,status)for c in _w]);_i9=lambda a:_ay if a is None or isinstance(a,bool)else(_at if a==100 else _bc if a>0 else _ay)if isinstance(a,int)else(_ay if not _jk(a)or a<=0 else _at if a==100.0 else _bc)if isinstance(a,float)else(_ay if(n:=Decimal(a))<=0 else _at if n==_h4 else _bc)if isinstance(a,str)and len(a)<=_f3 and _e9.fullmatch(a)else _ay
+_T=lambda v:_ay if not _Q(v,str)or not v.strip()else _at if v==SEK else _bx if _dv('[A-Z]{3}',v)else _ay;_b3=lambda a:_E if a is _j5 or(_Q(a,str)and a=='')else _T(a);_P=lambda b,a,today:_J(b,a,today,c=False);_O=lambda c,b,a:d if(e:=_J(c,b,a,c=True))[0]==_at and(d:=e[1])is not None else e[0];_b=lambda symbol,status,a:CyclesResult({c:{_k:_diag(a)}for c in _w},health=[_4(_aj,symbol,c,status)for c in _w]);_i9=lambda a:_ay if a is None or _Q(a,bool)else(_at if a==100 else _bc if a>0 else _ay)if _Q(a,int)else(_ay if not _jk(a)or a<=0 else _at if a==100.0 else _bc)if _Q(a,float)else(_ay if(n:=Decimal(a))<=0 else _at if n==_h4 else _bc)if _Q(a,str)and len(a)<=_f3 and _e9.fullmatch(a)else _ay
 def _c5(b,d,a,c,*,f=False):
  if not b.startswith(d)or not(m:=(_f0 if f else _d3).fullmatch(b[len(d):])):return False
  i,g,e,h=m.groups();return int(i)==a.year%10 and g==(_f1 if f else _e5)[a.month-1]and(e is None or int(e)==a.day)and(Decimal(h)==c)
-_b7=lambda a:_R(a.replace(',','.')if isinstance(a,str)and ','in a and(not('.'in a or len(a)>24 or(not _dv('(?:0|[1-9][0-9]{0,6}),[0-9]{1,4}',a))))else None if isinstance(a,str)and ','in a else a);_h7=lambda a:None if isinstance(a,bool)else(Decimal(a)if 0<a<1000000 else None)if isinstance(a,int)else s if isinstance(a,str)and len(a)<=12 and _d6.fullmatch(a)and((s:=Decimal(a.replace(',','')))>0)else None
+_b7=lambda a:_R(a.replace(',','.')if _Q(a,str)and ','in a and(not('.'in a or len(a)>24 or(not _dv('(?:0|[1-9][0-9]{0,6}),[0-9]{1,4}',a))))else None if _Q(a,str)and ','in a else a);_h7=lambda a:None if _Q(a,bool)else(Decimal(a)if 0<a<1000000 else None)if _Q(a,int)else s if _Q(a,str)and len(a)<=12 and _d6.fullmatch(a)and((s:=Decimal(a.replace(',','')))>0)else None
 def _e(b,*,h=False):
- if not isinstance(b,dict)or not isinstance(b.get(_aG),str)or b[_aG].strip().upper()!=_by or(not isinstance((f:=b.get('fullName')),str))or(len(f)>120)or(not(m:=(_f8 if h else _f4).fullmatch(f)))or(m.group(3)not in _e8)or((a:=_h7(b.get('strikePrice')))is None)or(a!=Decimal(m.group(5)))or(not isinstance((e:=b.get(_bn)),str))or(len(e)!=10):return
+ if not _Q(b,dict)or not _Q(b.get(_aG),str)or b[_aG].strip().upper()!=_by or(not _Q((f:=b.get('fullName')),str))or(len(f)>120)or(not(m:=(_f8 if h else _f4).fullmatch(f)))or(m.group(3)not in _e8)or((a:=_h7(b.get('strikePrice')))is None)or(a!=Decimal(m.group(5)))or(not _Q((e:=b.get(_bn)),str))or(len(e)!=10):return
  if(d:=_try(lambda:(date(2000+int(m.group(4)),_e8[m.group(3)],int(m.group(2))),date.fromisoformat(e)),None,ValueError))is None:return
- g=m.group(1);c=b.get(_ag);return(g,d[1],a)if d[1]==d[0]and isinstance(c,str)and _c5(c,g,d[1],a,f=h)else None
+ g=m.group(1);c=b.get(_ag);return(g,d[1],a)if d[1]==d[0]and _Q(c,str)and _c5(c,g,d[1],a,f=h)else None
 _a6=lambda c:next(iter(b))if len((b:={a[0]for r in c if(a:=(_e(r)or _e(r,h=True)))is not None}))==1 else None
 def _J(a,i,h,*,c):
  f='NONE'if c else 'IGNORE'
- if not isinstance(a,dict):return('NONE'if c else _bd,None)
- if not isinstance(a.get(_aG),str)or a[_aG].strip().upper()!=_by:return(f,None)
- if not isinstance((e:=a.get('fullName')),str)or len(e)>120:return(_bd,None)
+ if not _Q(a,dict):return('NONE'if c else _bd,None)
+ if not _Q(a.get(_aG),str)or a[_aG].strip().upper()!=_by:return(f,None)
+ if not _Q((e:=a.get('fullName')),str)or len(e)>120:return(_bd,None)
  if not e.endswith('P'if c else 'C')or e.endswith('FUTP'if c else 'FUTC'):return(f,None)
  if(d:=_e(a,h=c))is None or d[0]!=i:return(_bd,None)
  _,g,b=d;return(_at if c else 'CALL',{_aa:a[_bn],_ai:(g-h).days,_u:float(b),'ccy':_b3(a.get(_ak,_j5)),_ah:_i9(a.get(_bT)),_ac:_y(a.get('bidPrice'),_b7),_ad:_y(a.get('askPrice'),_b7),_as:_j7(a.get(_bU)),_ao:_j7(a.get(_ao)),**({}if c else{_U9:_b7(a.get(_bw)or a.get('lastSalePrice'))})})
 def _a7(d,k,g,h,l,o,n):
  if h is None and any((_e(r)or _e(r,h=True)for r in k)):return d
- e={f[1].isoformat()for r in k if isinstance(r,dict)and isinstance((p:=r.get(_ag)),str)and p.endswith('X')and((f:=_e({**r,_ag:p[:-1]}))is not None)and(h is None or f[0]==h)and(float(f[2])>l)}-{c[_aa]for c in g if c[_u]>l};m=e|{c[_aa]for c in g};b='價外買權僅有原生代號帶X之系列，未核驗是否為調整後系列；不提供建議'
+ e={f[1].isoformat()for r in k if _Q(r,dict)and _Q((p:=r.get(_ag)),str)and p.endswith('X')and((f:=_e({**r,_ag:p[:-1]}))is not None)and(h is None or f[0]==h)and(float(f[2])>l)}-{c[_aa]for c in g if c[_u]>l};m=e|{c[_aa]for c in g};b='價外買權僅有原生代號帶X之系列，未核驗是否為調整後系列；不提供建議'
  for j,a in d.items():
   if not((i:=(_D if j==_an else _S)(m,o,n,_aj))is None or i.expiry.isoformat()not in e or a.get(_av)):
    if _k in a:a[_k]=b
-   elif isinstance(a.get(_al),dict):
+   elif _Q(a.get(_al),dict):
     a[_al]['cc']={_k:b}
     if _k in a[_al].get(_aB,{}):a[_al][_aB]={_k:b}
  return d
-def _a4(d,*,a=False):e=_M(_a0.format(orderbook=d));b=e[_ar][_bk][_aO];f=e.get('messages');c=isinstance(f,dict)and f.get('code')==_bP;return(None,_bP if not b else _am,'Nasdaq Nordic 回應查無此標的期權商品；是否上市未確認'if not b else 'Nasdaq Nordic 回應狀態與期權鏈內容矛盾，無法核驗')if a and c else(None,_am,'Nasdaq Nordic 期權鏈回應格式無效（讀取或解析失敗）')if not isinstance((b:=([]if b is None and c else b)),list)else(b,None,None)
+def _a4(d,*,a=False):e=_M(_a0.format(orderbook=d));b=e[_ar][_bk][_aO];f=e.get('messages');c=_Q(f,dict)and f.get('code')==_bP;return(None,_bP if not b else _am,'Nasdaq Nordic 回應查無此標的期權商品；是否上市未確認'if not b else 'Nasdaq Nordic 回應狀態與期權鏈內容矛盾，無法核驗')if a and c else(None,_am,'Nasdaq Nordic 期權鏈回應格式無效（讀取或解析失敗）')if not _Q((b:=([]if b is None and c else b)),list)else(b,None,None)
 def nordic_options(symbol,base,spot,today,stamp,orderbook=None,*,spot_currency=None,historical_volatility=None):
  F=base.replace('-',' ');f=_h5
  try:
@@ -265,7 +266,7 @@ def nordic_options(symbol,base,spot,today,stamp,orderbook=None,*,spot_currency=N
  for Z in n:
   if(Y:=_O(Z,v,today))!='NONE':
    w=True
-   if isinstance(Y,dict):h.append(Y)
+   if _Q(Y,dict):h.append(Y)
   else:
    S,V=_P(Z,v,today)
    if S=='CALL':a.append(V)
@@ -278,7 +279,7 @@ def nordic_options(symbol,base,spot,today,stamp,orderbook=None,*,spot_currency=N
    if _a6([*n,*q])!=v:return _b(symbol,_bo,'Nasdaq Nordic 有互相衝突之合約根代號；同一標的訂單簿的跨次鏈回應未能同時核驗')
    J={(x[_aa],x[_u])for x in a};K={(x[_aa],x[_u])for x in h}
    for sr in q:
-    if isinstance((vp:=_O(sr,v,today)),dict)and vp[_aa]in l and((k:=(vp[_aa],vp[_u]))not in K):h.append(vp)or K.add(k)or(w:=True)
+    if _Q((vp:=_O(sr,v,today)),dict)and vp[_aa]in l and((k:=(vp[_aa],vp[_u]))not in K):h.append(vp)or K.add(k)or(w:=True)
     elif(vc:=_P(sr,v,today))[0]=='CALL'and vc[1][_aa]in l and((k:=(vc[1][_aa],vc[1][_u]))not in J):a.append(vc[1])or J.add(k)
    n=[*n,*q]
  y=rules.expiry_day_open(rules.parse_utc_instant(stamp),_aj)
@@ -288,7 +289,7 @@ def nordic_options(symbol,base,spot,today,stamp,orderbook=None,*,spot_currency=N
   if o:return(f"本次來源回應含無法解析之列；無法確認{('本週或下週'if u=='weekly'else '標準月選')}是否有買權",_bo)
   N=sorted({c[_aa]:c[_ai]for c in a if c[_ai]>=(0 if y else 1)}.items(),key=lambda i:(min(abs(i[1]-T),abs(i[1]-M))if u==_an else 0,i[1]))[:2];X='、'.join((f'{e}（{d}天）' for e,d in N));return(f"本次回應有上市買權；{('所列到期不在本週或下週策略範圍'if u=='weekly'else '所列到期無標準月選（第三個星期五）')}"+(f'（最近到期 {X}）'if X else ''),_aH)
  R=tuple('expiry dte strike bid ask oi volume'.split());G=lambda r:r['ccy']in(_at,_E)and r[_ah]==_at;Q=[{**{k:c[k]for k in R},_ah:100,_U9:c.get(_U9)}for c in a if G(c)];B=[{**{k:p[k]for k in R},_ah:100}for p in h if G(p)];D=_a7(_B(Q,symbol,spot,stamp,l=SEK,B=_i1,k=_a0.format(orderbook=orderbook),A=_e3,G='',o=_aj,D=symbol,v=C,g=today,e=[c[_aa]for c in a],s=_c3,z=B if w else None,j=historical_volatility),n,a,v,spot,today,stamp);return _i(D,today,stamp,_aj)if b else D
-_a8=lambda a:None if isinstance(a,bool)or not isinstance(a,(int,float))or(not _jk(a))or(a<=0)else _try(lambda:iso(datetime.fromtimestamp(a,_br)),None,(ValueError,OverflowError,OSError))
+_a8=lambda a:None if _Q(a,bool)or not _Q(a,(int,float))or(not _jk(a))or(a<=0)else _try(lambda:iso(datetime.fromtimestamp(a,_br)),None,(ValueError,OverflowError,OSError))
 def observe(symbol,today,stamp,orderbook=None):
  import yfinance as yf;price=previous=currency=asof=None
  def e():
@@ -335,15 +336,15 @@ def _k2(q,b):
  [a[v].__setitem__(_az,a[v][_az]+1)or a[v].__setitem__(_aL,a[v][_aL]+int(m))for(v,_,_),m in f.items()];return{_aM:'v213-market-observations-v2',_aJ:t,_K18:n,_bf:h,'note':'Delayed public observations; not an order, not a recommendation to trade.',_bu:{_bt:len(d),_ca:len(d)-len(j),'deadline_seconds':b,_bS:a}}
 _f2='v213-options-carry-v1';_g6='options_carry_forward.json';_j6='V213_OPTIONS_CARRY_STATE';_g5=8000000;PERIODS=(_an,_af);_W='所選到期無有效雙邊報價';_V=_bF;_g3=_bg('^[A-Z0-9][A-Z0-9\\-]{0,15}$');_h2=frozenset(set('ticker strategy expiry dte spot currency multiplier quote_basis timestamp source provenance rights_status provider_id jurisdiction venue instrument_kind publication_scope suggestions middle_suggestion asof_date weekly_week monthly_rule strategies source_quote_date historical_volatility delta_model'.split()));_e4=_h2-set('middle_suggestion weekly_week monthly_rule strategies source_quote_date historical_volatility'.split());_g7=frozenset(set('role strike bid ask mid limit_price premium_per_contract period_yield annualized_yield upside_to_strike delta delta_basis iv oi volume spread_pct'.split()));_a9=lambda a=None:Path(b)if(b:=os.environ.get(_j6,'').strip())else(Path(a).parent if a is not None else ROOT/_ar/'cache')/_g6
 def _i2(b):
- if not isinstance(b,dict)or not _e4<=set(b)<=_h2:return False
- a=b.get(_av);c=[*(a if isinstance(a,list)else[]),*([b[_bl]]if _bl in b else[])];return(bool(c)or isinstance(b.get(_al),dict))and all((isinstance(i,dict)and set(i)==_g7 for i in c))
-_z=lambda c,e,a,g:_try(lambda:False if e not in PERIODS or not isinstance(c,str)or(not _g3.fullmatch(c))or(not _i2(a))or(a[_bD]!=c)or(a[_K14]!=_aK)or(a[_au]!=_V)or(not isinstance(a[_aw],str))or(not a[_aw].endswith('Z'))else(((b:=core.parse_utc_instant(a[_aw])),(f:=rules.exchange_date(g,_ab)),(d:=date.fromisoformat(a[_aa]))),False if not rules.us_regular_session_open(b)or not 0<=(g-b).total_seconds()<=CARRIED_MAX_AGE_SECONDS or d<f or(d==f and(not rules.expiry_day_open(g,_ab)))else(validate_covered_call_cycle(a,evaluated_at=b,document_at=a[_aw],period=e),has_two_sided_recommendations(a))[-1])[-1],False,(MarketProductValidationError,KeyError,TypeError,ValueError,AttributeError,OverflowError))
+ if not _Q(b,dict)or not _e4<=set(b)<=_h2:return False
+ a=b.get(_av);c=[*(a if _Q(a,list)else[]),*([b[_bl]]if _bl in b else[])];return(bool(c)or _Q(b.get(_al),dict))and all((_Q(i,dict)and set(i)==_g7 for i in c))
+_z=lambda c,e,a,g:_try(lambda:False if e not in PERIODS or not _Q(c,str)or(not _g3.fullmatch(c))or(not _i2(a))or(a[_bD]!=c)or(a[_K14]!=_aK)or(a[_au]!=_V)or(not _Q(a[_aw],str))or(not a[_aw].endswith('Z'))else(((b:=core.parse_utc_instant(a[_aw])),(f:=rules.exchange_date(g,_ab)),(d:=date.fromisoformat(a[_aa]))),False if not rules.us_regular_session_open(b)or not 0<=(g-b).total_seconds()<=CARRIED_MAX_AGE_SECONDS or d<f or(d==f and(not rules.expiry_day_open(g,_ab)))else(validate_covered_call_cycle(a,evaluated_at=b,document_at=a[_aw],period=e),has_two_sided_recommendations(a))[-1])[-1],False,(MarketProductValidationError,KeyError,TypeError,ValueError,AttributeError,OverflowError))
 def _j3(h,j,b=None):
- if(i:=_try(lambda:None if h.stat().st_size>_g5 or not isinstance((d:=json.loads(h.read_bytes().decode())),dict)or set(d)!={_aM,_aJ,_aV}or(d[_aM]!=_f2)or(not isinstance(d[_aV],dict))else d,None,(OSError,ValueError)))is None:return{}
- if b is not None:b[0]=sum((len(k)for k in i[_aV].values()if isinstance(k,dict)))
+ if(i:=_try(lambda:None if h.stat().st_size>_g5 or not _Q((d:=json.loads(h.read_bytes().decode())),dict)or set(d)!={_aM,_aJ,_aV}or(d[_aM]!=_f2)or(not _Q(d[_aV],dict))else d,None,(OSError,ValueError)))is None:return{}
+ if b is not None:b[0]=sum((len(k)for k in i[_aV].values()if _Q(k,dict)))
  g={}
  for e,a in i[_aV].items():
-  if isinstance(a,dict):
+  if _Q(a,dict):
    for c,f in a.items():
     if _z(e,c,f,j):g.setdefault(e,{})[c]=f
  return g
@@ -358,23 +359,23 @@ class CarryForward:
     if not _z(t,p,self.cycles[t][p],now):self.cycles[t].pop(p,None)
    if not self.cycles[t]:self.cycles.pop(t,None)
   if rules.us_regular_session_open(now):
-   for e,d in((t,h)for t,h in options.items()if isinstance(h,dict)):
+   for e,d in((t,h)for t,h in options.items()if _Q(h,dict)):
     for b in PERIODS:
-     if isinstance((c:=d.get(b)),dict)and _k not in c and(c.get(_au)==_V)and(_b8.public_option_cycle_admission(c,g)is None)and _z(e,b,c,now):self.cycles.setdefault(e,{})[b]=copy.deepcopy(c);a=a+1
+     if _Q((c:=d.get(b)),dict)and _k not in c and(c.get(_au)==_V)and(_b8.public_option_cycle_admission(c,g)is None)and _z(e,b,c,now):self.cycles.setdefault(e,{})[b]=copy.deepcopy(c);a=a+1
   self.dirty=self.dirty or self.cycles!=f;self.summary['captured']=a;return a
  def _carried(self,ticker,period,expiry,now):
   if(b:=self.cycles.get(ticker,{}).get(period))is None or b.get(_aa)!=expiry or(not _z(ticker,period,b,now)):return
   a=copy.deepcopy(b);a[_K14]=CARRIED_QUOTE_BASIS
   for c in(a.get(_al)or{}).values():
-   if isinstance(c,dict)and _K14 in c:c[_K14]=CARRIED_QUOTE_BASIS
+   if _Q(c,dict)and _K14 in c:c[_K14]=CARRIED_QUOTE_BASIS
   return _try(lambda:a if _b8.public_option_cycle_admission(a,self._policy_for(now))is None and(validate_covered_call_cycle(a,evaluated_at=now,document_at=iso(now),period=period,allow_previous_session=True)or True)else None,None,(MarketProductValidationError,TypeError,ValueError,KeyError,AttributeError,OverflowError))
  def apply(self,options,health,now):
   not self._loaded and self.load(now);g=0
   for a in health:
-   if not(isinstance(a,dict)and a.get(_aW)==_ab and(a.get(_ap)==_aZ)and(a.get(_az)is True)and(a.get(_be)is False)and(a.get(_aq)in PERIODS)and isinstance(a.get(_aa),str)and isinstance(a.get(_bv),str))or((k:=a[_bv]),(f:=a[_aq]),(d:=options.get(k)),not isinstance((c:=(d.get(f)if isinstance(d,dict)else None)),dict))[-1]:continue
-   l=_k in c and set(c)<={_k,_aD}and any((_W in str(t)for t in(c[_k],*((c.get(_aD)or{}).values()if isinstance(c.get(_aD),dict)else()))));e=c.get(_al);j=not c.get(_al)
-   if isinstance(e,dict)and e and all((isinstance(b,dict)and _k in b for b in e.values()))and((j:=_try(lambda:(validate_strategies(c),True)[-1],None,MarketProductValidationError))is None):continue
-   h=f==_af and c.get(_K14)==_aK and isinstance(c.get(_aQ),dict)and(c[_aQ].get(_bj)==_bs)and(c.get(_av)==[])and j
+   if not(_Q(a,dict)and a.get(_aW)==_ab and(a.get(_ap)==_aZ)and(a.get(_az)is True)and(a.get(_be)is False)and(a.get(_aq)in PERIODS)and _Q(a.get(_aa),str)and _Q(a.get(_bv),str))or((k:=a[_bv]),(f:=a[_aq]),(d:=options.get(k)),not _Q((c:=(d.get(f)if _Q(d,dict)else None)),dict))[-1]:continue
+   l=_k in c and set(c)<={_k,_aD}and any((_W in str(t)for t in(c[_k],*((c.get(_aD)or{}).values()if _Q(c.get(_aD),dict)else()))));e=c.get(_al);j=not c.get(_al)
+   if _Q(e,dict)and e and all((_Q(b,dict)and _k in b for b in e.values()))and((j:=_try(lambda:(validate_strategies(c),True)[-1],None,MarketProductValidationError))is None):continue
+   h=f==_af and c.get(_K14)==_aK and _Q(c.get(_aQ),dict)and(c[_aQ].get(_bj)==_bs)and(c.get(_av)==[])and j
    if(l or h)and(i:=self._carried(k,f,a[_aa],now))is not None:d[f]=i;g+=1;a[_be]=a[_bz]=True
   self.summary[_bz]=g;return g
  def update(self,options,health,now):self.load(now);self.capture(options,now);self.apply(options,list(health),now);return dict(self.summary)
@@ -401,5 +402,5 @@ def main(argv=None):
   print(json.dumps({_ap:_bi,_aY:'OPTION_TWO_SIDED_COVERAGE_LOW','venues':f,'affected_venues':j,_K18:len(a[_K18]),'available_cycles':g,'previous_file_present':e.exists()},ensure_ascii=False));return 1
  _cl(e,a,ensure_ascii=False,allow_nan=False)
  if b is not None:b.save(i)
- print(json.dumps({_ap:_at,**l,_K18:len(a[_K18]),'option_underlyings':len(a[_bf]),'option_observations':g,**({'carry_forward':b.summary}if b is not None else{}),'sive':{c:'AVAILABLE'if _k not in v else str(v[_k])[:160]for c,v in(a[_bf].get('SIVE.ST')or{}).items()if isinstance(v,dict)}},ensure_ascii=False)[:1500]);return 0
+ print(json.dumps({_ap:_at,**l,_K18:len(a[_K18]),'option_underlyings':len(a[_bf]),'option_observations':g,**({'carry_forward':b.summary}if b is not None else{}),'sive':{c:'AVAILABLE'if _k not in v else str(v[_k])[:160]for c,v in(a[_bf].get('SIVE.ST')or{}).items()if _Q(v,dict)}},ensure_ascii=False)[:1500]);return 0
 __name__=='__main__'and sys.exit(main())

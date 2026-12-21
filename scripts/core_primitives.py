@@ -1,4 +1,5 @@
 from __future__ import annotations
+_C=isinstance
 _l,_n,_u,_v,_x,_y,_z,_A,_B,_E,_G,_I,_J,_K,_L,_M,_N,_O,_P,_R,_S,_T,_V,_W,_aa,_ab,_ac,_ad,_af,_ag,_ah,_ai,_aj,_ak,_al,_am,_an,_ao,_ap,_aq,_ar,_as,_at,_au,_av,_aw,_ay,_az,_aA,_aB,_aC,_aD,_aE,_aF,_aG,_aH,_aI,_aJ,_aK,_aL,_aM,_aN,_aO,_aP,_aQ,_aR,_aS,_aT,_aU,_aV,_aW,_aX,_aY,_aZ,_a0,_a2,_a3,_a4,_a5,_a6,_a7,_a8,_a9,_ba,_bb,_bc,_bd,_be,_bf,_bg,_K14,_K18='end','us-gaap','start','val','filed','ifrs-full','vision_vl','utf-8','symbol','mode','reasoner','choice','base_url','probabilities','answers','type','derived','unit','noul','standalone_deterministic','model','capturers','status','engine','members','score','confidence','layers','scores','application/json','CLEAN_COMPLETE','127.0.0.1','criteria','instructions','verdict','enabled','ram_gb','cached','role','data','%Y-%m-%dT%H:%M:%SZ','piccolo_model_dir','revenue_quarters','piccolo_server','piccolo_python','source_sha256','disk_installs','nemotron_gguf','llama_server','defect_class','generated_at','quarter_end','waiting_tw','cpu_cores','yoy_prev','hardware','cfg_path','name_zh','venues','Accept','reason','ticker','NVIDIA-Nemotron-3.5-Decision-8B-Q4_K_M','ContractWithCustomerLiability','InvestorIntelligence/Models','CUDA_VISIBLE_DEVICES','dual_complementary','PAYLOAD_TOO_LARGE','single_piccolo_vl','sec_core_reserve','canonical_suffix','InterestExpense','DeferredRevenue','discovery_radar','single_nemotron','annual_minus_9m','FILE_TOO_LARGE','waiting_global','card_complete','INVALID_IMAGE','/proc/meminfo','Content-Type','URL_REFUSED','GrossProfit','6m_minus_q2','User-Agent','resized_wh','chain_rank','parameters','其他細分產業','revenue','operands'
 import atexit,base64,calendar,ctypes,email.utils,functools,gc,gzip,hashlib,io,ipaddress,json,math,os,platform,re,shutil,socket,sqlite3,ssl,stat,subprocess,tempfile,threading,time,urllib.error,urllib.parse,urllib.request,xml.etree.ElementTree as ET,zlib
 from concurrent.futures import ThreadPoolExecutor
@@ -11,8 +12,7 @@ _UTC_Z_RE,_DAY_RE,_DTD_RE=re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$"),
 _MISSING,_DAY_CACHE,_ORD_CACHE,_MAX_DAY_CACHE,NASDAQ_MAX_BYTES=object(),{},{},65536,16*1024*1024
 CONTACT_RE,CONTROL_CHARS_RE,_PRINTABLE_ASCII_RE=re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$"),re.compile(r"[\x00-\x1f\x7f-\x9f]"),re.compile(r"^[\x20-\x7e]+$")
 DEFAULT_PRODUCT="Investor Intelligence/2.1"
-_MISSING_CONTACT_MESSAGE,_OVERRIDE_MESSAGE="SEC_CONTACT_EMAIL must be configured locally as a valid contact address","SEC_USER_AGENT must include SEC_CONTACT_EMAIL"
-_CONTROL_MESSAGE,_PRODUCT_MESSAGE,_UNADMITTED_MESSAGE="SEC contact or User-Agent must not contain control characters","product label must be a non-empty visible label","SEC_IDENTITY_HEADERS_UNADMITTED"
+_CONTROL_MESSAGE="SEC contact or User-Agent must not contain control characters"
 class SecContactError(RuntimeError):pass
 def req(cond,msg="INVALID",exc_cls=ValueError):
  if not cond:raise exc_cls(msg)
@@ -23,14 +23,14 @@ def sec_identity_headers(product=DEFAULT_PRODUCT):
  c=os.getenv("SEC_CONTACT_EMAIL","")
  if _a(c):raise SecContactError(_CONTROL_MESSAGE)
  b=c.strip()
- if not CONTACT_RE.fullmatch(b):raise SecContactError(_MISSING_CONTACT_MESSAGE)
- if _a(product)or not(e:=product.strip()):raise SecContactError(_PRODUCT_MESSAGE)
+ if not CONTACT_RE.fullmatch(b):raise SecContactError('SEC_CONTACT_EMAIL must be configured locally as a valid contact address')
+ if _a(product)or not(e:=product.strip()):raise SecContactError('product label must be a non-empty visible label')
  a=os.getenv("SEC_USER_AGENT",None)
  if a is not None and _a(a):raise SecContactError(_CONTROL_MESSAGE)
  d=f"{e} {b}"if a is None else a.strip()
  if _a(d):raise SecContactError(_CONTROL_MESSAGE)
- if b not in d:raise SecContactError(_OVERRIDE_MESSAGE)
- if not _c(b)or not _c(d):raise SecContactError(_UNADMITTED_MESSAGE)
+ if b not in d:raise SecContactError('SEC_USER_AGENT must include SEC_CONTACT_EMAIL')
+ if not _c(b)or not _c(d):raise SecContactError('SEC_IDENTITY_HEADERS_UNADMITTED')
  return{_bc:d,"From":b}
 def try_call(fn,default=None,exc=Exception):
  try:return fn()
@@ -49,12 +49,12 @@ compact_json=lambda val,*,allow_nan=False,ensure_ascii=False:json.dumps(val,ensu
 utc_now=lambda*,floor_sec=False:datetime.now(timezone.utc).replace(microsecond=0)if floor_sec else datetime.now(timezone.utc)
 utc_iso=lambda dt=None:(dt or utc_now()).astimezone(timezone.utc).replace(microsecond=0).strftime(_ar)
 def parse_utc_iso(raw,*,strict_z=False):
- if not isinstance(raw,str)or not(s:=raw if strict_z else raw.strip())or(strict_z and not _UTC_Z_RE.fullmatch(s)):return None
+ if not _C(raw,str)or not(s:=raw if strict_z else raw.strip())or(strict_z and not _UTC_Z_RE.fullmatch(s)):return None
  try:dt=datetime.strptime(s,_ar).replace(tzinfo=timezone.utc)if strict_z else datetime.fromisoformat(s.replace("Z","+00:00").replace("z","+00:00"))
  except ValueError:return None
  dt=dt.replace(tzinfo=timezone.utc)if dt.tzinfo is None else dt.astimezone(timezone.utc);return dt if(not strict_z or utc_iso(dt)==s)else None
 def parse_utc_flex(raw):
- if(dt:=parse_utc_iso(raw))is not None or not isinstance(raw,str)or not raw.strip():return dt
+ if(dt:=parse_utc_iso(raw))is not None or not _C(raw,str)or not raw.strip():return dt
  with suppress(TypeError,ValueError,IndexError):
   dt=email.utils.parsedate_to_datetime(raw.strip());return(dt.replace(tzinfo=timezone.utc)if dt.tzinfo is None else dt.astimezone(timezone.utc))if dt else None
  return None
@@ -67,17 +67,17 @@ def _cache_day(val):
  if len(_DAY_CACHE)>=_MAX_DAY_CACHE:_DAY_CACHE.clear();_ORD_CACHE.clear()
  _DAY_CACHE[val]=None;return None
 def _k(val):
- o=(date(int(val[:4]),int(val[5:7]),int(val[8:10]))if isinstance(val,str)and len(val)==10 and val[4]=="-"and val[7]=="-"else date.fromisoformat(val)).toordinal()
+ o=(date(int(val[:4]),int(val[5:7]),int(val[8:10]))if _C(val,str)and len(val)==10 and val[4]=="-"and val[7]=="-"else date.fromisoformat(val)).toordinal()
  if len(_ORD_CACHE)>=_MAX_DAY_CACHE:_ORD_CACHE.clear()
  _ORD_CACHE[val]=o;return o
-parse_iso_day=lambda val,_get=_DAY_CACHE.get:None if not isinstance(val,str)else(_cache_day(val)if(dt:=_get(val,_MISSING))is _MISSING else dt)
+parse_iso_day=lambda val,_get=_DAY_CACHE.get:None if not _C(val,str)else(_cache_day(val)if(dt:=_get(val,_MISSING))is _MISSING else dt)
 _day_ord=lambda val,_get=_ORD_CACHE.get:o if(o:=_get(val))is not None else _k(val)
 canonical_day=lambda val:parse_iso_day(val)is not None
 def finite_float(val,*,allow_str=False):
  tv=type(val)
  if tv is float:return val if math.isfinite(val)else None
  if tv is int:return float(val)
- if val is None or isinstance(val,bool)or(not allow_str and not isinstance(val,(int,float))):return None
+ if val is None or _C(val,bool)or(not allow_str and not _C(val,(int,float))):return None
  try:return x if math.isfinite(x:=float(val))else None
  except(TypeError,ValueError,OverflowError):return None
 def pos_float(val,*,allow_str=False):
@@ -89,7 +89,7 @@ def is_synthetic_full_gm(gp_val,rev_val,has_cost):
  if has_cost:return False
  r,g=finite_float(rev_val),finite_float(gp_val);return r is not None and r>0.0 and g is not None and(g/r)>=0.985
 canon_bytes=lambda val,*,ensure_ascii=False,indent=None,newline=False,allow_nan=False:(json.dumps(val,ensure_ascii=ensure_ascii,sort_keys=True,separators=None if indent is not None else(",",":"),indent=indent,allow_nan=allow_nan)+("\n"if newline else "")).encode(_A)
-sha256_hex=lambda raw:hashlib.sha256(raw if isinstance(raw,(bytes,bytearray))else str(raw).encode(_A)).hexdigest()
+sha256_hex=lambda raw:hashlib.sha256(raw if _C(raw,(bytes,bytearray))else str(raw).encode(_A)).hexdigest()
 _d=frozenset(("CON","PRN","AUX","NUL",*(f"COM{i}" for i in range(1,10)),*(f"LPT{i}" for i in range(1,10))))
 bar_cache_name=lambda sym:f"_{sym}.json"if str(sym).upper().split(".",1)[0]in _d else f"{sym}.json"
 bar_cache_sym=lambda name:(a[1:]if a.startswith("_")and a[1:].upper().split(".",1)[0]in _d else a)if(a:=name[:-5]if name.endswith(".json")else "")else ""
@@ -144,7 +144,7 @@ class gc_paused:
   return False
 loads_quiet=lambda raw:within(gc_paused(),lambda _:json.loads(raw))
 def safe_parse_xml(raw,*,err="XML_DTD_REFUSED",exc_cls=ValueError):
- a=raw.decode(_A,"replace")if isinstance(raw,(bytes,bytearray))else str(raw);req(not _DTD_RE.search(re.sub(r"<!--.*?-->|<\?.*?\?>|<!\[CDATA\[.*?\]\]>","",a,flags=re.S)),err,exc_cls);return ET.fromstring(a)
+ a=raw.decode(_A,"replace")if _C(raw,(bytes,bytearray))else str(raw);req(not _DTD_RE.search(re.sub(r"<!--.*?-->|<\?.*?\?>|<!\[CDATA\[.*?\]\]>","",a,flags=re.S)),err,exc_cls);return ET.fromstring(a)
 def check_https_url(url,*,allowed_hosts=None,allow_query=True,err=_a9,exc_cls=ValueError):
  a=urlsplit(str(url or "").strip());c=(a.hostname or "").lower();b={h.lower()for h in allowed_hosts}if allowed_hosts is not None else None;req(not(a.scheme!="https"or not c or a.username is not None or a.password is not None or a.port is not None or(b is not None and c not in b)or(not allow_query and a.query)),err,exc_cls);return a
 class NoRedirectHandler(urllib.request.HTTPRedirectHandler):
@@ -212,14 +212,14 @@ class PaceLimiter:
    self._next=max(self._next,b)+self.min_interval;return a
  acquire=wait
 def iter_sec_tickers(doc):
- if isinstance(doc,dict)and isinstance(doc.get("fields"),list)and isinstance(doc.get(_aq),list):
-  e={d:i for i,d in enumerate(doc["fields"])if isinstance(d,str)};b=lambda row,k:row[e[k]]if k in e and e[k]<len(row)else "";return[(int(c),s,str(b(a,"name")or b(a,"title")or "").strip(),str(b(a,"exchange")or "").strip())for a in doc[_aq]if isinstance(a,(list,tuple))and(s:=str(b(a,_aN)or "").strip().upper())and str((c:=b(a,"cik"))or "").isdigit()]
- if isinstance(doc,dict):
-  return[(int(c),s,str(a.get("title")or a.get("name")or "").strip(),str(a.get("exchange")or "").strip())for a in doc.values()if isinstance(a,dict)and(s:=str(a.get(_aN)or "").strip().upper())and str((c:=a.get("cik_str",a.get("cik")))or "").isdigit()]
+ if _C(doc,dict)and _C(doc.get("fields"),list)and _C(doc.get(_aq),list):
+  e={d:i for i,d in enumerate(doc["fields"])if _C(d,str)};b=lambda row,k:row[e[k]]if k in e and e[k]<len(row)else "";return[(int(c),s,str(b(a,"name")or b(a,"title")or "").strip(),str(b(a,"exchange")or "").strip())for a in doc[_aq]if _C(a,(list,tuple))and(s:=str(b(a,_aN)or "").strip().upper())and str((c:=b(a,"cik"))or "").isdigit()]
+ if _C(doc,dict):
+  return[(int(c),s,str(a.get("title")or a.get("name")or "").strip(),str(a.get("exchange")or "").strip())for a in doc.values()if _C(a,dict)and(s:=str(a.get(_aN)or "").strip().upper())and str((c:=a.get("cik_str",a.get("cik")))or "").isdigit()]
  return[]
 fact_revision_key=lambda row:(str(row.get(_x)or ""),json.dumps(row,sort_keys=True,separators=(",",":"),ensure_ascii=True))
 fact_operand=lambda row,unit:{k:row[k]for k in(_u,_l,_x,_v)}|{_O:unit}
-valid_filed_fact=lambda row:isinstance(row,dict)and isinstance(b:=row.get(_l),str)and isinstance(a:=row.get(_x),str)and a>=b and parse_iso_day(b)is not None and parse_iso_day(a)is not None and finite_float(row.get(_v))is not None
+valid_filed_fact=lambda row:_C(row,dict)and _C(b:=row.get(_l),str)and _C(a:=row.get(_x),str)and a>=b and parse_iso_day(b)is not None and parse_iso_day(a)is not None and finite_float(row.get(_v))is not None
 def _b(rows):
  n=len(rows)
  if n<=1:return rows
@@ -235,12 +235,12 @@ def _b(rows):
 def latest_facts(rows,*,duration,conflicted_ends=None,sort_output=True):
  i,h,k,ff,f={},_DAY_CACHE,_cache_day,finite_float,_MISSING
  for j in rows:
-  if not isinstance(j,dict)or not(isinstance(e:=j.get(_l),str)and isinstance(d:=j.get(_x),str)and d>=e):
+  if not _C(j,dict)or not(_C(e:=j.get(_l),str)and _C(d:=j.get(_x),str)and d>=e):
    continue
   if(k(e)if(de:=h.get(e,f))is f else de)is None or(k(d)if(df:=h.get(d,f))is f else df)is None or ff(j.get(_v))is None:
    continue
   if duration:
-   if not isinstance(c:=j.get(_u),str)or(k(c)if(ds:=h.get(c,f))is f else ds)is None:
+   if not _C(c:=j.get(_u),str)or(k(c)if(ds:=h.get(c,f))is f else ds)is None:
     continue
    m=(c,e)
   else:
@@ -309,7 +309,7 @@ GROWTH_FLOOR,GROWTH_CAP,YOY_FAULT,MAX_ANCHOR_DAYS,QUARTERS,QUARTER_GAP_DAYS,Q4_N
 CURRENCY,SHA256_RE,BASIS_KEYS,FACT_KEYS,_num=re.compile(r"^[A-Z]{3}$"),re.compile(r"^[0-9a-f]{64}$"),frozenset((_aD,"yoy",_aG,_at,_K18,_aw)),frozenset((_u,_l,_x,_v,_O)),finite_float
 _day=lambda value:d if(d:=parse_iso_day(value))is not None and 1990<=d.year<=2100 else None
 def quarters_of(series,latest_end):
- g=lambda v:v if isinstance(v,str)else getattr(v,"isoformat",lambda:None)();d={t[:10]:h for k,v in series.items()if isinstance(t:=g(k),str)and _day(t[:10])is not None and(h:=_num(v))is not None};c=t[:10]if isinstance(t:=g(latest_end),str)else None
+ g=lambda v:v if _C(v,str)else getattr(v,"isoformat",lambda:None)();d={t[:10]:h for k,v in series.items()if _C(t:=g(k),str)and _day(t[:10])is not None and(h:=_num(v))is not None};c=t[:10]if _C(t:=g(latest_end),str)else None
  if _day(c)is None or c not in d:return None
  f=sorted(e for e in d if e<=c)[-QUARTERS:]
  if len(f)!=QUARTERS or f[-1]!=c or any(not QUARTER_GAP_DAYS[0]<=(_day(b)-_day(a)).days<=QUARTER_GAP_DAYS[1]for a,b in zip(f,f[1:])):
@@ -317,23 +317,23 @@ def quarters_of(series,latest_end):
  return[{_l:e,_K14:d[e]}for e in f]
 _middle=lambda values:(lambda s,n:s[(n-1)//2]if n%2 else(s[n//2-1]+s[n//2])/2)(sorted(values),len(values))
 def _e(raw,anchor,*,exact_keys):
- if not isinstance(raw,list)or len(raw)!=QUARTERS or any(not isinstance(a,Mapping)or(exact_keys and set(a.keys())!={_l,_K14})or _day(a.get(_l))is None or(f:=_num(a.get(_K14)))is None or f<=0 for a in raw):
+ if not _C(raw,list)or len(raw)!=QUARTERS or any(not _C(a,Mapping)or(exact_keys and set(a.keys())!={_l,_K14})or _day(a.get(_l))is None or(f:=_num(a.get(_K14)))is None or f<=0 for a in raw):
   return None
  c=[{_l:e[_l],_K14:_num(e[_K14])}for e in raw];d=[_day(q[_l])for q in c];return c if d[-1]==anchor and all(QUARTER_GAP_DAYS[0]<=(b-a).days<=QUARTER_GAP_DAYS[1]for a,b in zip(d,d[1:]))else None
 def validate_basis(basis,report_day=None):
- if not isinstance(basis,Mapping)or set(basis.keys())!=BASIS_KEYS or(w:=_day(l:=basis.get(_aD)))is None or not isinstance(o:=basis.get(_aw),str)or not SHA256_RE.fullmatch(o):
+ if not _C(basis,Mapping)or set(basis.keys())!=BASIS_KEYS or(w:=_day(l:=basis.get(_aD)))is None or not _C(o:=basis.get(_aw),str)or not SHA256_RE.fullmatch(o):
   return None
  g,e=basis.get("yoy"),basis.get(_aG);z,i=(None if g is None else _num(g)),(None if e is None else _num(e))
- if(g is not None and z is None)or(e is not None and i is None)or(c:=_e(basis.get(_at),w,exact_keys=True))is None or not isinstance(m:=basis.get(_K18),list)or len(m)!=QUARTERS:
+ if(g is not None and z is None)or(e is not None and i is None)or(c:=_e(basis.get(_at),w,exact_keys=True))is None or not _C(m:=basis.get(_K18),list)or len(m)!=QUARTERS:
   return None
  b,j=None,[]
  for v,(q,h)in enumerate(zip(c,m)):
-  if not isinstance(h,list)or not 1<=len(h)<=4:return None
+  if not _C(h,list)or not 1<=len(h)<=4:return None
   a=[]
   for f in h:
-   if not isinstance(f,Mapping)or set(f.keys())!=FACT_KEYS:return None
+   if not _C(f,Mapping)or set(f.keys())!=FACT_KEYS:return None
    fs,fe,ff,fv,fu=_day(f.get(_u)),_day(f.get(_l)),_day(f.get(_x)),_num(f.get(_v)),f.get(_O)
-   if None in(fs,fe,ff,fv)or fs>fe or ff<fe or(report_day is not None and ff>report_day)or not isinstance(fu,str)or not CURRENCY.fullmatch(fu)or(b is not None and fu!=b):
+   if None in(fs,fe,ff,fv)or fs>fe or ff<fe or(report_day is not None and ff>report_day)or not _C(fu,str)or not CURRENCY.fullmatch(fu)or(b is not None and fu!=b):
     return None
    b=fu;a.append({_u:f[_u],_l:f[_l],_x:f[_x],_v:fv,_O:fu})
   if len(a)==1:
@@ -353,7 +353,7 @@ def validate_basis(basis,report_day=None):
 build=lambda fund,report_day,basis=None:validate_basis(basis if basis is not None else(fund or{}).get("revenue_trend_basis"),report_day)
 POOL_REL,LAYERS_REL=Path(_aq)/"cache"/"active_pool.json",Path("config")/"bottleneck-layers-v3.json"
 _rj=lambda path,default=None:try_do(lambda:json.loads(Path(path).read_text(encoding=_A)),lambda:default,(OSError,ValueError))
-load=lambda root:a if isinstance(a:=_rj(Path(root)/POOL_REL),dict)and isinstance(a.get(_aa),list)and a[_aa]else None
+load=lambda root:a if _C(a:=_rj(Path(root)/POOL_REL),dict)and _C(a.get(_aa),list)and a[_aa]else None
 _j=lambda root,layers_path=None:_rj(layers_path or Path(root)/LAYERS_REL,{_ad:[]})
 symbols=lambda root,layers_path=None:list(dict.fromkeys(str(c[_B]).strip().upper()for b in _j(root,layers_path).get(_ad,[])for c in b.get(_T,[])))if(a:=load(root))is None else[str(m[_B]).upper()for m in sorted(a[_aa],key=lambda m:m.get("rank")or 9999)]
 layers_doc=lambda root,layers_path=None:apply_pool(root,_j(root,layers_path))
@@ -379,7 +379,7 @@ def evicted(root,today):
     c[str(b[_B]).upper()]=b
  return c
 tw_symbols=lambda root:[]if(a:=load(root))is None else list(dict.fromkeys(s for s in[str(m[_B]).upper()for m in a[_aa]]+[str(s).upper()for s in a.get(_aE,[])]if s.endswith((".TW",".TWO"))))
-global_symbols=lambda root:[s for s in symbols(root)if "."in s]if(pool:=load(root))is None else list(dict.fromkeys(s for s in[str(m[_B]).upper()for m in sorted(pool[_aa],key=lambda m:m.get("rank")or 9999)]+[str(r.get(_B)).upper()for r in pool.get(_aZ)or()if isinstance(r,dict)]+[str(s).upper()for s in pool.get(_a4,[])]+[str(s).upper()for s in pool.get(_aE,[])]if "."in s))
+global_symbols=lambda root:[s for s in symbols(root)if "."in s]if(pool:=load(root))is None else list(dict.fromkeys(s for s in[str(m[_B]).upper()for m in sorted(pool[_aa],key=lambda m:m.get("rank")or 9999)]+[str(r.get(_B)).upper()for r in pool.get(_aZ)or()if _C(r,dict)]+[str(s).upper()for s in pool.get(_a4,[])]+[str(s).upper()for s in pool.get(_aE,[])]if "."in s))
 @functools.cache
 def _markets():
  b,a={m["suffix"]:m for m in read_json(Path(__file__).resolve().parents[1]/"config"/"markets-v1.json")["markets"]},{}
@@ -421,24 +421,24 @@ def ltm_from_ytd(pit,tag_name,series,*,signed=False):
      k,e=fy[_v]-a[_v],round((o(d[_l])-o(d[_u]))/91.3);ok=d[_v]>0 and a[_v]>0 and d[_v]>=max(g,0)and k>0 and 1<=e<=3 and 0.25<=(k/(4-e))/(d[_v]/e)<=4.0;return v if ok and v>0 else None
  return None
 
-deep_reports=lambda d,days=7:r if isinstance(d,dict)and isinstance(r:=d.get('reports'),dict)and(p:=parse_utc_iso(str(d.get(_aC)or'')))is not None and timedelta(0)<=datetime.now(timezone.utc)-p<=timedelta(days=days)else{}
+deep_reports=lambda d,days=7:r if _C(d,dict)and _C(r:=d.get('reports'),dict)and(p:=parse_utc_iso(str(d.get(_aC)or'')))is not None and timedelta(0)<=datetime.now(timezone.utc)-p<=timedelta(days=days)else{}
 utc_stamp=lambda:datetime.now(timezone.utc).strftime(_ar)
-pool_stale=lambda doc,now,h=8:None if isinstance(doc,dict)and(p:=parse_utc_iso(str(doc.get(_aC)or'')))is not None and timedelta(0)<=now-p<=timedelta(hours=h)else str((d:=doc if isinstance(doc,dict)else{}).get(_aC)or d.get('asof')or f'{now:%Y-%m-%d}')[:16]
+pool_stale=lambda doc,now,h=8:None if _C(doc,dict)and(p:=parse_utc_iso(str(doc.get(_aC)or'')))is not None and timedelta(0)<=now-p<=timedelta(hours=h)else str((d:=doc if _C(doc,dict)else{}).get(_aC)or d.get('asof')or f'{now:%Y-%m-%d}')[:16]
 def price_target_symbols(root,layers_path=None):
  r,o=Path(root),list(symbols(root,layers_path))
  for g in _j(r,layers_path).get(_ad)or():
   for c in g.get(_T)or():
-   if isinstance(c,Mapping)and(s:=str(c.get(_B)or"").strip().upper()):o.append(s)
- if isinstance(p:=_rj(r/POOL_REL),dict):
+   if _C(c,Mapping)and(s:=str(c.get(_B)or"").strip().upper()):o.append(s)
+ if _C(p:=_rj(r/POOL_REL),dict):
   for k in(_aa,"global_top20",_aZ,"bottleneck_watchlist",_aV,"evicted",_a4,_aE):
    for it in p.get(k)or():
-    if s:=str((it.get(_B)if isinstance(it,Mapping)else it)or"").strip().upper():o.append(s)
+    if s:=str((it.get(_B)if _C(it,Mapping)else it)or"").strip().upper():o.append(s)
  for rel in("data/v342-sec-core/output/v342-sec-growth-report.json","data/v342-sec-growth/v342-sec-growth-report.json","data/cache/v342_sec_growth_latest.json"):
-  d=_rj(r/rel);d=d["payload"]if isinstance(d,dict)and isinstance(d.get("payload"),dict)else d
-  if isinstance(d,dict):
+  d=_rj(r/rel);d=d["payload"]if _C(d,dict)and _C(d.get("payload"),dict)else d
+  if _C(d,dict):
    for k in("ranks","universe"):
     for it in d.get(k)or():
-     if isinstance(it,Mapping)and(s:=str(it.get(_aN)or it.get(_B)or"").strip().upper()):o.append(s)
+     if _C(it,Mapping)and(s:=str(it.get(_aN)or it.get(_B)or"").strip().upper()):o.append(s)
  return list(dict.fromkeys(o))
 _S1_PORTS,_S1_LOCK,_S1_MEMO,_S1_SPAWNED,_S1_DEC_MEMO,_S1_DB=(9931,9932,10615,8781),threading.Lock(),{},{},{},[None,None]
 _LOOPBACK_OPENER=urllib.request.build_opener(urllib.request.ProxyHandler({}),NoRedirectHandler())
@@ -464,7 +464,7 @@ def _probe_s1_base(base,timeout=0.75):
   with socket.create_connection((host,pt),timeout=0.25):pass
  except OSError:return None
  raw=try_call(lambda:within(_LOOPBACK_OPENER.open(urllib.request.Request(f"{b}/v1/models",headers={_aL:_ag}),timeout=timeout),lambda r:read_bounded_stream(r,262144)))
- doc=try_call(lambda:json.loads(raw.decode(_A)),{})if raw else{};ids=[str(it["id"])for it in(doc.get(_aq)or())if isinstance(it,Mapping)and it.get("id")]
+ doc=try_call(lambda:json.loads(raw.decode(_A)),{})if raw else{};ids=[str(it["id"])for it in(doc.get(_aq)or())if _C(it,Mapping)and it.get("id")]
  if not ids:
   hr=try_call(lambda:within(_LOOPBACK_OPENER.open(urllib.request.Request(f"{b}/health"),timeout=timeout),lambda r:read_bounded_stream(r,65536)if r.status==200 else None))
   if not hr:return None
@@ -551,20 +551,20 @@ def _s1_db_close():
  with suppress(Exception):_S1_DB[1].close()
  _S1_DB[:]=[None,None]
 def _norm_simplex(probs,keys):
- raw=[finite_float(probs.get(k))if isinstance(probs,Mapping)else None for k in keys]
+ raw=[finite_float(probs.get(k))if _C(probs,Mapping)else None for k in keys]
  if any(v is None or v<-1e-6 for v in raw):return None
  pos=[max(0.0,float(v))for v in raw];s=sum(pos)
  return{k:round(v/s,6)for k,v in zip(keys,pos)}if 0.98<=s<=1.02 and s>0.0 else None
 def _normalize_s1_questions(questions,instructions=""):
  out,meta,pre={},{},str(instructions or"").strip()
- for qid,q in(questions.items()if isinstance(questions,Mapping)else()):
-  if not isinstance(q,Mapping):continue
+ for qid,q in(questions.items()if _C(questions,Mapping)else()):
+  if not _C(q,Mapping):continue
   qt,qq=str(q.get(_M)or _I).lower(),str(q.get(_ak)or q.get('question')or"").strip()
   if pre:qq=f"{pre} {qq}".strip()
   if qt==_P:out[qid]={_M:_P,_ak:qq};meta[qid]=(_P,())
   elif qt==_ab:cr=list(q.get(_aj)or q.get("items")or());out[qid]={_M:_ab,_ak:qq,_aj:cr};meta[qid]=(_ab,tuple(str(x)for x in cr))
   else:
-   cr=q.get(_aj);cm={str(k):str(v)for k,v in cr.items()}if isinstance(cr,Mapping)else{str(o):str(o)for o in(cr or q.get("options")or())}
+   cr=q.get(_aj);cm={str(k):str(v)for k,v in cr.items()}if _C(cr,Mapping)else{str(o):str(o)for o in(cr or q.get("options")or())}
    out[qid]={_M:_I,_ak:qq,_aj:cm};meta[qid]=(_I,tuple(cm.keys()))
  return out,meta
 def _call_s1_engine(eng,payload,meta,*,has_images=False,timeout=15.0):
@@ -572,10 +572,10 @@ def _call_s1_engine(eng,payload,meta,*,has_images=False,timeout=15.0):
  body=compact_json({**payload,_S:eng[_S]}).encode(_A);hdrs={_a8:_ag,_aL:_ag,**({"TypeSafe-Danger-Zone-Images":"true"}if has_images else{})}
  raw=try_call(lambda:within(_LOOPBACK_OPENER.open(urllib.request.Request(f"{b}/v1/systemone",data=body,method="POST",headers=hdrs),timeout=timeout),lambda r:read_bounded_stream(r,1048576)))
  doc=try_call(lambda:json.loads(raw.decode(_A)),None)if raw else None
- if not isinstance(doc,Mapping)or not isinstance(am:=doc.get(_L),Mapping):return None
+ if not _C(doc,Mapping)or not _C(am:=doc.get(_L),Mapping):return None
  out={}
  for qid,(qt,keys)in meta.items():
-  if not isinstance(a:=am.get(qid),Mapping):return None
+  if not _C(a:=am.get(qid),Mapping):return None
   if qt==_P:
    p=finite_float(a.get(_P))
    if p is None or not(-1e-6<=p<=1.0+1e-6):return None
@@ -588,7 +588,7 @@ def _call_s1_engine(eng,payload,meta,*,has_images=False,timeout=15.0):
    ik=tuple(str(i)for i in range(len(keys)))
    if keys and(pr:=_norm_simplex(a.get(_K),ik))is not None:
     out[qid]=_sv(pr,len(keys))
-   elif isinstance(sc:=a.get(_af),Mapping)and len(sm:={k:round(min(1.0,max(0.0,float(v))),6)for k in keys if(v:=finite_float(sc.get(k)))is not None})==len(keys):
+   elif _C(sc:=a.get(_af),Mapping)and len(sm:={k:round(min(1.0,max(0.0,float(v))),6)for k in keys if(v:=finite_float(sc.get(k)))is not None})==len(keys):
     out[qid]=_ss(sm)
    else:return None
  return out
@@ -670,12 +670,12 @@ def system_one_decide(state,questions,*,instructions="",root=None,fallback=None,
  return{_V:"OK",_ao:False,_E:det[_E],_W:ue,"dual_consensus":a2 is not None,_L:fa}
 def _fill_vl_complete(res):
  am=res.get(_L)
- if isinstance(am,dict)and isinstance(dc:=am.get(_aB),Mapping)and _a5 not in am:
-  pr=dc.get(_K)if isinstance(dc.get(_K),Mapping)else{};p0=round(min(1.0,max(0.0,float(finite_float(pr.get(_ah))or 0.0))),6)
+ if _C(am,dict)and _C(dc:=am.get(_aB),Mapping)and _a5 not in am:
+  pr=dc.get(_K)if _C(dc.get(_K),Mapping)else{};p0=round(min(1.0,max(0.0,float(finite_float(pr.get(_ah))or 0.0))),6)
   am[_a5]={**_nl(p0,abs(2.0*p0-1.0)),_al:dc.get(_I)==_ah and p0>=0.5}
  return res
 def system_one_visual_audit(image_source,*,symbol="",expected_summary="",root=None,allow_spawn=False,timeout=None,max_edge=728,_prepped=None,_det=None):
- raw=image_source if isinstance(image_source,(bytes,bytearray))else try_call(lambda:Path(image_source).read_bytes())
+ raw=image_source if _C(image_source,(bytes,bytearray))else try_call(lambda:Path(image_source).read_bytes())
  if not raw or len(raw)>12_000_000:return{_V:_a6,_E:_R,_W:_R,_L:{}}
  sym,tg=str(symbol or"").upper(),_tg(max_edge);det=_det or ensure_system_one_live(_z,root=root,allow_spawn=allow_spawn);vk=_vk(det,sha256_hex(bytes(raw)),sym,expected_summary,tg)
  if vk and(hit:=_s1_cache_get(vk,root,det[_E]))is not None:return _vl_hit(hit)
@@ -690,8 +690,8 @@ def _vl_hit(hit):
  if w:=hit[_L].pop("_wh",None):hit[_bd]=w
  return _fill_vl_complete(hit)
 def system_one_visual_audit_batch(items,*,root=None,allow_spawn=False,timeout=None,max_edge=728):
- tg=_tg(max_edge);norm=[(x["image"],str(x.get(_B)or""),str(x.get("expected_summary")or""))if isinstance(x,Mapping)else(x[0],str(x[1])if len(x)>1 else"",str(x[2])if len(x)>2 else"")if isinstance(x,(tuple,list))else(x,"","")for x in items]
- raws=[im if isinstance(im,(bytes,bytearray))else try_call(lambda p=im:Path(p).read_bytes())for im,_,_ in norm];uniq,out={},[None]*len(norm)
+ tg=_tg(max_edge);norm=[(x["image"],str(x.get(_B)or""),str(x.get("expected_summary")or""))if _C(x,Mapping)else(x[0],str(x[1])if len(x)>1 else"",str(x[2])if len(x)>2 else"")if _C(x,(tuple,list))else(x,"","")for x in items]
+ raws=[im if _C(im,(bytes,bytearray))else try_call(lambda p=im:Path(p).read_bytes())for im,_,_ in norm];uniq,out={},[None]*len(norm)
  for i,(raw,(_,sym,exp))in enumerate(zip(raws,norm)):
   k=(sha256_hex(bytes(raw)),sym.upper(),exp)if raw and len(raw)<=12_000_000 else None
   if k is not None:uniq.setdefault(k,[raw,sym,exp,[]])[3].append(i)
