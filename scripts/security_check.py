@@ -46,6 +46,7 @@ def scan_repository(files=None):
   try:h=f.relative_to(ROOT)
   except ValueError:continue
   if h in _b:b.append(f'{h}: forbidden tenant/private file is tracked');continue
+  if h.suffix.lower()in{'.pyc','.pyo'}or'__pycache__'in h.parts:b.append(f'{h}: forbidden bytecode artifact is tracked');continue
   if any((n in _T for n in h.parts)):continue
   l=str(f)
   try:

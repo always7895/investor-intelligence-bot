@@ -4,7 +4,7 @@ Facts only. Procedures: [RUNBOOK](../RUNBOOK.md). History: [CHANGELOG](../CHANGE
 
 ## 繁體中文現況摘要
 
-- **正式線現況**：正式線已於維運者授權後切換至 **v15.0.0**（發行包 commit `b66f9aab`、`zip_sha256` `1f9bed31`、Worker `fecb1325`、`V342GOLIVE VERIFY PASS checks=40`、`/health` `product_version: "15.0.0"`、`kv_snapshot.py livecheck` 全部可讀；回滾基準為 **v14.5.3** commit `95c90a06`、Worker `58d60bf1`）。
+- **正式線現況**：正式線目前運行 **v15.0.0**（發行包 commit `b66f9aab`、`zip_sha256` `1f9bed31`、Worker `fecb1325`、`V342GOLIVE VERIFY PASS checks=40`、`/health` `product_version: "15.0.0"`、`kv_snapshot.py livecheck` 全部可讀；回滾基準為 **v14.5.3** commit `95c90a06`、Worker `58d60bf1`）。原始碼候選分支 **v16.0.0** 已完成雙 System One（`NVIDIA-Nemotron-3.5-Decision-8B-Q4_K_M` + `Piccolo-4B-VL` + 確定性回退）、全專案資料完整性修復（`CORT`、`FORM`、`6223.TWO`、`TPRO.MI` 等）、重灌零前置 `Bootstrap`、3x3 盲測消融精簡及 `PF-1..31`／`T1-82` 驗證，待維運者授權後部署。
 
 | Field | Value |
 |---|---|

@@ -1,15 +1,12 @@
 # Public options provider rights review
 
-_Last reviewed: 2026-12-16 (`v14.2.0`)_
+_Last reviewed: 2026-12-21 (`v16.0.0`)_
 
-Provider-admission decisions for the shared public LINE Bot ([STATUS](../state/STATUS.md)). Public web visibility never grants automated scraping, API redistribution, or republication rights.
+Provider-admission record for the shared public LINE Bot ([STATUS](../state/STATUS.md)). Public web visibility never grants scraping, redistribution, or republication rights.
 
-## Admission summary
-
-- **Operator-accepted delayed option cards only (`operator_accepted_unlicensed`)**: Yahoo Finance option chains, Nasdaq Nordic (`SE`/`SEK`), and Nasdaq US fallback (`api.nasdaq.com`) run in `01/09/17Z` slots and opt-in delayed Worker edge lookup (`V342_GLOBAL_LIVE_ENABLED`) solely for public option-observation cards (`<= 12h` sealed max age, `0` KV writes); no redistribution license is claimed.
-- **TAIFEX dataset 11320**: Free daily EOD settlement observations only; non-executable and isolated from live bid/ask limit cards ([TAIFEX underlyings](../config/taifex-stock-option-underlyings-v1.json)).
-- **Disabled / rejected for shared automation**: Cboe (`cboe_public_options_market_data`), OCC (`occ_public_market_data`), Market Data Free Forever, Eurex, JPX/OSE, HKEX, KRX, ICE/LSE, TMX/Montreal, NSE, NYSE, CME. No IBKR, brokerage, or private portfolio data ever enters Worker, LINE, or public KV.
+- **Delayed option cards only (`operator_accepted_unlicensed`)**: Yahoo Finance option chains, Nasdaq Nordic (`SE`/`SEK`), and Nasdaq US fallback (`api.nasdaq.com`) run in `01/09/17Z` slots and opt-in Worker lookup (`V342_GLOBAL_LIVE_ENABLED`, `<= 12h` max age, `0` KV writes) for non-executable public quote observation only.
+- **TAIFEX dataset 11320**: Free daily EOD settlement observations ([TAIFEX underlyings](../config/taifex-stock-option-underlyings-v1.json)); all non-admitted venues in `config/public-options-provider-candidates.json` and all broker/private feeds remain disabled.
 
 ## Recorded operator decisions
 
-`OPERATOR-DECISION-OPTIONS-DISPLAY-ALL-20261013` (Yahoo US), `OPERATOR-DECISION-OPTIONS-NORDIC-DISPLAY-20261017` (Nasdaq Nordic `SE`), `OPERATOR-DECISION-V18-BOUNDARY-ITEMS-A1-A4-C1-C3-20261019` (Nasdaq US), `OPERATOR-DECISION-V35-RESTORE-SCOPE-20261126` (D1 daily quotes, D2 earnings trend). Each ID is pinned with this file as its `record` in `scripts/public_options_provider_gate.py`; none grants redistribution rights.
+`OPERATOR-DECISION-OPTIONS-DISPLAY-ALL-20261013`, `OPERATOR-DECISION-OPTIONS-NORDIC-DISPLAY-20261017`, `OPERATOR-DECISION-V18-BOUNDARY-ITEMS-A1-A4-C1-C3-20261019`, `OPERATOR-DECISION-V35-RESTORE-SCOPE-20261126` (pinned in `scripts/public_options_provider_gate.py`; none claims redistribution rights).

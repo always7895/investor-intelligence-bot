@@ -216,7 +216,7 @@ def pec_open(cdir,root,eng,heal=False):
  b,rt=Path(os.path.abspath(cdir)),Path(os.path.abspath(root));cp.assert_no_reparse(b,check_file=False,err="FAST_CACHE_UNSAFE_PATH");[cp.req(c!=r and r not in c.parents,"FAST_CACHE_INSIDE_RUNTIME")for c,r in((b,rt),(b.resolve(),rt.resolve()))];a,d=[b/(PEC_DB+x)for x in("","-wal","-shm")],[];[cp.assert_no_reparse(x,err="FAST_CACHE_UNSAFE_PATH")for x in a]
  try:return([x.unlink(missing_ok=True)for x in a]if heal else None,b.mkdir(parents=True,exist_ok=True),d.append(sqlite3.connect(a[0],timeout=30,check_same_thread=False)),_a8(d[0],eng))[-1]
  except(sqlite3.Error,OSError)as e:d.pop().close()if d else None;return pec_open(cdir,root,eng,True)if not heal and type(e)is sqlite3.DatabaseError else None
-PIT_EVAL_SCHEMA_V="15.0.0"
+PIT_EVAL_SCHEMA_V="16.0.0"
 _SIG_CONFIGS=("dynamic-pool-v1.json","serenity-industry-archetypes-v1.json","corporate-actions-v1.json","option-adr-map-v1.json","bottleneck-layers-v3.json","markets-v1.json")
 _CODE_SIG=hashlib.sha256(b"".join((Path(__file__).resolve().parent/n).read_bytes()for n in("serenity_archetypes.py","dynamic_pool.py","global_universe.py","core_primitives.py"))).hexdigest()
 def engine_sig(cfg,limits,root=None):

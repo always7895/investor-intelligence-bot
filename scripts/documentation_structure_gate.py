@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-import re,subprocess;from pathlib import Path;from urllib.parse import unquote,urlsplit;ROOT=Path(__file__).resolve().parents[1];_g='README.md';BUDGETS={'AGENTS.md':6000,'skills/serenity-public-research/SKILL.md':4000,'state/STATUS.md':6000,_g:5000,'RUNBOOK.md':40000};REQUIRED=tuple('README.md RUNBOOK.md CHANGELOG.md AGENTS.md CLAUDE.md SECURITY.md state/STATUS.md'.split());RETIRED=('RUNBOOK-V342.md','README.zh-TW.md');_i=(*REQUIRED[:2],*REQUIRED[5:]);_b=re.compile('monopoly|2Y CAGR|(?<!非)目標價|成長分|機會分|評分|爆發力',re.I);_e={'_workspace','_archive','.git','node_modules'};_j=re.compile('!?\\[[^\\]\\n]*\\]\\(\\s*(<[^>\\n]+>|[^\\s)]+)(?:\\s+"[^"\\n]*")?\\s*\\)');_h=re.compile('^ {0,3}\\[[^\\]\\n]+\\]:\\s*(<[^>\\n]+>|\\S+)',re.M)
+import re,subprocess;from pathlib import Path;from urllib.parse import unquote,urlsplit;ROOT=Path(__file__).resolve().parents[1];_g='README.md';BUDGETS={'AGENTS.md':800,'CLAUDE.md':64,'state/STATUS.md':6000,_g:3000,'RUNBOOK.md':15000};REQUIRED=tuple('README.md RUNBOOK.md CHANGELOG.md AGENTS.md CLAUDE.md SECURITY.md state/STATUS.md'.split());RETIRED=('RUNBOOK-V342.md','README.zh-TW.md','docs/CURRENT_STATUS_BILINGUAL.md','reports/V400-FORMAL-INVARIANTS-PROOF.md','skills/serenity-public-research/SKILL.md','skills/serenity-public-research/references/ASCHENBRENNER_CONTEXT.md','skills/serenity-public-research/references/CROSS_VALIDATION.md','skills/serenity-public-research/references/RESEARCH_METHOD.md','skills/serenity-public-research/references/SERENITY_LOGIC.md');_i=(*REQUIRED[:2],*REQUIRED[5:]);_b=re.compile('monopoly|2Y CAGR|(?<!非)目標價|成長分|機會分|評分|爆發力',re.I);_e={'_workspace','_archive','.git','node_modules'};_j=re.compile('!?\\[[^\\]\\n]*\\]\\(\\s*(<[^>\\n]+>|[^\\s)]+)(?:\\s+"[^"\\n]*")?\\s*\\)');_h=re.compile('^ {0,3}\\[[^\\]\\n]+\\]:\\s*(<[^>\\n]+>|\\S+)',re.M)
 def _l(d):
  b=[];a=None
  for c in d.splitlines():
@@ -40,7 +40,7 @@ def audit(root=ROOT):
    except ValueError:b.append(f'{c}: unsafe/malformed link')
  b+=[f'{n}: required document missing'for n in REQUIRED if n not in a]+[f'{n}: retired document present'for n in RETIRED if n in a or(root/n).exists()]+[f'{n}: legacy term {t!r}'for n in _i for t in sorted({m[0]for m in _b.finditer(a.get(n,''))})]
  if _g not in a:b.append(f'{_g}: documentation index missing')
- return[*b,*(f'{n}: not linked from {_g}'for n in sorted(set(a)-f))],{'markdown_files':len(a),'markdown_bytes':sum(e.values())}
+ return[*b,*(f'{n}: not linked from {_g}'for n in sorted(set(a)-f)if not n.startswith('skills/'))],{'markdown_files':len(a),'markdown_bytes':sum(e.values())}
 def main():
  try:a,b=audit()
  except(OSError,ValueError,subprocess.CalledProcessError):print('DOCUMENTATION STRUCTURE FAILED: Git inventory unavailable');return 1
