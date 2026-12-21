@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bottleneck Top20 v3: SEC-only layer ranker and corporate actions (v16.0.0)."""
+"""Bottleneck Top20 v3: SEC-only layer ranker and corporate actions (v16.1.0)."""
 from __future__ import annotations
 import json,math,statistics,sys,urllib.parse
 from datetime import date,datetime,timedelta,timezone

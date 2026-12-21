@@ -1,11 +1,11 @@
-# RUNBOOK / 安裝與維運手冊（v16.0.0）
+# RUNBOOK / 安裝與維運手冊（v16.1.0）
 
-## 繁體中文快速摘要（v16.0.0）
+## 繁體中文快速摘要（v16.1.0）
 
 - **重灌零前置自動安裝（Bootstrap）**：全新環境下載程式碼後執行 `powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools\golive\v342.ps1 -Mode Bootstrap`（或根目錄 `.\install-v342-runtime.ps1 -Bootstrap`；預檢加 `-DryRun`），自動探測 CPU／RAM 硬體分級（`14GB`／`7GB`／`5GB`）、依 `requirements-ci.txt` 與 `cloud\package-lock.json` 補齊 Python 3.12 與 Node 20+ 相依套件，並自動偵測本機純 CPU `NVIDIA-Nemotron-3.5-Decision-8B-Q4_K_M` 與 `Piccolo-4B-VL`（雙引擎互補／單引擎／零模型確定性獨立運行）。
 - **發行包與前提**：自 [GitHub Latest Release](https://github.com/always7895/investor-intelligence/releases/latest) 下載 `.zip`、`.manifest.json` 與 `SHA256SUMS`（或 `build_v342_package.py --twice`）；需 PowerShell 5.1（`powershell.exe`）、Python 3.12、Node 20+、`SEC_CONTACT_EMAIL` 且停用睡眠。
 - **切換與回滾**：於 `$Base` 外依序執行 `kv_snapshot.py capture` -> `Quiesce` -> `Install -DryRun` -> `Install` -> `wrangler deploy` -> `/health` -> `Verify`；回滾必先還原 KV（`7.2`）再回滾 Worker（`7.3`）。
-- **v16.0.0 / v15.0.0 重點**：雙 System One 六節點互補與視覺卡片 QA；`CORT` 股數連續跳動保留 2Y 年化與 `FORM`／`6223.TWO`／`TPRO.MI` HBM 探針卡瓶頸覆蓋；UTC 午夜 `gmtoffset` 日期守恆、零符號正規化與 `SIC` 產業中文化；任一分鐘 `ADMITTED_CATCHUP`，`00:xxZ` 跨日推進 `slot 1`；期權封存窗 `12h`；歐陸後綴併入 `v213:prices:v1:EUROPE`（零新 KV 鍵）；Worker 設定一律由 `wrangler.v342.production.template.toml` 渲染。
+- **v16.1.0 / v16.0.0 重點**：`Piccolo-4B-VL` 視覺審查 `640px..768px`（28px 網格對齊 `4:4:4` JPEG + 單次前向推導 + 解碼前雙層 SHA-256 快取）百倍加速；雙 System One 六節點互補；`CORT` 股數連續跳動保留 2Y 年化與 `FORM`／`6223.TWO`／`TPRO.MI` HBM 探針卡瓶頸覆蓋；UTC 午夜 `gmtoffset` 日期守恆、零符號正規化與 `SIC` 產業中文化；任一分鐘 `ADMITTED_CATCHUP`，`00:xxZ` 跨日推進 `slot 1`；期權封存窗 `12h`；歐陸後綴併入 `v213:prices:v1:EUROPE`（零新 KV 鍵）；Worker 設定一律由 `wrangler.v342.production.template.toml` 渲染。
 - **v14.5.x 沿用 / carried over**：Install 對台指 EOD 排程開 `StartWhenAvailable`（開機補跑）；觀察池逾 `8h` 時離峰先封存觀察池再收集，一次最多補 5 個交易日；不抓 Serenity 貼文（`data/cache/serenity_*` 不再讀取，可刪）；時段只封存，失敗於下一整點 `:00-:14` 重試一次；`V21_HEARTBEAT_ALERT_ENABLED = "true"` 僅 owner：封存指標逾 `9h` 或觀察池逾 `8h` 各一則（需設定一次 `LINE_FREE_PUSH_POLICY`）。維運：重開機須自動登入。
 
 ```powershell
@@ -63,7 +63,7 @@ try { node node_modules\wrangler\bin\wrangler.js deploy -c wrangler.v342.product
 Check: `$Bk\quiesce\QUIESCE-COMPLETE.json` exists; Install exits 0; deploy `>= 3m` before UTC `01/09/17` slot (never `:00-:09`).
 
 ### A6 LINE secrets & A7 Verify
-Set `LINE_CHANNEL_SECRET`, `LINE_CHANNEL_ACCESS_TOKEN`, `TENANT_HASH_SECRET`, `V21_OWNER_PAIRING_CODE_HASH` via `wrangler secret put`, disable LINE auto-reply, verify `/health` (`ok: True`, `ai_required: False`, `product_version: "16.0.0"`), pair via `pair <code>`, then run:
+Set `LINE_CHANNEL_SECRET`, `LINE_CHANNEL_ACCESS_TOKEN`, `TENANT_HASH_SECRET`, `V21_OWNER_PAIRING_CODE_HASH` via `wrangler secret put`, disable LINE auto-reply, verify `/health` (`ok: True`, `ai_required: False`, `product_version: "16.1.0"`), pair via `pair <code>`, then run:
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File $W -Mode Verify -LogonType Interactive -InstallRoot $Base -PackageZip $Pkg -ExpectedSha256 $Sha -WorkerConfig $Cfg
 python -B <clone>\tools\golive\kv_snapshot.py livecheck --wrangler-cloud $Base\V213Runtime\cloud

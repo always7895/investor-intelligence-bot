@@ -1,6 +1,7 @@
 from __future__ import annotations
 _K0,_K1,_K2,_K3,_K4,_K5,_K6,_K7,_K8,_K9,_K10,_K11,_K12,_K13,_K14,_K15,_K16,_K17,_K18,_K19,_K20,_K21,_K22,_K23,_K24,_K25,_K26,_K27,_K28,_K29,_K30,_K31,_K32,_K33,_K34='end','us-gaap','start','val','ifrs-full','filed','vision_vl','utf-8','noul','type','symbol','reasoner','choice','base_url','revenue','derived','confidence','capturers','operands','members','standalone_deterministic','answers','question','probabilities','127.0.0.1','application/json','criteria','%Y-%m-%dT%H:%M:%SZ','CLEAN_COMPLETE','revenue_quarters','piccolo_server','piccolo_python','piccolo_model_dir','NVIDIA-Nemotron-3.5-Decision-8B-Q4_K_M','ContractWithCustomerLiability'
-import atexit,base64,calendar,ctypes,email.utils,functools,gc,gzip,hashlib,ipaddress,json,math,os,platform,re,shutil,socket,sqlite3,ssl,stat,subprocess,tempfile,threading,time,urllib.error,urllib.parse,urllib.request,xml.etree.ElementTree as ET,zlib
+import atexit,base64,calendar,ctypes,email.utils,functools,gc,gzip,hashlib,io,ipaddress,json,math,os,platform,re,shutil,socket,sqlite3,ssl,stat,subprocess,tempfile,threading,time,urllib.error,urllib.parse,urllib.request,xml.etree.ElementTree as ET,zlib
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import suppress
 from datetime import date,datetime,timedelta,timezone
 from pathlib import Path
@@ -439,7 +440,7 @@ def price_target_symbols(root,layers_path=None):
     for it in d.get(k)or():
      if isinstance(it,Mapping)and(s:=str(it.get("ticker")or it.get(_K10)or"").strip().upper()):o.append(s)
  return list(dict.fromkeys(o))
-_S1_PORTS,_S1_LOCK,_S1_MEMO,_S1_SPAWNED=(9931,9932,10615,8781),threading.Lock(),{},{}
+_S1_PORTS,_S1_LOCK,_S1_MEMO,_S1_SPAWNED,_S1_DEC_MEMO=(9931,9932,10615,8781),threading.Lock(),{},{},{}
 _LOOPBACK_OPENER=urllib.request.build_opener(urllib.request.ProxyHandler({}),NoRedirectHandler())
 def _loopback_base(raw):
  if not(s:=str(raw or"").strip().rstrip("/")):return None
@@ -502,7 +503,7 @@ def detect_system_one(root=None,*,force_refresh=False):
  with _S1_LOCK:_S1_MEMO[ek]=(tm,res)
  return dict(res)
 def shutdown_spawned_system_one():
- with _S1_LOCK:its=list(_S1_SPAWNED.values());_S1_SPAWNED.clear();_S1_MEMO.clear()
+ with _S1_LOCK:its=list(_S1_SPAWNED.values());_S1_SPAWNED.clear();_S1_MEMO.clear();_S1_DEC_MEMO.clear()
  for inf in its:
   if(pr:=inf.get("proc"))is not None and pr.poll()is None:
    with suppress(OSError):pr.terminate();pr.wait(timeout=5)
@@ -585,6 +586,47 @@ def _call_s1_engine(eng,payload,meta,*,has_images=False,timeout=15.0):
     out[qid]={_K9:"score","scores":sm,_K16:round(sum(abs(2.0*v-1.0)for v in sm.values())/max(1,len(sm)),6)}
    else:return None
  return out
+_ORIG_CALL_S1=_call_s1_engine
+def _prep_vl_image(raw,max_edge=728):
+ b=bytes(raw);fmt="png"if b[:8]==b"\x89PNG\r\n\x1a\n"else"jpeg"if b[:2]==b"\xff\xd8"else"webp"if b[:4]==b"RIFF"else"png";tg=min(768,max(640,int(max_edge)))
+ def _go():
+  from PIL import Image
+  with Image.open(io.BytesIO(b))as im:
+   if im.mode in("RGBA","LA")or(im.mode=="P"and"transparency"in im.info):
+    ra=im.convert("RGBA");bg=Image.new("RGB",ra.size,(255,255,255));bg.paste(ra,mask=ra.split()[3]);im=bg
+   else:im=im.convert("RGB")
+   w,h=im.size;mx=max(w,h);s=tg/float(mx)if mx>tg else 1.0;nw=min(756,max(28,int(round(w*s/28.0))*28));nh=min(756,max(28,int(round(h*s/28.0))*28))
+   if(nw,nh)!=(w,h):im=im.resize((nw,nh),Image.Resampling.BILINEAR)
+   buf=io.BytesIO();im.save(buf,format="JPEG",quality=85,subsampling=0);return buf.getvalue(),"jpeg",(nw,nh)
+ return try_call(_go,(b,fmt,None))
+def _s1_cache_get(ck,root,mode):
+ if not ck or _call_s1_engine is not _ORIG_CALL_S1 or os.getenv("II_FAST_CACHE_DISABLE")=="1":return None
+ with _S1_LOCK:hit=_S1_DEC_MEMO.get(ck)
+ if hit and(cd:=try_call(lambda:json.loads(hit[1]))):return{"status":"OK","cached":True,"mode":mode,"engine":hit[0],_K21:cd}
+ conn=_s1_cache_db(root)
+ if conn is None:return None
+ try:
+  row=try_call(lambda:conn.execute("SELECT mode, val FROM s1_decisions WHERE k = ?",(ck,)).fetchone())
+  if row and(cd:=try_call(lambda:json.loads(row[1]))):
+   with _S1_LOCK:
+    if len(_S1_DEC_MEMO)>=512:_S1_DEC_MEMO.clear()
+    _S1_DEC_MEMO[ck]=(row[0],row[1])
+   return{"status":"OK","cached":True,"mode":mode,"engine":row[0],_K21:cd}
+  return None
+ finally:
+  with suppress(Exception):conn.close()
+def _s1_cache_put(ck,eng,val,root):
+ if not ck or _call_s1_engine is not _ORIG_CALL_S1 or os.getenv("II_FAST_CACHE_DISABLE")=="1":return
+ js=compact_json(val)
+ with _S1_LOCK:
+  if len(_S1_DEC_MEMO)>=512:_S1_DEC_MEMO.clear()
+  _S1_DEC_MEMO[ck]=(eng,js)
+ conn=_s1_cache_db(root)
+ if conn is not None:
+  try:
+   with suppress(Exception):conn.execute("INSERT OR REPLACE INTO s1_decisions (k, mode, val, ts) VALUES (?, ?, ?, ?)",(ck,eng,js,int(time.time())));conn.commit()
+  finally:
+   with suppress(Exception):conn.close()
 def combine_system_one_answers(a_pri,a_sec,meta,weight_primary=0.6):
  if a_sec is None:return a_pri
  if a_pri is None:return a_sec
@@ -608,33 +650,56 @@ def system_one_decide(state,questions,*,instructions="",root=None,fallback=None,
  hi=bool(assets);det=ensure_system_one_live(_K6 if hi else"any",root=root,allow_spawn=allow_spawn)
  if not det["enabled"]:return fb(det.get("reason")or"NO_ENGINE_ONLINE")
  if hi and det[_K6]is None:return fb("NO_VISION_VL_ONLINE")
- ck=conn=None
- if not hi:
-  ck=sha256_hex(canon_bytes({"m":det["mode"],"s":state,"q":nq,"x":bool(cross_check)}));conn=_s1_cache_db(root)
-  if conn is not None and(row:=try_call(lambda:conn.execute("SELECT mode, val FROM s1_decisions WHERE k = ?",(ck,)).fetchone()))and(cd:=try_call(lambda:json.loads(row[1]))):
-   with suppress(Exception):conn.close()
-   return{"status":"OK","cached":True,"mode":row[0],"engine":row[0],_K21:cd}
+ asig={str(k):sha256_hex(compact_json(v).encode(_K7))for k,v in sorted((assets or{}).items())}if hi else None
+ ck=sha256_hex(canon_bytes({"m":det["mode"],"s":state,"q":nq,"x":bool(cross_check),**({"a":asig}if hi else{})}))
+ if(hit:=_s1_cache_get(ck,root,det["mode"]))is not None:return hit
  pl={"state":state,"questions":nq,**({"assets":assets}if hi else{})}
- try:
-  if hi:
-   av=_call_s1_engine(det[_K6],pl,meta,has_images=True,timeout=max(timeout,90.0))
-   return fb("VISION_CALL_FAILED")if av is None else{"status":"OK","cached":False,"mode":det["mode"],"engine":det[_K6]["model"],_K21:av}
-  pri=det[_K11]or det[_K6];sec=det[_K6]if(det[_K11]and det[_K6]and det[_K11][_K13]!=det[_K6][_K13])else None
-  a1=_call_s1_engine(pri,pl,meta,timeout=timeout)
-  if a1 is None and sec is not None:a1,pri,sec=_call_s1_engine(sec,pl,meta,timeout=timeout),sec,None
-  if a1 is None:return fb("ENGINE_CALL_FAILED")
-  a2=_call_s1_engine(sec,pl,meta,timeout=max(timeout,25.0))if(sec is not None and cross_check)else None
-  fa=combine_system_one_answers(a1,a2,meta,0.6)if a2 is not None else a1;ue=f"{pri['model']}+{sec['model']}"if a2 is not None else pri["model"]
-  if conn is not None and ck is not None:
-   with suppress(Exception):conn.execute("INSERT OR REPLACE INTO s1_decisions (k, mode, val, ts) VALUES (?, ?, ?, ?)",(ck,ue,compact_json(fa),int(time.time())));conn.commit()
-  return{"status":"OK","cached":False,"mode":det["mode"],"engine":ue,"dual_consensus":a2 is not None,_K21:fa}
- finally:
-  if conn is not None:
-   with suppress(Exception):conn.close()
-def system_one_visual_audit(image_source,*,symbol="",expected_summary="",root=None,allow_spawn=False,timeout=90.0):
+ if hi:
+  av=_call_s1_engine(det[_K6],pl,meta,has_images=True,timeout=max(timeout,45.0))
+  if av is None:return fb("VISION_CALL_FAILED")
+  _s1_cache_put(ck,det[_K6]["model"],av,root);return{"status":"OK","cached":False,"mode":det["mode"],"engine":det[_K6]["model"],_K21:av}
+ pri=det[_K11]or det[_K6];sec=det[_K6]if(det[_K11]and det[_K6]and det[_K11][_K13]!=det[_K6][_K13])else None
+ a1=_call_s1_engine(pri,pl,meta,timeout=timeout)
+ if a1 is None and sec is not None:a1,pri,sec=_call_s1_engine(sec,pl,meta,timeout=timeout),sec,None
+ if a1 is None:return fb("ENGINE_CALL_FAILED")
+ a2=_call_s1_engine(sec,pl,meta,timeout=max(timeout,25.0))if(sec is not None and cross_check)else None
+ fa=combine_system_one_answers(a1,a2,meta,0.6)if a2 is not None else a1;ue=f"{pri['model']}+{sec['model']}"if a2 is not None else pri["model"]
+ _s1_cache_put(ck,ue,fa,root);return{"status":"OK","cached":False,"mode":det["mode"],"engine":ue,"dual_consensus":a2 is not None,_K21:fa}
+def _fill_vl_complete(res):
+ am=res.get(_K21)
+ if isinstance(am,dict)and isinstance(dc:=am.get("defect_class"),Mapping)and"card_complete"not in am:
+  pr=dc.get(_K23)if isinstance(dc.get(_K23),Mapping)else{};p0=round(min(1.0,max(0.0,float(finite_float(pr.get(_K28))or 0.0))),6)
+  am["card_complete"]={_K9:_K8,_K8:p0,"verdict":dc.get(_K12)==_K28 and p0>=0.5,_K16:round(abs(2.0*p0-1.0),6)}
+ return res
+def system_one_visual_audit(image_source,*,symbol="",expected_summary="",root=None,allow_spawn=False,timeout=45.0,max_edge=728,_prepped=None):
  raw=image_source if isinstance(image_source,(bytes,bytearray))else try_call(lambda:Path(image_source).read_bytes())
  if not raw or len(raw)>12_000_000:return{"status":"INVALID_IMAGE","mode":_K20,"engine":_K20,_K21:{}}
- fmt="png"if bytes(raw[:8])==b"\x89PNG\r\n\x1a\n"else"jpeg"if bytes(raw[:2])==b"\xff\xd8"else"webp"if bytes(raw[:4])==b"RIFF"else"png"
+ sym,tg=str(symbol or"").upper(),min(768,max(640,int(max_edge)));det=ensure_system_one_live(_K6,root=root,allow_spawn=allow_spawn)
+ vk=sha256_hex(canon_bytes({"v":"vl2","b":sha256_hex(bytes(raw)),"s":sym,"e":expected_summary,"g":tg}))if det["enabled"]and det[_K6]is not None else None
+ if vk and(hit:=_s1_cache_get(vk,root,det["mode"]))is not None:return _fill_vl_complete(hit)
+ rb,fmt,sz=_prepped if _prepped is not None else _prep_vl_image(raw,tg)
  cr={_K28:"Complete Chinese stock card with valid returns, localized industry, clean percentages, and valid confidence/bottleneck data.","FALSE_UNDER_2Y_OR_JUMP_WIPE":"Shows '股價歷史不足兩年' or wiped 1Y/2Y returns on a multi-year listing.","RAW_SIC_OR_TEXT_DEFECT":"Shows raw 'sic-' code, '+0.0%'/'-0.0%', duplicate '非已簽約', or '來源無｜時點未知'.","DATE_SHIFT_OR_MISSING_BOTTLENECK":"Shows shifted prior-day close date or lacks bottleneck supply-chain section."}
- qs={"card_complete":{_K9:_K8,_K22:"In <image:1>, is the stock card complete and free of '股價歷史不足兩年', raw 'sic-', '+0.0%'/'-0.0%', duplicate '非已簽約', or '來源無｜時點未知'?"},"defect_class":{_K9:_K12,_K22:"Classify the visual state of <image:1>.",_K26:cr}}
- return system_one_decide({_K10:str(symbol or"").upper(),"card_image":"<image:1>",**({"expected":expected_summary}if expected_summary else{})},qs,instructions="Inspect <image:1> with OCR and layout reading before judging completeness.",root=root,assets={"<image:1>":{_K9:"image","format":fmt,"data_base64":base64.b64encode(bytes(raw)).decode("ascii")}},allow_spawn=allow_spawn,timeout=timeout,fallback={"card_complete":{_K9:_K8,_K8:0.5,"verdict":True,_K16:0.0},"defect_class":{_K9:_K12,_K12:_K28,_K23:{k:1.0 if k==_K28 else 0.0 for k in cr},_K16:0.0}})
+ res=_fill_vl_complete(system_one_decide({_K10:sym,"card_image":"<image:1>",**({"expected":expected_summary}if expected_summary else{})},{"defect_class":{_K9:_K12,_K22:"Classify the visual state of <image:1>.",_K26:cr}},instructions="Inspect <image:1> with OCR and layout reading before judging completeness.",root=root,assets={"<image:1>":{_K9:"image","format":fmt,"data_base64":base64.b64encode(rb).decode("ascii")}},allow_spawn=allow_spawn,timeout=timeout,fallback={"card_complete":{_K9:_K8,_K8:0.5,"verdict":True,_K16:0.0},"defect_class":{_K9:_K12,_K12:_K28,_K23:{k:1.0 if k==_K28 else 0.0 for k in cr},_K16:0.0}}))
+ if sz:res["resized_wh"]=list(sz)
+ if vk and res.get("status")=="OK":_s1_cache_put(vk,res["engine"],res[_K21],root)
+ return res
+def system_one_visual_audit_batch(items,*,root=None,allow_spawn=False,timeout=45.0,max_edge=728):
+ tg=min(768,max(640,int(max_edge)));norm=[(x["image"],str(x.get(_K10)or""),str(x.get("expected_summary")or""))if isinstance(x,Mapping)else(x[0],str(x[1])if len(x)>1 else"",str(x[2])if len(x)>2 else"")if isinstance(x,(tuple,list))else(x,"","")for x in items]
+ raws=[im if isinstance(im,(bytes,bytearray))else try_call(lambda p=im:Path(p).read_bytes())for im,_,_ in norm];uniq,out={},[None]*len(norm)
+ for i,(raw,(_,sym,exp))in enumerate(zip(raws,norm)):
+  k=(sha256_hex(bytes(raw)),sym.upper(),exp)if raw and len(raw)<=12_000_000 else None
+  if k is not None:uniq.setdefault(k,[raw,sym,exp,[]])[3].append(i)
+  else:out[i]={"status":"INVALID_IMAGE","mode":_K20,"engine":_K20,_K21:{}}
+ if uniq:
+  det=ensure_system_one_live(_K6,root=root,allow_spawn=allow_spawn);todo=[]
+  for k,(raw,sym,exp,idxs)in uniq.items():
+   vk=sha256_hex(canon_bytes({"v":"vl2","b":k[0],"s":k[1],"e":exp,"g":tg}))if det["enabled"]and det[_K6]is not None else None
+   if vk and(hit:=_s1_cache_get(vk,root,det["mode"]))is not None:
+    for j in idxs:out[j]=_fill_vl_complete(json.loads(compact_json(hit)))
+   else:todo.append((raw,sym,exp,idxs))
+  if todo:
+   with ThreadPoolExecutor(max_workers=min(4,max(1,len(todo))))as ex:preps=list(ex.map(lambda t:_prep_vl_image(t[0],tg),todo))
+   for(raw,sym,exp,idxs),pr in zip(todo,preps):
+    r=system_one_visual_audit(raw,symbol=sym,expected_summary=exp,root=root,allow_spawn=allow_spawn,timeout=timeout,max_edge=tg,_prepped=pr)
+    for j in idxs:out[j]=json.loads(compact_json(r))
+ return out
