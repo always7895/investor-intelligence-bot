@@ -4,15 +4,15 @@ Facts only. Procedures: [RUNBOOK](../RUNBOOK.md). History: [CHANGELOG](../CHANGE
 
 ## 繁體中文現況摘要
 
-- **正式線現況**：正式線目前運行 **v15.0.0**（發行包 commit `b66f9aab`、`zip_sha256` `1f9bed31`、Worker `fecb1325`、`V342GOLIVE VERIFY PASS checks=40`、`/health` `product_version: "15.0.0"`、`kv_snapshot.py livecheck` 全部可讀；回滾基準為 **v14.5.3** commit `95c90a06`、Worker `58d60bf1`）。原始碼候選分支 **v16.0.0** 已完成雙 System One（`NVIDIA-Nemotron-3.5-Decision-8B-Q4_K_M` + `Piccolo-4B-VL` + 確定性回退）、全專案資料完整性修復（`CORT`、`FORM`、`6223.TWO`、`TPRO.MI` 等）、重灌零前置 `Bootstrap`、3x3 盲測消融精簡及 `PF-1..31`／`T1-82` 驗證，待維運者授權後部署。
+- **正式線現況**：正式線已於維運者授權後切換至 **v16.1.0**（發行包 commit `12577def`、tag `v16.1.0`、`zip_sha256` `bc7bcd2b`、Worker `5cda7c4e`、線上封存 `run_id` `20261221T025859Z-81305822c804`、`V342GOLIVE VERIFY PASS checks=40`、`/health` `product_version: "16.1.0"`、`kv_snapshot.py livecheck` 15 筆鍵值全部可讀；前序版本為 **v16.0.0** `59a1dd0c`／Worker `1b9bec8d` 與 **v15.0.0** `b66f9aab`／Worker `fecb1325`）。
 
 | Field | Value |
 |---|---|
-| Live production | **v15.0.0**, release commit `b66f9aab` (tag `v15.0.0`), Worker `fecb1325` (`4ms` startup; prior rollback baseline `v14.5.3` / `95c90a06` / Worker `58d60bf1`) |
-| Verified gates | `pytest` `627 passed, 74 subtests`; `security_check` & `documentation_structure_gate` PASS; `tsc` `0`, `vitest` `129 passed`; GoLive harness `26 passed` + L3 `13/13` PASS; live `VERIFY PASS checks=40`, `/health` `200 OK`, KV `livecheck` `15` run keys (`writes=0`); `188` tracked files (`<= 2,900,000 B`, `-56.05%` vs `v13.0.0`); `0` new KV keys, `PUTS_PER_CYCLE == 102`, `ACCOUNT_WORST == 870` |
-| Measured speed | `sec_core_b33` `0.53s` warm (`<3.5s` subprocess, `6h` verified SEC cache + `12h` off-slot `companyfacts` & `24h` 13F reuse); `v342_sec_seal` `2.43s` full 30-object/45k-nonsec seal; `liquidity_screen` PK skip-scan `0.89s` on `1.91GB` SQLite; Halley IV `16x`; Worker `0.016ms` warm read / `1.4ms` Top20 Flex |
+| Live production | **v16.1.0**, release commit `12577def` (tag `v16.1.0`), Worker `5cda7c4e` (`5ms` startup; prior `v16.0.0` `59a1dd0c` / Worker `1b9bec8d`, `v15.0.0` `b66f9aab` / Worker `fecb1325`) |
+| Verified gates | `pytest` `635 passed, 81 subtests`; `security_check` & `documentation_structure_gate` PASS; `tsc` `0`, `vitest` `131 passed`; GoLive harness `26 passed`; live `VERIFY PASS checks=40`, `/health` `200 OK`, KV `livecheck` `15` run keys (`writes=0`), `card_audit` `42` cards `CLEAN` (`0` `confidence6` gaps); `181` tracked files (`2,893,457 B <= 2,895,000 B`); `0` new KV keys, `PUTS_PER_CYCLE == 102`, `ACCOUNT_WORST == 870` |
+| Measured speed | Dual System One (`Nemotron-3.5-Decision-8B` `~0.18s` zero-decode + `Piccolo-4B-VL` `640..768px` 28px-grid `4:4:4` JPEG single-pass `5.6s` cold / `1.46ms` SQLite / `0.59ms` RAM cache, zero-AI standalone `5.10s`); `sec_core_b33` `0.53s` warm; Worker `5ms` startup / `0.016ms` warm read |
 | Cadence & slots | Any-minute `ADMITTED_CATCHUP` (`missed_slot_catchup_start_minute_max = 59`) + `00:xxZ` stale `slot 1` advance + 15m-cooldown `ADMITTED_RECOVERY`; off-slot `:20` self-heals pool, TAIFEX EOD & Nordic option universe; `12h` option seal TTL |
-| Flags & policy | push `"false"`, SEC-only `"true"`; slots UTC `01/09/17`; `rotation.model_version = "15.0.0"`; 35 immutable evidence/fixture files byte-identical to `95c90a06` |
+| Flags & policy | push `"false"`, SEC-only `"true"`; slots UTC `01/09/17`; `rotation.model_version = "16.1.0"`; 35 immutable evidence/fixture files byte-identical to `95c90a06` |
 
 ## Owner decisions (D1-D5) & release gates / 擁有者決議與發布閘門
 
