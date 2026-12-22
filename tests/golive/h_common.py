@@ -1,4 +1,4 @@
-from __future__ import annotations;_b,_c,_d,_e,_f,_g,_h,_i,_j,_k="utf-8","held","tmp","out","home","rules","v342","Environment","appdata","replace";import base64,ctypes,datetime as _dt,hashlib,json,os,shutil,socket,subprocess,sys,time,urllib.request,winreg;from pathlib import Path;SYSROOT=os.environ.get('SystemRoot',r"C:\Windows");PS51=str(Path(SYSROOT)/"System32/WindowsPowerShell/v1.0/powershell.exe");DUMMY_TOKEN,DUMMY_ACCOUNT,PROD_MUTEX,SLOT_HOURS,LIVE_WRITER_START_MIN="harness-dummy-token","harness0acct",r"Local\InvestorIntelligence_V213_R75_OPERATION",(1,9,17),12.0;_a=frozenset({1,7,9,11,13,15,17,19,20,21,22,23,25,37,42,43,53,69,77,79,87,95,101,102,103,104,109,110,111,113,115,117,119,123,135,137,139,143,161,179,389,427,465,512,513,514,515,526,530,531,532,540,548,554,556,563,587,601,636,989,990,993,995,1719,1720,1723,2049,3659,4045,4190,5060,5061,6000,6566,6665,6666,6667,6668,6669,6679,6697,10080})
+from __future__ import annotations;_b,_c,_d,_e,_f,_g,_h,_i,_j,_k="utf-8","held","tmp","out","home","rules","v342","Environment","appdata","replace";import base64,ctypes,datetime as _dt,hashlib,json,os,shutil,socket,subprocess,sys,time,urllib.request,winreg;from pathlib import Path;SYSROOT=os.environ.get('SystemRoot',r"C:\Windows");PS51=str(Path(SYSROOT)/"System32/WindowsPowerShell/v1.0/powershell.exe");DUMMY_TOKEN,DUMMY_ACCOUNT,PROD_MUTEX,SLOT_HOURS,LIVE_WRITER_START_MIN="harness-dummy-token","harness0acct",r"Local\InvestorIntelligence_V213_R75_OPERATION",(1,9,17),12.;_a=frozenset({1,7,9,11,13,15,17,19,20,21,22,23,25,37,42,43,53,69,77,79,87,95,101,102,103,104,109,110,111,113,115,117,119,123,135,137,139,143,161,179,389,427,465,512,513,514,515,526,530,531,532,540,548,554,556,563,587,601,636,989,990,993,995,1719,1720,1723,2049,3659,4045,4190,5060,5061,6000,6566,6665,6666,6667,6668,6669,6679,6697,10080})
 def sha_file(p):
  h=hashlib.sha256()
  with open(p,"rb")as f:[h.update(b)for b in iter(lambda:f.read(1<<20),b"")]
@@ -41,7 +41,7 @@ class FakeKV:
   self.stop();pf=self.sb.root/"kv"/"port.txt";pf.unlink()if pf.exists()else None;self.proc=subprocess.Popen([sys.executable,"-I","-B",str(self.script),"--seed",str(self.seed),"--port",str(self.port),"--token",DUMMY_TOKEN,"--portfile",str(pf)],stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
   for _ in range(100):
    if pf.exists()and self.ctl("ping"):return
-   time.sleep(0.1)
+   time.sleep(.1)
   raise RuntimeError("fake kv did not start")
  def stop(self):
   if self.proc and self.proc.poll()is None:
@@ -66,7 +66,7 @@ def prune_blob_ledger(path:Path,present)->int:
 kv_env_text=lambda base_url:"CLOUDFLARE_API_BASE_URL=%s\nCLOUDFLARE_API_TOKEN=%s\nCLOUDFLARE_ACCOUNT_ID=%s\n"%(base_url,DUMMY_TOKEN,DUMMY_ACCOUNT)
 def private_worker_config(template,dest):
  t=template.read_text(encoding=_b)
- for k,v in(("__V342_PUBLIC_CACHE_ID__","96142af40b5d4213862d5483fe3a66da"),("__V342_TENANT_PRIVATE_CACHE_ID__","1"*32),("__V342_EPHEMERAL_SECURITY_CACHE_ID__","2"*32)):t=t.replace(k,v)
+ for k,v in("__V342_PUBLIC_CACHE_ID__","96142af40b5d4213862d5483fe3a66da"),("__V342_TENANT_PRIVATE_CACHE_ID__","1"*32),("__V342_EPHEMERAL_SECURITY_CACHE_ID__","2"*32):t=t.replace(k,v)
  dest.write_text(t,encoding=_b)
 def production_mutex_state(name:str=PROD_MUTEX)->str:
  try:
@@ -88,9 +88,9 @@ other_v342_task_names=lambda sb:[l.strip()for l in ps_text(sb,"Get-ScheduledTask
 def window_unsafe_reason(minute_of_day,old_writer_enabled,v342_registered,mutex_state,clock_var_set,hold_s):
  if mutex_state==_c:return"production_operation_mutex_held"
  if clock_var_set:return"user_V342_CLOCK_UTC_set"
- m,a=minute_of_day%60.0,hold_s/60.0;return"hourly_task_start_window"if m>=50.0 or m<=5.0 else"old_writer_hourly_window"if old_writer_enabled and LIVE_WRITER_START_MIN-(a+3.0)<=m<=LIVE_WRITER_START_MIN+15.0 else"production_v342_slot_window"if v342_registered and any(h_*60.0-30.0-a<=minute_of_day+d<=h_*60.0+30.0 for h_ in SLOT_HOURS for d in(-1440.0,0.0,1440.0))else None
+ m,a=minute_of_day%60.,hold_s/60.;return"hourly_task_start_window"if m>=50. or m<=5. else"old_writer_hourly_window"if old_writer_enabled and LIVE_WRITER_START_MIN-(a+3.)<=m<=LIVE_WRITER_START_MIN+15. else"production_v342_slot_window"if v342_registered and any(h_*60.-30.-a<=minute_of_day+d<=h_*60.+30. for h_ in SLOT_HOURS for d in(-1440.,0.,1440.))else None
 def production_facts(sb):a=ps_text(sb,"$o=@{old=$false;v342=$false}\nforeach($t in Get-ScheduledTask | Where-Object { $_.TaskName -notlike 'IIHarness-*' }){ foreach($a in @($t.Actions)){ $x=[string]$a.Arguments\nif($x -like '*run_v342_scheduled_publication*'){ $o.v342=$true }\nelseif($t.TaskName -eq 'InvestorIntelligenceSealedFreshness' -and $x -like '*run_production_sealed_refresh*' -and [string]$t.State -ne 'Disabled'){ $o.old=$true } } }\n[Console]::Out.Write(($o.old.ToString()+'|'+$o.v342.ToString()))","facts.ps1")[_e].strip().split("|");return{"old":True,_h:True}if len(a)!=2 else{"old":a[0]=="True",_h:a[1]=="True"}
-def production_window_safe(sb,hold_s,at=None):a=at or _dt.datetime.now(_dt.timezone.utc);f=production_facts(sb);b=window_unsafe_reason(a.hour*60+a.minute+a.second/60.0,f["old"],f[_h],production_mutex_state(),user_env("V342_CLOCK_UTC")is not None,hold_s);return b is None,b
+def production_window_safe(sb,hold_s,at=None):a=at or _dt.datetime.now(_dt.timezone.utc);f=production_facts(sb);b=window_unsafe_reason(a.hour*60+a.minute+a.second/60.,f["old"],f[_h],production_mutex_state(),user_env("V342_CLOCK_UTC")is not None,hold_s);return b is None,b
 def wait_window_safe(sb,label:str,hold_s:float,max_wait_s:int=1200,log=print):
  t0,a=time.time(),None
  while True:

@@ -21,10 +21,10 @@ def fetch_taiwan_full_market(cache_dir=_a,fetch_fn=None):
    b=l.setdefault(p+SRC[g]['suffix'],{**dict.fromkeys(_q),_E:{'source_id':g,'roles':[],'failed_roles':[r for s,r in e if s==g]}});b[_E]['roles'].append(d)
    for a,q in _g[d].items():
     m=next((v for x in q for k,v in o.items()if str(k).strip().startswith(x)),None)
-    if(h:=(str(m).strip()or None)if m is not None and'name'in a else _b(m))is not None:b[a]=h
+    if(h:=str(m).strip()or None if m is not None and'name'in a else _b(m))is not None:b[a]=h
  for b in l.values():
   n=b.pop('_rev',None);b['name_zh']=b['name_zh']or b.pop('_name',None)
-  for a,w in(('gm_pct','_gp'),('om_pct','_op'),('nm_pct','_ni')):
+  for a,w in('gm_pct','_gp'),('om_pct','_op'),('nm_pct','_ni'):
    if(h:=b.pop(w,None))is not None and b[a]is None and n and n>0:b[a]=round(100*h/n,2)
  return l
 _h=lambda a:[date(int(y)+1911,int(m),int(d))for y,m,d in re.findall('(\\d{3})[/.-]?(\\d{2})[/.-]?(\\d{2})',str(a or''))]

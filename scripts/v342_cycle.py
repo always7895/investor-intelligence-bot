@@ -6,25 +6,26 @@ def _req(cond,msg='',cls=CycleDenied):
  raise cls(msg)
 _deny=lambda fn,exc,msg:core.try_do(lambda:fn(),lambda:(core.throw(CycleDenied(msg),None),None)[-1],exc);_x=lambda c,a=False,b=(OSError,ValueError):core.try_do(lambda:c(),lambda:a,b)
 def runtime_root(root=None):root=(root or ROOT).resolve();_req(root==ROOT.resolve()and(root/'scripts/v342_cadence.py').is_file()and(root/_E).is_file(),'V342_ROOT_INVALID');_deny(lambda:core.assert_no_reparse(root,check_file=False),ValueError,'V342_ROOT_REPARSE_REFUSED');return root
-def config(root):x=_deny(lambda:json.loads((root/_E).read_text(encoding=_Q)),(OSError,ValueError),'V342_CADENCE_CONFIG_UNAVAILABLE');a={'schema':'V342_PUBLICATION_CADENCE_V1','auto_retry_failed_slot_once':True,'publication_utc_hours':list(cadence.UTC_SLOTS),'max_scheduled_publish_slots_per_utc_day':3,'max_signed_recovery_slots_per_utc_day':2,'retry_inclusive_puts_per_cycle':cadence.PUTS_PER_CYCLE,'conservative_partition_total_upper_bound':cadence.ACCOUNT_WORST,'minimum_margin':cadence.MARGIN,'utc_day_put_ledger_cap':cadence.PUT_LEDGER_CAP,'named_other_partitions_daily_worst':dict(cadence.NAMED_PARTITIONS_WORST),'other_products_partition_limit':cadence.OTHER_PARTITIONS_WORST,'other_products_partition_limit_owner_approval':cadence.OTHER_PARTITIONS_OWNER_APPROVAL};_req(not any((x.get(k)!=v for k,v in a.items()))and cadence.proof()['deterministic_partition_worst_case_daily']==cadence.ACCOUNT_WORST,'V342_CADENCE_CONFIG_DRIFT');return x
+def config(root):x=_deny(lambda:json.loads((root/_E).read_text(encoding=_Q)),(OSError,ValueError),'V342_CADENCE_CONFIG_UNAVAILABLE');a={'schema':'V342_PUBLICATION_CADENCE_V1','auto_retry_failed_slot_once':True,'publication_utc_hours':list(cadence.UTC_SLOTS),'max_scheduled_publish_slots_per_utc_day':3,'max_signed_recovery_slots_per_utc_day':2,'retry_inclusive_puts_per_cycle':cadence.PUTS_PER_CYCLE,'conservative_partition_total_upper_bound':cadence.ACCOUNT_WORST,'minimum_margin':cadence.MARGIN,'utc_day_put_ledger_cap':cadence.PUT_LEDGER_CAP,'named_other_partitions_daily_worst':dict(cadence.NAMED_PARTITIONS_WORST),'other_products_partition_limit':cadence.OTHER_PARTITIONS_WORST,'other_products_partition_limit_owner_approval':cadence.OTHER_PARTITIONS_OWNER_APPROVAL};_req(not any(x.get(k)!=v for k,v in a.items())and cadence.proof()['deterministic_partition_worst_case_daily']==cadence.ACCOUNT_WORST,'V342_CADENCE_CONFIG_DRIFT');return x
 def verify_worker_binding(root):
- _req((c:=(root/'cloud/wrangler.v342.production.toml')).is_file(),'V342_DEPLOYED_WORKER_CONFIG_REQUIRED')
+ _req((c:=root/'cloud/wrangler.v342.production.toml').is_file(),'V342_DEPLOYED_WORKER_CONFIG_REQUIRED')
  try:
   with c.open('rb')as s:b=tomllib.load(s)
-  v=b['vars'];a=[i for i in b['kv_namespaces']if i.get('binding')=='PUBLIC_CACHE'];_req(b.get('main')=='src/v213/v342-production-worker.ts'and len(a)==1 and(a[0].get('id')==sync.NS)and(b.get('triggers',{}).get('crons')==['0 2 * * *','0 10 * * *','0 18 * * *','40 * * * *'])and(v.get('V342_SEC_ONLY_MODE')=='true')and(v.get('GENERAL_QA_ENABLED')=='false')and(v.get('FREE_RELAY_ENABLED')=='false')and(_J not in v or v[_J]in('owner_only',_p))and(_M not in v or v[_M]in('true','false')),_D);_req(v.get(_J)!=_p or any((isinstance(x,dict)and x.get('name')=='V213_FRIEND_QA_GATE'and(x.get('class_name')=='V213FriendQaGate')for x in b.get('durable_objects',{}).get('bindings')or[])),_D)
+  v=b['vars'];a=[i for i in b['kv_namespaces']if i.get('binding')=='PUBLIC_CACHE'];_req(b.get('main')=='src/v213/v342-production-worker.ts'and len(a)==1 and a[0].get('id')==sync.NS and b.get('triggers',{}).get('crons')==['0 2 * * *','0 10 * * *','0 18 * * *','40 * * * *']and v.get('V342_SEC_ONLY_MODE')=='true'and v.get('GENERAL_QA_ENABLED')=='false'and v.get('FREE_RELAY_ENABLED')=='false'and(_J not in v or v[_J]in('owner_only',_p))and(_M not in v or v[_M]in('true','false')),_D);_req(v.get(_J)!=_p or any(isinstance(x,dict)and x.get('name')=='V213_FRIEND_QA_GATE'and x.get('class_name')=='V213FriendQaGate'for x in b.get('durable_objects',{}).get('bindings')or[]),_D)
  except(OSError,ValueError,KeyError,TypeError):raise CycleDenied('V342_DEPLOYED_WORKER_CONFIG_INVALID')from None
 _run=lambda cmd,cwd,*,seconds,env=None:subprocess.run(cmd,cwd=cwd,stdout=subprocess.PIPE,stderr=subprocess.PIPE,encoding=_Q,errors='replace',timeout=seconds,**{}if env is None else{'env':env});invoke_step=lambda cmd,cwd,*,seconds,env=None:_req(_run(cmd,cwd,seconds=seconds,env=env).returncode==0,_G)
 def real_refresh(root):
  o=''
  try:
-  with _v.sec_fair_access(root):r=_run(['powershell.exe','-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-File',str(root/'scripts/run_v342_sec_refresh.ps1')],root,seconds=600,env=write_policy.ps_env());o=r.stdout;_req(r.returncode==0,_G)
+  # same environment as run_v342_sec_refresh.ps1, without PowerShell (Windows and Linux cloud)
+  with _v.sec_fair_access(root):r=_run([sys.executable,'-B',str(root/'scripts/sec_core_b33.py'),'run-all'],root,seconds=600,env={**_y(),'PYTHONPATH':str(root/'scripts/v342_guard'),'B33_CACHE_NAMESPACE':'V342-FULL','B33_COHORT_SEED':'V342-FULL','B33_COHORT_LIMIT':'80','B33_NO_MODEL':'1'});o=r.stdout;_req(r.returncode==0,_G)
  except _v.SecLockBusy:raise CycleDenied('V342_SEC_LOCK_BUSY')from None
  except subprocess.TimeoutExpired as x:o=x.stdout;raise
  finally:refresh_step_log(root,o)
 refresh_step_log=lambda root,o:[cadence.append_run_log(root,'refresh',m[1],f'exit={m[2]}:s={m[3]}')for m in re.finditer(r'(?m)^STEP ([a-z0-9_]{1,40}) exit=(-?\d{1,4}) seconds=(\d{1,6})',o.decode(_Q,'replace')if isinstance(o,bytes)else o or'')]
 def _y():
  b={**os.environ,'PYTHONUTF8':'1'}
- for a in('SEC_CONTACT_EMAIL','SEC_CORE_USER_AGENT'):
+ for a in 'SEC_CONTACT_EMAIL','SEC_CORE_USER_AGENT':
   if not b.get(a):
    try:
     import winreg
@@ -37,41 +38,41 @@ _j=lambda a:json.loads(a.read_text(encoding=_Q))
 def real_macro(root,*,seconds=_b):
  if os.environ.get('V343_OPTIONS_DISABLED')=='1'or os.environ.get('V344_MACRO_DISABLED')=='1':return False
  try:
-  (a:=(root/'data/v342-macro/industry_rotation_latest.json')).parent.mkdir(parents=True,exist_ok=True)
+  (a:=root/'data/v342-macro/industry_rotation_latest.json').parent.mkdir(parents=True,exist_ok=True)
   with _v.sec_fair_access(root,wait_seconds=30):invoke_step([sys.executable,'-B',str(root/'scripts/industry_rotation.py'),'--refresh',_R,str(_m),'--output',str(a)],root,seconds=max(1,min(_b,int(seconds))),env=_y())
   return a.is_file()
  except(CycleDenied,subprocess.TimeoutExpired,OSError,ValueError):return False
 def real_options(root,*,seconds=_g):
  if os.environ.get('V343_OPTIONS_DISABLED')=='1':return False
  def c():
-  (a:=(root/'data/v342-options/market_quotes_options.json')).parent.mkdir(parents=True,exist_ok=True);b=a.with_name(a.name+'.tmp');b.unlink(missing_ok=True)
-  try:invoke_step([sys.executable,'-B',str(root/'scripts/build_market_quotes_options.py'),'--output',str(b),_R,'0'],root,seconds=max(1,min(_g,int(seconds))));_req(b.is_file(),_G);os.replace(b,a);return True
+  (a:=root/'data/v342-options/market_quotes_options.json').parent.mkdir(parents=True,exist_ok=True);b=a.with_name(a.name+'.tmp');b.unlink(missing_ok=True)
+  try:invoke_step([sys.executable,'-B',str(root/'scripts/build_market_quotes_options.py'),'--output',str(b),_R,'0'],root,seconds=max(1,min(_g,int(seconds))));_req(b.is_file(),_G);core.atomic_write_bytes(a,b.read_bytes());return True
   finally:b.unlink(missing_ok=True)
  return _x(c,False,(CycleDenied,subprocess.TimeoutExpired,OSError,ValueError))
 _i=lambda run:_x(lambda:len(_j(run/_H)),0);_s=lambda root,run:_x(lambda:a if(b:=_j(root/_C).get('fallback_seal_relative'))is not None and(a:=(root/b).resolve())and(root in a.parents)and _w.fullmatch(a.name)and(a!=run)and a.is_dir()else None,None,(OSError,ValueError,TypeError,KeyError))
-def would_retain_no_change(run):return _x(lambda:(c:=products.parts((b:=_j(run/_H)),(a:=_j(run/_O))))['core_run_id']==a[_1]and(e:=carry.ranking_from_objects(b,a))is not None and((d:=carry.confirmed_snapshot(run.parent))is not None)and(write_policy.publication_due(d['ranking'],e,datetime.now(timezone.utc)+timedelta(seconds=_a))==_d)and(not products.options_restored(c,d)),False,Exception)
+def would_retain_no_change(run):return _x(lambda:(c:=products.parts(b:=_j(run/_H),a:=_j(run/_O)))['core_run_id']==a[_1]and(e:=carry.ranking_from_objects(b,a))is not None and(d:=carry.confirmed_snapshot(run.parent))is not None and write_policy.publication_due(d['ranking'],e,datetime.now(timezone.utc)+timedelta(seconds=_a))==_d and not products.options_restored(c,d),False,Exception)
 def upload_option_blobs(root, run):
  if not(g:=[(k,v)for k,v in _j(run/_H).items()if k.startswith(sync.BLOB_PREFIX)]):return True
- c=write_policy.PublicationWriteBudget(sync.LEDGER.with_name('ranking-kv-write-budget.json'));h=write_policy.PublicationWriteReservation(c,{_u:MARKET_PUTS_MAX});b=run/'.kv-stage-blobs';sync.ACTIVE_PUT_GATE,sync.ACTIVE_WRITE_BUDGET,sync.ACTIVE_WRITE_RESERVATION=(put_ledger.PutGate(root),c,h)
+ c=write_policy.PublicationWriteBudget(sync.LEDGER.with_name('ranking-kv-write-budget.json'));h=write_policy.PublicationWriteReservation(c,{_u:MARKET_PUTS_MAX});b=run/'.kv-stage-blobs';sync.ACTIVE_PUT_GATE,sync.ACTIVE_WRITE_BUDGET,sync.ACTIVE_WRITE_RESERVATION=put_ledger.PutGate(root),c,h
  try:
   if not h.authorize(datetime.now(timezone.utc)):return False
   h.select(_u);b.mkdir(exist_ok=True);a=sync.load_ledger();e=time.time()
   for i,(d,f)in enumerate(g):
-   if isinstance((l:=a.get(d[len(sync.BLOB_PREFIX):])),(int,float))and 0<=e-l<0.5*sync.BLOB_TTL_SECONDS:continue
-   (m:=(b/f'blob-{i}.bin')).write_bytes(f.encode(_Q))
+   if isinstance(l:=a.get(d[len(sync.BLOB_PREFIX):]),(int,float))and 0<=e-l<.5*sync.BLOB_TTL_SECONDS:continue
+   (m:=b/f'blob-{i}.bin').write_bytes(f.encode(_Q))
    if not sync.client_put(d,m,sync.BLOB_TTL_SECONDS)or(j:=sync.client_get(d))is None or sync.sha(j)!=sync.sha(f):return False
    a[d[len(sync.BLOB_PREFIX):]]=time.time()
   sync.save_ledger(a);return True
  except(OSError,ValueError,KeyError,TypeError,sync.WriteBudgetUnavailable):return False
  finally:sync.ACTIVE_PUT_GATE=sync.ACTIVE_WRITE_RESERVATION=sync.ACTIVE_WRITE_BUDGET=None;shutil.rmtree(b,ignore_errors=True)
 def real_assemble(root):
- for b in('scripts/v342_sec_seal.py',):invoke_step([sys.executable,'-B',str(root/b)],root,seconds=180)
- return _deny(lambda:(_req(isinstance((a:=_j(root/_C)['local_seal_relative']),str)and(not a.startswith(('/',chr(92))))and('..'not in Path(a).parts),'',ValueError),_req(root in(run:=(root/a).resolve()).parents and _w.fullmatch(run.name),'',ValueError),run)[2],(OSError,KeyError,ValueError,TypeError),'V342_SEAL_NOT_CREATED')
+ for b in 'scripts/v342_sec_seal.py',:invoke_step([sys.executable,'-B',str(root/b)],root,seconds=180)
+ return _deny(lambda:(_req(isinstance(a:=_j(root/_C)['local_seal_relative'],str)and not a.startswith(('/',chr(92)))and '..'not in Path(a).parts,'',ValueError),_req(root in(run:=(root/a).resolve()).parents and _w.fullmatch(run.name),'',ValueError),run)[2],(OSError,KeyError,ValueError,TypeError),'V342_SEAL_NOT_CREATED')
 def valid_plan(run):
- def j():a=_j(run/_H);m=(run/_O).read_text(encoding=_Q);b=json.loads(m);_req(_w.fullmatch(str(b.get(_1,'')))and 15<=len(a)<=15+CYCLE_BLOBS_MAX,'',ValueError);g=products.parts(a,b);i=carry.ranking_from_objects(a,b);_req(set(a)==set(g['physical'])|{f"snapshot:{b['run_id']}:{products.SEAL_KEY}"}and i is not None and(len(i.get('records',[]))==20),'',ValueError);f=json.loads(g['core']['v213:top20-report:latest']);_req(f.get('schema')=='V342_SEC_GROWTH_TOP20_V2'and f.get('published')is True and(f.get('publication_status')=='QUALIFIED')and(f.get('records')==f.get('ranks')),'',ValueError);l=f['coverage'];d=datetime.now(timezone.utc);_req(all((0<=(d-core.parse_utc_iso(l[k])).total_seconds()<=90*60 for k in('sec_identity_retrieved_at','sec_annual_retrieved_at'))),'',ValueError);h=products.write_plan(a,b,{},d,attempts=3);e=h['counts']['ranking'];c=h['counts'][_u];_req(0<e<=cadence.RANKING_PUTS_PER_CYCLE and c<=MARKET_PUTS_MAX and(c==0 if len(a)==15 else c==(len(a)-15)*cadence.RETRY_ATTEMPTS),'',ValueError);return(a,m,e)
+ def j():a=_j(run/_H);m=(run/_O).read_text(encoding=_Q);b=json.loads(m);_req(_w.fullmatch(str(b.get(_1,'')))and 15<=len(a)<=15+CYCLE_BLOBS_MAX,'',ValueError);g=products.parts(a,b);i=carry.ranking_from_objects(a,b);_req(set(a)==set(g['physical'])|{f"snapshot:{b['run_id']}:{products.SEAL_KEY}"}and i is not None and len(i.get('records',[]))==20,'',ValueError);f=json.loads(g['core']['v213:top20-report:latest']);_req(f.get('schema')=='V342_SEC_GROWTH_TOP20_V2'and f.get('published')is True and f.get('publication_status')=='QUALIFIED'and f.get('records')==f.get('ranks'),'',ValueError);l=f['coverage'];d=datetime.now(timezone.utc);_req(all(0<=(d-core.parse_utc_iso(l[k])).total_seconds()<=90*60 for k in('sec_identity_retrieved_at','sec_annual_retrieved_at')),'',ValueError);h=products.write_plan(a,b,{},d,attempts=3);e=h['counts']['ranking'];c=h['counts'][_u];_req(0<e<=cadence.RANKING_PUTS_PER_CYCLE and c<=MARKET_PUTS_MAX and(c==0 if len(a)==15 else c==(len(a)-15)*cadence.RETRY_ATTEMPTS),'',ValueError);return a,m,e
  return _deny(j,(ValueError,KeyError,TypeError,OSError,OverflowError),'V342_SNAPSHOT_PLAN_INVALID')
 def _l(run):_,_,a=valid_plan(run);_req(a<=cadence.RANKING_PUTS_PER_CYCLE,'V342_PLAN_OVER_CADENCE_PER_CYCLE');return a
-prune_outcomes=lambda folder,keep=OUTCOMES_KEPT:sum((_x(lambda p=p:(p.unlink(),1)[1],0,OSError)for p in sorted([p for p in folder.glob('*.json')if re.fullmatch('[0-9a-f]{32}\\.json',p.name)and p.is_file()and(not p.is_symlink())],key=lambda x:(x.stat().st_mtime,x.name),reverse=True)[keep:]))
+prune_outcomes=lambda folder,keep=OUTCOMES_KEPT:sum(_x(lambda p=p:(p.unlink(),1)[1],0,OSError)for p in sorted([p for p in folder.glob('*.json')if re.fullmatch('[0-9a-f]{32}\\.json',p.name)and p.is_file()and not p.is_symlink()],key=lambda x:(x.stat().st_mtime,x.name),reverse=True)[keep:])
 def actual_sync(root,run):
  outcome=root/'data/v342-publication/outcomes'/(uuid.uuid4().hex+'.json');outcome.parent.mkdir(parents=True,exist_ok=True);prune_outcomes(outcome.parent,OUTCOMES_KEPT-1);c=sys.argv;e=io.StringIO();d=io.StringIO();sync.ACTIVE_PUT_GATE=put_ledger.PutGate(root)
  try:
@@ -79,13 +80,41 @@ def actual_sync(root,run):
   with contextlib.redirect_stdout(e),contextlib.redirect_stderr(d):b=sync.main()
  finally:sys.argv=c;sync.ACTIVE_PUT_GATE=None
  a=_deny(lambda:json.loads(outcome.read_text(encoding=_Q)),(OSError,ValueError,TypeError),'V342_SYNC_OUTCOME_UNAVAILABLE')
- if b==0 and a.get(_A)==_U and(a.get('phase')=='COMPLETE')and(a.get(_Z)==_d):return{_A:_U,_Z:_d,_N:0,_F:_B,_S:False}
- _req(b==0 and a.get(_A)=='SUCCEEDED'and(a.get('phase')=='COMPLETE')and(a.get(_F)==_B),'V342_SYNC_READBACK_NOT_CONFIRMED');return{_A:'PUBLISHED_READBACK_CONFIRMED',_N:a.get(_N,0),_F:_B,_S:True}
+ if b==0 and a.get(_A)==_U and a.get('phase')=='COMPLETE'and a.get(_Z)==_d:return{_A:_U,_Z:_d,_N:0,_F:_B,_S:False}
+ _req(b==0 and a.get(_A)=='SUCCEEDED'and a.get('phase')=='COMPLETE'and a.get(_F)==_B,'V342_SYNC_READBACK_NOT_CONFIRMED');return{_A:'PUBLISHED_READBACK_CONFIRMED',_N:a.get(_N,0),_F:_B,_S:True}
+def _heal(root):
+ # power loss leaves all-NUL files; a MISSING publication-enabled.json means Contain and is never recreated
+ p=root/'data/v342-snapshots'/carry.CONFIRMED_NAME;c=root/_CFG;k=put_ledger.state_dir(root)/c.name;e=put_ledger.enable_path(root)
+ for f,g in(p,lambda:os.replace(p,p.with_name(p.name+'.nul'))),(c,lambda:(_req(core.sha256_hex(b:=k.read_bytes())==_sha(k).read_text(),'',ValueError),core.atomic_write_bytes(c,b))),(e,lambda:put_ledger._g(e,{put_ledger._F:put_ledger.ENABLE_SCHEMA,put_ledger._E:put_ledger._e(root)})):
+  if core.nul_file(f):cadence.append_run_log(root,'heal',_x(lambda:(g(),'OK')[1],_t),f.name)
+_CFG='cloud/wrangler.v342.production.toml';_sha=lambda k:k.with_name(k.name+'.sha256')
+def _keep_config(root):
+ # verified copy that _heal restores from
+ b=(root/_CFG).read_bytes();k=put_ledger.state_dir(root)/Path(_CFG).name;s=core.sha256_hex(b)
+ if _x(lambda:_sha(k).read_text(),'')!=s:core.atomic_write_bytes(k,b);core.atomic_write_bytes(_sha(k),s.encode())
+def _kv_calibrate(root,now,g):
+ # today's online snapshot:<day> runs (PC + cloud) are the floor for spent slots and PUTs, and rebuild all-NUL state
+ if not(root/_CFG).is_file():return False
+ d=now.strftime('%Y%m%d');p=sync._run_with_retry(['kv','key','list','--prefix','snapshot:'+d,'--namespace-id',sync.NS,sync.REMOTE])
+ if p.returncode!=0:return False
+ r=set(re.findall(rf'snapshot:({d}T\d{{6}}Z-[0-9a-f]{{12}}):',p.stdout));l=put_ledger.ledger_path(root);u=min(len(r)*cadence.PUTS_PER_CYCLE,put_ledger.DAY_CAP)
+ g.parent.mkdir(parents=True,exist_ok=True)
+ with put_ledger._lock(g):
+  s=cadence.empty(now.strftime(_V))if core.nul_file(g)else cadence.read_state(g,now);n=sorted({*s[cadence._C],*(x for t in r for x in cadence.UTC_SLOTS if x<=max(1,int(t[9:11])))})
+  if n!=s[cadence._C]or core.nul_file(g):cadence._s(g,{**s,cadence._C:n,cadence._B:(len(n)+s[cadence._E])*cadence.PUTS_PER_CYCLE})
+ with put_ledger._lock(l):
+  a=put_ledger._new(now.strftime(_V))if(z:=core.nul_file(l))else put_ledger._load(l,now,locked=True)
+  if z or a['used']<u:put_ledger._g(l,{**a,'used':max(a['used'],u)})
+ return True
 def cycle(root=None,*,mode=_K,now=None):
- root=runtime_root(root);config(root);now=cadence.utc(now or clock.now());_req(mode!=_P,'V342_RECOVERY_DISABLED');_req(mode==_K,'V342_MODE_INVALID');g=root/'data/v342-publication/cadence-state.json';sa=_snapshot_age(root,now)if now.hour==0 else None;b,_=_deny(lambda:cadence.evaluate(cadence.read_state(g,now),now,_K,snapshot_age_hours=sa),(cadence.CadenceDenied,OSError,ValueError),'V342_CADENCE_PREFLIGHT_REJECTED')
+ root=runtime_root(root);config(root);now=cadence.utc(now or clock.now());_req(mode!=_P,'V342_RECOVERY_DISABLED');_req(mode==_K,'V342_MODE_INVALID');g=root/'data/v342-publication/cadence-state.json';sa=_snapshot_age(root,now)if now.hour==0 else None;kv=lambda:_x(lambda:_kv_calibrate(root,now,g),False,(cadence.CadenceDenied,OSError,ValueError));ev=lambda:_deny(lambda:cadence.evaluate(cadence.read_state(g,now),now,_K,snapshot_age_hours=sa),(cadence.CadenceDenied,OSError,ValueError),'V342_CADENCE_PREFLIGHT_REJECTED')[0]
+ if n:=core.nul_file(g)or core.nul_file(put_ledger.ledger_path(root)):_req(kv(),'V342_STATE_NUL_KV_UNREADABLE')
+ # calibration only ever adds spent slots, so a non-admitted hour needs no KV call
+ b=ev()
+ if not n and(b in cadence.ADMITTED or _retry_due(root,now,g))and kv():b=ev()
  rt=b not in cadence.ADMITTED and _retry_due(root,now,g)
  if b not in cadence.ADMITTED and not rt:return{_A:b,_I:False,_k:0}
- if b=='ADMITTED_CATCHUP'and(not _x(lambda:(put_ledger.enabled(root),put_ledger.read(put_ledger.ledger_path(root),now))[0],False,(put_ledger.LedgerDenied,OSError,ValueError))):return{_A:'CATCHUP_SKIPPED_PUBLICATION_UNAVAILABLE',_I:False,_k:0}
+ if b=='ADMITTED_CATCHUP'and not _x(lambda:(put_ledger.enabled(root),put_ledger.read(put_ledger.ledger_path(root),now))[0],False,(put_ledger.LedgerDenied,OSError,ValueError)):return{_A:'CATCHUP_SKIPPED_PUBLICATION_UNAVAILABLE',_I:False,_k:0}
  _req(put_ledger.enabled(root),'V342_PUBLICATION_NOT_ENABLED');_deny(lambda:put_ledger.read(put_ledger.ledger_path(root),now),(put_ledger.LedgerDenied,OSError,ValueError),'V342_PUT_LEDGER_UNAVAILABLE')
  if rt:_x(lambda:_rt(root).unlink(),None,OSError)
  h,_=_deny(lambda:cadence.admit(g,now,_P if rt else _K,signed_allowance=rt,commit=True,snapshot_age_hours=sa),(cadence.CadenceDenied,OSError,ValueError),'V342_CADENCE_ADMISSION_REFUSED');_req(h in cadence.ADMITTED,'V342_CADENCE_ALREADY_SPENT')
@@ -132,22 +161,22 @@ def _s1_publish_gate(root,run):
  try:
   a=_j(run/_H);g=products.parts(a,_j(run/_O))['lazy'];ps=[json.loads(v)for k,v in g.items()if k.startswith('v213:prices:v1:')];tw=sum(_tw_leaks(_x(lambda:json.loads(v),0))for v in(*a.values(),*g.values()))
   m={'objects':len(a),'price_shards':len(ps),_c:sum(bool(v.get('rows'))for v in ps),'option_blobs':sum(k.startswith('v213:options:v2')for k in g),'tw_name_leaks':tw};m[_Y],m[_W]=_x(lambda:_s1_pit(root,cadence.utc(clock.now()).date()),(0,0),Exception);fv=cs[2]if m[_Y]or m[_W]else cs[0]if ps and m[_c]==len(ps)and not tw else cs[1]
-  r=core.system_one_decide(m,{_X:{'type':_z,'question':'Staged snapshot health?','criteria':cs}},root=root,timeout=3.0,fallback={_X:{_z:fv}})
-  v=r['answers'][_X].get(_z);res={_A:r[_A],_0:r[_0],_o:v if v in cs else fv,**m}
- except Exception as e:res={_A:'SKIPPED',_0:'standalone_deterministic',_o:'UNKNOWN','reason':type(e).__name__}
- cadence.append_run_log(root,'s1_gate',res[_0],res[_o]);return res
+  r=core.system_one_decide(m,{_X:{'type':_z,'question':'Staged snapshot health?','criteria':cs}},root=root,timeout=3.,fallback={_X:{_z:fv}})
+  v=r['answers'][_X].get(_z);res={_A:r[_A],_0:r[_0],'engine':r.get('engine')or r[_0],_o:v if v in cs else fv,**m}
+ except Exception as e:res={_A:'SKIPPED',_0:'standalone_deterministic','engine':'none',_o:'UNKNOWN','reason':type(e).__name__}
+ cadence.append_run_log(root,'s1_gate',re.sub('[^\\w.:=~-]','~',res['engine'],flags=re.A)[:80],res[_o]);return res
 def _publish(root,now):
  # A15-01: no dynamic_pool here (cold run hit 600 s); off-slot owns it
  e=time.monotonic();_step(root,'refresh',lambda:real_refresh(root))
- if offslot.load_fresh_cache(root,'macro_industry',now)is None and(i:=(_a-_h-(time.monotonic()-e)))>=_q:_step(root,'macro',lambda:_x(lambda:real_macro(root,seconds=min(_b,int(i))),False,Exception))
- if(i:=(_a-_h-(time.monotonic()-e)))>=_n:_step(root,'options',lambda:real_options(root,seconds=int(i)))
+ if offslot.load_fresh_cache(root,'macro_industry',now)is None and(i:=_a-_h-(time.monotonic()-e))>=_q:_step(root,'macro',lambda:_x(lambda:real_macro(root,seconds=min(_b,int(i))),False,Exception))
+ if(i:=_a-_h-(time.monotonic()-e))>=_n:_step(root,'options',lambda:real_options(root,seconds=int(i)))
  run=_step(root,'assemble',lambda:real_assemble(root));_req(run.is_dir()and root in run.resolve().parents,'V342_STAGED_RUN_OUT_OF_ROOT');d=False
  try:c=_l(run)
  except CycleDenied:
-  if(f:=(_s(root,run)if _i(run)>15 else None))is None:raise
+  if(f:=_s(root,run)if _i(run)>15 else None)is None:raise
   run=f;c=_l(run);d=True
  _req(cadence.utc(clock.now()).date()==now.date(),'V342_SLOT_DAY_CHANGED');a=False
- if _i(run)>15 and(not d):
+ if _i(run)>15 and not d:
   if would_retain_no_change(run):
    pass
   elif time.monotonic()-e<=_e and upload_option_blobs(root,run):a=True
@@ -156,12 +185,14 @@ def _publish(root,now):
  resp=_step(root,'sync',lambda:actual_sync(root,run));_req(resp.get("status") in ("PUBLISHED_READBACK_CONFIRMED", "RETAINED_LAST_GOOD")and resp.get(_F)==_B,'V342_POINTER_UNCONFIRMED');return{_A:resp[_A],_I:True,'kv_plan_max':c,_F:_B,'source':'SEC_ACC_BOUND','options_published':a,_S:bool(resp.get(_S,False)),'system_one_gate':s1}
 def main(argv=None):
  p=argparse.ArgumentParser()
- for a,d in((('--runtime-root',),{'type':Path,'default':ROOT}),(('--mode',),{'choices':[_K,_P],'default':_K}),(('--preflight-only',),{'action':'store_true'})):p.add_argument(*a,**d)
+ for a,d in(('--runtime-root',),{'type':Path,'default':ROOT}),(('--mode',),{'choices':[_K,_P],'default':_K}),(('--preflight-only',),{'action':'store_true'}):p.add_argument(*a,**d)
  args=p.parse_args(argv);root=None
  try:
   root=runtime_root(args.runtime_root)
   if args.preflight_only:config(root);c={_A:'V342_INSTALLED_PREFLIGHT_OK','executed':False,_k:0}
-  else:verify_worker_binding(root);c=cycle(root,mode=args.mode)
+  else:
+   # scheduled publication only reads the System One cache unless the operator sets II_S1_CACHE_ONLY=0
+   os.environ.setdefault('II_S1_CACHE_ONLY','1');_heal(root);verify_worker_binding(root);_x(lambda:_keep_config(root));c=cycle(root,mode=args.mode)
   print(json.dumps(c,sort_keys=True,separators=(',',':')))
   if not args.preflight_only:cadence.append_run_log(root,_f,'OK',str(c.get(_A,'')))
   return 0

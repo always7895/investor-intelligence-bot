@@ -19,7 +19,7 @@ def main()->int:
  ai=b/_t;ai.mkdir()
  with tarfile.open(fileobj=io.BytesIO(ar.stdout))as tf:tf.extractall(ai,filter="data")
  aj=subprocess.run(["git","-C",str(e),"show",OLD_TAG+":cloud/wrangler.v213.production.template.toml"],stdin=DEVNULL,capture_output=True).stdout.decode();m=re.search(r'^main\s*=\s*"([^"]+)"',aj,re.M);log("    old Worker main: %s (exists=%s)"%(m.group(1)if m else"?",bool(m and(ai/_e/m.group(1)).exists())));j=(REPO/_s/_d/_m/"worker.template.toml").read_text(encoding=_c).replace("__V342_PUBLIC_CACHE_ID__",PUBLIC_CACHE_ID)
- for ag in(_x,_w):j=j.replace("__V342_%s_ID__"%ag,hashlib.sha256(("l3-dummy-"+ag).encode()).hexdigest()[:32])
+ for ag in _x,_w:j=j.replace("__V342_%s_ID__"%ag,hashlib.sha256(("l3-dummy-"+ag).encode()).hexdigest()[:32])
  if"__V342_"in j:log("ERROR unreplaced placeholder");print(json.dumps(a));return 1
  z=b/"wrangler.l3.private.toml";z.write_text(j,encoding=_c);log("[iii] vitest test/golive");x,vj=shutil.which("node")or"node",sb/"vitest-result.json"
  try:rc,au=run([x,"node_modules/vitest/vitest.mjs","run","test/golive","--reporter=json","--outputFile="+str(vj)],b,timeout=900,out=sb/"vitest.log")
@@ -27,7 +27,7 @@ def main()->int:
  if vj.exists():d=json.loads(vj.read_text(encoding=_c));a[_f],a[_n]=d.get("numTotalTests",0),d.get("numPassedTests",0);[[log("    %s %s"%(_a if t["status"]=="passed"else _b,t["fullName"][:120]))for t in f.get("assertionResults",[])]for f in d.get("testResults",[])]
  else:log("    no vitest json; rc=%d\n%s"%(rc,au[-1500:]))
  log("[iv] wrangler deploy --dry-run (x2)");ab,h={k:v for k,v in os.environ.items()if not k.upper().startswith(("CLOUDFLARE_","CF_"))},sb/"home";[(h/at).mkdir(parents=True,exist_ok=True)for at in("",_v,_u,"xdg","wlogs")];ab.update(WRANGLER_SEND_METRICS="false",HOME=str(h),USERPROFILE=str(h),APPDATA=str(h/_v),LOCALAPPDATA=str(h/_u),XDG_CONFIG_HOME=str(h/"xdg"),WRANGLER_LOG_PATH=str(h/"wlogs"),WRANGLER_LOG="log",CI="true",NO_COLOR="1");c,g,af=[],True,[]
- for i in(1,2):
+ for i in 1,2:
   od=sb/("wrangler-out-%d"%i);od.mkdir()
   try:rc,o=run([x,_p,_j,_g,_h,str(od),"-c",str(z)],b,env=ab,timeout=600,out=sb/("wrangler-%d.log"%i))
   except subprocess.TimeoutExpired:rc,o=124,_z

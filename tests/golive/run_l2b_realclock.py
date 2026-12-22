@@ -15,7 +15,7 @@ def main():
  if a.no_wait:
   if any(in_window(ak,lo,hi)for lo,hi in(((0,25),(1,35)),((8,25),(9,35)),((16,25),(17,35)))):print("L2B REFUSED --no-wait inside a slot window (00:25-01:35, 08:25-09:35, 16:25-17:35 UTC)");return 2
  elif not h-dt.timedelta(minutes=40)<=ak<=h-dt.timedelta(minutes=8):print("L2B REFUSED start only between slot-40min and slot-8min (now %s, slot %s)"%(ak.strftime(_b),a.slot_utc));return 2
- for x in(_c,_j):
+ for x in _c,_j:
   if scope_env(_q,x)is not None or scope_env(_o,x)is not None:print("L2B REFUSED V342_CLOCK_UTC or CLOUDFLARE_API_BASE_URL present in %s scope"%x);return 2
  if os.environ.get('V342_CLOCK_UTC')is not None or os.environ.get('CLOUDFLARE_API_BASE_URL')is not None:print("L2B REFUSED V342_CLOCK_UTC or CLOUDFLARE_API_BASE_URL present in Process scope");return 2
  if production_mutex_state()=="held":print("L2B REFUSED production_operation_mutex_held");return 2
@@ -23,7 +23,7 @@ def main():
  try:ae=other_v342_task_names(ac)
  finally:rm_tree(ac.root)
  if ae:print("L2B REFUSED a production task runs the v342 runner (%d registered); L2b is for the pre-cutover rehearsal only"%len(ae));return 2
- aq,az=production_window_safe((ai:=Sandbox(Path(os.environ.get("TEMP","."))/("l2b-guard2-%d"%os.getpid()),CLONE)),300,at=None if a.no_wait else h);rm_tree(ai.root)
+ aq,az=production_window_safe(ai:=Sandbox(Path(os.environ.get("TEMP","."))/("l2b-guard2-%d"%os.getpid()),CLONE),300,at=None if a.no_wait else h);rm_tree(ai.root)
  if not aq:print("L2B REFUSED production_window_guard:%s"%az);return 2
  if a.sandbox.exists()or sha_file(a.package_zip)!=a.sha:print("L2B REFUSED sandbox exists or package sha mismatch");return 2
  sb,at=Sandbox(a.sandbox,CLONE),free_port();kv,ab,t,y=FakeKV(sb,at,HERE/"fixtures/kv-prior",HERE/"fake_kv.py"),sb.root/"main",CLONE/"tools/golive/v342.ps1",sb.root/"worker.private.toml";private_worker_config(HERE/"fixtures/worker.template.toml",y);(sb.root/"kv.env").write_text(kv_env_text(kv.base),encoding=_a);w=[v for v in(scope_env("SEC_CONTACT_EMAIL",_c),scope_env("SEC_CORE_USER_AGENT",_c))if v and len(v)>=6];i=False
@@ -64,7 +64,7 @@ def main():
     d["cadence"]=json.loads(cp.read_text(encoding=_a))if cp.exists()else None;q=ps_text(sb,"$x=Export-ScheduledTask -TaskName '%s'; if($x -match '<MultipleInstancesPolicy>([A-Za-z]+)<'){$Matches[1]}; Get-ScheduledTask | Where-Object { $_.TaskName -like 'IIHarness-L2b-*' -and [string]$_.State -eq 'Running' } | ForEach-Object { 'RUNNING ' + $_.TaskName }"%T,"diag.ps1");d.update(task_xml_multiple_instances_and_running=q[_f].split()[:6],task_info=g(),kv_requests=len(kv.log()))
    except Exception as e:d["diag_error"]=type(e).__name__
    b["diagnostics"]=d
-  for au in("Contain","Uninstall"):
+  for au in "Contain","Uninstall":
    try:wr(au,timeout=600)
    except Exception:pass
   ps_text(sb,"\n".join("Unregister-ScheduledTask -TaskName '%s' -Confirm:$false -ErrorAction SilentlyContinue"%n for n in af if n.startswith("IIHarness-L2b-")),"rm.ps1")
@@ -76,7 +76,7 @@ def main():
     if f.lower().endswith((".log",".out",".err",".txt",".json")):
      try:
       p=Path(dp)/f
-      if p.stat().st_size<5_000_000 and any(c in p.read_text(encoding=_a,errors=_u)for c in w):aa+=1
+      if p.stat().st_size<5000000 and any(c in p.read_text(encoding=_a,errors=_u)for c in w):aa+=1
      except OSError:pass
   rm_tree(sb.root);check("no_IIHarness_L2b_task_left",not am,am);check("no_user_clock_or_kv_override_env_left",scope_env(_q,_c)is None and scope_env(_o,_c)is None);check("sec_contact_never_in_any_output_or_log",aa==0,aa);check("sandbox_removed",not sb.root.exists());i=all(c[_e]for c in CHECKS);b.update(verdict="PASS"if i else"FAIL",checks=len(CHECKS),checks_pass=sum(1 for c in CHECKS if c[_e]),finished_utc=utcnow().strftime(_h),detail=CHECKS);al.write_text(json.dumps(b,indent=1),encoding=_a);print("L2B %s mode=%s checks=%d/%d last_run=%s result=%s puts=%s ledger=%s"%(b["verdict"],b[_m],b["checks_pass"],b["checks"],b.get("last_run_utc","-"),b.get("last_result","-"),b.get("puts","-"),b.get("ledger_used","-")),flush=True)
  return 0 if i else 1

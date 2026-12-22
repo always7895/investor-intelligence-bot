@@ -1,4 +1,4 @@
-import sys as _sys_p,pathlib as _pl_p;_sd_p=str(_pl_p.Path(__file__).resolve().parent);_sd_p in _sys_p.path or _sys_p.path.insert(0,_sd_p);import json,os,random,re,time;from contextlib import contextmanager;from datetime import datetime,timezone;from pathlib import Path;import core_primitives as cp;from core_primitives import req as _req,sha256_hex,assert_no_reparse,atomic_write_bytes,parse_utc_iso;CF_req=_req;_as=timezone.utc;_F=re.compile('[A-Z0-9][A-Z0-9.^=-]{0,15}\\Z');_m=re.compile('^\\d{8}T\\d{6}Z-[0-9a-f]{12}$')
+import sys as _sys_p,pathlib as _pl_p;_sd_p=str(_pl_p.Path(__file__).resolve().parent);_sd_p in _sys_p.path or _sys_p.path.insert(0,_sd_p);import json,os,random,re,time;from contextlib import contextmanager;from datetime import datetime,timezone;from pathlib import Path;import core_primitives as cp;from core_primitives import req as _req,sha256_hex,assert_no_reparse,atomic_write_bytes,parse_utc_iso;_as=timezone.utc;_F=re.compile('[A-Z0-9][A-Z0-9.^=-]{0,15}\\Z');_m=re.compile('^\\d{8}T\\d{6}Z-[0-9a-f]{12}$')
 _c,_i,_j,_k,_n,_u,_v,_y,_B,_E,_G,_I,_J,_K,_L,_N,_O,_P,_R,_S,_T,_V,_W,_aa,_ab,_ac,_ad,_af,_ag,_U5,_U6,_U9='ranking','market','generated_at','core_run_id','objects','ranking_persisted_at','reserved','sha256','manifest','blob:v1:','SEALED_RANKING_MANIFEST','RANKING_BUDGET_INVALID','RANKING_CLOCK_INVALID','pointer.raw.json','schema_version','pointer_sha256','pointer','stopped','PUBLICATION_BUDGET_COUNT_INVALID','RANKING_BUDGET_COUNT_INVALID','v213:bottleneck-top20:v3','PRODUCT_CLOCK_INVALID','RANKING_CLOCK_FUTURE','RANKING_TOP_INVALID','LAST_GOOD_POINTER','objects_sha256','objects.json','seal_sha256','utf8_bytes','run_id','aux_digest','schema'
 _D,_H,_Q='v213:taifex-eod:v1','symbols','trade_date'
 def _C(a):_req(isinstance(a,datetime)and a.utcoffset()is not None,_J);return a.astimezone(_as)
@@ -10,7 +10,7 @@ def _g(c):b=c.get('top',c.get('records',c.get('ranked')))if isinstance(c,dict)el
 def publication_due(previous,candidate,now):
  now=_C(now);d=_g(candidate);b=_x(candidate);_req(b<=now,_W)
  if previous is None:return 'INITIAL'
- c=_g(previous);a=_x(previous);_req(a<=now and b>=a,_W);return 'CHANGED'if d!=c or(_U6 in previous and _U6 in candidate and previous[_U6]!=candidate[_U6])else 'HEARTBEAT'if(now-a).total_seconds()>=21600 else 'NO_CHANGE'
+ c=_g(previous);a=_x(previous);_req(a<=now and b>=a,_W);return 'CHANGED'if d!=c or _U6 in previous and _U6 in candidate and previous[_U6]!=candidate[_U6]else 'HEARTBEAT'if(now-a).total_seconds()>=21600 else 'NO_CHANGE'
 _safe_path=lambda path:cp.assert_no_reparse(path,check_file=True,err='RANKING_BUDGET_UNSAFE_PATH')
 def _z(e,d):
  if os.name=='nt':a=__import__('msvcrt');os.lseek(e,0,os.SEEK_SET);a.locking(e,a.LK_NBLCK if d else a.LK_UNLCK,1)
@@ -24,7 +24,7 @@ def _locked(path,*,create=True):
    try:_z(c,True);break
    except OSError:
     if b==6:raise
-    time.sleep(random.uniform(0.25,1.0)*0.075)
+    time.sleep(random.uniform(.25,1.)*.075)
   a=True;yield
  finally:
   if a:_z(c,False)
@@ -35,7 +35,9 @@ class DailyWriteBudget:
   n={_U9:'ranking-kv-budget-v1','day':day,_v:0,_P:False};_safe_path(self.path)
   try:v=json.loads(cp.read_bounded_bytes(self.path,4096,err=_I),object_pairs_hook=cp._no_dup_pairs)
   except FileNotFoundError:return n
-  except ValueError:raise ValueError(_I)from None
+  except ValueError:
+   if cp.nul_file(self.path):return n  # power-loss NUL: the KV-calibrated put ledger still caps the day
+   raise ValueError(_I)from None
   _req(isinstance(v,dict)and set(v)==set(n)and v[_U9]==n[_U9]and cp.canonical_day(v['day'])and type(v[_v])is int and v[_v]>=0 and type(v[_P])is bool and v['day']<=day,_I);return n if v['day']<day else v
  _save=lambda self,value:cp.atomic_write_json(self.path,value,ensure_ascii=True,fsync_dir=True)
  def _try_state(self,day,fn):
@@ -69,19 +71,19 @@ class PublicationWriteReservation:
 SecLockBusy=type('SecLockBusy',(ValueError,),{})
 @contextmanager
 def sec_fair_access(root,*,wait_seconds=None,clock_fn=time.monotonic,sleep_fn=time.sleep):
- c=Path(root)/'data/v342-publication/sec-fair-access.lock';_safe_path(c);c.parent.mkdir(parents=True,exist_ok=True);b=clock_fn()+max(0.0,float(120.0 if wait_seconds is None else wait_seconds))
+ c=Path(root)/'data/v342-publication/sec-fair-access.lock';_safe_path(c);c.parent.mkdir(parents=True,exist_ok=True);b=clock_fn()+max(0.,float(120. if wait_seconds is None else wait_seconds))
  while True:
   a=_locked(c)
   try:a.__enter__();break
   except OSError:
    if clock_fn()>=b:raise SecLockBusy('V345_SEC_LOCK_BUSY')from None
-   sleep_fn(0.05)
+   sleep_fn(.05)
  try:yield
  finally:a.__exit__(None,None,None)
-digest=lambda raw:sha256_hex(raw.encode()if isinstance(raw,str)else raw);SEAL_KEY=SEALED_MANIFEST_KEY='v213:snapshot-seal:v1';PIPELINE_KEY='last_successful_pipeline_timestamp';RANKING_KEYS=frozenset({_T,'v213:revenue-guidance-binding:v1'});_w={_i,'prices','identity'};encoded=cp.compact_json;stamp=lambda now:now.astimezone(_as).strftime('%Y-%m-%dT%H:%M:%SZ')
+digest=lambda raw:sha256_hex(raw.encode()if isinstance(raw,str)else raw);SEAL_KEY=SEALED_MANIFEST_KEY='v213:snapshot-seal:v1';PIPELINE_KEY='last_successful_pipeline_timestamp';RANKING_KEYS=frozenset({_T,'v213:revenue-guidance-binding:v1'});_w={_i,'prices','identity'};stamp=lambda now:now.astimezone(_as).strftime('%Y-%m-%dT%H:%M:%SZ')
 def instant(raw):_req(isinstance(raw,str)and(a:=cp.parse_utc_iso(raw)).tzinfo is not None and a.utcoffset().total_seconds()==0,_V);return a.astimezone(_as)
 _M={'v213:quotes:v1','v213:options:v1','v213:options-coverage:v1',_D,*('v213:options:v2'+s for s in('',':s1',':s2',':s3',':s4'))};product=lambda logical:'identity'if logical.startswith('v213:identity:v2:')else'prices'if logical.startswith('v213:prices:v1:')else _i if logical in _M else None;_h=lambda a:product(a)is not None or a.startswith(('v213:vm:','v213:13f:','v213:scorecard:','v213:estimates:'))
-def _A():from publish_sealed_snapshot import MACRO_KEY,OBJECT_KEYS;return(*OBJECT_KEYS,MACRO_KEY)
+def _A():from publish_sealed_snapshot import MACRO_KEY,OBJECT_KEYS;return*OBJECT_KEYS,MACRO_KEY
 def parts(objects,pointer):
  _req(isinstance(h:=pointer.get(_U5),str)and _m.fullmatch(h),'PRODUCT_RUN_INVALID');n=objects[f'snapshot:{h}:{SEAL_KEY}'];_req(digest(n)==pointer.get(_af),'PRODUCT_SEAL_DIGEST');_req((d:=json.loads(n)).get(_U5)==h and isinstance(d.get(_n),dict),'PRODUCT_SEAL_INVALID');_req((b:=_k in d)==(_u in d)and isinstance(c:=d.get(_k,h),str)and _m.fullmatch(c),'PRODUCT_CORE_METADATA');l=instant(d[_j]);o=_A();e=d.get('product_persisted_at',{});_req(instant(d.get(_u,d[_j]))<=l and isinstance(e,dict)and set(e)<=_w and not any(instant(v)>l for v in e.values()),_V);f={};k={};j={}
  for a,g in d[_n].items():_req(isinstance(g,dict),'PRODUCT_OBJECT_INVALID');m=f'snapshot:{h if b and a==PIPELINE_KEY else c}:{a}'if a in o else _E+g[_y];i=objects[m];_req(digest(i)==g.get(_y)and len(i.encode())==g.get(_ag),'PRODUCT_OBJECT_DIGEST');(f if a in o else k)[a]=i;j[m]=a
@@ -89,12 +91,11 @@ def parts(objects,pointer):
  return{'core':f,'lazy':k,_B:d,_O:pointer,_k:c,'physical':j}
 _r=lambda a:any(str(k).startswith('v213:options')for k in a or())
 def options_restored(candidate,previous):return isinstance(candidate,dict)and _r(candidate.get('lazy'))and isinstance(previous,dict)and cp.try_call(lambda:not _r(parts(previous[_n],previous[_O]).get('lazy')),False,(KeyError,TypeError,ValueError))
-ps_env=lambda:{k:v for k,v in os.environ.items()if k.upper()!='PSMODULEPATH'}
 def write_plan(objects,pointer,ledger,now,attempts=3,reuse_seconds=20*86400):
  j=_A();i=pointer[_U5];f=f'snapshot:{i}:{SEAL_KEY}';a=parts(objects,pointer)if f in objects else None;h=_c if not a or instant(a[_B].get(_u,a[_B][_j]))==instant(a[_B][_j])else _i;e=set();d={}
  for k in objects:
   c=a['physical'].get(k)if a else None;d[k]=h if k==f or c==PIPELINE_KEY else _i if c and _h(c)else _c
-  if c in j and c!=PIPELINE_KEY and a and a[_k]!=i or k.startswith(_E)and 0<=now.timestamp()-ledger.get(k[8:],0.0)<reuse_seconds:e.add(k)
+  if c in j and c!=PIPELINE_KEY and a and a[_k]!=i or k.startswith(_E)and 0<=now.timestamp()-ledger.get(k[8:],0.)<reuse_seconds:e.add(k)
  d['snapshot:current']=h;g={_c:0,_i:0}
  for k,b in d.items():
   if k not in e:g[b]+=attempts
@@ -132,7 +133,7 @@ def _aux_digest(seal,objects):
   # hash content, never timestamps (TAIFEX generated_at), so NO_CHANGE saves KV writes
   try:t=(o.get(_D)or{}).get(_y);x=objects.get(_E+str(t));_req(sha256_hex(x)==t,'AUX');x=json.loads(x);x={_Q:x.get(_Q),_H:x[_H]}if isinstance(x.get(_H),dict)else None
   except Exception:x=None
-  for k,v in(('nm',{k:g(k)['names']for k in('gt20','rdr')if isinstance(g(k).get('names'),dict)}),('bnk',g('bnk').get('items')),('taifex',x),('ma',{k:g(k)['ma']for k in('gt20','rdr','bnk')if'ma'in g(k)})):
+  for k,v in('nm',{k:g(k)['names']for k in('gt20','rdr')if isinstance(g(k).get('names'),dict)}),('bnk',g('bnk').get('items')),('taifex',x),('ma',{k:g(k)['ma']for k in('gt20','rdr','bnk')if'ma'in g(k)}):
    if v:d[k]=sha256_hex(json.dumps(v,sort_keys=True,separators=(',',':'),ensure_ascii=False))[:16]
   return{_U6:d}
  except Exception:return{}

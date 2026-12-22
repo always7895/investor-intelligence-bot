@@ -9,7 +9,7 @@ class T_kv_livecheck(unittest.TestCase):
   s.d,s.port=Path(tempfile.mkdtemp(prefix="klc-")),free_port();s.srv=subprocess.Popen([sys.executable,"-I",_e,str(HERE/"fake_kv.py"),"--seed",str(HERE/"fixtures/kv-prior"),"--port",str(s.port),"--token",_g,"--portfile",str(s.d/"p")],stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
   for _ in range(100):
    if(s.d/"p").exists():break
-   time.sleep(0.1)
+   time.sleep(.1)
   s.base="http://127.0.0.1:%d/client/v4"%s.port
  def tearDown(s):s.srv.kill()
  run_tool=lambda s,*extra:subprocess.run([sys.executable,"-I",_e,str(TOOL),"livecheck","--base-url",s.base,"--account-id",_u,*extra],capture_output=True,text=True,env={**os.environ,_i:_g},stdin=subprocess.DEVNULL);ctl=lambda s,name,body=None:json.loads(urllib.request.urlopen(urllib.request.Request("http://127.0.0.1:%d/__ctl/%s"%(s.port,name),data=json.dumps(body or{}).encode(),method="POST"),timeout=10).read().decode())
@@ -40,9 +40,9 @@ class T_l1_collector_guard(unittest.TestCase):
   with tempfile.TemporaryDirectory()as d:
    b=Path(d);p=b/"V213Runtime/data/v342-publication/cadence-state.json";p.parent.mkdir(parents=True)
    for hr in range(24):
-    for mi in(15,49):
+    for mi in 15,49:
      now=dt.datetime(2026,12,20,hr,mi,tzinfo=dt.timezone.utc);s.assertEqual(m.spend_passed_slots(b,now),[x for x in(1,9,17)if x<=max(hr,1)])
-     for age in(None,0.5,9.0,13.0,float("inf")):s.assertEqual(cad.evaluate(cad.read_state(p,now),now,_M,snapshot_age_hours=age)[0],"OUTSIDE_PUBLICATION_WINDOW",(hr,mi,age))
+     for age in None,.5,9.,13.,float("inf"):s.assertEqual(cad.evaluate(cad.read_state(p,now),now,_M,snapshot_age_hours=age)[0],"OUTSIDE_PUBLICATION_WINDOW",(hr,mi,age))
    p.unlink();now=dt.datetime(2026,12,20,10,30,tzinfo=dt.timezone.utc);s.assertEqual(cad.evaluate(cad.read_state(p,now),now,_M)[0],"ADMITTED_CATCHUP")
 class T_render_worker_config(unittest.TestCase):
  def setUp(s):s.d=Path(tempfile.mkdtemp(prefix="rwc-"));s.out=s.d/"out"/"rendered.toml"
@@ -59,7 +59,7 @@ class T_render_worker_config(unittest.TestCase):
  def test_6(s):rc,_,se=run(out=s.out);s.assertEqual(rc,0,se);a=s.d/"root";(a/_c).mkdir(parents=True);(a/_c/_o).write_bytes(s.out.read_bytes());p=s.verify_binding(a);s.assertEqual(p.returncode,0,p.stderr[-300:]);(a/_c/_o).write_text(s.out.read_text(encoding=_a).replace(_p,"0"*32),encoding=_a);s.assertNotEqual(s.verify_binding(a).returncode,0)
  def test_7(s):a=s.d/"three.toml";a.write_text(TEMPLATE.read_text(encoding=_a).replace(', "40 * * * *"',""),encoding=_a);e,_,d=run(template=a,out=s.d/_R);s.assertEqual(e,1);s.assertIn("RENDER_TEMPLATE_CRONS_NOT_THE_FOUR",d);s.assertFalse((s.d/_R).exists());c=s.d/"real.toml";rc,_,se=run(template=REPO/"cloud/wrangler.v342.production.template.toml",out=c);s.assertEqual(rc,0,se);s.assertEqual(len(tomllib.loads(c.read_text(encoding=_a))[_l]["crons"]),4);b=s.d/"root-real";(b/_c).mkdir(parents=True);(b/_c/_o).write_bytes(c.read_bytes());p=s.verify_binding(b);s.assertEqual(p.returncode,0,"real"+p.stderr[-300:])
  def test_8(u):
-  for a in(LIVE,u.live_variant(lambda s:s+"\n[[migrations]]\ntag = 'zzz'\n")):_,so,se=run(live=a,out=u.d/("o%d.toml"%abs(hash(str(a))%1000)));u.assertNoValues(so,se)
+  for a in LIVE,u.live_variant(lambda s:s+"\n[[migrations]]\ntag = 'zzz'\n"):_,so,se=run(live=a,out=u.d/("o%d.toml"%abs(hash(str(a))%1000)));u.assertNoValues(so,se)
 class T_skipcase(unittest.TestCase):
  def test_0(s):
   d=Path(tempfile.mkdtemp(prefix="sk-"));sb=d/"run-sk";ps=[]

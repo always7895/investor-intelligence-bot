@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-from __future__ import annotations;import argparse,hashlib,json,os,re,sys,tempfile,tomllib;from pathlib import Path;BINDINGS,CRONS,LIVE_WINS=("PUBLIC_CACHE","TENANT_PRIVATE_CACHE","EPHEMERAL_SECURITY_CACHE"),["0 2 * * *","0 10 * * *","0 18 * * *","40 * * * *"],("V213_LINE_ACCESS_MODE","V21_SCHEDULED_PUSH_ENABLED");CARRY=("V21_OWNER_PAIRING_ENABLED","MAX_WEBHOOK_AGE_SECONDS","MAX_REQUESTS_PER_MINUTE","V213_FRIEND_QA_GLOBAL_INFLIGHT","V213_FRIEND_QA_QUEUE_MAX","V213_FRIEND_QA_ACQUIRE_WAIT_MS","V213_FRIEND_JOB_WRITES_PER_DAY","PUBLIC_DATA_MAX_AGE_SECONDS","OPTION_DATA_MAX_AGE_SECONDS","V352_UX","V342_GLOBAL_LIVE_ENABLED","LINE_FREE_PUSH_POLICY")
+from __future__ import annotations;import argparse,hashlib,json,os,re,sys,tempfile,tomllib;from pathlib import Path;BINDINGS,CRONS,LIVE_WINS=("PUBLIC_CACHE","TENANT_PRIVATE_CACHE","EPHEMERAL_SECURITY_CACHE"),["0 2 * * *","0 10 * * *","0 18 * * *","40 * * * *"],("V213_LINE_ACCESS_MODE","V21_SCHEDULED_PUSH_ENABLED");CARRY="V21_OWNER_PAIRING_ENABLED","MAX_WEBHOOK_AGE_SECONDS","MAX_REQUESTS_PER_MINUTE","V213_FRIEND_QA_GLOBAL_INFLIGHT","V213_FRIEND_QA_QUEUE_MAX","V213_FRIEND_QA_ACQUIRE_WAIT_MS","V213_FRIEND_JOB_WRITES_PER_DAY","PUBLIC_DATA_MAX_AGE_SECONDS","OPTION_DATA_MAX_AGE_SECONDS","V352_UX","V342_GLOBAL_LIVE_ENABLED","LINE_FREE_PUSH_POLICY"
 _A,_B,_C,_D,_E='vars','kv_namespaces','V213Runtime','name','migrations'
 class Refuse(Exception):pass
 def load(path):
@@ -15,7 +15,7 @@ def exported_classes(entry):
  try:a=entry.read_text(encoding="utf-8")
  except OSError:raise Refuse("RENDER_ENTRY_UNREADABLE")from None
  return{p.strip().split(" as ")[-1].strip()for m in re.finditer(r"(?:^|;\s*)export\s*\{([^}]*)\}",a,re.M)for p in m.group(1).split(",")if p.strip()}|set(re.findall(r"(?:^|;\s*)export\s+(?:abstract\s+)?class\s+([A-Za-z0-9_]+)",a,re.M))
-inside_install_root,var_lines=(lambda out:any(p.name in(_C,"V342State")or(p/_C).exists()or(p/"V342State").exists()for p in(out.parent,*out.parent.parents))),(lambda final:[f"{k} = {toml_value(v)}" for k,v in final.items()]+[""])
+inside_install_root,var_lines=lambda out:any(p.name in(_C,"V342State")or(p/_C).exists()or(p/"V342State").exists()for p in(out.parent,*out.parent.parents)),lambda final:[f"{k} = {toml_value(v)}" for k,v in final.items()]+[""]
 def render(template,live,entry):
  t,lv,w=load(template),load(live),{};D=lambda x:x.get("durable_objects",{}).get("bindings",[])
  if t.get("triggers",{}).get("crons")!=CRONS:raise Refuse("RENDER_TEMPLATE_CRONS_NOT_THE_FOUR")
