@@ -1,5 +1,5 @@
 _A='data/cache'
-import argparse,re,sys,time;from pathlib import Path;_b=re.compile('(?:freshness-read|sealed-sync)-[0-9a-f]{32}\\.json|sealed-sync-retry-\\d{8}T\\d{6}Z-[0-9a-f]{12}\\.json')
+import argparse,re,sys,time;from pathlib import Path;_b=re.compile(r"(?:freshness-read|sealed-sync)-[0-9a-f]{32}\.json|sealed-sync-retry-\d{8}T\d{6}Z-[0-9a-f]{12}\.json")
 def sweep(runtime_root,now=None):
  e=Path(runtime_root).resolve();b=(e/_A).resolve()
  if e not in b.parents or b.name!='cache'or(e/_A).is_symlink():raise ValueError('CACHE_OUTSIDE_RUNTIME_ROOT')

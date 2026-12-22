@@ -1,1007 +1,565 @@
-"""v19.1.0 SymPy proofs (Theorems 49..101), counterexample regressions (CE-V14-01..43) and property families PF-1..63."""
-from __future__ import annotations
-_c,_i,_j,_k,_l,_n,_u,_v,_x,_y,_z,_A,_B,_E,_G,_I,_J,_K,_L,_M,_N,_O,_P,_R,_S,_T,_V,_W,_aa,_ab,_ac,_ad,_af,_ag,_ah,_ai,_aj,_ak,_al,_am,_an,_ao,_ap,_aq,_ar,_as,_at,_au,_av,_aw,_ay,_az,_aA,_aB,_aC,_aD,_aE,_aF,_aG,_aH,_aI,_aJ,_aK,_aL,_aM,_aN,_aO,_aP,_aQ,_aR,_aS,_aT,_aU,_aV,_aW,_aX,_aY,_aZ,_a0,_a2,_a3,_a4,_a5,_a6,_a7,_a8,_a9,_ba,_bb,_bc,_bd,_be,_bf,_bg,_bh,_bi,_bj,_bk,_bl,_bm,_bn,_bo,_bp,_br,_bt,_bu,_bv,_bw,_bx,_by,_bz,_bB,_bC,_bD,_bE,_bF,_bG,_bH,_bI,_bK,_bL,_bM,_bN,_bO,_bP,_bQ,_bR,_bS,_bT,_bU,_bV,_bW,_bX,_bY,_bZ,_b0,_b1,_b2,_b3,_b4,_b6,_b7,_b8,_b9,_ca,_cb,_cc,_cd,_ce,_cf,_cg,_ch,_cj,_ck,_cl,_cm,_cn,_co,_cp,_cq,_cr,_cs,_cu,_cv,_cw,_cx,_cy,_cz,_cA,_cB,_cC,_cD,_cE,_cF,_cG,_cH,_cI,_cJ,_cK,_cL,_cM,_cN,_cO,_cP,_cQ,_cR,_cS,_cT,_cU,_cV,_cW,_cX,_cY,_cZ,_c0,_c1,_c2,_c3,_c4,_c5,_c6,_c7,_c8,_c9,_da,_db,_dc,_dd,_de,_df,_dh,_di,_dj,_dk,_dl,_dm,_dn,_do,_dp,_dq,_dr,_ds,_du,_dv,_dx,_dy,_dz,_dA,_dB,_dC,_dD,_dE,_dF,_dG,_dH,_dI,_dJ,_dK,_dL,_dM,_dN,_dO,_dP,_dQ,_dR,_dS,_dT,_dU,_dV,_dW,_dX,_dY,_dZ,_d0,_d1,_d2,_d3,_d4,_d6,_d7,_d8,_ea,_eb,_ec,_ed,_ee,_ef,_eg,_eh,_ei,_ej,_ek,_el,_em,_en,_eo,_ep,_eq,_er,_es,_et,_eu,_ev,_ew,_ex,_ey,_ez,_eA,_eB,_eC,_eD,_eE,_eF,_eG,_eH,_eI,_eJ,_eK,_eM,_eN,_eO,_eP,_eQ,_eR,_eS,_eT,_eU,_eV,_eW,_eY,_eZ,_e0,_e2,_e3,_e4,_e5,_e6,_e7,_e8,_e9,_fa,_fb,_fc,_fd,_fe,_ff,_fg,_fh,_fi,_fj,_fk,_fl,_fm,_fn,_fo,_fp,_fq,_fr,_fs,_ft,_fu,_fv,_fw,_fx,_fz,_fA,_fB,_fC,_fD,_fE,_fF,_fG,_fH,_fI,_fJ,_fK,_fL,_fM,_fN,_fO,_fP,_fQ,_fR,_fS,_fT,_fU,_fV,_fW,_fX,_fY,_fZ,_f0,_f1,_f2,_f3,_f4,_f5,_f6,_f7,_f8,_f9,_ga,_gb,_gc,_gd,_ge,_C,_Q,_U,_X,_Y,_a1,_b5,_bA,_bJ,_bq,_ci,_ct,_d5,_d9,_dg,_dt,_dw,_e,_eL,_eX,_f,_fy,_g,_m,_p,_s,_t,_w,_gf,_gg,_gh,_gj,_gk,_gm,_gn,_gp,_gq,_gr,_gs,_gt,_gu,_gv,_gw,_gx,_gy,_gz,_g0,_g1,_g2,_g3,_g4,_g5,_g6,_g7,_g8,_ha,_hb,_hc,_hd,_he,_hf,_hg,_hh,_hj,_hk,_hm,_hn,_hp,_hq,_hr,_hs,_ht,_hu,_hv,_hw,_hx,_hy,_hz,_h0,_h1,_h3,_h4,_h5,_h6='utf-8','score','cik','2026-12-11','status','shares_yoy','filed','OK','revenue_ttm','items','flags','US','reportedValue','2025-09-30','Revenues','ticker','3674','raw','generated_at','eligible','2330.TW','us-gaap','cash','yoy','asof','FORM','10-Q','MU','2026-12-18','asOfDate','members','choice','name','revenue_yoy_prev','currencyCode','2025-12-31','2026-12-01','rt','quarterlyTotalRevenue','LATE_FILING_NOTICE','archetype','ebit_ttm','ASML.AS','cagr_2y','units','AXTI','rows','noul','data/cache','fcf_ttm','verdict','answers','cached','TSM','TWD','probabilities','card_complete','2026-12-10','2026-11-01','4979.TWO','ASME.DE','symbols','TPRO.MI','market','start','revenue_ttm_2y_ago','discovery_radar','goodwill_delta','2026-06-30','assets_yoy','319660.KQ','schema','basis','POWL','NONE','cfo','TSX','JPY','NON_OPERATING_INTEREST_WINDFALL','data/cache/active_pool.json','revenue_ttm_usd','equity_capture','serenity_audit','quarter_end','exit_reason','thesis_type','fcf_margin','2026-12-17','source_url','2026-10-01','currency','universe','serenity','criteria','cfo_ttm','sources','records','tickers','ni_ttm','config','ACTIVE','growth','weekly','SUPER','ready','layer','7372','ASML','公司代號','gt20','HIGH','NVDA','10-K','AAA','HARDWARE_SUPPLY_BOTTLENECK','RAW_SIC_OR_TEXT_DEFECT','FCF_POSITIVE_CONFIRMED','bottleneck_watchlist','ASML Holding N.V.','capex_to_revenue','V5_CONTINUOUS','sec_universe','announced_on','defect_class','sec_filings','GrossProfit','price_state','2027-01-15','2026-03-31','2026-11-10','2026-12-16','2026-12-09','prices_fx','lifecycle','liquidity','move_pct','operands','INITIAL','enabled','NT 10-Q','monthly','shares','phase','QUARX','AMAT','營業收入','days','2834','rank','date','config/corporate-actions-v1.json','OPERATING_LEVERAGE_CONFIRMED','FALSE_UNDER_2Y_OR_JUMP_WIPE','install-v342-runtime.ps1','ensure_system_one_live','MILESTONE_MIRAGE_CLAMP','advanced_packaging_hbm','REVENUE_TTM_BELOW_MIN','interest_income_ttm','dual_complementary','revenue_ttm_prior','shares_continuous','BOTTLENECK_THESIS','active_pool.json','v213:options:v2','macro_industry','CLEAN_COMPLETE','SKIPPED_FRESH','B33_NO_MODEL','published_on','suggestions','entry_codes','industry_id','headline_zh','cash_prior','entered_on','2026-10-24','2025-06-30','period_end','2026-10-26','2026-11-04','confidence','ATCO-A.ST','ATCO-B.ST','accession','quarterly','WINDF.TO','rotation','industry','question','SCRATCH','3968.HK','quarter','utc_day','CANADA','strike','scores','annual','600000','ranks','stale','moves','as_of','OTHER','CRON','IMAX','2330','kind','lead','used','READ','WeightedAverageNumberOfDilutedSharesOutstanding','DATE_SHIFT_OR_MISSING_BOTTLENECK','NON_OPERATING_FINANCIAL_SIC','DELISTING_OR_DEREGISTRATION','OUTSIDE_PUBLICATION_WINDOW','standalone_deterministic','ACQUISITION_UNQUANTIFIED','半導體製造業（晶圓代工(先進封裝)與測試服務）','DISTRIBUTION_IN_WINDOW','II_FAST_CACHE_DISABLE','COMMERCIAL_VALIDATION','http://127.0.0.1:9932','source_view_freshness','0000000001-26-000001','requirements-ci.txt','quarterlyNetIncome','%Y-%m-%dT%H:%M:%SZ','timing_confidence','-ExecutionPolicy','PlayNitride Inc.','_call_s1_engine','evidence_family','-NonInteractive','scheduled_slots','powershell.exe','revenue_prior','CostOfRevenue','precision_v5','gross_profit','V213Runtime','wait_reason','unavailable','net_income','2026-12-31','trade_date','2025-01-01','2025-11-01','2026-02-15','2026-11-20','2025-10-24','UNREVIEWED','sic_group','vision_vl','FALLBACK','reasoner','錼創科技-KY創','NEWSM.TW','base_url','公告（內容待查）','6446.TW','ma_flag','2308.TW','2382.TW','options','UNKNOWN','NT 10-K','dampers','expiry','why_zh','source','MEDIUM','Bypass','QUOTED','reason','failed','sweden','exited','%Y%m%d','result','config/taifex-stock-option-underlyings-v1.json','tests/golive/fixtures/kv-prior/k013.bin','data/cache/sec_universe/latest.json','config/thesis-phase-policy-v1.json','cloud/src/v213/snapshot-seal.ts','FinanceLeasePrincipalPayments','COLD_START_FILINGS_UNSCREENED','annualIssuanceOfCapitalStock','serenity_signals_latest.json','PER_SHARE_COMPOUNDING_RELIEF','PUBLISHED_READBACK_CONFIRMED','quarterlyCapitalExpenditure','China Merchants Bank Co Ltd','INFLECTION_BRIDGE_CONFIRMED','V21_HEARTBEAT_ALERT_ENABLED','nasdaq_public_option_chain','quarterlyOperatingCashFlow','refresh_revenue_consensus','annualStockholdersEquity','quarterlyOperatingIncome','SPLIT_UNADJUSTED_OUTLIER','data/cache/sec_universe','BIOTECH_PHARMA_MEDTECH','COMMERCIAL_RAMP_THESIS','SecuritiesCompanyCode','2026-12-11T09:00:00Z','diluted_shares_prior','refresh_dynamic_pool','quarterlyGrossProfit','2026-12-16T01:09:25Z','0000000001-25-000001','nonsec_fundamentals','gross_profit_prior','diluted_shares_now','filings_unscreened','system_one_decide','heal_stale_caches','MATERIAL_OVERHANG','ADMITTED_RESERVED','shares_prior_asof','gross_profit_now','OPENDART_API_KEY','2026-12-17T18:00','EARLY_VALIDATION','retrieval_status','recommended_tier','pending_targets','EDINET_API_KEY','Atlas Copco AB','DILUTION_BLOCK','recovery_count','inventory_yoy','split_factors','_ORIG_CALL_S1','symbol_shards','source_sha256','tw_regulatory','Cache/sec_pit','lc/data/cache','refresh_hours','model_version','confirm_days','-RuntimeRoot','basis_period','KOREA:484120','NL0010273215','global_top20','retrieved_at','python_ready','Stock Option','usd_per_unit','outlier_note','period_start','revenue_now','rights_gate','stale_lines','member_ciks','QUARANTINED','fpi_overlay','provider_id','source_view','docTypeCode','thresholds','news_radar','fetched_at','2026-12-05','2025-12-18','2026-12-21','-Bootstrap','2026-12-02','2026-12-15','tw_tickers','2026-01-01','TAIEX_ELEC','pageNumber','reportDate','2025-02-15','2024-12-31','0001088856','2024-09-30','timeseries','stock_code','股數連續已查核','股數 0.0%','杰力筑波網機','中芯國際','type','gross_margin','form','6223.TWO','2026-09-30','SOFT','return_reasons','mode','total_assets','2026-12-04','600036.SS','results','data/cache/sec_pit','--runtime-root','-NoProfile','max_age_hours','source_id','CORT','PROJECT_PYTHON','contextlib','symbol','quarterlyCostOfRevenue','val','USD','revenue_yoy','facts','end','order',"piccolo-vl","EntityCommonStockSharesOutstanding","quarterlyTotalAssets","nemotron","202612","1151219","II_S1_CACHE_ONLY","price_shards_latest.json","standalone_ready","snapshot:current","single_nemotron","dual_consensus","tools/golive/v342.ps1","2026-12-21T16:00:00Z","2026-12-20T00:00:00Z","REVIEW_NEEDED","nasdaq-us-screener","READBACK_CONFIRMED","single_piccolo_vl","II_FAST_CACHE_DIR","BUDGET_EXHAUSTED","pointer.raw.json","shards","2026-12-18",'rpo_yoy',"ranking","adj_close","pointer_state","other","cycle","close","model","price_ok","_S1_DEC_MEMO","TAIWAN","mutation","objects.json","denominator","-DryRun","JAPAN","gm_history","value","-File","candidates","filed_date","2025-07-01","2026-07-01","trade_date","2025-10-30","2026-10-30","sic","rev","volume","202701","7203","光學"
-_0,_1,_2,_3,_5,_6,_7,_8,_9,_AA,_AB,_AC,_AD,_AE,_AF,_AG,_AH,_AI,_AJ,_AK,_AL,_AM,_AN,_AO,_AP,_AQ,_ae,_ax,_e1,_gi,_gl,_go,_gA,_gB,_gC,_gD,_gE,_gF,_gG,_gH,_gI,_gJ,_gK,_gL,_gM,_gN='2026-12-19','Dowooinsys','COMMON_STOCK','484120.KQ','names','7203.T','PRICE_HISTORY_UNDER_2Y','2027-02-19','nonsec-timeseries-lag','CHANGED','2026-12-11T00:00:00Z','sha256','SNDK','v213:vm:top20:v1','identity_shards','history_start','bnk','blob:v1:','KOREA','8888.TW','亞 12/21','AAPL','2026-11-14','aux_digest','2026-12-22','도우인시스',"PaymentsToAcquirePropertyPlantAndEquipment","AAOI","EUR","kl","duplicate_of","GROSS_MARGIN_COGS_MISSING","_eval_1d","id","blocks","_S1_DB","TotalRevenue","出表日期","skipped_optional_feeds","ClosingPrice","twse-day-all","numerator","Dec 21, 2026","TotalAssets","BESI.AS","BSI.PA"
-import itertools,json,math,random,sys;x7,w7=json.loads,math.exp
-from datetime import date,datetime,timedelta,timezone;y6=date.fromisoformat
-from pathlib import Path
-from types import SimpleNamespace;ud=SimpleNamespace
-import pytest,sympy as sp;x0,x3,x4,y0,y3,z2,z8=sp.Rational,sp.simplify,pytest.approx,sp.Piecewise,sp.limit,pytest.raises,sp.diff
-from tests.conftest import ENDS8,mk_facts,mk_pool,mk_q8
-import bottleneck_top20_v3 as top20,build_market_quotes_options as bmq,core_primitives as cp,dynamic_pool as dp,global_universe as gu,industry_rotation as ir,public_options_provider_gate as popg,revenue_consensus_quarterly as rcq,serenity_archetypes as sa,v342_cadence as cadence,v342_put_ledger as ledger,v342_sec_seal as seal,v345_collect as vc;x5,x6,x8,x9,y4,y5,y7,y8,z1,z3,z4,z5,z6,z7,z9,w4,w5,w6,w8=sa.precision_score_v5,sa.organic_growth_haircut,seal.bottleneck_search_block,dp.load_config,cp.system_one_visual_audit,vc.write_stamped_cache,cp.combine_system_one_answers,dp.check_filing_killers,vc.COLLECTOR_ORDER,dp._v5_extra_metrics,dp.pending_released,ir._split_adj_ratio,dp.dedupe_listings,vc.collect_opendart_filings,dp.advance,seal._nonsec_subset,vc.collect_edinet_filings,seal._clean_ind,sa.load_config
-ROOT=Path(__file__).resolve().parents[1];RNG=random.Random(20261216);_Ru=RNG.uniform;uc=RNG.randint;AS_OF=date(2026,12,11);_Dt=lambda*a:datetime(2026,*a,tzinfo=timezone.utc);_Jd=json.dumps;NOW=_Dt(12,11,9,5)
-PROPERTY_FAMILIES={"PF-1":"pr:test_t57_8 pr:test_t70_pit_causality si:test_ce133_83 si:test_ce142_93 si:test_ce108_59 si:test_ce1_2 si:test_ce136_87 si:test_ce144_94","PF-2":"pr:test_ce_v14_07_6 si:test_ce73_34 ts:PF-2 pr:test_ce_v14_09_7 si:test_p_1 si:test_ce116_74","PF-3":"pr:test_ce_v14_06_0 pr:test_ce_v14_01_1 pr:test_ce_v14_02_2 pr:test_ce_v14_03_3 ts:PF-3 si:test_t29_69 si:test_t30_70 si:test_t35_85 si:test_ce128_78 si:test_ce129_79 si:test_ce140_91","PF-4":"pr:test_ce_v14_05_5 pr:test_pf19_t68_dedupe_listings si:test_ce139_90 si:test_ce145_95 si:test_p_0 si:test_ce132_82 si:test_ce138_89","PF-5":"pr:test_pf15_t63_sticky_rank pr:test_ce_v14_04_4 si:test_ce121_75","PF-6":"pr:test_pf18_t65_split_dilution pr:test_ce_v14_08_11 si:test_ce125_76","PF-7":"pr:test_pf14_t62_backed_inventory pr:test_pf17_t69_synthetic_gm si:test_p_99 ts:PF-7 pr:test_ce_v14_08_11 pr:test_ce_v14_16_23_14 si:test_t15_23 si:test_ce135_86 si:test_ce148_97","PF-8":"pr:test_pf21_t71_options pr:test_ce_v14_11_13 si:test_t32_72 si:test_ce64_29 ts:PF-8 pr:test_ce_v14_08_11 pr:test_ce_v14_16_23_14 si:test_t1_60","PF-9":"pr:test_pf23_t74_put_ledger pr:test_pf22_t72_t74_cadence si:test_ce39_16 ts:PF-9 pr:test_ce_v14_08_10 pr:test_ce_v14_08_11 pr:test_ce_v14_11_13 pr:test_ce_v14_24_27_15 si:test_ce58_22 si:test_ce115_73 si:test_ce139_90","PF-10":"pr:test_t58_9 pr:test_p_12 si:test_ce135_86 pr:test_ce_v14_24_27_15 si:test_ce134_84 si:test_ce141_92 si:test_p_98","PF-11":"pr:test_pf16_t67_pending_targets pr:test_v1500_r1_adversarial_regressions pr:test_ce_v14_24_27_15 si:test_ce101_68 ts:PF-11 pr:test_ce_v14_09_7 pr:test_ce_v14_08_11 pr:test_ce_v14_11_13 pr:test_ce_v14_16_23_14 si:test_ce39_16 si:test_ce45_17 si:test_ce146_96","PF-12":"pr:test_p_12 si:test_ce142_93 ts:PF-12 pr:test_ce_v14_16_23_14 pr:test_ce_v14_24_27_15 si:test_ce32_15","PF-13":"pr:test_pf13_t61_windfall_psc pr:test_t64_mirage_clamp pr:test_ce_v14_01_1 pr:test_ce_v14_02_2 ts:PF-13","PF-14":"pr:test_pf14_t62_backed_inventory","PF-15":"pr:test_pf15_t63_sticky_rank pr:test_ce_v14_04_4","PF-16":"pr:test_pf16_t67_pending_targets pr:test_ce_v14_24_27_15 ts:PF-16","PF-17":"pr:test_pf17_t69_synthetic_gm pr:test_ce_v14_03_3 ts:PF-17","PF-18":"pr:test_pf18_t65_split_dilution pr:test_v1500_r1_adversarial_regressions","PF-19":"pr:test_pf19_t68_dedupe_listings pr:test_ce_v14_05_5","PF-20":"pr:test_pf20_t66_ttm_daily","PF-21":"pr:test_pf21_t71_options ts:PF-21","PF-22":"pr:test_pf22_t72_t74_cadence pr:test_v1452_stale_pool_runs_before_collectors pr:test_t73_preclaim_gate pr:test_a15_v1450 pr:test_ce_v14_29_33_16","PF-23":"pr:test_pf23_t74_put_ledger ts:PF-23 pr:test_ce_v14_08_10","PF-24":"pr:test_pf24_t75_retired_residue","PF-25":"pr:test_pf25_t76_share_continuity_jump ts:PF-25","PF-26":"pr:test_pf26_t77_dual_system_one ts:PF-26","PF-27":"pr:test_pf27_t78_standalone_zero_ai","PF-28":"pr:test_pf28_t79_utc_midnight_bar_day ts:PF-28","PF-29":"pr:test_pf29_t80_zero_sign_sic_c6 ts:PF-29","PF-30":"pr:test_pf30_t81_completeness_gz_events ts:PF-30","PF-31":"pr:test_pf31_t82_bootstrap_hardware_tiers","PF-32":"pr:test_pf32_t83_piccolo_vl_fast_audit","PF-33":"pr:test_pf33_identity_fill_semi_cadence","PF-34":"pr:test_pf34_ytd_gap_linear_and_tamper_guard","PF-35":"pr:test_pf35_nt_cure_alignment_non_retroactive","PF-36":"pr:test_pf36_fpi_overlay_preserves_killers_and_max_dilution","PF-37":"pr:test_pf37_payback_scale_invariant_monotone_buyback_gated","PF-38":"pr:test_pf38_fragility_monotone_and_capex_ramp_continuous pr:test_t84_t93_formal_proofs","PF-39":"pr:test_pf39_organic_haircut_continuity_and_currency_invariance pr:test_t84_t93_formal_proofs","PF-40":"pr:test_pf40_five_quarter_bridge_unbiased pr:test_t84_t93_formal_proofs","PF-41":"pr:test_pf41_subunit_scale_and_mixed_ccy_fail_closed","PF-42":"pr:test_pf42_rotation_confirm_days_rate_limit_idempotent","PF-43":"pr:test_pf43_split_rebase_turnover_and_backoff pr:test_t84_t93_formal_proofs","PF-44":"pr:test_pf44_name_hygiene_cap_carry","PF-45":"pr:test_pf45_nonop_shell_st_archetype_orthogonal","PF-46":"pr:test_pf46_system_one_offline_fallback_never_blocks","PF-47":"pr:test_pf47_mops_12_sector_and_mixed_keys","PF-48":"pr:test_pf48_taifex_37_dynamic_no_mix_and_budget_trim","PF-49":"pr:test_pf49_zero_stale_caches_edinet_opendart_kr_names_and_minor_fixes","PF-50":"pr:test_t94_mirage_clamp_strict_inequality_proof","PF-51":"pr:test_pf51_korean_en_names_end_to_end_and_aux_digest","PF-52":"pr:test_pf52_tw_bulk_official_and_shard_to_pit_bridge","PF-53":"pr:test_pf53_tier0_priority_queue_and_future_filed_clamp","PF-54":"pr:test_pf54_multi_market_asof_negzero_sndk_copy_and_s1_pit","PF-55":"pr:test_pf55_t95_pit_filed_clamp_causal_invariants_proof","PF-56":"pr:test_pf56_t96_t97_t101_period_alignment_h2_quarantine_and_scale","PF-57":"pr:test_pf57_t98_t99_t100_convert_neutral_peak_and_resonance","PF-58":"pr:test_pf58_intraday_guards_cap_antipodes_small_split_and_signature","PF-59":"pr:test_pf59_dynamic_system_one_budget_breaker_cache_only_and_consensus","PF-60":"pr:test_pf60_nul_self_heal_contain_and_kv_compare_and_set","PF-61":"pr:test_pf61_engine_flags_biotech_industry_buckets_taifex_pair_and_logon_trigger","PF-62":"pr:test_pf62_serenity_v191_precision","PF-63":"pr:test_pf63_sources_seal_and_kv_calibration"}
+"v19.2.0 SymPy proofs (Theorems 49..101), counterexample regressions (CE-V14-01..43) and property families PF-1..66.";from __future__ import annotations;Z9,Z8,Z7,Z6,Z5,Z4,Z3,Z2,Z1,Z0,Z_,ZZ,ZY,ZX,ZW,ZV,ZU,ZT,ZS,ZR,ZQ,ZP,ZO,ZN,ZM,ZL,ZK,ZJ,ZI,ZH,ZG,ZF,ZE,ZD,ZC,ZB,ZA,Zz,Zy,Zx,Zw,Zv,Zu,Zt,Zs,Zr,Zq,Zp,Zo,Zn,Zm,Zl,Zk,Zj,Zi,Zh,Zg,Zf,Ze,Zd,Zc,Zb,Za,Y9,Y8,Y7,Y6,Y5,Y4,Y3,Y2,Y1,Y0,Y_,YZ,YY,YX,YW,YV,YU,YT,YS,YR,YQ,YP,YO,YN,YM,YL,YK,YJ,YI,YH,YG,YF,YE,YD,YC,YB,YA,Yz,Yy,Yx,Yw,Yv,Yu,Yt,Ys,Yr,Yq,Yp,Yo,Yn,Ym,Yl,Yk,Yj,Yi,Yh,Yg,Yf,Ye,Yd,Yc,Yb,Ya,X9,X8,X7,X6,X5,X4,X3,X2,X1,X0,X_,XZ,XY,XX,XW,XV,XU,XT,XS,XR,XQ,XP,XO,XN,XM,XL,XK,XJ,XI,XH,XG,XF,XE,_c,_i,_j,_k,_l,_n,_u,_v,_x,_y,_z,_A,_B,_E,_G,_I,_J,_K,_L,_M,_N,_O,_P,_R,_S,_T,_V,_W,cv,je,hz,hH,eN,g8,ij,cZ,i7,cV,fW,dL,hW,iC,gB,jj,fc,fF,hF,cC,iq,cL,bL,bP,hK,ga,f_,iE,hj,e8,jq,d8,a_,hd,g9,hR,jw,b4,e9,hn,iR,ee,i0,aO,dX,gY,gC,ci,ji,fT,aX,jl,e4,a9,by,jt,b8,gX,a6,e7,h7,jU,gH,cO,ec,gx,hS,fC,h9,fh,eI,hs,iO,fV,hE,d5,gP,eS,f7,gS,fS,ib,jV,ej,iM,eV,iA,dF,dC,jQ,iP,j0,jn,do,i8,dw,jz,bc,bQ,fD,es,h_,bS,dR,hu,eo,cD,aY,hX,cP,he,iV,hI,g2,eO,h0,iU,b6,cH,iK,aQ,dP,i5,i6,f4,b5,cU,cM,bE,hf,g3,d9,gT,gU,eG,bT,fM,gd,fs,bZ,eJ,aR,d7,hl,eF,aP,aJ,iX,aH,bU,bK,dh,da,b0,el,jh,iZ,hQ,fX,bo,jx,dD,hB,hb,h5,cG,b7,bM,cq,b1,dT,eW,c4,a2,g5,g_,dZ,fO,eq,il,bI,jX,hL,jo,aM,bN,fY,hq,hZ,jA,bJ,hY,eh,gZ,jB,c8,bi,fJ,bk,gG,iu,jd,iS,jD,gf,iY,iF,eK,b9,hJ,aK,eg,eB,jk,jr,aE,g7,gJ,jg,i1,aD,bV,ih,cw,hV,dE,bx,en,fy,aW,jy,bD,fK,cQ,jb,iB,gK,dH,ja,iI,fQ,dU,eD,be,ge,jR,iN,fH,co,fe,g4,bn,bq,dQ,aL,dY,bv,bt,fP,gE,dB,gQ,g1,jS,fE,gh,hg,eE,bg,fI,ia,gN,jL,jC,aT,gL,i4,gM,dS,jc,jM,fB,g6,aZ,cI,bj,gy,d_,dx,dN,hM,eu,ix,eT,gA,e_,fj,eA,ie,hy,fq,hm,ju,dk,bz,fg,f9,ea,hC,i_,ht,h3,c5,hU,cA,hN,aN,j_,i3,eX,jE,h6,cX,du,jN,gF,cB,hP,h1,gO,cJ,h2,bC,dj,dK,dy,jP,eQ,dI,bR,e6,ic,iL,fo,iH,em,gv,iD,hw,aF,gD,jp,jO,iy,bW,eR,jZ,aU,_C,_Q,_U,_X,_Y,fR,hD,cg,ei,fu,bh,dV,aG,jF,hx,dG,aI,_e,e5,jT,_f,cc,_g,_m,_p,_s,_t,_w,ff,eM,jf,eY,fL,c_,hG,cK,hv,jK,f6,jI,e3,bX,dA,gj,bY,ha,gz,jW,bu,dm,f5,f8,dM,eZ,gI,d6,et,bA,hh,fA,dW,dq,dO,fU,dJ,eP,cf,ew,ig,de,bF,i9,fN,ey,cE,fz,hO,cN,hT,gw,eH,cS,cR,bH="-","+","NetCashProvidedByUsedInOperatingActivities","T","1311","dv",":memory:","ccy","TRY","rate_date","scripts","x","ROOT","\n","key","timestamp","observed",'pool','run_all','collect','run','entries',"pool.json","X","TW","a","revenue","concept","b","c","Software","short_term_investments","r","cap","A","B","C","LSE","UK","ABC-D.TO","0700.HK","GBP","GBX","3363.TWO","v","SPLT","DILU","name_zh","strength","2026 Q3","signals","signal_id","direction","bls_ppi","BROKEN","dv_ok","s","u","OperatingIncomeLoss","zh_names","{}","data/v342-publication","cadence-state.json","slot-retry.json","q","atm_caps","feeds","dei","1","qc","qs","c1","c2","qn","c6","chart","gmtoffset","indicators","quote","adjclose","capturers","metric","cpu_cores","ii_boot","missing","RGB","questions","BAD","2025-10-01","2026-05-01","quality","fragility","total_debt","strikes","n","6854.TW","data","parts","rdr","1150510","2801","2881","Date","TWSE","TXO","TAIEX","TAIEX_FIN","expiries","ERIC-B.ST","secCode","corp_cls","KRW","taifex-options-eod-latest.json","S","objects","NO_CHANGE","1151222","005930","SHOP","CAD","BRK.B","MSFT","SHOP.TO","8035.T","ILLIQUID","r2","2025-10-20","2026-10-20","gross_margin_change","FEEDS","AA","lastsale","v213:prices:v1:US","supports_vision","_LOOPBACK_OPENER","agreement","data/v342-snapshots","run_id","client_get","retained_run_id","RETAINED_LAST_GOOD","202612W4","202612F3","202612W1","OperatingIncome","inventory","CYCLICAL_PEAK_TRAP","CONSENSUS","OperatingCashFlow","ENERGY_COMMODITY_CYCLICAL","retry","tmx-tsx","_run_with_retry","VOD.L","CPG.L",'quarterlyOrdinarySharesNumber',"HSBC","0005.HK","0000000001",'utf-8','score','cik','2026-12-11','status','shares_yoy','filed','OK','revenue_ttm','items','flags','US','reportedValue','2025-09-30','Revenues','ticker','3674','raw','generated_at','eligible','2330.TW','us-gaap','cash','yoy','asof','FORM','10-Q','MU','2026-12-18','asOfDate','members','choice','name','revenue_yoy_prev','currencyCode','2025-12-31','2026-12-01','rt','quarterlyTotalRevenue','LATE_FILING_NOTICE','archetype','ebit_ttm','ASML.AS','cagr_2y','units','AXTI','rows','noul','data/cache','fcf_ttm','verdict','answers','cached','TSM','TWD','probabilities','card_complete','2026-12-10','2026-11-01','4979.TWO','ASME.DE','symbols','TPRO.MI','market','start','revenue_ttm_2y_ago','discovery_radar','goodwill_delta','2026-06-30','assets_yoy','319660.KQ','schema','basis','POWL','NONE','cfo','TSX','JPY','NON_OPERATING_INTEREST_WINDFALL','data/cache/active_pool.json','revenue_ttm_usd','equity_capture','serenity_audit','quarter_end','exit_reason','thesis_type','fcf_margin','2026-12-17','source_url','2026-10-01','currency','universe','serenity','criteria','cfo_ttm','sources','records','tickers','ni_ttm','config','ACTIVE','growth','weekly','SUPER','ready','layer','7372','ASML','公司代號','gt20','HIGH','NVDA','10-K','AAA','HARDWARE_SUPPLY_BOTTLENECK','RAW_SIC_OR_TEXT_DEFECT','FCF_POSITIVE_CONFIRMED','bottleneck_watchlist','ASML Holding N.V.','capex_to_revenue','V5_CONTINUOUS','sec_universe','announced_on','defect_class','sec_filings','GrossProfit','price_state','2027-01-15','2026-03-31','2026-11-10','2026-12-16','2026-12-09','prices_fx','lifecycle','liquidity','move_pct','operands','INITIAL','enabled','NT 10-Q','monthly','shares','phase','QUARX','AMAT','營業收入','days','2834','rank','date','config/corporate-actions-v1.json','OPERATING_LEVERAGE_CONFIRMED','FALSE_UNDER_2Y_OR_JUMP_WIPE','install-v342-runtime.ps1','ensure_system_one_live','MILESTONE_MIRAGE_CLAMP','advanced_packaging_hbm','REVENUE_TTM_BELOW_MIN','interest_income_ttm','dual_complementary','revenue_ttm_prior','shares_continuous','BOTTLENECK_THESIS','active_pool.json','v213:options:v2','macro_industry','CLEAN_COMPLETE','SKIPPED_FRESH','B33_NO_MODEL','published_on','suggestions','entry_codes','industry_id','headline_zh','cash_prior','entered_on','2026-10-24','2025-06-30','period_end','2026-10-26','2026-11-04','confidence','ATCO-A.ST','ATCO-B.ST','accession','quarterly','WINDF.TO','rotation','industry','question','SCRATCH','3968.HK','quarter','utc_day','CANADA','strike','scores','annual','600000','ranks','stale','moves','as_of','OTHER','CRON','IMAX','2330','kind','lead','used','READ','WeightedAverageNumberOfDilutedSharesOutstanding','DATE_SHIFT_OR_MISSING_BOTTLENECK','NON_OPERATING_FINANCIAL_SIC','DELISTING_OR_DEREGISTRATION','OUTSIDE_PUBLICATION_WINDOW','standalone_deterministic','ACQUISITION_UNQUANTIFIED','半導體製造業（晶圓代工(先進封裝)與測試服務）','DISTRIBUTION_IN_WINDOW','II_FAST_CACHE_DISABLE','COMMERCIAL_VALIDATION','http://127.0.0.1:9932','source_view_freshness','0000000001-26-000001','requirements-ci.txt','quarterlyNetIncome','%Y-%m-%dT%H:%M:%SZ','timing_confidence','-ExecutionPolicy','PlayNitride Inc.','_call_s1_engine','evidence_family','-NonInteractive','scheduled_slots','powershell.exe','revenue_prior','CostOfRevenue','precision_v5','gross_profit','V213Runtime','wait_reason','unavailable','net_income','2026-12-31','trade_date','2025-01-01','2025-11-01','2026-02-15','2026-11-20','2025-10-24','UNREVIEWED','sic_group','vision_vl','FALLBACK','reasoner','錼創科技-KY創','NEWSM.TW','base_url','公告（內容待查）','6446.TW','ma_flag','2308.TW','2382.TW','options','UNKNOWN','NT 10-K','dampers','expiry','why_zh','source','MEDIUM','Bypass','QUOTED','reason','failed','sweden','exited','%Y%m%d','result','config/taifex-stock-option-underlyings-v1.json','tests/golive/fixtures/kv-prior/k013.bin','data/cache/sec_universe/latest.json','config/thesis-phase-policy-v1.json','cloud/src/v213/snapshot-seal.ts','FinanceLeasePrincipalPayments','COLD_START_FILINGS_UNSCREENED','annualIssuanceOfCapitalStock','serenity_signals_latest.json','PER_SHARE_COMPOUNDING_RELIEF','PUBLISHED_READBACK_CONFIRMED','quarterlyCapitalExpenditure','China Merchants Bank Co Ltd','INFLECTION_BRIDGE_CONFIRMED','V21_HEARTBEAT_ALERT_ENABLED','nasdaq_public_option_chain','quarterlyOperatingCashFlow','refresh_revenue_consensus','annualStockholdersEquity','quarterlyOperatingIncome','SPLIT_UNADJUSTED_OUTLIER','data/cache/sec_universe','BIOTECH_PHARMA_MEDTECH','COMMERCIAL_RAMP_THESIS','SecuritiesCompanyCode','2026-12-11T09:00:00Z','diluted_shares_prior','refresh_dynamic_pool','quarterlyGrossProfit','2026-12-16T01:09:25Z','0000000001-25-000001','nonsec_fundamentals','gross_profit_prior','diluted_shares_now','filings_unscreened','system_one_decide','heal_stale_caches','MATERIAL_OVERHANG','ADMITTED_RESERVED','shares_prior_asof','gross_profit_now','OPENDART_API_KEY','2026-12-17T18:00','EARLY_VALIDATION','retrieval_status','recommended_tier','pending_targets','EDINET_API_KEY','Atlas Copco AB','DILUTION_BLOCK','recovery_count','inventory_yoy','split_factors','_ORIG_CALL_S1','symbol_shards','source_sha256','tw_regulatory','Cache/sec_pit','lc/data/cache','refresh_hours','model_version','confirm_days','-RuntimeRoot','basis_period','KOREA:484120','NL0010273215','global_top20','retrieved_at','python_ready','Stock Option','usd_per_unit','outlier_note','period_start','revenue_now','rights_gate','stale_lines','member_ciks','QUARANTINED','fpi_overlay','provider_id','source_view','docTypeCode','thresholds','news_radar','fetched_at','2026-12-05','2025-12-18','2026-12-21','-Bootstrap','2026-12-02','2026-12-15','tw_tickers','2026-01-01','TAIEX_ELEC','pageNumber','reportDate','2025-02-15','2024-12-31','0001088856','2024-09-30','timeseries','stock_code','股數連續已查核','股數 0.0%','杰力筑波網機','中芯國際','type','gross_margin','form','6223.TWO','2026-09-30','SOFT','return_reasons','mode','total_assets','2026-12-04','600036.SS','results','data/cache/sec_pit','--runtime-root','-NoProfile','max_age_hours','source_id','CORT','PROJECT_PYTHON','contextlib','symbol','quarterlyCostOfRevenue','val','USD','revenue_yoy','facts','end','order',"piccolo-vl","EntityCommonStockSharesOutstanding","quarterlyTotalAssets","nemotron","202612","1151219","II_S1_CACHE_ONLY","price_shards_latest.json","standalone_ready","snapshot:current","single_nemotron","dual_consensus","tools/golive/v342.ps1","2026-12-21T16:00:00Z","2026-12-20T00:00:00Z","REVIEW_NEEDED","nasdaq-us-screener","READBACK_CONFIRMED","single_piccolo_vl","II_FAST_CACHE_DIR","BUDGET_EXHAUSTED","pointer.raw.json","shards","2026-12-18",'rpo_yoy',"ranking","adj_close","pointer_state","other","cycle","close","model","price_ok","_S1_DEC_MEMO","TAIWAN","mutation","objects.json","denominator","-DryRun","JAPAN","gm_history","value","-File","candidates","filed_date","2025-07-01","2026-07-01","trade_date","2025-10-30","2026-10-30","sic","rev","volume","202701","7203","光學";_0,_1,_2,_3,_5,_6,_7,_8,_9,fZ,eL,bB,hA,b_,cY,gk,ek,jH,iT,aV,cW,ip,iJ,aS,c7,jv,c9,jG,h4,eC,iQ,a3,jJ,gc,eU,dz,gV,bG,cF,iG,hk,gW,ik,f3,bO,ho='2026-12-19','Dowooinsys','COMMON_STOCK','484120.KQ','names','7203.T','PRICE_HISTORY_UNDER_2Y','2027-02-19','nonsec-timeseries-lag','CHANGED','2026-12-11T00:00:00Z','sha256','SNDK','v213:vm:top20:v1','identity_shards','history_start','bnk','blob:v1:','KOREA','8888.TW','亞 12/21','AAPL','2026-11-14','aux_digest','2026-12-22','도우인시스',"PaymentsToAcquirePropertyPlantAndEquipment","AAOI","EUR","kl","duplicate_of","GROSS_MARGIN_COGS_MISSING","_eval_1d","id","blocks","_S1_DB","TotalRevenue","出表日期","skipped_optional_feeds","ClosingPrice","twse-day-all","numerator","Dec 21, 2026","TotalAssets","BESI.AS","BSI.PA";import itertools,json,math,random,sys;x7,w7=json.loads,math.exp;from datetime import date,datetime,timedelta,timezone;y6=date.fromisoformat;from pathlib import Path;from types import SimpleNamespace;ud=SimpleNamespace;import pytest,sympy as sp;x0,x3,x4,y0,y3,z2,z8=sp.Rational,sp.simplify,pytest.approx,sp.Piecewise,sp.limit,pytest.raises,sp.diff;from tests.conftest import ENDS8,mk_facts,mk_pool,mk_q8;import bottleneck_top20_v3 as top20,build_market_quotes_options as bmq,core_primitives as cp,dynamic_pool as dp,global_universe as gu,industry_rotation as ir,public_options_provider_gate as popg,revenue_consensus_quarterly as rcq,serenity_archetypes as sa,v342_cadence as cadence,v342_put_ledger as ledger,v342_sec_seal as seal,v345_collect as vc;x5,x6,x8,x9,y4,y5,y7,y8,z1,z3,z4,z5,z6,z7,z9,w4,w5,w6,w8=sa.precision_score_v5,sa.organic_growth_haircut,seal.bottleneck_search_block,dp.load_config,cp.system_one_visual_audit,vc.write_stamped_cache,cp.combine_system_one_answers,dp.check_filing_killers,vc.COLLECTOR_ORDER,dp._v5_extra_metrics,dp.pending_released,ir._split_adj_ratio,dp.dedupe_listings,vc.collect_opendart_filings,dp.advance,seal._nonsec_subset,vc.collect_edinet_filings,seal._clean_ind,sa.load_config;ROOT=Path(__file__).resolve().parents[1];RNG=random.Random(20261216);h8=RNG.uniform;uc=RNG.randint;AS_OF=date(2026,12,11);cT=lambda*a:datetime(2026,*a,tzinfo=timezone.utc);jY=json.dumps;NOW=cT(12,11,9,5);PROPERTY_FAMILIES={"PF-1":"pr:test_t57_8 pr:test_t70_pit_causality si:test_ce133_83 si:test_ce142_93 si:test_ce108_59 si:test_ce1_2 si:test_ce136_87 si:test_ce144_94","PF-2":"pr:test_ce_v14_07_6 si:test_ce73_34 ts:PF-2 pr:test_ce_v14_09_7 si:test_p_1 si:test_ce116_74","PF-3":"pr:test_ce_v14_06_0 pr:test_ce_v14_01_1 pr:test_ce_v14_02_2 pr:test_ce_v14_03_3 ts:PF-3 si:test_t29_69 si:test_t30_70 si:test_t35_85 si:test_ce128_78 si:test_ce129_79 si:test_ce140_91","PF-4":"pr:test_ce_v14_05_5 pr:test_pf19_t68_dedupe_listings si:test_ce139_90 si:test_ce145_95 si:test_p_0 si:test_ce132_82 si:test_ce138_89","PF-5":"pr:test_pf15_t63_sticky_rank pr:test_ce_v14_04_4 si:test_ce121_75","PF-6":"pr:test_pf18_t65_split_dilution pr:test_ce_v14_08_11 si:test_ce125_76","PF-7":"pr:test_pf14_t62_backed_inventory pr:test_pf17_t69_synthetic_gm si:test_p_99 ts:PF-7 pr:test_ce_v14_08_11 pr:test_ce_v14_16_23_14 si:test_t15_23 si:test_ce135_86 si:test_ce148_97","PF-8":"pr:test_pf21_t71_options pr:test_ce_v14_11_13 si:test_t32_72 si:test_ce64_29 ts:PF-8 pr:test_ce_v14_08_11 pr:test_ce_v14_16_23_14 si:test_t1_60","PF-9":"pr:test_pf23_t74_put_ledger pr:test_pf22_t72_t74_cadence si:test_ce39_16 ts:PF-9 pr:test_ce_v14_08_10 pr:test_ce_v14_08_11 pr:test_ce_v14_11_13 pr:test_ce_v14_24_27_15 si:test_ce58_22 si:test_ce115_73 si:test_ce139_90","PF-10":"pr:test_t58_9 pr:test_p_12 si:test_ce135_86 pr:test_ce_v14_24_27_15 si:test_ce134_84 si:test_ce141_92 si:test_p_98","PF-11":"pr:test_pf16_t67_pending_targets pr:test_v1500_r1_adversarial_regressions pr:test_ce_v14_24_27_15 si:test_ce101_68 ts:PF-11 pr:test_ce_v14_09_7 pr:test_ce_v14_08_11 pr:test_ce_v14_11_13 pr:test_ce_v14_16_23_14 si:test_ce39_16 si:test_ce45_17 si:test_ce146_96","PF-12":"pr:test_p_12 si:test_ce142_93 ts:PF-12 pr:test_ce_v14_16_23_14 pr:test_ce_v14_24_27_15 si:test_ce32_15","PF-13":"pr:test_pf13_t61_windfall_psc pr:test_t64_mirage_clamp pr:test_ce_v14_01_1 pr:test_ce_v14_02_2 ts:PF-13","PF-14":"pr:test_pf14_t62_backed_inventory","PF-15":"pr:test_pf15_t63_sticky_rank pr:test_ce_v14_04_4","PF-16":"pr:test_pf16_t67_pending_targets pr:test_ce_v14_24_27_15 ts:PF-16","PF-17":"pr:test_pf17_t69_synthetic_gm pr:test_ce_v14_03_3 ts:PF-17","PF-18":"pr:test_pf18_t65_split_dilution pr:test_v1500_r1_adversarial_regressions","PF-19":"pr:test_pf19_t68_dedupe_listings pr:test_ce_v14_05_5","PF-20":"pr:test_pf20_t66_ttm_daily","PF-21":"pr:test_pf21_t71_options ts:PF-21","PF-22":"pr:test_pf22_t72_t74_cadence pr:test_v1452_stale_pool_runs_before_collectors pr:test_t73_preclaim_gate pr:test_a15_v1450 pr:test_ce_v14_29_33_16","PF-23":"pr:test_pf23_t74_put_ledger ts:PF-23 pr:test_ce_v14_08_10","PF-24":"pr:test_pf24_t75_retired_residue","PF-25":"pr:test_pf25_t76_share_continuity_jump ts:PF-25","PF-26":"pr:test_pf26_t77_dual_system_one ts:PF-26","PF-27":"pr:test_pf27_t78_standalone_zero_ai","PF-28":"pr:test_pf28_t79_utc_midnight_bar_day ts:PF-28","PF-29":"pr:test_pf29_t80_zero_sign_sic_c6 ts:PF-29","PF-30":"pr:test_pf30_t81_completeness_gz_events ts:PF-30","PF-31":"pr:test_pf31_t82_bootstrap_hardware_tiers","PF-32":"pr:test_pf32_t83_piccolo_vl_fast_audit","PF-33":"pr:test_pf33_identity_fill_semi_cadence","PF-34":"pr:test_pf34_ytd_gap_linear_and_tamper_guard","PF-35":"pr:test_pf35_nt_cure_alignment_non_retroactive","PF-36":"pr:test_pf36_fpi_overlay_preserves_killers_and_max_dilution","PF-37":"pr:test_pf37_payback_scale_invariant_monotone_buyback_gated","PF-38":"pr:test_pf38_fragility_monotone_and_capex_ramp_continuous pr:test_t84_t93_formal_proofs","PF-39":"pr:test_pf39_organic_haircut_continuity_and_currency_invariance pr:test_t84_t93_formal_proofs","PF-40":"pr:test_pf40_five_quarter_bridge_unbiased pr:test_t84_t93_formal_proofs","PF-41":"pr:test_pf41_subunit_scale_and_mixed_ccy_fail_closed","PF-42":"pr:test_pf42_rotation_confirm_days_rate_limit_idempotent","PF-43":"pr:test_pf43_split_rebase_turnover_and_backoff pr:test_t84_t93_formal_proofs","PF-44":"pr:test_pf44_name_hygiene_cap_carry","PF-45":"pr:test_pf45_nonop_shell_st_archetype_orthogonal","PF-46":"pr:test_pf46_system_one_offline_fallback_never_blocks","PF-47":"pr:test_pf47_mops_12_sector_and_mixed_keys","PF-48":"pr:test_pf48_taifex_37_dynamic_no_mix_and_budget_trim","PF-49":"pr:test_pf49_zero_stale_caches_edinet_opendart_kr_names_and_minor_fixes","PF-50":"pr:test_t94_mirage_clamp_strict_inequality_proof","PF-51":"pr:test_pf51_korean_en_names_end_to_end_and_aux_digest","PF-52":"pr:test_pf52_tw_bulk_official_and_shard_to_pit_bridge","PF-53":"pr:test_pf53_tier0_priority_queue_and_future_filed_clamp","PF-54":"pr:test_pf54_multi_market_asof_negzero_sndk_copy_and_s1_pit","PF-55":"pr:test_pf55_t95_pit_filed_clamp_causal_invariants_proof","PF-56":"pr:test_pf56_t96_t97_t101_period_alignment_h2_quarantine_and_scale","PF-57":"pr:test_pf57_t98_t99_t100_convert_neutral_peak_and_resonance","PF-58":"pr:test_pf58_intraday_guards_cap_antipodes_small_split_and_signature","PF-59":"pr:test_pf59_dynamic_system_one_budget_breaker_cache_only_and_consensus","PF-60":"pr:test_pf60_nul_self_heal_contain_and_kv_compare_and_set","PF-61":"pr:test_pf61_engine_flags_biotech_industry_buckets_taifex_pair_and_logon_trigger","PF-62":"pr:test_pf62_serenity_v191_precision","PF-63":"pr:test_pf63_sources_seal_and_kv_calibration","PF-64":"pr:test_pf64_global_sources_caps_carry_tmx_pit_currency_and_mops","PF-65":"pr:test_pf65_serenity_runway_margin_cache_goodwill_and_continuity","PF-66":"pr:test_pf66_retry_calibration_heal_pit_gate_vl_breaker_and_fallbacks"};XD,XC,XB,XA,Xz,Xy,Xx,Xw,Xv,Xu,Xt,Xs,Xr,Xq,Xp,Xo=sp.symbols,sp.Integer,sp.sqrt,RNG.shuffle,sp.Symbol,sp.exp,RNG.random,RNG.choice,RNG.sample,math.sqrt,sp.Min,sp.expand,sp.Max,sp.simplify,sp.diff,sp.Rational
+D2,D3,D4,D5,D6,D7,D8,D9,F0,F1=gu.identity_to_yahoo_symbol,gu.facts_metrics_bundle,gu.exchange_st_status,gu._five_q_annual_bridge,gu.sticky_rank,gu.clamp_future_filed_dates,gu.connect,gu.evaluate_global_symbol,vc.sync_price_shards_to_pit,gu.upsert_prices
+@pytest.fixture
+def MP(monkeypatch):return monkeypatch
+@pytest.fixture
+def TP(tmp_path):return tmp_path
 def test_ce_v14_06_0():
- O,C,L,R,k,q=sp.symbols("O C L R k q",positive=True);c=O-(C+y0((0,q<=x0(1,20)),((q-x0(1,20))*R,True)));assert x3(y3(c,q,x0(1,20),"-")-y3(c,q,x0(1,20),"+"))==0;assert x3(z8(O-C,L))==0 and x3(z8(O-(C+L-x0(1,20)*R),L))==-1;assert x3(z8(O-(C+L-x0(1,20)*R),R))==x0(1,20);e=c.subs({O:k*O,C:k*C,R:k*R});assert x3(e-k*c)==0
- for _ in range(80):
-  a=_Ru(20e6,500e6);f=_Ru(-.1,.35)*a;g=_Ru(.01,.15)*a;b=.05*a;mk=lambda fl_q,scale=1.:z3({_j:1,_s:{_O:{_G:mk_q8([scale*a]*8),"NetCashProvidedByUsedInOperatingActivities":mk_q8([scale*f]*8),_ae:mk_q8([scale*g]*8),_ey:mk_q8([scale*fl_q]*8),}}},{_a6:_Y,_x:4.*scale*a},_k,{_Y:{"unit":_m,_g:scale*a}},);lo,hi=mk(b*.9999),mk(b*1.0001);assert abs(lo[_aw]-hi[_aw])<=4.*b*.0003+1.;d=_Ru(0.,.25)*a;sc=_Ru(.5,5.);assert mk(d,sc)[_aw]==x4(sc*mk(d,1.)[_aw],rel=1e-9)
+ O,C,L,R,k,q=XD("O C L R k q",positive=True);c=O-(C+y0((0,q<=x0(1,20)),((q-x0(1,20))*R,True)));assert x3(y3(c,q,x0(1,20),Z9)-y3(c,q,x0(1,20),Z8))==0;assert x3(z8(O-C,L))==0 and x3(z8(O-(C+L-x0(1,20)*R),L))==-1;assert x3(z8(O-(C+L-x0(1,20)*R),R))==x0(1,20);e=c.subs({O:k*O,C:k*C,R:k*R});assert x3(e-k*c)==0
+ for _ in range(80):a=h8(2e7,5e8);f=h8(-.1,.35)*a;g=h8(.01,.15)*a;b=.05*a;mk=lambda fl_q,scale=1.:z3({_j:1,_s:{_O:{_G:mk_q8([scale*a]*8),Z7:mk_q8([scale*f]*8),c9:mk_q8([scale*g]*8),bt:mk_q8([scale*fl_q]*8),}}},{jt:_Y,_x:4.*scale*a},_k,{_Y:{"unit":_m,_g:scale*a}},);lo,hi=mk(b*.9999),mk(b*1.0001);assert abs(lo[cL]-hi[cL])<=4.*b*3e-4+1.;d=h8(0.,.25)*a;sc=h8(.5,5.);assert mk(d,sc)[cL]==x4(sc*mk(d,1.)[cL],rel=1e-9)
 def test_ce_v14_01_1():
- cr,er,iw=sp.symbols("cr er iw",real=True);e=y0((0,cr<=x0(1,2)),((cr-x0(1,2))*2,cr<1),(1,True));f=y0((1,er<=x0(6,100)),(1-(er-x0(6,100))/x0(6,100),er<x0(12,100)),(0,True))
- for g,j,d in(cr,(x0(1,2),sp.Integer(1)),e),(er,(x0(6,100),x0(12,100)),f):
-  for pt in j:
-   assert x3(y3(d,g,pt,"-")-y3(d,g,pt,"+"))==0
- assert x3(z8(1-(er-x0(6,100))/x0(6,100),er))<0;a={_p:.45,_ag:.35,_x:100.,_ao:5.,_bl:35.,_dQ:35.,_aX:30.,_bh:30.,_bJ:200.,_aw:28.,_a9:.28,"sbc_to_revenue":.08};h=x5("T",_J,"",{**a,_P:99.99})[_i];i=x5("T",_J,"",{**a,_P:100.01})[_i];assert abs(h-i)<.05;b=x5("T",_J,"",{**a,_P:400.});assert _a0 in b[_z]and "SBC_MASKED_FCF"in b[_z];c=x5("T",_J,"",{**a,_P:400.,_aw:-1.,_a9:-.01});assert _a0 in c[_z]
- for _ in range(60):
-  eb=_Ru(-10.,20.);s1=x5("T",_J,"",{**a,_P:300.,_ao:eb})[_i];s2=x5("T",_J,"",{**a,_P:300.,_ao:eb+1.5})[_i];assert s2+1e-9>=s1
+ cr,er,iw=XD("cr er iw",real=True);e=y0((0,cr<=x0(1,2)),((cr-x0(1,2))*2,cr<1),(1,True));f=y0((1,er<=x0(6,100)),(1-(er-x0(6,100))/x0(6,100),er<x0(12,100)),(0,True))
+ for g,j,d in(cr,(x0(1,2),XC(1)),e),(er,(x0(6,100),x0(12,100)),f):
+  for pt in j:assert x3(y3(d,g,pt,Z9)-y3(d,g,pt,Z8))==0
+ assert x3(z8(1-(er-x0(6,100))/x0(6,100),er))<0;a={_p:.45,g8:.35,_x:1e2,iC:5.,eI:35.,aE:35.,ci:30.,hS:30.,ei:2e2,cL:28.,a6:.28,"sbc_to_revenue":.08};h=x5(Z6,_J,"",{**a,_P:99.99})[_i];i=x5(Z6,_J,"",{**a,_P:100.01})[_i];assert abs(h-i)<.05;b=x5(Z6,_J,"",{**a,_P:4e2});assert aX in b[_z]and"SBC_MASKED_FCF"in b[_z];c=x5(Z6,_J,"",{**a,_P:4e2,cL:-1.,a6:-.01});assert aX in c[_z]
+ for _ in range(60):eb=h8(-10.,20.);s1=x5(Z6,_J,"",{**a,_P:3e2,iC:eb})[_i];s2=x5(Z6,_J,"",{**a,_P:3e2,iC:eb+1.5})[_i];assert s2+1e-9>=s1
 def test_ce_v14_02_2():
- u,g,w,fl=sp.symbols("u g w fl",positive=True);d=y0((1,u<=x0(5,4)),((x0(8,5)-u)/x0(7,20),u<x0(8,5)),(0,True));gt=d*(sp.sqrt(u)-1)+(1-d)*g
- for pt in x0(5,4),x0(8,5):
-  assert x3(y3(gt,u,pt,"-")-y3(gt,u,pt,"+"))==0
- b=1-(1-fl)*y0((0,w<=0),(w,w<1),(1,True));assert x3(y3(b,w,1,"-")-y3(b,w,1,"+"))==0
- for e in 125.,160.:
-  k,_,_=x6({_p:e/60.-1.,_x:e-1e-3,_cr:60.,_aN:100.});j,_,_=x6({_p:e/60.-1.,_x:e+1e-3,_cr:60.,_aN:100.});assert abs(k-j)<2e-3
- _,h,_=x6({_p:.40,_aR:.5399,_ea:_do});_,f,_=x6({_p:.40,_aR:.5401,_ea:_do});assert abs(h-f)<2e-3;a=1.
- for ay in[.45+.01*i for i in range(25)]:
-  _,c,_=x6({_p:.40,_aR:ay,_ea:_do});assert c<=a+1e-12;a=c
+ u,g,w,fl=XD("u g w fl",positive=True);d=y0((1,u<=x0(5,4)),((x0(8,5)-u)/x0(7,20),u<x0(8,5)),(0,True));gt=d*(XB(u)-1)+(1-d)*g
+ for pt in x0(5,4),x0(8,5):assert x3(y3(gt,u,pt,Z9)-y3(gt,u,pt,Z8))==0
+ b=1-(1-fl)*y0((0,w<=0),(w,w<1),(1,True));assert x3(y3(b,w,1,Z9)-y3(b,w,1,Z8))==0
+ for e in 125.,160.:k,_,_=x6({_p:e/60.-1.,_x:e-1e-3,gT:60.,b4:1e2});j,_,_=x6({_p:e/60.-1.,_x:e+1e-3,gT:60.,b4:1e2});assert abs(k-j)<2e-3
+ _,h,_=x6({_p:.4,ee:.5399,cQ:jA});_,f,_=x6({_p:.4,ee:.5401,cQ:jA});assert abs(h-f)<2e-3;a=1.
+ for ay in[.45+.01*i for i in range(25)]:_,c,_=x6({_p:.4,ee:ay,cQ:jA});assert c<=a+1e-12;a=c
 def test_ce_v14_03_3():
- for o in _J,_bv,"2836","1311","6211","5961":
-  a=[100e6*(1.+.12*i)for i in range(8)];k={_j:9,_s:{_O:{_G:mk_q8(a),_bQ:mk_q8(a)}}};g={_j:9,_s:{_O:{_G:mk_q8(a)}}};f={_j:9,_s:{_O:{_G:mk_q8(a),_bQ:mk_q8([.99*v for v in a]),_dK:mk_q8([.01*v for v in a])}}};c,n=gu.facts_metrics_bundle(k,9,AS_OF);e,j=gu.facts_metrics_bundle(g,9,AS_OF);d,h=gu.facts_metrics_bundle(f,9,AS_OF);b=z3(k,c,AS_OF.isoformat(),n);m=z3(g,e,AS_OF.isoformat(),j);l=z3(f,d,AS_OF.isoformat(),h);assert c[_Q]is None and b[_dM]is None and b[_hq]==[];assert x5("T",o,"",{**c,**b})[_i]==x5("T",o,"",{**e,**m})[_i];assert d[_Q]==x4(.99,abs=1e-4)and l[_dM]is not None
+ for o in _J,f7,"2836",Z5,"6211","5961":a=[1e8*(1.+.12*i)for i in range(8)];k={_j:9,_s:{_O:{_G:mk_q8(a),bc:mk_q8(a)}}};g={_j:9,_s:{_O:{_G:mk_q8(a)}}};f={_j:9,_s:{_O:{_G:mk_q8(a),bc:mk_q8([.99*v for v in a]),hJ:mk_q8([.01*v for v in a])}}};c,n=D3(k,9,AS_OF);e,j=D3(g,9,AS_OF);d,h=D3(f,9,AS_OF);b=z3(k,c,AS_OF.isoformat(),n);m=z3(g,e,AS_OF.isoformat(),j);l=z3(f,d,AS_OF.isoformat(),h);assert c[_Q]is None and b[eg]is None and b[ig]==[];assert x5(Z6,o,"",{**c,**b})[_i]==x5(Z6,o,"",{**e,**m})[_i];assert d[_Q]==x4(.99,abs=1e-4)and l[eg]is not None
 def test_ce_v14_05_5():
- mk=lambda sym,mkt,cik,name,dv,rev=2.8e10,yoy=.35,gm=.52,ccy=_m:{_f:sym,_aL:mkt,_j:cik,_af:name,_bd:ccy,_M:True,_bt:True,_a7:None,_cY:_Y,_a3:rev,_R:yoy,_Q:gm,_bZ:{"dv":dv},_i:80.,};c={_ca:mk(_ca,_A,6951,"Applied Materials Inc",9e8,2.7e10,.25,.48),_ax:mk(_ax,_A,1158114,"Applied Optoelectronics Inc",8e7,2.7e10,.25,.48)};b=z6(dict(c));assert b[_ca][_M]and b[_ax][_M];d={_bw:mk(_bw,_A,937966,_bI,1.5e9),_ap:mk(_ap,"NL",None,_bI,5e8,ccy=_e1),_aI:mk(_aI,"DE",None,_bI,2e7,ccy=_e1),};h=z6({_ap:dict(d[_ap]),_aI:dict(d[_aI])});assert sum(1 for r in h.values()if r[_M])==1;f=list(d);a=set()
- for _ in range(30):
-  RNG.shuffle(f);g=z6({k:dict(d[k])for k in f});e=[k for k,r in g.items()if r[_M]];assert len(e)==1;a.add(e[0])
+ mk=lambda sym,mkt,cik,name,dv,rev=28e9,yoy=.35,gm=.52,ccy=_m:{_f:sym,hR:mkt,_j:cik,eN:name,gH:ccy,_M:True,gP:True,b8:None,h5:_Y,e4:rev,_R:yoy,_Q:gm,cD:{Z4:dv},_i:80.,};c={iU:mk(iU,_A,6951,"Applied Materials Inc",9e8,27e9,.25,.48),jG:mk(jG,_A,1158114,"Applied Optoelectronics Inc",8e7,27e9,.25,.48)};b=z6(dict(c));assert b[iU][_M]and b[jG][_M];d={gS:mk(gS,_A,937966,iP,15e8),gB:mk(gB,"NL",None,iP,5e8,ccy=h4),a_:mk(a_,"DE",None,iP,2e7,ccy=h4),};h=z6({gB:dict(d[gB]),a_:dict(d[a_])});assert sum(1 for r in h.values()if r[_M])==1;f=list(d);a=set()
+ for _ in range(30):XA(f);g=z6({k:dict(d[k])for k in f});e=[k for k,r in g.items()if r[_M]];assert len(e)==1;a.add(e[0])
  assert len(a)==1
 def test_ce_v14_07_6():
- L=sp.Symbol("L",positive=True);c=(L-x0(1,5))/x0(1,5);w=y0((0,L<=x0(1,5)),(c,L<x0(2,5)),(1,True));b=lambda wb:(1+(sp.exp(L)-1))*sp.exp(-L*wb)-1;assert x3(b(w).subs(L,x0(1,2)))==0;assert(w.subs(L,x0(1,10)),w.subs(L,x0(3,10)),w.subs(L,x0(1,2)))==(0,x0(1,2),1);assert x3(y3(b(0),L,x0(1,5),"-")-y3(b(c),L,x0(1,5),"+"))==0;assert x3(y3(b(c),L,x0(2,5),"-")-y3(b(1),L,x0(2,5),"+"))==0;f=gu.connect(":memory:")
+ L=Xz("L",positive=True);c=(L-x0(1,5))/x0(1,5);w=y0((0,L<=x0(1,5)),(c,L<x0(2,5)),(1,True));b=lambda wb:(1+(Xy(L)-1))*Xy(-L*wb)-1;assert x3(b(w).subs(L,x0(1,2)))==0;assert(w.subs(L,x0(1,10)),w.subs(L,x0(3,10)),w.subs(L,x0(1,2)))==(0,x0(1,2),1);assert x3(y3(b(0),L,x0(1,5),Z9)-y3(b(c),L,x0(1,5),Z8))==0;assert x3(y3(b(c),L,x0(2,5),Z9)-y3(b(1),L,x0(2,5),Z8))==0;f=D8(Z3)
  try:
   d0=date(2023,1,1);a=[]
-  for i in range(1500):
-   k=d0+timedelta(days=i);m=.01*w7(-.60*max(0,(k-date(2024,1,1)).days)/365.)if k<=date(2025,9,30)else .01*w7(-.60*(date(2025,9,30)-date(2024,1,1)).days/365.);a.append({"ccy":"TRY","rate_date":k.isoformat(),_fF:m,_dw:"test"})
-  gu.upsert_fx_daily(f,a);l=[100e6*(1./(.01*w7(-.60*max(0,(y6(e)-date(2024,1,1)).days)/365.)))for e in ENDS8];h={_j:88,_s:{"ifrs-full":{"Revenue":mk_q8(l,unit="TRY")}}};n,g=gu.facts_metrics_bundle(h,88,AS_OF);j,d=dp._deflate_sec_fx(n,g,"TRY",AS_OF,f,{_m:1.,"TRY":a[-1][_fF]});assert d is True and j[_ag]<n[_ag]
- finally:
-  f.close()
+  for i in range(1500):k=d0+timedelta(days=i);m=.01*w7(-.6*max(0,(k-date(2024,1,1)).days)/365.)if k<=date(2025,9,30)else.01*w7(-.6*(date(2025,9,30)-date(2024,1,1)).days/365.);a.append({Z2:Z1,Z0:k.isoformat(),cX:m,aI:"test"})
+  gu.upsert_fx_daily(f,a);l=[1e8*(1./(.01*w7(-.6*max(0,(y6(e)-date(2024,1,1)).days)/365.)))for e in ENDS8];h={_j:88,_s:{"ifrs-full":{"Revenue":mk_q8(l,unit=Z1)}}};n,g=D3(h,88,AS_OF);j,d=dp._deflate_sec_fx(n,g,Z1,AS_OF,f,{_m:1.,Z1:a[-1][cX]});assert d is True and j[g8]<n[g8]
+ finally:f.close()
 def test_t57_8():
  for _ in range(30):
   b=[]
   for e in ENDS8:
-   ed=y6(e);v0=round(_Ru(50e6,400e6),2);f1=(ed+timedelta(days=uc(25,40))).isoformat();b.append({_aM:(ed-timedelta(days=90)).isoformat(),_t:e,_g:v0,_u:f1,_U:_V})
-   if RNG.random()<.45:
-    f2=(ed+timedelta(days=uc(60,120))).isoformat();b.append({_aM:(ed-timedelta(days=90)).isoformat(),_t:e,_g:round(v0*_Ru(.9,1.15),2),_u:f2,_U:"10-Q/A"})
-   if RNG.random()<.25:
-    b.append({_aM:(ed-timedelta(days=90)).isoformat(),_t:e,_g:999e9,_u:(ed-timedelta(days=5)).isoformat(),_U:_V})
-  f={_j:77,_s:{_O:{_G:{_ar:{_m:b}}}}};c1=gu.compact_facts(f,AS_OF);c2=gu.compact_facts(c1,AS_OF);assert c1==c2
-  for a in date(2025,11,20),date(2026,6,1),AS_OF:
-   c=gu.facts_metrics_bundle(f,77,a)[0];d=gu.facts_metrics_bundle(c1,77,a)[0];assert c==d;g={_j:77,_s:{_O:{_G:{_ar:{_m:[*b,{_aM:_bc,_t:_dR,_g:9e11,_u:(a+timedelta(days=5)).isoformat(),_U:_V}]}}}}};assert gu.facts_metrics_bundle(g,77,a)[0]==c
+   ed=y6(e);v0=round(h8(5e7,4e8),2);f1=(ed+timedelta(days=uc(25,40))).isoformat();b.append({jw:(ed-timedelta(days=90)).isoformat(),_t:e,_g:v0,_u:f1,_U:_V})
+   if Xx()<.45:f2=(ed+timedelta(days=uc(60,120))).isoformat();b.append({jw:(ed-timedelta(days=90)).isoformat(),_t:e,_g:round(v0*h8(.9,1.15),2),_u:f2,_U:"10-Q/A"})
+   if Xx()<.25:b.append({jw:(ed-timedelta(days=90)).isoformat(),_t:e,_g:999e9,_u:(ed-timedelta(days=5)).isoformat(),_U:_V})
+  f={_j:77,_s:{_O:{_G:{fc:{_m:b}}}}};c1=gu.compact_facts(f,AS_OF);c2=gu.compact_facts(c1,AS_OF);assert c1==c2
+  for a in date(2025,11,20),date(2026,6,1),AS_OF:c=D3(f,77,a)[0];d=D3(c1,77,a)[0];assert c==d;g={_j:77,_s:{_O:{_G:{fc:{_m:[*b,{jw:jU,_t:g7,_g:9e11,_u:(a+timedelta(days=5)).isoformat(),_U:_V}]}}}}};assert D3(g,77,a)[0]==c
 def test_t58_9():
- l=sp.Symbol("n_i",positive=True);assert x3(sp.sqrt(l)+2-2)>0
+ l=Xz("n_i",positive=True);assert x3(XB(l)+2-2)>0
  for _ in range(50):
   d=uc(4,12);b={f"M{i}":[f"S{i}_{j}.TW"for j in range(100 if i==0 else uc(1,15))]for i in range(d)};e=uc(d,d*4);k=sum(len(q)for q in b.values());g=gu.fair_nonsec_schedule(b,e);assert len(g)==min(e,k);c={s.split("_")[0][1:]for s in g};assert len(c)==d;f:set[str]=set();a=0
-  while len(f)<k:
-   h=gu.fair_nonsec_schedule(b,e,skip=f,start=a);assert h;f.update(h);a+=1
+  while len(f)<k:h=gu.fair_nonsec_schedule(b,e,skip=f,start=a);assert h;f.update(h);a+=1
   assert a<=math.ceil(k/e)
-def test_p_12(tmp_path):
- import ast,builtins,re,symtable,urllib.error;import security_check as sc;af=set(dir(builtins))|{"__annotations__","__file__","__name__","__package__","__spec__","__doc__","__loader__"};ap=[*(ROOT/"scripts").rglob("*.py"),*(ROOT/"tools").rglob("*.py"),*(ROOT/"tests").rglob("*.py")]
- for p in ap:
-  f=p.read_text(encoding=_c);a4=ast.parse(f,str(p));ai=any(isinstance(n,ast.ImportFrom)and any(a.name=="*"for a in n.names)for n in ast.walk(a4))
-  for Y in ast.walk(a4):
-   if isinstance(Y,ast.ExceptHandler)and Y.name and not Y.name.startswith("_"):
-    z={n.id for b in Y.body for n in ast.walk(b)if isinstance(n,ast.Name)and isinstance(n.ctx,ast.Load)};assert Y.name in z,f"Unused except binding {Y.name!r} in {p}:{Y.lineno}"
-   if isinstance(Y,ast.Assign):
-    lw={x.target.id for t in Y.targets for x in ast.walk(t)if isinstance(x,ast.NamedExpr)and isinstance(x.target,ast.Name)}
-    if lw:
-     rl={x.id for x in ast.walk(Y.value)if isinstance(x,ast.Name)and isinstance(x.ctx,ast.Load)};rw={x.target.id for x in ast.walk(Y.value)if isinstance(x,ast.NamedExpr)and isinstance(x.target,ast.Name)};assert not lw&rl-rw,f"LHS walrus read on RHS in {p}:{Y.lineno}"
-  if ai:
-   continue
-  aq=symtable.symtable(f,str(p),"exec");ag={s.get_name()for s in aq.get_symbols()if s.is_assigned()or s.is_imported()or s.is_namespace()}
-  def walk_st(tbl,encl):
-   j=encl|{s.get_name()for s in tbl.get_symbols()if s.is_local()or s.is_parameter()or s.is_imported()}
-   if tbl.get_type()=="function":
-    for s in tbl.get_symbols():
-     if s.is_global()and not s.is_assigned()and not s.is_imported():
-      nm=s.get_name();assert nm in ag or nm in j or nm in af,f"Undefined global {nm!r} in {p}:{tbl.get_lineno()} ({tbl.get_name()})"
-   for a5 in tbl.get_children():
-    walk_st(a5,j if tbl.get_type()!="class"else encl)
-  walk_st(aq,ag)
- assert set(PROPERTY_FAMILIES)=={f"PF-{k}"for k in range(1,64)};fn=lambda q:{n.name for n in ast.parse(q.read_text(_c)).body if isinstance(n,ast.FunctionDef)};a1={"pr":fn(Path(__file__)),"si":fn(ROOT/"tests/test_security_and_invariants.py")};ts={"PF-"+n for g in re.findall(r"PF-(\d+(?:/\d+)*)",(ROOT/"cloud/test/v1400-properties-and-bottleneck.test.ts").read_text(_c))for n in g.split("/")}
+def _lint(f,p):
+ import ast,builtins,symtable;af=set(dir(builtins))|{"__annotations__","__file__","__name__","__package__","__spec__","__doc__","__loader__"};a4=ast.parse(f,str(p));ai=any(isinstance(n,ast.ImportFrom)and any(a.name=="*"for a in n.names)for n in ast.walk(a4))
+ for Y in ast.walk(a4):
+  if isinstance(Y,ast.ExceptHandler)and Y.name and not Y.name.startswith("_"):z={n.id for b in Y.body for n in ast.walk(b)if isinstance(n,ast.Name)and isinstance(n.ctx,ast.Load)};assert Y.name in z,f"Unused except binding {Y.name!r} in {p}:{Y.lineno}"
+  if isinstance(Y,ast.Assign):
+   lw={x.target.id for t in Y.targets for x in ast.walk(t)if isinstance(x,ast.NamedExpr)and isinstance(x.target,ast.Name)}
+   if lw:rl={x.id for x in ast.walk(Y.value)if isinstance(x,ast.Name)and isinstance(x.ctx,ast.Load)};rw={x.target.id for x in ast.walk(Y.value)if isinstance(x,ast.NamedExpr)and isinstance(x.target,ast.Name)};assert not lw&rl-rw,f"LHS walrus read on RHS in {p}:{Y.lineno}"
+ if ai:return
+ aq=symtable.symtable(f,str(p),"exec");ag={s.get_name()for s in aq.get_symbols()if s.is_assigned()or s.is_imported()or s.is_namespace()}
+ def walk_st(tbl,encl):
+  j=encl|{s.get_name()for s in tbl.get_symbols()if s.is_local()or s.is_parameter()or s.is_imported()}
+  if tbl.get_type()=="function":
+   for s in tbl.get_symbols():
+    if s.is_global()and not s.is_assigned()and not s.is_imported():nm=s.get_name();assert nm in ag or nm in j or nm in af,f"Undefined global {nm!r} in {p}:{tbl.get_lineno()} ({tbl.get_name()})"
+  for a5 in tbl.get_children():walk_st(a5,j if tbl.get_type()!="class"else encl)
+ walk_st(aq,ag)
+def test_p_12(TP):
+ import ast,re,urllib.error,security_check as sc
+ for d in Z_,"tools","tests":[_lint(p.read_text(_c),p)for p in(ROOT/d).rglob("*.py")]
+ def bad(x):
+  try:_lint(x,ZZ)
+  except AssertionError as e:return str(e)
+ pn("lint",[bad("(a:=[0])[0]=1;b=a")is None],["LHS walrus"in bad("x={};k=0;x[(k:=1)]=k"),"Undefined global"in bad("def f():return zz")]);assert set(PROPERTY_FAMILIES)=={f"PF-{k}"for k in range(1,67)};fn=lambda q:{n.name for n in ast.parse(q.read_text(_c)).body if isinstance(n,ast.FunctionDef)};a1={"pr":fn(Path(__file__)),"si":fn(ROOT/"tests/test_security_and_invariants.py")};ts={"PF-"+n for g in re.findall(r"PF-(\d+(?:/\d+)*)",(ROOT/"cloud/test/v1400-properties-and-bottleneck.test.ts").read_text(_c))for n in g.split("/")}
  for k,v in PROPERTY_FAMILIES.items():assert v and all(w=="ts?"or(n in ts if w=="ts"else n in a1[w])for w,n in(x.split(":")for x in v.split())),(k,v)
  aj=[]
  def a7(u):
   aj.append(u)
-  if len(aj)==1:
-   raise urllib.error.HTTPError(u,503,"Service Unavailable",None,None)
+  if len(aj)==1:raise urllib.error.HTTPError(u,503,"Service Unavailable",None,None)
   return b"ok"
- assert cp.https_fetch_retry(a7,"https://example.org/x",pauses=(0.,),sleep_fn=lambda _:None)==b"ok";assert len(aj)==2;assert ledger.main([_l,_d9,str(tmp_path)])==1;av=re.compile(r"[a-zA-Z]",re.I);a8=[h for h in range(0x80,0x110000)if av.fullmatch(chr(h))];assert a8==[0x0130,0x0131,0x017F,0x212A];ak=['to\u212aen = "abcdefghijklmnopqrst"','\u017fecret = "abcdefghijklmnopqrst"','pa\u017f\u017fword: "abcdefghijklmnopqrst"','ap\u0131_key = "abcdefghijklmnopqrst"','path = "'+"C:\\\\U\u017fers\\\\alice\\\\secret"+'"','url = "https://my-app.realacct99.'+'wor\u212aers.dev/x"',];from unittest.mock import patch as _mp;ah=tmp_path/"_sc_unicode_probe";ah.mkdir(parents=True,exist_ok=True);ak=[*ak,"pass"+"word =      hunter2pw","tok"+"en=\t\t\t\t\t\tabcdef012345","api_"+"key =   0123456789ab",'"sec'+'ret" = "0123456789abcdef"']
- with _mp.object(sc,"ROOT",tmp_path):
-  for l,s in enumerate(ak):
-   fp=ah/f"u{l}.txt";fp.write_text(s+"\n",encoding=_c);y=fp.relative_to(tmp_path);ao=sc.scan_text(y,s+"\n");aw=sc.scan_repository([fp]);assert len(ao)>=1 and aw==ao,(l,s,ao,aw)
-  m="to"+"ken","sec"+"ret","pass"+"word","api_"+"key","api-"+"key","api"+"key","client_"+"secret","access_"+"token","Bea"+"rer","AK"+"IA","gh"+"p_","C:\\"+"Users\\alice\\x","a.b.work"+"ers.dev";o="="," = "," =      ",": '",': "',"=\t\t\t\t\t","' = '",'" : "';r="hunter2pw012","0123456789ab","abcdef012345","ABCDEFGHIJKLMNOPQRSTUVWX1234567890";an="\n".join(f"{RNG.choice(m)}{RNG.choice(o)}{RNG.choice(r)}"for _ in range(400))+"\n";e=ah/"fuzz.ini";e.write_text(an,encoding=_c);assert list(sc.scan_repository([e]))==sc.scan_text(e.relative_to(tmp_path),an)
-def test_ce_v14_11_13(tmp_path):
- import publish_sealed_snapshot as pss
- assert pss._h==timedelta(hours=12);e=round(popg.implied_vol(1.25,178.,190.,2/365),4);f=popg.bs_call_delta(178.,190.,2/365,popg.implied_vol(1.25,178.,190.,2/365));a0=tmp_path/"opt.json";t0=_Dt(12,16,1,9,25);a0.write_text(_Jd({_aT:"v213-market-observations-v2",_L:_eY,"quotes":{},_ed:{'PLTR':{_bp:{_I:'PLTR',"strategy":"COVERED_CALL",_eh:_aa,"dte":2,"spot":178.,_bd:_m,"multiplier":100,"quote_basis":"delayed","timestamp":_eY,_ej:"Nasdaq US option chain (public quote page API, delayed; Yahoo fallback)","provenance":"https://www.nasdaq.com/market-activity/stocks/pltr/option-chain","rights_status":"operator_accepted_unlicensed",_fO:_eI,"jurisdiction":_A,"venue":"US_LISTED_OPTIONS","instrument_kind":"equity_option","publication_scope":"public_line_quote","delta_model":"E1|Q,0,-|Q,0,-",_cC:[{"role":"HIGH_STRIKE",_c1:190.,"bid":1.2,"ask":1.3,"mid":1.25,"limit_price":1.25,"premium_per_contract":125.,"period_yield":round(1.25/178.,6),"annualized_yield":round(1.25/178.*365/2,6),"upside_to_strike":round(190./178.-1,6),"iv":e,"delta":f,"delta_basis":"QUOTE_IMPLIED"}],"strategies":{"csp":{_dP:"無"},"collar":{_dP:"無"}}}}}}),encoding=_c)
- b=pss.lazy_market_bodies(a0,t0+timedelta(hours=7));ba=pss.lazy_options_coverage_body(b.get(_cw),t0+timedelta(hours=7));assert _cw in b and pss.COVERAGE_KEY in ba and x7(ba[pss.COVERAGE_KEY])["observed"][0][_fO]==_eI
- assert _cw not in pss.lazy_market_bodies(a0,t0+timedelta(hours=12,minutes=5))and x7(pss.lazy_options_coverage_body(b[_cw],t0+timedelta(hours=12,minutes=5))[pss.COVERAGE_KEY])["observed"]==[]
-def test_v1452_stale_pool_runs_before_collectors(tmp_path):
- from unittest.mock import patch as _mp;import v345_collect as vc;b=[]
- (tmp_path/'scripts').mkdir();(tmp_path/'scripts/v345_collect.py').write_text('#')
- with _mp.object(vc.cp,'pool_stale',lambda doc,now:'2026-12-18T10:40'),_mp.object(vc,_eV,lambda*a,**k:(b.append('pool'),_v)[1]),_mp.object(vc,'run_all',lambda*a,**k:(b.append('collect'),{_ct:[],_eo:0})[1]),_mp.object(vc,_e6,lambda*a,**k:_v),_mp.object(vc,_eK,lambda*a,**k:_v),_mp.object(vc,_fK,lambda*a:[]),_mp.dict(sys.modules,{'revenue_consensus_quarterly':type('M',(),{'run':staticmethod(lambda*a:_v)})}):
-  assert vc.main([_d9,str(tmp_path),'--collectors',_bX])==0
- assert b==['pool','collect']
+ assert cp.https_fetch_retry(a7,"https://example.org/x",pauses=(0.,),sleep_fn=lambda _:None)==b"ok";assert len(aj)==2;assert ledger.main([_l,jF,str(TP)])==1;av=re.compile(r"[a-zA-Z]",re.I);a8=[h for h in range(128,1114112)if av.fullmatch(chr(h))];assert a8==[304,305,383,8490];ak=['to\u212aen = "abcdefghijklmnopqrst"','\u017fecret = "abcdefghijklmnopqrst"','pa\u017f\u017fword: "abcdefghijklmnopqrst"','ap\u0131_key = "abcdefghijklmnopqrst"','path = "'+"C:\\\\U\u017fers\\\\alice\\\\secret"+'"','url = "https://my-app.realacct99.'+'wor\u212aers.dev/x"',];from unittest.mock import patch as _mp;ah=TP/"_sc_unicode_probe";ah.mkdir(parents=True,exist_ok=True);ak=[*ak,"pass"+"word =      hunter2pw","tok"+"en=\t\t\t\t\t\tabcdef012345","api_"+"key =   0123456789ab",'"sec'+'ret" = "0123456789abcdef"']
+ with _mp.object(sc,ZY,TP):
+  for l,s in enumerate(ak):fp=ah/f"u{l}.txt";fp.write_text(s+ZX,_c);y=fp.relative_to(TP);ao=sc.scan_text(y,s+ZX);aw=sc.scan_repository([fp]);assert len(ao)>=1 and aw==ao,(l,s,ao,aw)
+  m="to"+"ken","sec"+"ret","pass"+"word","api_"+ZW,"api-"+ZW,"api"+ZW,"client_"+"secret","access_"+"token","Bea"+"rer","AK"+"IA","gh"+"p_","C:\\"+"Users\\alice\\x","a.b.work"+"ers.dev";o="="," = "," =      ",": '",': "',"=\t\t\t\t\t","' = '",'" : "';r="hunter2pw012","0123456789ab","abcdef012345","ABCDEFGHIJKLMNOPQRSTUVWX1234567890";an=ZX.join(f"{Xw(m)}{Xw(o)}{Xw(r)}"for _ in range(400))+ZX;e=ah/"fuzz.ini";e.write_text(an,_c);assert list(sc.scan_repository([e]))==sc.scan_text(e.relative_to(TP),an)
+def test_ce_v14_11_13(TP):import publish_sealed_snapshot as pss;assert pss._h==timedelta(hours=12);e=round(popg.implied_vol(1.25,178.,190.,2/365),4);f=popg.bs_call_delta(178.,190.,2/365,popg.implied_vol(1.25,178.,190.,2/365));a0=TP/"opt.json";t0=cT(12,16,1,9,25);a0.write_text(jY({aO:"v213-market-observations-v2",_L:fB,"quotes":{},gK:{'PLTR':{hE:{_I:'PLTR',"strategy":"COVERED_CALL",fQ:cv,"dte":2,"spot":178.,gH:_m,"multiplier":100,"quote_basis":"delayed",ZV:fB,eD:"Nasdaq US option chain (public quote page API, delayed; Yahoo fallback)","provenance":"https://www.nasdaq.com/market-activity/stocks/pltr/option-chain","rights_status":"operator_accepted_unlicensed",h2:eE,"jurisdiction":_A,"venue":"US_LISTED_OPTIONS","instrument_kind":"equity_option","publication_scope":"public_line_quote","delta_model":"E1|Q,0,-|Q,0,-",d7:[{"role":"HIGH_STRIKE",bM:190.,"bid":1.2,"ask":1.3,"mid":1.25,"limit_price":1.25,"premium_per_contract":125.,"period_yield":round(1.25/178.,6),"annualized_yield":round(1.25/178.*365/2,6),"upside_to_strike":round(190./178.-1,6),"iv":e,"delta":f,"delta_basis":"QUOTE_IMPLIED"}],"strategies":{"csp":{jr:"無"},"collar":{jr:"無"}}}}}}),_c);b=pss.lazy_market_bodies(a0,t0+timedelta(hours=7));ba=pss.lazy_options_coverage_body(b.get(fM),t0+timedelta(hours=7));assert fM in b and pss.COVERAGE_KEY in ba and x7(ba[pss.COVERAGE_KEY])[ZU][0][h2]==eE;assert fM not in pss.lazy_market_bodies(a0,t0+timedelta(hours=12,minutes=5))and x7(pss.lazy_options_coverage_body(b[fM],t0+timedelta(hours=12,minutes=5))[pss.COVERAGE_KEY])[ZU]==[]
+def test_v1452_stale_pool_runs_before_collectors(TP):
+ from unittest.mock import patch as _mp;import v345_collect as vc;b=[];(TP/Z_).mkdir();(TP/'scripts/v345_collect.py').write_text('#')
+ with _mp.object(vc.cp,'pool_stale',lambda doc,now:'2026-12-18T10:40'),_mp.object(vc,jc,lambda*a,**k:(b.append(ZT),_v)[1]),_mp.object(vc,ZS,lambda*a,**k:(b.append(ZR),{dV:[],fH:0})[1]),_mp.object(vc,dx,lambda*a,**k:_v),_mp.object(vc,fI,lambda*a,**k:_v),_mp.object(vc,hP,lambda*a:[]),_mp.dict(sys.modules,{'revenue_consensus_quarterly':type('M',(),{ZQ:staticmethod(lambda*a:_v)})}):assert vc.main([jF,str(TP),'--collectors',hu])==0
+ assert b==[ZT,ZR]
 def _clip(x):return min(1.,max(0.,x))
 def test_pf13_t61_windfall_psc():
- C,R,N,E,k,t=sp.symbols("C R N E k t",positive=True);c6,r4=x0(6,100),x0(4,100)
+ C,R,N,E,k,t=XD("C R N E k t",positive=True);c6,r4=x0(6,100),x0(4,100)
  for X in N-E,N:
-  for m in X,c6*C:
-   b=m-r4*R;assert x3(b.subs({N:k*N,E:k*E,C:k*C,R:k*R},simultaneous=True)-k*b)==0 and x3(b.subs(R,4*R)-(m-4*r4*R))==0
+  for m in X,c6*C:b=m-r4*R;assert x3(b.subs({N:k*N,E:k*E,C:k*C,R:k*R},simultaneous=True)-k*b)==0 and x3(b.subs(R,4*R)-(m-4*r4*R))==0
   assert x3((c6*C-X).subs(X,c6*C-t)if X==N else(c6*C-X).subs(N,E+c6*C-t))==t
- a={_p:.45,_ag:.35,_x:100.,_ao:5.,_bl:35.,_dQ:35.,_aX:30.,_bh:30.,_bJ:200.,_aw:28.,_a9:.28}
- for _ in range(60):
-  ii=RNG.choice((None,_Ru(0,30)));m={**a,_P:_Ru(0,600),_ao:_Ru(-5,15),_bl:_Ru(0,60),**({_cp:ii}if ii is not None else{})};e=m[_P];b=_clip((e/100-.5)/.5)*_clip((.12-m[_ao]/100)/.06)*max(0.,min(max(ii or 0.,m[_bl]-max(m[_ao],0.),0.),.06*e)-.04*100)
-  r=x5("T",_J,"",m);s=_Ru(.2,50.);q=x5("T",_J,"",{x:v*s if x not in(_p,_ag,_a9)else v for x,v in m.items()})
-  assert(_a0 in r[_z])==(b>=1.)and q[_i]==x4(r[_i],abs=1e-6)and _a0 not in x5("T",_J,"",{**m,_P:None})[_z]
- mw={**a,_P:300.,_ao:0.,_bl:5.,_aw:20.,_a9:.20};assert _a0 in x5("T",_bv,"",{**mw,_cp:15.})[_z]and x5("T",_bv,"",{**mw,_cp:15.})[_i]<x5("T",_bv,"",mw)[_i]
- for _ in range(300):
-  sy,ry=_Ru(-.1,.6),_Ru(-.2,1.5);assert dp._psc_ok({_n:sy,_p:ry},(_bG,))==(sy<.45 and(1+ry)/(1+max(0.,sy))-1>=.35)
+ a={_p:.45,g8:.35,_x:1e2,iC:5.,eI:35.,aE:35.,ci:30.,hS:30.,ei:2e2,cL:28.,a6:.28}
+ for _ in range(60):ii=Xw((None,h8(0,30)));m={**a,_P:h8(0,600),iC:h8(-5,15),eI:h8(0,60),**({g3:ii}if ii is not None else{})};e=m[_P];b=_clip((e/100-.5)/.5)*_clip((.12-m[iC]/100)/.06)*max(0.,min(max(ii or 0.,m[eI]-max(m[iC],0.),0.),.06*e)-.04*100);r=x5(Z6,_J,"",m);s=h8(.2,50.);q=x5(Z6,_J,"",{x:v*s if x not in(_p,g8,a6)else v for x,v in m.items()});assert(aX in r[_z])==(b>=1.)and q[_i]==x4(r[_i],abs=1e-6)and aX not in x5(Z6,_J,"",{**m,_P:None})[_z]
+ mw={**a,_P:3e2,iC:0.,eI:5.,cL:20.,a6:.2};assert aX in x5(Z6,f7,"",{**mw,g3:15.})[_z]and x5(Z6,f7,"",{**mw,g3:15.})[_i]<x5(Z6,f7,"",mw)[_i]
+ for _ in range(300):sy,ry=h8(-.1,.6),h8(-.2,1.5);assert dp._psc_ok({_n:sy,_p:ry},(dC,))==(sy<.45 and(1+ry)/(1+max(0.,sy))-1>=.35)
 def test_t64_mirage_clamp():
- c,e=sp.symbols("c e",real=True);al=y0((0,c<=2),((c-2)/x0(3,2),c<x0(7,2)),(1,True))*y0((1,e<=-x0(1,10)),((x0(1,20)-e)/x0(3,20),e<x0(1,20)),(0,True))
- for v,b in(c,(sp.Integer(2),x0(7,2))),(e,(-x0(1,10),x0(1,20))):
-  for pt in b:assert x3(y3(al,v,pt,"-")-y3(al,v,pt,"+"))==0
- g0,_,f0=x6({_p:5.,_ag:0.});gn,_,fn=x6({_p:5.,_ag:-1.2})
- assert _cm in f0 and g0<5. and _cm not in fn and gn>-.5 # fn: base-effect step lands g within 1 ULP of t, so strict t<g-1e-12 skips the clamp
+ c,e=XD("c e",real=True);al=y0((0,c<=2),((c-2)/x0(3,2),c<x0(7,2)),(1,True))*y0((1,e<=-x0(1,10)),((x0(1,20)-e)/x0(3,20),e<x0(1,20)),(0,True))
+ for v,b in(c,(XC(2),x0(7,2))),(e,(-x0(1,10),x0(1,20))):
+  for pt in b:assert x3(y3(al,v,pt,Z9)-y3(al,v,pt,Z8))==0
+ g0,_,f0=x6({_p:5.,g8:0.});gn,_,fn=x6({_p:5.,g8:-1.2});assert cM in f0 and g0<5. and cM not in fn and gn>-.5 # fn: base-effect step lands g within 1 ULP of t, so strict t<g-1e-12 skips the clamp
 def test_pf14_t62_backed_inventory():
- gi,g,go,r=sp.symbols("g_inv g g_ord r",real=True);gb=g/2+go/2;d=(1+gi)/(1+gb)-1;w=y0(((1+gi)/(1+r)-1,r>0),(gi-r,True))
- assert x3(z8(d,go)+(1+gi)/(2*(1+gb)**2))==0 and x3(d.subs(go,g)-((1+gi)/(1+g)-1))==0 and x3(d.subs(gi,gb))==0 and x3(y3(w,r,0,"-")-y3(w,r,0,"+"))==0
- ce={_p:-.15,_fl:.05,_g6:-.13,_bh:1e8,_x:1e9};assert sa.inv_gap(ce,.05,-.15)==x4(.19,abs=1e-9)and sa.inv_gap(ce,.05,-.15)<sa._wcr(.05,-.15)and not sa.bullwhip_blocked(ce)
+ gi,g,go,r=XD("g_inv g g_ord r",real=True);gb=g/2+go/2;d=(1+gi)/(1+gb)-1;w=y0(((1+gi)/(1+r)-1,r>0),(gi-r,True));assert x3(z8(d,go)+(1+gi)/(2*(1+gb)**2))==0 and x3(d.subs(go,g)-((1+gi)/(1+g)-1))==0 and x3(d.subs(gi,gb))==0 and x3(y3(w,r,0,Z9)-y3(w,r,0,Z8))==0;ce={_p:-.15,dk:.05,dM:-.13,hS:1e8,_x:1e9};assert sa.inv_gap(ce,.05,-.15)==x4(.19,abs=1e-9)and sa.inv_gap(ce,.05,-.15)<sa._wcr(.05,-.15)and not sa.bullwhip_blocked(ce)
  for _ in range(500):
-  g0,x=_Ru(-.3,1.5),_Ru(-.3,3.);ro,pp,cl=(RNG.choice((None,_Ru(-.5,3.)))for _ in"abc");e=_Ru(-1e8,1e8)
-  m={_p:g0,_fl:x,_g6:ro,'prepayment_yoy':pp,_bh:e,_x:1e9,'contract_liabilities':None if cl is None else abs(cl)*5e7}
-  b,gp,w=sa.g_backed(m,g0),sa.inv_gap(m,x,g0),sa._wcr(x,g0)
-  if b==g0:assert gp==w and sa.bullwhip_blocked(m)==(w>.20)
+  g0,x=h8(-.3,1.5),h8(-.3,3.);ro,pp,cl=(Xw((None,h8(-.5,3.)))for _ in"abc");e=h8(-1e8,1e8);m={_p:g0,dk:x,dM:ro,'prepayment_yoy':pp,hS:e,_x:1e9,'contract_liabilities':None if cl is None else abs(cl)*5e7};b,gp,w=sa.g_backed(m,g0),sa.inv_gap(m,x,g0),sa._wcr(x,g0)
+  if b==g0:assert gp==w and sa.bullwhip_blocked(m)==(w>.2)
   else:assert e>0 and g0<b<=g0+.6 and gp<=w+1e-12 and(x>b or gp<=1e-12)and(x>b or not sa.bullwhip_blocked(m))
 def _ok_inv(o,s,d):return all(round(s[o[j]]-s[o[i]],6)<d for i in range(len(o))for j in range(i+1,len(o)))
 def test_pf15_t63_sticky_rank():
  for n in range(1,5):
   ks=[chr(65+i)for i in range(n)]
   for b in itertools.permutations(ks):
-   for f in itertools.product((0.,1.5,3.,4.5),repeat=n):
-    s=dict(zip(ks,f));r=gu.sticky_rank(list(b),s,top_n=n,buffer=0,min_delta=3.)[_w];assert _ok_inv(r,s,3.)and gu.sticky_rank(r,s,top_n=n,buffer=0,min_delta=3.)[_w]==r and(r==list(b))==_ok_inv(list(b),s,3.)
+   for f in itertools.product((0.,1.5,3.,4.5),repeat=n):s=dict(zip(ks,f));r=D6(list(b),s,top_n=n,buffer=0,min_delta=3.)[_w];assert _ok_inv(r,s,3.)and D6(r,s,top_n=n,buffer=0,min_delta=3.)[_w]==r and(r==list(b))==_ok_inv(list(b),s,3.)
  L=[f"S{i:02d}"for i in range(18)]
  for _ in range(500):
-  e=RNG.sample(L,uc(0,14));a={s:round(_Ru(30.,96.),2)for s in RNG.sample(L,uc(8,18))}
-  if RNG.random()<.3:a.update({s:50.+2.9*i for i,s in enumerate(e)if s in a})
-  r=gu.sticky_rank(e,a,top_n=10,buffer=5,min_delta=3.)[_w];assert _ok_inv(r,a,3.)and gu.sticky_rank(r,a,top_n=10,buffer=5,min_delta=3.)[_w]==r
- o=x9();j={f"P{i:02d}":mk_pool(f"P{i:02d}",82.-i*.4,i)for i in range(1,31)};h=z9(None,_aF,j,0,o)
- for _ in range(o[_cT][_fv]):h=z9(h,_k,{**j,_br:mk_pool(_br,95.,99)},0,o)
- assert h[_w][0]==_br
-def test_pf16_t67_pending_targets(tmp_path):
- ca=x7((ROOT/_cg).read_text(_c));g=next(e for e in ca['entries']if e[_l]=="PENDING");(tmp_path/_bm).mkdir()
- for _ in range(6):
-  f={RNG.choice((_bB,_T,_W,_ca,"AMD"))for _ in range(uc(1,3))};ok={_bB,_T,_W,_ca,"AMD"}-f
-  (tmp_path/_cg).write_text(_Jd({**ca,'entries':[{**g,'target_symbol':s}for s in f]}),_c)
-  h={_S:_k,_bH:[mk_pool(s,80.,i)for i,s in enumerate(sorted(f|ok))],_aO:[mk_pool(s,70.,9)for s in f],_ac:[mk_pool(s,75.,8)for s in f]};pf=tmp_path/"pool.json";pf.write_text(_Jd(h),_c)
-  b=x8(tmp_path,NOW,path=pf);assert not f&set(b[_y])and ok<=set(b[_y])
- fl={"X":{_gi:[[_dl,_dW]],"k8":[[_bU,"2.01"]]},"X.T":{_gi:[[_dl,_dW]],"closing":[["2026-11-15",True]]}}
- for s,v in("X",{_bN:_bc}),("X.T",{_bN:_bc,"target_market":"JP"}):
-  assert[z4(fl,s,v,d)for d in("2026-11-12",_dW,_aj)]==[False,True,True]and not z4(fl,s,{**v,_bN:"2026-11-25"},_aj)and not z4({},s,v,_aj)
+  e=Xv(L,uc(0,14));a={s:round(h8(30.,96.),2)for s in Xv(L,uc(8,18))}
+  if Xx()<.3:a.update({s:50.+2.9*i for i,s in enumerate(e)if s in a})
+  r=D6(e,a,top_n=10,buffer=5,min_delta=3.)[_w];assert _ok_inv(r,a,3.)and D6(r,a,top_n=10,buffer=5,min_delta=3.)[_w]==r
+ o=x9();j={f"P{i:02d}":mk_pool(f"P{i:02d}",82.-i*.4,i)for i in range(1,31)};h=z9(None,e8,j,0,o)
+ for _ in range(o[bo][hU]):h=z9(h,_k,{**j,d5:mk_pool(d5,95.,99)},0,o)
+ assert h[_w][0]==d5
+def test_pf16_t67_pending_targets(TP):
+ ca=x7((ROOT/i5).read_text(_c));g=next(e for e in ca[ZP]if e[_l]=="PENDING");(TP/hs).mkdir()
+ for _ in range(6):f={Xw((ej,_T,_W,iU,"AMD"))for _ in range(uc(1,3))};ok={ej,_T,_W,iU,"AMD"}-f;(TP/i5).write_text(jY({**ca,ZP:[{**g,'target_symbol':s}for s in f]}),_c);h={_S:_k,jQ:[mk_pool(s,80.,i)for i,s in enumerate(sorted(f|ok))],e9:[mk_pool(s,70.,9)for s in f],hz:[mk_pool(s,75.,8)for s in f]};pf=TP/ZO;pf.write_text(jY(h),_c);b=x8(TP,NOW,path=pf);assert not f&set(b[_y])and ok<=set(b[_y])
+ fl={ZN:{eC:[[fY,bV]],"k8":[[h_,"2.01"]]},"X.T":{eC:[[fY,bV]],"closing":[["2026-11-15",True]]}}
+ for s,v in(ZN,{i8:jU}),("X.T",{i8:jU,"target_market":"JP"}):assert[z4(fl,s,v,d)for d in("2026-11-12",bV,i7)]==[False,True,True]and not z4(fl,s,{**v,i8:"2026-11-25"},i7)and not z4({},s,v,i7)
 def test_pf17_t69_synthetic_gm():
- for _ in range(300):
-  q,hc=_Ru(.95,1.),RNG.random()<.5;r=_Ru(1e6,1e10);assert cp.is_synthetic_full_gm(q*r,r,hc)==(not hc and q>=.985)
- for q in .95,.984,.985,.99,1.:
-  for hc in False,True:
-   a=[100e6*(1.+.12*i)for i in range(8)];f=mk_facts({_G:a,_bQ:[q*v for v in a],**({_dK:[(1-q)*v for v in a]}if hc else{})});c,n=gu.facts_metrics_bundle(f,9,AS_OF);x=z3(f,c,AS_OF.isoformat(),n)
-   assert(c[_Q]is None)==(x[_dM]is None)==(not(hc and q<1.)and q>=.985)
+ for _ in range(300):q,hc=h8(.95,1.),Xx()<.5;r=h8(1e6,1e10);assert cp.is_synthetic_full_gm(q*r,r,hc)==(not hc and q>=.985)
+ for q in.95,.984,.985,.99,1.:
+  for hc in False,True:a=[1e8*(1.+.12*i)for i in range(8)];f=mk_facts({_G:a,bc:[q*v for v in a],**({hJ:[(1-q)*v for v in a]}if hc else{})});c,n=D3(f,9,AS_OF);x=z3(f,c,AS_OF.isoformat(),n);assert(c[_Q]is None)==(x[eg]is None)==(not(hc and q<1.)and q>=.985)
 def test_pf18_t65_split_dilution():
- S0,d,k,P0,P1=sp.symbols("S0 delta kappa P0 P1",positive=True);x=k*(1+d)*S0/S0*(P1/k/P0/(P1/P0))-1;assert x3(x-d)==0 and x3(z8(x,k))==0
- for _ in range(200):
-  kp=RNG.choice((_Ru(.05,.80),_Ru(1.25,20.)));dl=_Ru(-.03,.03);sh=[(_E,1e8),(_Y,1e8*kp*(1+dl))];dv=[1.-_Ru(.005,.035)for _ in range(4)]
-  h=[[20250930,100.,100.*dv[0]*dv[1]*dv[2]*dv[3]],[20251215,104.,104.*dv[1]*dv[2]*dv[3]],[20260315,108.,108.*dv[2]*dv[3]],[20260520,112./kp,112.*dv[2]*dv[3]],[20260615,115./kp,115.*dv[3]],[20260930,120./kp,120.]];j=ud(bars=lambda s:h,split_events=None)
-  v,f=gu._split_relief("Z.T",AS_OF,j,{},_aj,None,sh,kp*(1+dl)-1)
-  assert v==x4(dl,abs=1e-9)and f in("STOCK_SPLIT_ADJUSTED","REVERSE_SPLIT_ADJUSTED")
- e=[(_E,1e8),(_Y,1.22e8)]
- for db in[[20250930,100.,94.],[20260930,100.,100.]],[[20250930+100*i,100.,100.*.955**(5-i)]for i in range(6)]:
-  assert gu._split_relief("DIL.T",AS_OF,ud(bars=lambda s,b=db:b,split_events=None),{},_aj,None,e,.22)==(.22,None)
- g={_eA:[{_ab:_Y,_ah:_aZ,_B:{_K:250.}}],_eM:[{_ab:_E,_ah:_aZ,_B:{_K:1000.}},{_ab:_Y,_ah:_aZ,_B:{_K:1250.}}]}
- assert gu._split_relief("MEGA.T",AS_OF,ud(bars=lambda s:[[20250930,100.,75.],[20260930,100.,100.]],split_events=None),g,_aj,None,[(_E,1e8),(_Y,1.25e8)],.25)==(.25,None)
-def test_v1500_r1_adversarial_regressions(tmp_path,monkeypatch):
- import base64,build_identity_shards as bis,sec_core_b33 as b33
- rt=tmp_path/_ak;sd=rt/"data/cache/nonsec_fundamentals/shards";sd.mkdir(parents=True)
- (sd/"US.json").write_text(_Jd({_aJ:{_aB:{_al:[{_ab:_Y,_ah:_aC,_B:{_K:7e11}}]}}}),_c)
- (sd/"TW.json").write_text(_Jd({_aJ:{_N:{_al:[{_ab:_Y,_ah:_aC,_B:{_K:7e11}}]}}}),_c)
- y5(rt,_e0,{"sharded":True,_g4:{_A:"shards/US.json","TW":"shards/TW.json"},"tw":{_N:{_R:.39}},_fT:{_aB:_aF,_N:_aF,_6:_aF}},now=NOW,max_age_hours=96.)
- monkeypatch.setattr(seal,_cW,rt)
- u,tw,fa=w4(NOW,[_aB,_N]);assert set(u)=={_aB,_N}and tw=={_N:{_R:.39}}and set(fa)=={_aB,_N}
- assert w4(NOW,[])==({},tw,{})
- y5(rt,_e0,{_aJ:{_aB:{"x":1}},"tw":tw,_fT:{_aB:_aF}},now=NOW,max_age_hours=96.)
- assert w4(NOW,[])==({},tw,{})and set(w4(NOW,[_aB])[0])=={_aB}
- ag=[]
+ S0,d,k,P0,P1=XD("S0 delta kappa P0 P1",positive=True);x=k*(1+d)*S0/S0*(P1/k/P0/(P1/P0))-1;assert x3(x-d)==0 and x3(z8(x,k))==0
+ for _ in range(200):kp=Xw((h8(.05,.8),h8(1.25,20.)));dl=h8(-.03,.03);sh=[(_E,1e8),(_Y,1e8*kp*(1+dl))];dv=[1.-h8(.005,.035)for _ in range(4)];h=[[20250930,1e2,1e2*dv[0]*dv[1]*dv[2]*dv[3]],[20251215,104.,104.*dv[1]*dv[2]*dv[3]],[20260315,108.,108.*dv[2]*dv[3]],[20260520,112./kp,112.*dv[2]*dv[3]],[20260615,115./kp,115.*dv[3]],[20260930,120./kp,120.]];j=ud(bars=lambda s:h,split_events=None);v,f=gu._split_relief("Z.T",AS_OF,j,{},i7,None,sh,kp*(1+dl)-1);assert v==x4(dl,abs=1e-9)and f in("STOCK_SPLIT_ADJUSTED","REVERSE_SPLIT_ADJUSTED")
+ e=[(_E,1e8),(_Y,122e6)]
+ for db in[[20250930,1e2,94.],[20260930,1e2,1e2]],[[20250930+100*i,1e2,1e2*.955**(5-i)]for i in range(6)]:assert gu._split_relief("DIL.T",AS_OF,ud(bars=lambda s,b=db:b,split_events=None),{},i7,None,e,.22)==(.22,None)
+ g={gE:[{je:_Y,ij:fT,_B:{_K:250.}}],ia:[{je:_E,ij:fT,_B:{_K:1e3}},{je:_Y,ij:fT,_B:{_K:1250.}}]};assert gu._split_relief("MEGA.T",AS_OF,ud(bars=lambda s:[[20250930,1e2,75.],[20260930,1e2,1e2]],split_events=None),g,i7,None,[(_E,1e8),(_Y,125e6)],.25)==(.25,None)
+def test_v1500_r1_adversarial_regressions(TP,MP):
+ import base64,build_identity_shards as bis,sec_core_b33 as b33;rt=TP/cV;sd=rt/"data/cache/nonsec_fundamentals/shards";sd.mkdir(parents=True);(sd/"US.json").write_text(jY({hd:{ga:{fW:[{je:_Y,ij:f_,_B:{_K:7e11}}]}}}),_c);(sd/"TW.json").write_text(jY({hd:{_N:{fW:[{je:_Y,ij:f_,_B:{_K:7e11}}]}}}),_c);y5(rt,aZ,{"sharded":True,f5:{_A:"shards/US.json",ZM:"shards/TW.json"},"tw":{_N:{_R:.39}},jP:{ga:e8,_N:e8,_6:e8}},now=NOW,max_age_hours=96.);MP.setattr(seal,hB,rt);u,tw,fa=w4(NOW,[ga,_N]);assert set(u)=={ga,_N}and tw=={_N:{_R:.39}}and set(fa)=={ga,_N};assert w4(NOW,[])==({},tw,{});y5(rt,aZ,{hd:{ga:{ZZ:1}},"tw":tw,jP:{ga:e8}},now=NOW,max_age_hours=96.);assert w4(NOW,[])==({},tw,{})and set(w4(NOW,[ga])[0])=={ga};ag=[]
  def fake_fetch(url):
-  if "b3.com.br"in url:
-   q=x7(base64.b64decode(url.rsplit("/",1)[1]));pg=int(q.get(_f3,1));ag.append(pg)
-   return _Jd({"page":{_f3:pg,"totalPages":3},_ct:[{"cod":f"PETR{pg}","asset":f"PETRO{pg}"}]}).encode()
-  if "nasdaqlisted"in url:return b"Symbol|Security Name|Market Category|Test Issue|Financial Status|Round Lot Size|ETF|NextShares\nAAPL|Apple Inc. - Common Stock|Q|N|N|100|N|N\nFile Creation Time: 1211202612:00|||||||\n"
-  if "otherlisted"in url:return b"ACT Symbol|Security Name|Exchange|CQS Symbol|ETF|Round Lot Size|Test Issue|NASDAQ Symbol\nIBM|International Business Machines|N|IBM|N|100|N|IBM\nFile Creation Time: 1211202612:00|||||||\n"
+  if"b3.com.br"in url:q=x7(base64.b64decode(url.rsplit("/",1)[1]));pg=int(q.get(gv,1));ag.append(pg);return jY({"page":{gv:pg,"totalPages":3},dV:[{"cod":f"PETR{pg}","asset":f"PETRO{pg}"}]}).encode()
+  if"nasdaqlisted"in url:return b"Symbol|Security Name|Market Category|Test Issue|Financial Status|Round Lot Size|ETF|NextShares\nAAPL|Apple Inc. - Common Stock|Q|N|N|100|N|N\nFile Creation Time: 1211202612:00|||||||\n"
+  if"otherlisted"in url:return b"ACT Symbol|Security Name|Exchange|CQS Symbol|ETF|Round Lot Size|Test Issue|NASDAQ Symbol\nIBM|International Business Machines|N|IBM|N|100|N|IBM\nFile Creation Time: 1211202612:00|||||||\n"
   raise OSError("skip optional")
- l=bis.build(fetch=fake_fetch,now=NOW,zh=({},None),sec_cache=None,minimum_rows={k:1 for k in bis.MINIMUM_ROWS})
- br=[r[0]for sh in l[_fo].values()for r in sh[_at]if r[2]=="BRAZIL"]
- assert ag==[1,2,3]and set(br)=={"PETR1","PETR2","PETR3"}
- af=gu.connect(":memory:")
- try:
-  gu.upsert_prices(af,[{_f:_N,_dS:_aF,_hd:1050.,_g8:1050.,_h3:2e7,"ccy":_aC,_dw:"t"}])
-  assert gu._last_bars(af,_k,_aG,0)=={}and gu._last_bars(af,_k,_aG,-2,[_N])=={}and len(gu._last_bars(af,_k,_aG,1)[_N])==1
+ l=bis.build(fetch=fake_fetch,now=NOW,zh=({},None),sec_cache=None,minimum_rows={k:1 for k in bis.MINIMUM_ROWS});br=[r[0]for sh in l[f9].values()for r in sh[hF]if r[2]=="BRAZIL"];assert ag==[1,2,3]and set(br)=={"PETR1","PETR2","PETR3"};af=D8(Z3)
+ try:F1(af,[{_f:_N,gJ:e8,hh:1050.,gI:1050.,eH:2e7,Z2:f_,aI:"t"}]);assert gu._last_bars(af,_k,jq,0)=={}and gu._last_bars(af,_k,jq,-2,[_N])=={}and len(gu._last_bars(af,_k,jq,1)[_N])==1
  finally:af.close()
- L=lambda s,m,nm,isin,rev,dv:mk_pool(s,80.,0,cik=None,name=nm,market=m,isin=isin,revenue_ttm_usd=rev,liquidity={"dv":dv},gross_margin=.50,yoy=.35)
- f=z6({_eb:L(_eb,"TW","Delta Electronics","TW0002308004",2.50e10,5e8),_ec:L(_ec,"TW","Quanta Computer","TW0002382009",2.53e10,4e8),_ap:L(_ap,"NL","Alpha Litho",_fA,3.10e10,6e8),_aI:L(_aI,"DE","Beta Secondary",_fA,3.40e10,1e7)})
- assert f[_eb][_M]and f[_ec][_M]and not f[_aI][_M]and f[_aI][_gl]==_ap
- r=b33.Run();r.mem["fundamentals"]={_y:[{_j:1,_I:_bD,"exchange":"NASDAQ",_fp:"a"*64,"source_acquired_at":_AB,"revenue_variants":{_G:[{_cQ:_dx,_U:_bC,_fH:_dT,_cK:_ai,_u:_dV,"revenue":2e8,"concept":_G},{_cQ:_eZ,_U:_bC,_fH:"2024-01-01",_cK:_f6,_u:_f5,"revenue":1e8,"concept":_G}]}}]}
- r.mem["filings"]={_bD:{_j:1,_I:_bD,_fp:"b"*64,"recent":[{_cQ:_dx,_U:_bC,_u:_dV,_f4:_ai},{_cQ:_eZ,_U:_bC,_u:_f5,_f4:_f6}],"history":[]}}
- r.mem[_s]={1:({_j:1,_s:{}},{_AC:"c"*64})}
+ L=lambda s,m,nm,isin,rev,dv:mk_pool(s,80.,0,cik=None,name=nm,market=m,isin=isin,revenue_ttm_usd=rev,liquidity={Z4:dv},gross_margin=.5,yoy=.35);f=z6({jb:L(jb,ZM,"Delta Electronics","TW0002308004",25e9,5e8),iB:L(iB,ZM,"Quanta Computer","TW0002382009",253e8,4e8),gB:L(gB,"NL","Alpha Litho",j_,31e9,6e8),a_:L(a_,"DE","Beta Secondary",j_,34e9,1e7)});assert f[jb][_M]and f[iB][_M]and not f[a_][_M]and f[a_][iQ]==gB;r=b33.Run();r.mem["fundamentals"]={_y:[{_j:1,_I:eV,"exchange":"NASDAQ",ea:ZL*64,"source_acquired_at":eL,"revenue_variants":{_G:[{iZ:bi,_U:iM,jN:jg,bK:cZ,_u:aD,ZK:2e8,ZJ:_G},{iZ:g6,_U:iM,jN:"2024-01-01",bK:aF,_u:hw,ZK:1e8,ZJ:_G}]}}]};r.mem["filings"]={eV:{_j:1,_I:eV,ea:ZI*64,"recent":[{iZ:bi,_U:iM,_u:aD,iD:cZ},{iZ:g6,_U:iM,_u:hw,iD:aF}],"history":[]}};r.mem[_s]={1:({_j:1,_s:{}},{bB:ZH*64})}
  with z2(b33.SourceFailure,match="SEC_COMPANYFACTS_CHANGED_MID_RUN"):b33.step_company_reports(r)
- import build_price_shards as bps,re as _re,urllib.parse as _up
- Y=(ROOT/"scripts/global_universe.py").read_text(_c);az=set(_re.findall(r"(?:quarterly|annual|trailing)[A-Z][A-Za-z0-9]+",Y))|{_cR+m for m in _re.findall(r'q_ttm\("([A-Za-z0-9]+)"\)',Y)}|{_c3+m for m in _re.findall(r'ap\("([A-Za-z0-9]+)"\)',Y)}|{"trailing"+m for m in _re.findall(r'tr\("([A-Za-z0-9]+)"',Y)}
- assert az-{"quarterlyActualShares"}<=set(bps.TYPES)and set(_up.parse_qs(_up.urlsplit(bps.url_for(_N,1,2)).query)[_C][0].split(","))==set(bps.TYPES)
- ax=lambda mp:bps.parse(_Jd({_f9:{_es:[{k:[{_ab:d,_ah:_m,_B:{_K:v}}for d,v in vs]}for k,vs in mp.items()]}}).encode())
- b=[(e,100. if i<4 else 160.)for i,e in enumerate(ENDS8)];n=[[int((AS_OF-timedelta(days=260-i)).strftime(_er)),25.,25.,2e6]for i in range(260)];aj=ud(cfg=x9(),limits=gu.load_thresholds(),fx_rates={_m:1.},global_identity={_cS:{_af:"Windfall SaaS","sector":"Software",_h0:_bv}},rotation_subindustries={},static_layers={},fallback_names={},phases={},price_currencies={_cS:_m},bars=lambda s:n)
- o=ax({_al:b,_eW:[(d,.99*v)for d,v in b],_fy:[(d,.01*v)for d,v in b],_eN:[(d,.35*v)for d,v in b],_dz:[(d,.30*v)for d,v in b],_eJ:[(d,.32*v)for d,v in b],_eE:[(d,-.02*v)for d,v in b]})
- g=gu.evaluate_global_symbol(_cS,o,AS_OF,aj);assert g[_Q]==x4(.99,abs=1e-4)and _go not in g[_z]
- p=ax({_al:b,_eW:[(d,.75*v)for d,v in b],_fy:[(d,.25*v)for d,v in b],_eN:[(d,0.*v)for d,v in b],_dz:[(d,.08*v)for d,v in b],_eJ:[(d,.24*v)for d,v in b],_eE:[(d,-.04*v)for d,v in b],"quarterlyInterestIncomeNonOperating":[(d,.15*v)for d,v in b],"quarterlyCashAndCashEquivalents":[(ENDS8[-1],200.)],"quarterlyCashCashEquivalentsAndShortTermInvestments":[(ENDS8[-1],2400.)]})
- am={};j=gu.evaluate_global_symbol(_cS,p,AS_OF,aj,m_out=am);assert am[_cp]==x4(96.)and am["short_term_investments"]==x4(2200.)and _a0 in j[_z]and j[_i]<g[_i]
- t={_eA:[{_ab:_Y,_ah:_aZ,_B:{_K:0.}}],_eM:[{_ab:_E,_ah:_aZ,_B:{_K:1000.}},{_ab:_Y,_ah:_aZ,_B:{_K:1050.}}]}
- for h in .03,.05,.06,.08,.095:
-  assert gu._split_relief("RSU.T",AS_OF,ud(bars=lambda s:[],split_events=None),t,_aj,None,[(_E,1e8),(_Y,1e8*(1+h))],h)==(h,None)
+ import build_price_shards as bps,re as _re,urllib.parse as _up;Y=(ROOT/"scripts/global_universe.py").read_text(_c);az=set(_re.findall(r"(?:quarterly|annual|trailing)[A-Z][A-Za-z0-9]+",Y))|{hQ+m for m in _re.findall(r'q_ttm\("([A-Za-z0-9]+)"\)',Y)}|{b1+m for m in _re.findall(r'ap\("([A-Za-z0-9]+)"\)',Y)}|{"trailing"+m for m in _re.findall(r'tr\("([A-Za-z0-9]+)"',Y)};assert az-{"quarterlyActualShares"}<=set(bps.TYPES)and set(_up.parse_qs(_up.urlsplit(bps.url_for(_N,1,2)).query)[_C][0].split(","))==set(bps.TYPES);ax=lambda mp:bps.parse(jY({jO:{bn:[{k:[{je:d,ij:_m,_B:{_K:v}}for d,v in vs]}for k,vs in mp.items()]}}).encode());b=[(e,1e2 if i<4 else 160.)for i,e in enumerate(ENDS8)];n=[[int((AS_OF-timedelta(days=260-i)).strftime(g4)),25.,25.,2e6]for i in range(260)];aj=ud(cfg=x9(),limits=gu.load_thresholds(),fx_rates={_m:1.},global_identity={fX:{eN:"Windfall SaaS","sector":ZG,hT:f7}},rotation_subindustries={},static_layers={},fallback_names={},phases={},price_currencies={fX:_m},bars=lambda s:n);o=ax({fW:b,jM:[(d,.99*v)for d,v in b],cc:[(d,.01*v)for d,v in b],gN:[(d,.35*v)for d,v in b],bk:[(d,.3*v)for d,v in b],bg:[(d,.32*v)for d,v in b],jS:[(d,-.02*v)for d,v in b]});g=D9(fX,o,AS_OF,aj);assert g[_Q]==x4(.99,abs=1e-4)and a3 not in g[_z];p=ax({fW:b,jM:[(d,.75*v)for d,v in b],cc:[(d,.25*v)for d,v in b],gN:[(d,0.*v)for d,v in b],bk:[(d,.08*v)for d,v in b],bg:[(d,.24*v)for d,v in b],jS:[(d,-.04*v)for d,v in b],"quarterlyInterestIncomeNonOperating":[(d,.15*v)for d,v in b],"quarterlyCashAndCashEquivalents":[(ENDS8[-1],2e2)],"quarterlyCashCashEquivalentsAndShortTermInvestments":[(ENDS8[-1],24e2)]});am={};j=D9(fX,p,AS_OF,aj,m_out=am);assert am[g3]==x4(96.)and am[ZF]==x4(22e2)and aX in j[_z]and j[_i]<g[_i];t={gE:[{je:_Y,ij:fT,_B:{_K:0.}}],ia:[{je:_E,ij:fT,_B:{_K:1e3}},{je:_Y,ij:fT,_B:{_K:1050.}}]}
+ for h in.03,.05,.06,.08,.095:assert gu._split_relief("RSU.T",AS_OF,ud(bars=lambda s:[],split_events=None),t,i7,None,[(_E,1e8),(_Y,1e8*(1+h))],h)==(h,None)
 def test_pf19_t68_dedupe_listings():
- L=lambda s,m,cik,nm,rev,dv,ccy=_m:mk_pool(s,80.,cik or 0,cik=cik,name=nm,market=m,currency=ccy,revenue_ttm_usd=rev,liquidity={"dv":dv},gross_margin=.4,yoy=.3)
- c={_cO:L(_cO,"SE",None,_fi,1.5e10,4e8,"SEK"),_cP:L(_cP,"SE",None,_fi,1.5e10,1e8,"SEK"),_ci:L(_ci,"CN",None,_eF,4.6e10,6e8,"CNY"),_cX:L(_cX,"HK",None,_eF,4.6e10*1.017,3e8,"HKD"),_bw:L(_bw,_A,937966,_bI,2.8e10,1.5e9),_ap:L(_ap,"NL",None,_bI,2.8e10,5e8,_e1)}
- g=lambda ks:frozenset(k for k,r in z6({k:dict(c[k])for k in ks}).items()if r[_M])
- ks=list(c);w=g(ks);assert len(w)==3 and all(len(w&p)==1 for p in({_cO,_cP},{_ci,_cX},{_bw,_ap}))
- for _ in range(40):RNG.shuffle(ks);assert g(ks)==w
- assert len({g(p)for p in itertools.permutations([_cO,_cP,_ci,_cX,_bw])})==1
+ L=lambda s,m,cik,nm,rev,dv,ccy=_m:mk_pool(s,80.,cik or 0,cik=cik,name=nm,market=m,currency=ccy,revenue_ttm_usd=rev,liquidity={Z4:dv},gross_margin=.4,yoy=.3);c={el:L(el,"SE",None,fq,15e9,4e8,"SEK"),jh:L(jh,"SE",None,fq,15e9,1e8,"SEK"),bh:L(bh,"CN",None,fE,46e9,6e8,"CNY"),hb:L(hb,"HK",None,fE,46e9*1.017,3e8,"HKD"),gS:L(gS,_A,937966,iP,28e9,15e8),gB:L(gB,"NL",None,iP,28e9,5e8,h4)};g=lambda ks:frozenset(k for k,r in z6({k:dict(c[k])for k in ks}).items()if r[_M]);ks=list(c);w=g(ks);assert len(w)==3 and all(len(w&p)==1 for p in({el,jh},{bh,hb},{gS,gB}))
+ for _ in range(40):XA(ks);assert g(ks)==w
+ assert len({g(p)for p in itertools.permutations([el,jh,bh,hb,gS])})==1
 def test_pf20_t66_ttm_daily():
- D,V,g=sp.symbols("D1:9",positive=True),sp.Symbol("r",positive=True),sp.Symbol("g",positive=True)
- assert x3(sum(V*(1+g)*D[k]for k in range(4,8))/sum(D[4:])/(sum(V*D[k]for k in range(4))/sum(D[:4]))-1-g)==0
+ D,V,g=XD("D1:9",positive=True),Xz(ZE,positive=True),Xz("g",positive=True);assert x3(sum(V*(1+g)*D[k]for k in range(4,8))/sum(D[4:])/(sum(V*D[k]for k in range(4))/sum(D[:4]))-1-g)==0
  for _ in range(150):
-  ds=[uc(89,95)for _ in range(8)];e=date(2024,12,31);s={};rt=_Ru(1e5,1e7);gr=_Ru(-.3,1.)
-  for i,n in enumerate(ds):st=e+timedelta(days=1);e=st+timedelta(days=n-1);s[e.isoformat()]={_aM:st.isoformat(),_t:e.isoformat(),_g:rt*n*(1+gr if i>=4 else 1.)}
+  ds=[uc(89,95)for _ in range(8)];e=date(2024,12,31);s={};rt=h8(1e5,1e7);gr=h8(-.3,1.)
+  for i,n in enumerate(ds):st=e+timedelta(days=1);e=st+timedelta(days=n-1);s[e.isoformat()]={jw:st.isoformat(),_t:e.isoformat(),_g:rt*n*(1+gr if i>=4 else 1.)}
   ks=sorted(s);b,f=cp.ttm_daily(s,ks[7],ks[3]);assert b/f-1==x4(gr,abs=1e-9)
-def _bs(S,K,T,v,r=.04,put=False):
- n=lambda x:.5*(1+math.erf(x/math.sqrt(2)));d1=(math.log(S/K)+(r+v*v/2)*T)/(v*math.sqrt(T));d2=d1-v*math.sqrt(T);c=S*n(d1)-K*w7(-r*T)*n(d2);return c-S+K*w7(-r*T)if put else c
+def fG(S,K,T,v,r=.04,put=False):n=lambda x:.5*(1+math.erf(x/Xu(2)));d1=(math.log(S/K)+(r+v*v/2)*T)/(v*Xu(T));d2=d1-v*Xu(T);c=S*n(d1)-K*w7(-r*T)*n(d2);return c-S+K*w7(-r*T)if put else c
 def test_pf21_t71_options():
- S,K,r,T,v=sp.symbols("S K r T v",positive=True);N=lambda x:(1+sp.erf(x/sp.sqrt(2)))/2;d1=(sp.log(S/K)+(r+v**2/2)*T)/(v*sp.sqrt(T));d2=d1-v*sp.sqrt(T)
- C=S*N(d1)-K*sp.exp(-r*T)*N(d2);P=K*sp.exp(-r*T)*N(-d2)-S*N(-d1);assert x3(C-P-(S-K*sp.exp(-r*T)))==0
+ S,K,r,T,v=XD("S K r T v",positive=True);N=lambda x:(1+sp.erf(x/XB(2)))/2;d1=(sp.log(S/K)+(r+v**2/2)*T)/(v*XB(T));d2=d1-v*XB(T);C=S*N(d1)-K*Xy(-r*T)*N(d2);P=K*Xy(-r*T)*N(-d2)-S*N(-d1);assert x3(C-P-(S-K*Xy(-r*T)))==0
  for _ in range(200):
-  s,k,t,e=_Ru(20,500),0,_Ru(2,400)/365,_Ru(.05,1.5);k=s*_Ru(.6,1.4);c,p=popg.bs_call_price(s,k,t,e),popg.bs_put_price(s,k,t,e)
-  assert abs(c-_bs(s,k,t,e))<1e-9*s and abs(p-_bs(s,k,t,e,put=True))<1e-9*s and abs(c-p-(s-k*w7(-.04*t)))<1e-9*s and max(0.,s-k*w7(-.04*t))-1e-12<=c<=s
-  ks=sorted(s*_Ru(.6,1.4)for _ in range(3));c1,c2,c3=(popg.bs_call_price(s,x,t,e)for x in ks);assert(ks[2]-ks[1])*c1-(ks[2]-ks[0])*c2+(ks[1]-ks[0])*c3>=-1e-9*s
+  s,k,t,e=h8(20,500),0,h8(2,400)/365,h8(.05,1.5);k=s*h8(.6,1.4);c,p=popg.bs_call_price(s,k,t,e),popg.bs_put_price(s,k,t,e);assert abs(c-fG(s,k,t,e))<1e-9*s and abs(p-fG(s,k,t,e,put=True))<1e-9*s and abs(c-p-(s-k*w7(-.04*t)))<1e-9*s and max(0.,s-k*w7(-.04*t))-1e-12<=c<=s;ks=sorted(s*h8(.6,1.4)for _ in range(3));c1,c2,c3=(popg.bs_call_price(s,x,t,e)for x in ks);assert(ks[2]-ks[1])*c1-(ks[2]-ks[0])*c2+(ks[1]-ks[0])*c3>=-1e-9*s
   if c>1e-3:iv=popg.implied_vol(c,s,k,t);assert iv is not None and abs(popg.bs_call_price(s,k,t,iv)-c)<1e-9*s
-  b=round(_Ru(.05,20),2);a=round(b*_Ru(1.,2.)+.01,2);lp=bmq._sell_limit(b,a);assert b-1e-9<=lp<=a+1e-9 and abs(lp*100-round(lp*100))<1e-6
-def test_pf22_t72_t74_cadence(tmp_path):
- c=cadence;assert 5*c.RANKING_PUTS_PER_CYCLE+c.OTHER_PARTITIONS_WORST==c.ACCOUNT_WORST==870<=950 and c.PUTS_PER_CYCLE==102 and(c.SCHEDULED_MAX,c.RECOVERY_MAX)==(3,2)
- at=lambda h,m:_Dt(11,23,h,m);fr={_Jd(c.empty('2026-11-23'),sort_keys=True)}
+  b=round(h8(.05,20),2);a=round(b*h8(1.,2.)+.01,2);lp=bmq._sell_limit(b,a);assert b-1e-9<=lp<=a+1e-9 and abs(lp*100-round(lp*100))<1e-6
+def test_pf22_t72_t74_cadence(TP):
+ c=cadence;assert 5*c.RANKING_PUTS_PER_CYCLE+c.OTHER_PARTITIONS_WORST==c.ACCOUNT_WORST==870<=950 and c.PUTS_PER_CYCLE==102 and(c.SCHEDULED_MAX,c.RECOVERY_MAX)==(3,2);at=lambda h,m:cT(11,23,h,m);fr={jY(c.empty('2026-11-23'),sort_keys=True)}
  for h in range(24):
   nx=set(fr)
   for js in fr:
    for m in 5,30,55:
-    for f in None,7.9,8.,12.,168.:
-     d,st=c.evaluate(x7(js),at(h,m),'scheduled',snapshot_age_hours=f);assert len(st[_dH])<=3 and st['reserved_tries']<=c.PUT_DAILY_LIMIT and(d in c.ADMITTED)==(st!=x7(js));nx.add(_Jd(st,sort_keys=True))
+    for f in None,7.9,8.,12.,168.:d,st=c.evaluate(x7(js),at(h,m),'scheduled',snapshot_age_hours=f);assert len(st[iF])<=3 and st['reserved_tries']<=c.PUT_DAILY_LIMIT and(d in c.ADMITTED)==(st!=x7(js));nx.add(jY(st,sort_keys=True))
   fr=nx
- assert max(len(x7(x)[_dH])for x in fr)==3
- st=x7(max(fr,key=len))
- for i in range(3):d,st=c.evaluate(st,at(23,30),'recovery',signed_allowance=True);assert d==(_e8,_e8,'RECOVERY_DAILY_LIMIT')[i]
- for b in 0,4,8,9,30,168:assert(cp.pool_stale({_L:(at(12,0)-timedelta(hours=b)).strftime(_dA)},at(12,0))is None)==(b<=8)
- lg=tmp_path/'data/v342-publication/run.log';lg.parent.mkdir(parents=True)
- for e in 0,60000,70000:lg.write_text(f"2026-11-23T12:00:00Z\tcycle\tOK\n"+"x"*e+"\n",_c);assert vc._cycle_done_since(tmp_path,at(11,0).timestamp())==(e<65000)
+ assert max(len(x7(x)[iF])for x in fr)==3;st=x7(max(fr,key=len))
+ for i in range(3):d,st=c.evaluate(st,at(23,30),'recovery',signed_allowance=True);assert d==(hM,hM,'RECOVERY_DAILY_LIMIT')[i]
+ for b in 0,4,8,9,30,168:assert(cp.pool_stale({_L:(at(12,0)-timedelta(hours=b)).strftime(gG)},at(12,0))is None)==(b<=8)
+ lg=TP/'data/v342-publication/run.log';lg.parent.mkdir(parents=True)
+ for e in 0,60000,70000:lg.write_text(f"2026-11-23T12:00:00Z\tcycle\tOK\n"+ZZ*e+ZX,_c);assert vc._cycle_done_since(TP,at(11,0).timestamp())==(e<65000)
 def test_t73_preclaim_gate():
  f=lambda fv,pd,lim:fv is True and pd is True and type(lim)is int and 1<=lim<=200
  for fv,pd,lim,g in itertools.product((True,False,None),(True,False),(0,1,200,201,"5"),(0,1,199,200)):
   b=f(fv,pd,lim)and g<lim;e=[]
   if b:e.append(1)
   assert bool(e)==b and(not b or 1<=lim<=200)
- ts=(ROOT/"cloud/src/v213/v342-line.ts").read_text(_c)
- assert "free_message_limit"not in ts or "free_message_limit,1,200"in ts
-def test_pf23_t74_put_ledger(tmp_path):
- lp=tmp_path/"put-ledger.json"
+ ts=(ROOT/"cloud/src/v213/v342-line.ts").read_text(_c);assert"free_message_limit"not in ts or"free_message_limit,1,200"in ts
+def test_pf23_t74_put_ledger(TP):
+ lp=TP/"put-ledger.json"
  for _ in range(40):
-  e=RNG.choice((240,600));u=uc(0,e);d0=date(2026,12,uc(1,10));lp.write_text(_Jd({_aT:ledger.LEDGER_SCHEMA,_cZ:d0.isoformat(),_df:u,"cap":e}),"ascii");b=datetime(d0.year,d0.month,d0.day,12,tzinfo=timezone.utc);a=d0+timedelta(days=uc(1,5));c=datetime(a.year,a.month,a.day,1,5,tzinfo=timezone.utc);f=lp.read_bytes()
-  assert ledger.peek(lp,b)=={_aT:ledger.LEDGER_SCHEMA,_cZ:d0.isoformat(),_df:u,"cap":e}and ledger.peek(lp,c)[_df]==0 and lp.read_bytes()==f and ledger.read(lp,b)["cap"]==600 and ledger.peek(lp,c)==ledger.read(lp,c)=={_aT:ledger.LEDGER_SCHEMA,_cZ:a.isoformat(),_df:0,"cap":600}
-  with z2(ledger.LedgerDenied):ledger.peek(lp,_Dt(11,20,1))
+  e=Xw((240,600));u=uc(0,e);d0=date(2026,12,uc(1,10));lp.write_text(jY({aO:ledger.LEDGER_SCHEMA,cG:d0.isoformat(),jX:u,ZD:e}),"ascii");b=datetime(d0.year,d0.month,d0.day,12,tzinfo=timezone.utc);a=d0+timedelta(days=uc(1,5));c=datetime(a.year,a.month,a.day,1,5,tzinfo=timezone.utc);f=lp.read_bytes();assert ledger.peek(lp,b)=={aO:ledger.LEDGER_SCHEMA,cG:d0.isoformat(),jX:u,ZD:e}and ledger.peek(lp,c)[jX]==0 and lp.read_bytes()==f and ledger.read(lp,b)[ZD]==600 and ledger.peek(lp,c)==ledger.read(lp,c)=={aO:ledger.LEDGER_SCHEMA,cG:a.isoformat(),jX:0,ZD:600}
+  with z2(ledger.LedgerDenied):ledger.peek(lp,cT(11,20,1))
   assert ledger.reserve(lp,c)is True
   with z2(ledger.LedgerDenied):ledger.read(lp,b)
-def test_pf24_t75_retired_residue(tmp_path):
- from unittest.mock import patch;b=x9();dc={s:mk_pool(s,80.-i,i)for i,s in enumerate((_bD,"BBB","CCC"))};e=_Dt(12,11,12)
- pd=dp.pool_doc({_w:list(dc),_c7:{},_cD:{s:_b2 for s in dc},_cH:{s:_k for s in dc}},dc,{_cc:{}},b,_k);(tmp_path/_av).mkdir(parents=True);pf=tmp_path/_a2
- with patch.object(dp,_gA,lambda gu,inp,ids,dt,ps:{**dc,_d4:mk_pool(_d4,88.,0,cik=None,market="TW",revenue_ttm_usd=9e7,exit_reason=_co,eligible=False,flags=[_bG])}):
-  for _ in range(4):
-   pf.write_text(_Jd({**pd,_ac:[{**m,**{k:v for k,v in((_bY,{"state":"NEW"}),(_fP,_bf))if RNG.random()<.7}}for m in pd[_ac]]}),_c)
-   r1=dp.refresh_numbers(ud(cfg=b,records={}),_k,tmp_path);pf.write_text(_Jd(r1),_c);r2=dp.refresh_numbers(ud(cfg=b,records={}),_k,tmp_path)
-   assert{**r1,_L:""}=={**r2,_L:""}and not any(_bY in m for m in r1[_ac])and _d4 in{r[_f]for r in r1[_aO]}and cp.pool_stale(r1,e)==cp.pool_stale({**r1,_ac:[{**m,_bY:1}for m in r1[_ac]]},e)
-def test_ce_v14_24_27_15(tmp_path):
- from unittest.mock import patch as _mp;import v342_cycle as cyc;assert cyc._r==600==vc._Z and z1.index(_fS)<z1.index("sec_companyfacts")and vc.refresh_dynamic_pool(tmp_path,_Dt(12,17,0,52))=="SKIPPED_SLOT_NEAR";f=[]
- assert vc.refresh_dynamic_pool(tmp_path,_Dt(12,17,2,30),runner=lambda cmd,*a:(f.append(cmd),0)[1])==_v and len(f)==1
- b=x9();(tmp_path/_av).mkdir(parents=True,exist_ok=True);(tmp_path/_av/dp.LEDGER_FILE).write_text(_Jd({_aT:"x",_cc:{_k:{_fu:b[_cT][_fu],_w:[]}}}),encoding=_c);g=[]
+def test_pf24_t75_retired_residue(TP):
+ from unittest.mock import patch;b=x9();dc={s:mk_pool(s,80.-i,i)for i,s in enumerate((eV,"BBB","CCC"))};e=cT(12,11,12);pd=dp.pool_doc({_w:list(dc),a2:{},hl:{s:cP for s in dc},iX:{s:_k for s in dc}},dc,{cH:{}},b,_k);(TP/iq).mkdir(parents=True);pf=TP/jl
+ with patch.object(dp,jJ,lambda gu,inp,ids,dt,ps:{**dc,aW:mk_pool(aW,88.,0,cik=None,market=ZM,revenue_ttm_usd=9e7,exit_reason=hf,eligible=False,flags=[dC])}):
+  for _ in range(4):pf.write_text(jY({**pd,hz:[{**m,**{k:v for k,v in((eo,{"state":"NEW"}),(bC,ec))if Xx()<.7}}for m in pd[hz]]}),_c);r1=dp.refresh_numbers(ud(cfg=b,records={}),_k,TP);pf.write_text(jY(r1),_c);r2=dp.refresh_numbers(ud(cfg=b,records={}),_k,TP);assert{**r1,_L:""}=={**r2,_L:""}and not any(eo in m for m in r1[hz])and aW in{r[_f]for r in r1[e9]}and cp.pool_stale(r1,e)==cp.pool_stale({**r1,hz:[{**m,eo:1}for m in r1[hz]]},e)
+def test_ce_v14_24_27_15(TP):
+ from unittest.mock import patch as _mp;import v342_cycle as cyc;assert cyc._r==600==vc._Z and z1.index(dy)<z1.index("sec_companyfacts")and vc.refresh_dynamic_pool(TP,cT(12,17,0,52))=="SKIPPED_SLOT_NEAR";f=[];assert vc.refresh_dynamic_pool(TP,cT(12,17,2,30),runner=lambda cmd,*a:(f.append(cmd),0)[1])==_v and len(f)==1;b=x9();(TP/iq).mkdir(parents=True,exist_ok=True);(TP/iq/dp.LEDGER_FILE).write_text(jY({aO:ZZ,cH:{_k:{c5:b[bo][c5],_w:[]}}}),_c);g=[]
  class _FakeInp:
   def __init__(self,*a,**k):self.cfg=b
-  __enter__=lambda s:s;__exit__=lambda s,*a:None;trading_days=lambda s:[_k,_fZ,_bV]
- with _mp.object(dp,"Inputs",_FakeInp),_mp.object(dp,"run_days",lambda inp,ds,out:(g.append(list(ds)),[{_S:ds[0]}])[1]):n=dp.seal_job(tmp_path,_Dt(12,17,2,0))
- assert g==[[_fZ],[_bV]]and n=={_S:_bV};B,X=_eQ,_co
- dc={_aH:mk_pool(_aH,83.4,0,cik=None,sic=None,sic_group=None,market="TW",currency=_aC,gross_margin=.31,industry="台灣・光通訊模組",revenue_ttm_usd=1.4e8),_T:mk_pool(_T,79.1,1039399),_aS:mk_pool(_aS,77.,0,cik=None,sic="3559",layer=_cn,market="KR",revenue_ttm_usd=1.1e8,exit_reason=X,eligible=False),_da:mk_pool(_da,74.,0,sic=_cd,archetype=B,exit_reason=X,eligible=False),_db:mk_pool(_db,76.,921582,sic="3861"),_e:mk_pool(_e,82.,1088856,sic=_cd,archetype=B,gross_margin=.98)}
- e=dp.pool_doc({_w:[_aH,_e],_c7:{},_cD:{_aH:_b2,_e:_b2},_cH:{_aH:_k,_e:_k}},dc,{_cc:{}},b,_k);bw={r[_f]for r in e[_bH]}
- assert{_aH,_T,_aS}<=bw and{_e,_da,_db}.isdisjoint(bw)and next(r for r in e[_aO]if r[_f]==_aS)[_bu]==_cn
- h=tmp_path/_a2;h.write_text(_Jd(e,ensure_ascii=False),encoding=_c);assert[p[_f]for p in ir._d(tmp_path,AS_OF).get("3559",[])]==[_aS]
- j={_L:_eT,_c5:[{_I:"ELF",_ce:13,_i:80.,_p:.7},{_I:_bB,_ce:1,_i:88.,_p:1.22}]};b2=x8(ROOT,NOW,report=j,path=h)
- assert{_aH,_aS,_T,_bB}<=set(b2[_y])and{_e,_da,_db,"ELF"}.isdisjoint(b2[_y])and b2[_y][_aH][0]=="T"and b2[_y][_aS][0]=="R"and b2[_y][_T][0]=="P"
- pt=set(top20.pending_targets(top20.load_actions(ROOT/_cg,today=NOW.date())));m={**{s:mk_pool(s,75.,0,cik=None,layer=_cn)for s in seal._BNK_SYMS},**{f"DYN{i:02d}":mk_pool(f"DYN{i:02d}",95.-i*.2,0,cik=None)for i in range(35)}}
- l=tmp_path/"apf.json";l.write_text(_Jd(dp.pool_doc({_w:[],_c7:{},_cD:{},_cH:{}},m,{_cc:{}},b,_k),ensure_ascii=False),encoding=_c);bf=x8(ROOT,NOW,report=j,path=l)
- assert 'LITE'in pt and seal._BNK_SYMS-pt<=set(bf[_y])and not pt&set(bf[_y])and len(_Jd(bf,ensure_ascii=False,separators=(",",":")).encode(_c))<=4400
+  __enter__=lambda s:s;__exit__=lambda s,*a:None;trading_days=lambda s:[_k,iL,bS]
+ with _mp.object(dp,"Inputs",_FakeInp),_mp.object(dp,"run_days",lambda inp,ds,out:(g.append(list(ds)),[{_S:ds[0]}])[1]):n=dp.seal_job(TP,cT(12,17,2,0))
+ assert g==[[iL],[bS]]and n=={_S:bS};B,X=aT,hf;dc={d8:mk_pool(d8,83.4,0,cik=None,sic=None,sic_group=None,market=ZM,currency=f_,gross_margin=.31,industry="台灣・光通訊模組",revenue_ttm_usd=14e7),_T:mk_pool(_T,79.1,1039399),i0:mk_pool(i0,77.,0,cik=None,sic="3559",layer=bE,market="KR",revenue_ttm_usd=11e7,exit_reason=X,eligible=False),dZ:mk_pool(dZ,74.,0,sic=iK,archetype=B,exit_reason=X,eligible=False),fO:mk_pool(fO,76.,921582,sic="3861"),_e:mk_pool(_e,82.,1088856,sic=iK,archetype=B,gross_margin=.98)};e=dp.pool_doc({_w:[d8,_e],a2:{},hl:{d8:cP,_e:cP},iX:{d8:_k,_e:_k}},dc,{cH:{}},b,_k);bw={r[_f]for r in e[jQ]};assert{d8,_T,i0}<=bw and{_e,dZ,fO}.isdisjoint(bw)and next(r for r in e[e9]if r[_f]==i0)[eS]==bE;h=TP/jl;h.write_text(jY(e,ensure_ascii=False),_c);assert[p[_f]for p in ir._d(TP,AS_OF).get("3559",[])]==[i0];j={_L:gM,eW:[{_I:"ELF",aQ:13,_i:80.,_p:.7},{_I:ej,aQ:1,_i:88.,_p:1.22}]};b2=x8(ROOT,NOW,report=j,path=h);assert{d8,i0,_T,ej}<=set(b2[_y])and{_e,dZ,fO,"ELF"}.isdisjoint(b2[_y])and b2[_y][d8][0]==Z6 and b2[_y][i0][0]=="R"and b2[_y][_T][0]=="P";pt=set(top20.pending_targets(top20.load_actions(ROOT/i5,today=NOW.date())));m={**{s:mk_pool(s,75.,0,cik=None,layer=bE)for s in seal._BNK_SYMS},**{f"DYN{i:02d}":mk_pool(f"DYN{i:02d}",95.-i*.2,0,cik=None)for i in range(35)}};l=TP/"apf.json";l.write_text(jY(dp.pool_doc({_w:[],a2:{},hl:{},iX:{}},m,{cH:{}},b,_k),ensure_ascii=False),_c);bf=x8(ROOT,NOW,report=j,path=l);assert'LITE'in pt and seal._BNK_SYMS-pt<=set(bf[_y])and not pt&set(bf[_y])and len(jY(bf,ensure_ascii=False,separators=(",",":")).encode())<=4400
 def test_t70_pit_causality():
- f=mk_facts({_G:[100e6*(1+.1*i)for i in range(8)]},cik=77);r=f[_s][_O][_G][_ar][_m]
- for a in date(2025,11,20),date(2026,6,1),AS_OF:assert gu.facts_metrics_bundle({_j:77,_s:{_O:{_G:{_ar:{_m:[*r,{_aM:_bc,_t:_dR,_g:9e11,_u:str(a+timedelta(days=1)),_U:_V}]}}}}},77,a)[0]==gu.facts_metrics_bundle(f,77,a)[0]
+ f=mk_facts({_G:[1e8*(1+.1*i)for i in range(8)]},cik=77);r=f[_s][_O][_G][fc][_m]
+ for a in date(2025,11,20),date(2026,6,1),AS_OF:assert D3({_j:77,_s:{_O:{_G:{fc:{_m:[*r,{jw:jU,_t:g7,_g:9e11,_u:str(a+timedelta(days=1)),_U:_V}]}}}}},77,a)[0]==D3(f,77,a)[0]
  e0=date(2026,6,30).toordinal()
- for _ in range(60):y=_Ru(-.5,2.);b={e0:_Ru(.3,2.),e0-365:_Ru(.3,2.)};assert gu.deflate_fx_growth(y,e0,365,lambda o:b.get(o,_Ru(.1,9.)))==gu.deflate_fx_growth(y,e0,365,b.__getitem__)
- fl={"X":{_gi:[[_dl,_fU]],"k8":[[_bq,"2.01"]]}};assert not z4(fl,"X",{_bN:_bc},_aj)and z4(fl,"X",{_bN:_bc},_fU)
+ for _ in range(60):y=h8(-.5,2.);b={e0:h8(.3,2.),e0-365:h8(.3,2.)};assert gu.deflate_fx_growth(y,e0,365,lambda o:b.get(o,h8(.1,9.)))==gu.deflate_fx_growth(y,e0,365,b.__getitem__)
+ fl={ZN:{eC:[[fY,eQ]],"k8":[[fu,"2.01"]]}};assert not z4(fl,ZN,{i8:jU},i7)and z4(fl,ZN,{i8:jU},eQ)
 def test_ce_v14_04_4():
- f=gu.sticky_rank(["A","B","C"],{"A":77.5,"B":80.,"C":80.5},top_n=3,buffer=0,min_delta=3.);assert f[_w]==["C","A","B"]and _ok_inv(f[_w],{"A":77.5,"B":80.,"C":80.5},3.);d=gu.sticky_rank(["A","B"],{"A":80.,"B":float("nan"),"C":90.},top_n=2,buffer=0,min_delta=3.);assert d[_w]==["C","A"]and d["exits"]["B"]=="UNAVAILABLE";l=[f"S{i:02d}"for i in range(18)]
+ f=D6([ZC,ZB,ZA],{ZC:77.5,ZB:80.,ZA:80.5},top_n=3,buffer=0,min_delta=3.);assert f[_w]==[ZA,ZC,ZB]and _ok_inv(f[_w],{ZC:77.5,ZB:80.,ZA:80.5},3.);d=D6([ZC,ZB],{ZC:80.,ZB:float("nan"),ZA:90.},top_n=2,buffer=0,min_delta=3.);assert d[_w]==[ZA,ZC]and d["exits"][ZB]=="UNAVAILABLE";l=[f"S{i:02d}"for i in range(18)]
  for _ in range(150):
-  e=RNG.sample(l,uc(0,14));a={s:round(_Ru(30.,96.),2)for s in RNG.sample(l,uc(8,18))};r1=gu.sticky_rank(e,a,top_n=10,buffer=5,min_delta=3.);r2=gu.sticky_rank(r1[_w],a,top_n=10,buffer=5,min_delta=3.);assert r1[_w]==r2[_w];b=r1[_w];assert _ok_inv(b,a,3.),(e,a,b)
-  g=[s for s in b if s not in e]
+  e=Xv(l,uc(0,14));a={s:round(h8(30.,96.),2)for s in Xv(l,uc(8,18))};r1=D6(e,a,top_n=10,buffer=5,min_delta=3.);r2=D6(r1[_w],a,top_n=10,buffer=5,min_delta=3.);assert r1[_w]==r2[_w];b=r1[_w];assert _ok_inv(b,a,3.),(e,a,b);g=[s for s in b if s not in e]
   if g:
    c=min(a,key=lambda s:(-a[s],s))
-   if c in g:
-    assert b[0]==c
- o=x9();m=lambda s,sc,idx:{_f:s,_j:idx,_af:f"Co{idx}",_aL:_A,_h0:f"{3500 + idx % 40}",_dZ:f"{35 + idx % 9}",_bu:None,_cU:"Semi",_i:sc,_aU:_bL,_M:True,_a7:None,_z:[],_a4:_aW,_b8:_ds,_R:.5,_cY:_Y,_bt:True,_dO:None,_ei:"",_an:sa.ARCHETYPES[idx%5]};j={f"P{i:02d}":m(f"P{i:02d}",82.-i*.4,i)for i in range(1,31)};h=z9(None,_aF,j,0,o);k={**j,_br:m(_br,95.,99)}
- for _ in range(o[_cT][_fv]):
-  h=z9(h,_k,k,0,o)
- assert h[_w][0]==_br
+   if c in g:assert b[0]==c
+ o=x9();m=lambda s,sc,idx:{_f:s,_j:idx,eN:f"Co{idx}",hR:_A,hT:f"{3500+idx%40}",hV:f"{35+idx%9}",eS:None,jx:"Semi",_i:sc,dX:jn,_M:True,b8:None,_z:[],a9:gC,eO:gZ,_R:.5,h5:_Y,gP:True,jk:None,dU:"",hW:sa.ARCHETYPES[idx%5]};j={f"P{i:02d}":m(f"P{i:02d}",82.-i*.4,i)for i in range(1,31)};h=z9(None,e8,j,0,o);k={**j,d5:m(d5,95.,99)}
+ for _ in range(o[bo][hU]):h=z9(h,_k,k,0,o)
+ assert h[_w][0]==d5
 def test_ce_v14_09_7():
- assert gu.identity_to_yahoo_symbol("RR.","LSE","UK")=="RR.L";assert gu.identity_to_yahoo_symbol("BA.","LSE","UK")=="BA.L";assert gu.identity_to_yahoo_symbol("BBD.B",_aY,_c0)=="BBD-B.TO";assert gu.identity_to_yahoo_symbol("XYZ.",_aY,_c0)=="XYZ.TO";assert gu.identity_to_yahoo_symbol("A  B",_aY,_c0)=="A-B.TO";assert gu.identity_to_yahoo_symbol("ABC/D",_aY,_c0)=="ABC-D.TO";assert gu.identity_to_yahoo_symbol("700","HKEX","HK")=="0700.HK";assert gu.identity_to_yahoo_symbol("NOVO B","NASDAQ COPENHAGEN","DENMARK")=="NOVO-B.CO";import build_identity_shards as bis;assert bis.canonical_yahoo_ticker(_aY,"XYZ.")=="XYZ.TO";assert bis.canonical_yahoo_ticker(_aY,"A  B")=="A-B.TO";assert bis.canonical_yahoo_ticker(_aY,"ABC/D")=="ABC-D.TO";assert bis.canonical_yahoo_ticker("HKEX","700")=="0700.HK";assert bis.canonical_yahoo_ticker("LSE","RR.")=="RR.L"
+ assert D2("RR.",Zz,Zy)=="RR.L";assert D2("BA.",Zz,Zy)=="BA.L";assert D2("BBD.B",ji,b7)=="BBD-B.TO";assert D2("XYZ.",ji,b7)=="XYZ.TO";assert D2("A  B",ji,b7)=="A-B.TO";assert D2("ABC/D",ji,b7)==Zx;assert D2("700","HKEX","HK")==Zw;assert D2("NOVO B","NASDAQ COPENHAGEN","DENMARK")=="NOVO-B.CO";import build_identity_shards as bis;assert bis.canonical_yahoo_ticker(ji,"XYZ.")=="XYZ.TO";assert bis.canonical_yahoo_ticker(ji,"A  B")=="A-B.TO";assert bis.canonical_yahoo_ticker(ji,"ABC/D")==Zx;assert bis.canonical_yahoo_ticker("HKEX","700")==Zw;assert bis.canonical_yahoo_ticker(Zz,"RR.")=="RR.L"
  for a,b in cp.markets_registry().items():
   if a and a==b["canonical_suffix"]:
-   for c in b["venues"]:
-    assert gu.identity_to_yahoo_symbol("ACME.",c,b[_aL])==f"ACME{a}";assert gu.identity_to_yahoo_symbol("ACME.B",c,b[_aL])==f"ACME-B{a}"
- for e,d in("GBp","GBP"),("GBX","GBP"),("GBx","GBP"),("ZAc","ZAR"),("ZAC","ZAR"),("ILA","ILS"):
-  assert gu.fx_usd(e,{d:2.})==x4(.02,rel=1e-12)
-def test_ce_v14_08_10(tmp_path):
- assert cadence.PUT_LEDGER_CAP==600;test_pf23_t74_put_ledger(tmp_path)
-def test_ce_v14_08_11(tmp_path):
- f=seal._deny();assert "("not in w6(_dp,f)or w6(_dp,f).count("(")==w6(_dp,f).count(")")
- for z in "x\ud83d","\ud800半導體\udfff","AI\u202e晶片\u2066\u200b\ufeff","光通訊\x85模組":
-  cu=w6(z,f);assert cu.encode(_c)and not any(0xD800<=ord(c)<=0xDFFF or ord(c)in(0x202E,0x2066,0x200B,0xFEFF,0x85)for c in cu)
- y=x7((ROOT/"config/denylist-v1.json").read_text(encoding=_c))["words"];aa=["半導體","先進封裝","光通訊","（晶圓(CoWoS",")測試）","(EUV（微影","）設備)","\x07\n","🚀","\ud83d","\udc00","\u202e","\u2066","\u200b",*y[:8]]
+   for c in b["venues"]:assert D2("ACME.",c,b[hR])==f"ACME{a}";assert D2("ACME.B",c,b[hR])==f"ACME-B{a}"
+ for e,d in("GBp",Zv),(Zu,Zv),("GBx",Zv),("ZAc","ZAR"),("ZAC","ZAR"),("ILA","ILS"):assert gu.fx_usd(e,{d:2.})==x4(.02,rel=1e-12)
+def test_ce_v14_08_10(TP):assert cadence.PUT_LEDGER_CAP==600;test_pf23_t74_put_ledger(TP)
+def test_ce_v14_08_11(TP):
+ f=seal._deny();assert"("not in w6(bJ,f)or w6(bJ,f).count("(")==w6(bJ,f).count(")")
+ for z in"x\ud83d","\ud800半導體\udfff","AI\u202e晶片\u2066\u200b\ufeff","光通訊\x85模組":cu=w6(z,f);assert cu.encode()and not any(55296<=ord(c)<=57343 or ord(c)in(8238,8294,8203,65279,133)for c in cu)
+ y=x7((ROOT/"config/denylist-v1.json").read_text(_c))["words"];aa=["半導體","先進封裝","光通訊","（晶圓(CoWoS",")測試）","(EUV（微影","）設備)","\x07\n","🚀","\ud83d","\udc00","\u202e","\u2066","\u200b",*y[:8]]
  for _ in range(250):
-  ae="".join(RNG.choice(aa)for _ in range(uc(2,10)));b=w6(ae,f);assert isinstance(b.encode(_c),bytes);assert len(b)<=24 and not f.search(b);h=[]
+  ae="".join(Xw(aa)for _ in range(uc(2,10)));b=w6(ae,f);assert isinstance(b.encode(),bytes);assert len(b)<=24 and not f.search(b);h=[]
   for ch in b:
-   assert ord(ch)>=32 and not 0xD800<=ord(ch)<=0xDFFF and not 0x7F<=ord(ch)<=0x9F;assert ord(ch)not in(0x200B,0x200E,0x200F,0x202A,0x202E,0x2066,0x2069,0xFEFF)
-   if ch in "（(":
-    h.append("）"if ch=="（"else ")")
-   elif ch in "）)":
-    assert h and h.pop()==ch
+   assert ord(ch)>=32 and not 55296<=ord(ch)<=57343 and not 127<=ord(ch)<=159;assert ord(ch)not in(8203,8206,8207,8234,8238,8294,8297,65279)
+   if ch in"（(":h.append("）"if ch=="（"else")")
+   elif ch in"）)":assert h and h.pop()==ch
   assert not h
- l=tmp_path/_cv;l.write_text(_Jd({_S:_k,_fB:[{_f:_W,_i:91.2,_R:3.79,_Q:.48,_a5:{_a8:_cu}},{_f:"6857.T",_i:84.5,_R:.817,_Q:.56,_a5:{_a8:_cu}}],_aO:[{_f:"3363.TWO",_i:78.4,_R:.66,_Q:.42}],_ac:[{_f:_AD,_i:86.,_R:1.12,_Q:.846,_a5:{_a8:_cu}}],}),encoding=_c);i=x8(ROOT,NOW,report={_L:_eT,_c5:[{_I:_bB,_ce:1,_i:88.,_p:1.22}]},path=l);assert i and i["v"]==1 and len(_Jd(i,ensure_ascii=False).encode(_c))<=4400;assert i[_y][_W][0]=="T"and i[_y]["3363.TWO"][0]=="R"and i[_y][_AD][0]=="P";assert not f.search(_Jd(i,ensure_ascii=False));assert abs(z5(10e8,1e8,14e8,10e8,split_factor=10.))<1e-9;assert z5(2e8,1e8,10e8,10e8,2e10,1e10)==x4(1.,abs=1e-6);assert z5(2e8,1e8,10e8,10e8,1e10,1e10)==x4(1.,abs=1e-6);assert z5(2e8,1e8,10e8,10e8)==x4(1.,abs=1e-6);assert z5(1.30e8,1e8,14e8,10e8,1.3e10,1.0e10)==x4(.30,abs=1e-6);a=tmp_path/"split_rt";(a/_bm).mkdir(parents=True,exist_ok=True);(a/_d5).mkdir(parents=True,exist_ok=True);(a/_cg).write_text('{"schema_version":1,"entries":[]}',encoding=_c);gu.write(a/_d5,{"v":2,_j:701,_s:{_O:{_di:{_ar:{_b7:[{_t:_E,_g:1e8,_u:_dU},{_t:_E,_g:10e8,_u:_aG},{_t:_Y,_g:10e8,_u:_aG}]}}}}});gu.write(a/_d5,{"v":2,_j:702,_s:{_O:{_di:{_ar:{_b7:[{_t:_E,_g:1e8,_u:_dU},{_t:_Y,_g:2e8,_u:_aG}]}}}}});x={701:{_g:10e8,_t:_Y},702:{_g:2e8,_t:_Y}};w={701:{_g:1e8,_t:_E},702:{_g:1e8,_t:_E}};ab=ir.load_split_factors(a,date(2026,12,1),x,w,{701:"SPLT",702:"DILU"});assert ab=={701:10.};u=ir.load_config();s=[{_cE:"semis","name_zh":"半導體",_b8:{_b8:_fd},"strength":80,_cY:"2026 Q3","signals":[{"signal_id":"P",_dd:"PRICE",_c8:_Y,"direction":"UP",_hr:12.,_dF:"bls_ppi",_bb:"https://example.gov/p"}],_fL:[701,702]}];k={_fI:{701:{_g:14e8,_af:"SplitCo"},702:{_g:10e8,_af:"DiluteCo"}},_dJ:{701:{_g:10e8},702:{_g:8e8}},_fa:{701:{_g:8e8},702:{_g:5e8}},_e2:{701:{_g:5e8},702:{_g:3e8}},"cost_of_revenue_now":{701:{_g:6e8},702:{_g:5e8}},"cost_of_revenue_prior":{701:{_g:5e8},702:{_g:5e8}},"backlog_now":{701:{_g:9e8},702:{_g:7e8}},"backlog_prior":{701:{_g:6e8},702:{_g:5e8}},_e3:x,_eU:w,_fm:ab};t={};e=ir.rank_companies(s,k,u,date(2026,11,10),{701:"SPLT",702:"DILU"},_Y,t);assert[r[_I]for r in e]==["SPLT"]and e[0]["dilution_yoy_pct"]==0. and t.get("DILU")=="BROKEN";import publish_sealed_snapshot as pss;j=x7((ROOT/_eu).read_bytes());p=_Jd(j,ensure_ascii=False);g=pss.build_view_model_lazy(j,report_body=p,extras={_by:{"v":1,"bad":"x\ud83d"},_AH:i});assert pss.VM_TOP20_KEY in g and pss.VM_COMPANY_KEY in g;d=x7(g[pss.VM_TOP20_KEY]);assert _by not in d and d.get(_AH)==i;ad=x9();n=x7((ROOT/_ew).read_text(encoding=_c))[_fR];m={_hf:True,"dv_ok":True};v={_c6:False,_p:.5,_n:.01};assert dp.gate_reason(v,False,_ds,m,1.,n,ad,None)is None
- for o in "THESIS_KILLER_8K_4_02",_am,"TOXIC_FINANCING",_dk:
-  assert dp.gate_reason(v,False,_ds,m,1.,n,ad,o)==o
-def test_ce_v14_16_23_14(tmp_path):
- from collections import Counter;from unittest.mock import patch as _mp;import build_market_quotes_options as bmq,build_price_shards as bps,v345_collect as vc
- gr,gs=sp.symbols("gr gs",positive=True);e=(1+gr)/(1+gs)-1;assert x3(z8(e,gr))>0 and x3(z8(e,gs))<0 and e.subs({gr:x0(8,5),gs:x0(3,10)})>=x0(7,20)>e.subs({gr:x0(2,5),gs:x0(1,4)})
- with _mp.object(bmq,_be,lambda:[]),_mp.object(bmq,"_h9",lambda _q:{"us":[_W],_ep:{}}),_mp.object(bmq,"_g9",lambda*a:({_bR:_em},_W,{_bp:{_dP:"x"}},[bmq._4(_A,_W,_bp,_dh,expiry=_aa,read=True,two_sided=False),bmq._4(_A,_W,_bp,_dh,expiry=_aa,read=True,two_sided=True)])):
-  am=bmq.build(NOW,10.)["collection"]["chain_health"][_A];assert am["read"]==1 and am["healthy"]==1
- assert bps._F([{_j:1,"lines":["A"],"bt":True,"own":True}],{"A":{"s":_v,"u":_k,"last":_k,"term":"LIVE"}})["outcome"]=={"PRICED":1}
- aB=vc.load_config(ROOT);mt=vc.Matcher([{_j:1,_bk:[_as],_af:"AXT Inc"},{_j:9,_bk:[_bB],_af:"NVIDIA Corp"},{_j:2,_bk:["DUP"],_af:"Dup A"},{_j:3,_bk:["DUP"],_af:"Dup B"}],aB);assert mt._tag(_as)==1 and mt._tag("DUP")is None and mt._tag("ZZZZ")is None and mt.drops["AMBIGUOUS"]==1 and mt.drops["UNMAPPED"]==1
- g=Counter();vc._o9("<rss><channel><item><title>$AXTI</title></item><item><title>$AXTI</title><pubDate>Wed, 01 Jan 2020 00:00:00 GMT</pubDate></item></channel></rss>","g",mt,NOW,7,g,False);assert g["NO_TIME"]==1 and g["OLD_ITEM"]==1
- Y={_I:_W,_eh:_bS,_cC:[],"quote_observation":{_dd:"NO_TWO_SIDED"}};assert bmq._i3(Y)
- with _mp.object(bmq,"_j4",lambda*a,**k:bmq.CyclesResult({_bp:dict(Y),_b6:dict(Y)},health=[bmq._4(_A,_W,_b6,_dh,expiry=_bS,read=True,two_sided=False)])),_mp.object(bmq,'nasdaq_us_options',lambda*a,**k:bmq.CyclesResult({_bp:dict(Y),_b6:{_I:_W,_eh:_bS,_cC:[{_c1:130.}]}},health=[bmq._4(_A,_W,_b6,_dh,expiry=_bS,read=True,two_sided=True)])):
-  assert bmq._j8(_W,110.,date(2026,12,16),'2026-12-16T09:05:00Z')[_b6][_cC]==[{_c1:130.}]
- (tmp_path/_av).mkdir(parents=True,exist_ok=True)
- b,f=x9(),x7((ROOT/_ew).read_text(_c))[_fR];lq={_hf:True,"dv_ok":True}
- af={_c6:False,_a6:_Y,_n:.31,_p:1.62,_z:[_ch]};m,ef=dp.equity_capture_severity(af,None,False,f,b);assert m==_e7 and _eC in ef and dp.gate_reason(af,False,None,lq,None,f,b,None,eq_severity=m)is None
- ax=lambda r:{_j:7,_s:{_O:{_di:mk_q8([1e7 if i<4 else 1e7*(1+r)for i in range(8)],unit=_b7)}}}
- assert dp._dil_psc_ok(ax(.31),_k,af,ud(),_as)is True and dp._dil_psc_ok(ax(.50),_k,af,ud(),_as)is False
- for aj in{_c6:False,_n:.46,_p:3.,_z:[_ch]},{_c6:False,_n:.25,_p:.40,_z:[_ch]}:
-  assert dp.equity_capture_severity(aj,None,False,f,b)[0]=="DESTROYED"and dp.gate_reason(aj,False,None,lq,None,f,b,None)==_fj
- assert y8(None,{_gi:[[_am,_bq,_b4]]},AS_OF,b,periodic_filed=_bW,quarter_end=_cL,periodic_form=_V)[0]is None
- assert y8(None,{_gi:[[_am,_bq,_ef]]},AS_OF,b,periodic_filed=_bW,quarter_end=_cL,periodic_form=_V)[0]==_am
- assert y8(None,{_gi:[[_am,_bq,_ef]]},AS_OF,b,periodic_filed=_bW,quarter_end=_cL,periodic_form=_bC)[0]is None
- assert y8(None,{_gi:[[_am,_bq,_b4]]},AS_OF,b,periodic_filed=_bW,quarter_end=None,periodic_form=_V)[0]==_am
- assert y8(None,{_gi:[[_am,"2026-06-04",_b4],[_am,_bq,_b4]]},AS_OF,b,periodic_filed=_bW,quarter_end=_cL,periodic_form=_V)[0]==_am
- qv=[100e6,105e6,110e6,115e6,102e6,108e6,118e6,156e6];ag={_j:5,_s:{_O:{_G:mk_q8(qv),_bQ:mk_q8([.30*v if i<4 else .36*v for i,v in enumerate(qv)]),"OperatingIncomeLoss":mk_q8([.12*v for v in qv])}}};im,n=gu.facts_metrics_bundle(ag,5,AS_OF)
- assert dp.check(ag,im,None,AS_OF,b,rev_series=n,sic="6199",has_verified_layer=False)[0]==_dk
- aC,o=dp.check(ag,im,None,AS_OF,b,rev_series=n,sic="6199",has_verified_layer=True,text="power data center");assert aC is None and _eG in o
- az={_as:{_f:_as,_aL:_A,_af:"AXT",_bd:_m,_i:12.65,_R:1.626,_Q:.32,_n:.31,_an:_bE,_cU:"矽光子",_a4:_e7,_a3:1.71e8,_bZ:{"dv":1e7},_de:True,_bu:"silicon_photonics_compound_semi",_z:[_ch,_eC],_a7:_co,_aU:_bL,_bt:True,_M:False},_a1:{_f:_a1,_j:2,_ei:"",_h0:_bv,_dZ:"73",_aL:_A,_af:"SoftCo",_bd:_m,_i:55.,_R:.55,_Q:.78,_n:.02,_an:"ENTERPRISE_RECURRING_MOAT",_cU:"企業軟體",_a4:_aW,_a3:1.8e8,_bZ:{"dv":2e7},_de:False,_bu:None,_z:[_bG],_a7:_co,_aU:_bL,_bt:True,_M:False},_aV:{_f:_aV,_j:1,_ei:"",_h0:"3612",_dZ:"36",_aL:_A,_af:"Powell",_bd:_m,_i:56.5,_R:.331,_Q:.35,_n:.01,_an:_bE,_cU:"電網",_a4:_aW,_a3:1.25e9,_bZ:{"dv":3e7},_de:False,_bu:"grid_transformers_switchgear",_z:[_eG,"ORDER_PREPAY_LEADING",_bG],_a7:None,_aU:_bL,_bt:True,_M:True}};j=dp.discovery_radar(az,set(),b);assert{r[_f]for r in j}=={_as,_aV,_a1}and{r[_f]:r[_i]for r in j}[_as]==12.65
- aA=dp.pool_doc({_w:[_aV,_a1],_c7:{},_cD:{_aV:_b2,_a1:_b2},_cH:{_aV:_k,_a1:_k}},az,{_cc:{}},b,_k);assert{r[_f]for r in aA[_aO]}=={_as};l=tmp_path/"ap.json";l.write_text(_Jd(aA),encoding=_c);h=x8(ROOT,NOW,path=l);assert h and _as in h[_y]and _aV in h[_y]
-def test_ce_v14_29_33_16(tmp_path,monkeypatch):
- import os,build_market_quotes_options as bmq,v345_collect as vc;sk,cm=[],[];t=_Dt(12,11,4,20);b=lambda h:(NOW-timedelta(hours=h)).strftime(_dA)
- assert gu._ck_eval(range(2500),lambda s:-s,sk.append)=={s:-s for s in range(2500)}and[len(p)for p in sk]==[1000,1000,500]
- [monkeypatch.setattr(vc,k,v)for k,v in(("run_all",lambda*a,**k:{_ct:[],_eo:0}),(_eV,lambda*a,**k:_v),(_e6,lambda*a,**k:{}),(_eK,lambda*a,**k:_v),(_fK,lambda*a:[]))];monkeypatch.setattr(vc.cadence,"append_run_log",lambda*a:None);monkeypatch.setattr(rcq,"run",lambda*a:_v)
- with __import__(_eX).redirect_stdout(so:=__import__("io").StringIO()):rc=vc.main([_d9,str(ROOT)])
- assert rc==0 and{"pool",_eo}<=set(oj:=x7(so.getvalue().splitlines()[-1]))and _bf not in oj;monkeypatch.undo()
- assert[vc._a[k][_ft]for k in(_bP,_bX,"nonus_revenue",_cx,_AF,"zh_names")]==[4.,6.,8.,8.,24.,48.]and(vc._a[_bP][_dt],vc._a[_bM][_dt],vc._D,vc._H,bmq._e1)==(72.,72.,8.,12.,12)
- [y5(tmp_path,k,{},now=t-timedelta(hours=17 if k==_cx else vc._a[k][_ft]),max_age_hours=99.)for k in z1 if k!=_bM];monkeypatch.setattr(vc,_fJ,lambda*a:["x"]);od=lambda**k:[x["collector"]for x in vc.run_all(tmp_path,now=t,**k)[_ct]];pr=_cx,_bX,"leopold_13f",_bM
- assert od()==[*pr,*(k for k in z1 if k not in pr)]and od(collectors=z1[::-1])==list(z1[::-1])
- y5(tmp_path,_bM,{},now=t-timedelta(hours=5),max_age_hours=72.);assert not vc.overdue(tmp_path,_bM,t)and od()[0]==_cx
- ps,rc=tmp_path/"data/cache/price_shards_latest.json",tmp_path/"data/cache/revenue_consensus_quarterly.json";monkeypatch.setattr(vc,_fJ,lambda*a:[]);f=lambda cmd,*a:cm.append(cmd)or 0
- for h,n in(7,0),(9,1):ps.write_text(_Jd({_L:b(h)}));vc.heal_stale_caches(tmp_path,NOW,runner=f,tw_bulk=lambda d:{});assert len(cm)==n
- for h,n in(11,_cz),(13,_v):rc.write_text("{}");os.utime(rc,(NOW.timestamp()-h*3600,)*2);assert vc.refresh_revenue_consensus(tmp_path,NOW,runner=f)==n
- ub=tmp_path/"u.json";monkeypatch.setattr(bmq,"_j0",lambda e:{"us":["NEW"],_ep:{}})
- for h,n in(11,"A"),(13,"NEW"):ub.write_text(_Jd({_aT:"v213-options-universe-v1",_L:b(h),"us":["A"],_ep:{"B.ST":1}}));assert bmq._h9(NOW,ub)["us"]==[n]
-def test_a15_v1450(tmp_path,monkeypatch):
- import subprocess as sb,tomllib,build_market_quotes_options as mq,v342_cycle as cy,v345_collect as vc;M=monkeypatch.setattr;rt=tmp_path/_dN;pb=rt/"data/v342-publication";pb.mkdir(parents=True);t=_Dt(12,17,1,1);ledger.init(ledger.ledger_path(rt),t);ledger.enable(rt,t);k=[];cs=pb/"cadence-state.json";mk=pb/"slot-retry.json";lg=lambda:(pb/"run.log").read_text()
- for a,b in dict(runtime_root=lambda*_:rt,config=lambda*_:{},real_options=lambda _,**w:0,real_macro=lambda _,**w:0,real_assemble=lambda _:pb,valid_plan=lambda*_:({},"x",48),actual_sync=lambda r,u:k.append("sync")or{_l:_eD,_ha:_gz}).items():M(cy,a,b)
- def bm(_):raise sb.TimeoutExpired("x",600)
+ l=TP/bT;l.write_text(jY({_S:_k,i3:[{_f:_W,_i:91.2,_R:3.79,_Q:.48,by:{gX:eG}},{_f:"6857.T",_i:84.5,_R:.817,_Q:.56,by:{gX:eG}}],e9:[{_f:Zt,_i:78.4,_R:.66,_Q:.42}],hz:[{_f:hA,_i:86.,_R:1.12,_Q:.846,by:{gX:eG}}],}),_c);i=x8(ROOT,NOW,report={_L:gM,eW:[{_I:ej,aQ:1,_i:88.,_p:1.22}]},path=l);assert i and i[Zs]==1 and len(jY(i,ensure_ascii=False).encode())<=4400;assert i[_y][_W][0]==Z6 and i[_y][Zt][0]=="R"and i[_y][hA][0]=="P";assert not f.search(jY(i,ensure_ascii=False));assert abs(z5(1e9,1e8,14e8,1e9,split_factor=10.))<1e-9;assert z5(2e8,1e8,1e9,1e9,2e10,1e10)==x4(1.,abs=1e-6);assert z5(2e8,1e8,1e9,1e9,1e10,1e10)==x4(1.,abs=1e-6);assert z5(2e8,1e8,1e9,1e9)==x4(1.,abs=1e-6);assert z5(13e7,1e8,14e8,1e9,13e9,1e10)==x4(.3,abs=1e-6);a=TP/"split_rt";(a/hs).mkdir(parents=True,exist_ok=True);(a/aG).mkdir(parents=True,exist_ok=True);(a/i5).write_text('{"schema_version":1,"entries":[]}',_c);gu.write(a/aG,{Zs:2,_j:701,_s:{_O:{jo:{fc:{g2:[{_t:_E,_g:1e8,_u:i1},{_t:_E,_g:1e9,_u:jq},{_t:_Y,_g:1e9,_u:jq}]}}}}});gu.write(a/aG,{Zs:2,_j:702,_s:{_O:{jo:{fc:{g2:[{_t:_E,_g:1e8,_u:i1},{_t:_Y,_g:2e8,_u:jq}]}}}}});x={701:{_g:1e9,_t:_Y},702:{_g:2e8,_t:_Y}};w={701:{_g:1e8,_t:_E},702:{_g:1e8,_t:_E}};ab=ir.load_split_factors(a,date(2026,12,1),x,w,{701:Zr,702:Zq});assert ab=={701:10.};u=ir.load_config();s=[{eF:"semis",Zp:"半導體",eO:{eO:e_},Zo:80,h5:Zn,Zm:[{Zl:"P",il:"PRICE",g5:_Y,Zk:"UP",de:12.,gf:Zj,h7:"https://example.gov/p"}],h1:[701,702]}];k={gF:{701:{_g:14e8,eN:"SplitCo"},702:{_g:1e9,eN:"DiluteCo"}},b9:{701:{_g:1e9},702:{_g:8e8}},ix:{701:{_g:8e8},702:{_g:5e8}},cI:{701:{_g:5e8},702:{_g:3e8}},"cost_of_revenue_now":{701:{_g:6e8},702:{_g:5e8}},"cost_of_revenue_prior":{701:{_g:5e8},702:{_g:5e8}},"backlog_now":{701:{_g:9e8},702:{_g:7e8}},"backlog_prior":{701:{_g:6e8},702:{_g:5e8}},bj:x,dS:w,bz:ab};t={};e=ir.rank_companies(s,k,u,date(2026,11,10),{701:Zr,702:Zq},_Y,t);assert[r[_I]for r in e]==[Zr]and e[0]["dilution_yoy_pct"]==0. and t.get(Zq)==Zi;import publish_sealed_snapshot as pss;j=x7((ROOT/dQ).read_bytes());p=jY(j,ensure_ascii=False);g=pss.build_view_model_lazy(j,report_body=p,extras={ib:{Zs:1,"bad":"x\ud83d"},ek:i});assert pss.VM_TOP20_KEY in g and pss.VM_COMPANY_KEY in g;d=x7(g[pss.VM_TOP20_KEY]);assert ib not in d and d.get(ek)==i;ad=x9();n=x7((ROOT/dY).read_text(_c))[dK];m={dW:True,Zh:True};v={c4:False,_p:.5,_n:.01};assert dp.gate_reason(v,False,gZ,m,1.,n,ad,None)is None
+ for o in"THESIS_KILLER_8K_4_02",dL,"TOXIC_FINANCING",bN:assert dp.gate_reason(v,False,gZ,m,1.,n,ad,o)==o
+def test_ce_v14_16_23_14(TP):
+ from collections import Counter;from unittest.mock import patch as _mp;import build_market_quotes_options as bmq,build_price_shards as bps,v345_collect as vc;gr,gs=XD("gr gs",positive=True);e=(1+gr)/(1+gs)-1;assert x3(z8(e,gr))>0 and x3(z8(e,gs))<0 and e.subs({gr:x0(8,5),gs:x0(3,10)})>=x0(7,20)>e.subs({gr:x0(2,5),gs:x0(1,4)})
+ with _mp.object(bmq,cO,lambda:[]),_mp.object(bmq,"_h9",lambda _q:{"us":[_W],co:{}}),_mp.object(bmq,"_g9",lambda*a:({bQ:jR},_W,{hE:{jr:ZZ}},[bmq._4(_A,_W,hE,hL,expiry=cv,read=True,two_sided=False),bmq._4(_A,_W,hE,hL,expiry=cv,read=True,two_sided=True)])):am=bmq.build(NOW,10.)["collection"]["chain_health"][_A];assert am["read"]==1 and am["healthy"]==1
+ assert bps._F([{_j:1,"lines":[ZC],"bt":True,"own":True}],{ZC:{Zg:_v,Zf:_k,"last":_k,"term":"LIVE"}})["outcome"]=={"PRICED":1};aB=vc.load_config(ROOT);mt=vc.Matcher([{_j:1,fh:[fF],eN:"AXT Inc"},{_j:9,fh:[ej],eN:"NVIDIA Corp"},{_j:2,fh:["DUP"],eN:"Dup A"},{_j:3,fh:["DUP"],eN:"Dup B"}],aB);assert mt._tag(fF)==1 and mt._tag("DUP")is None and mt._tag("ZZZZ")is None and mt.drops["AMBIGUOUS"]==1 and mt.drops["UNMAPPED"]==1;g=Counter();vc._o9("<rss><channel><item><title>$AXTI</title></item><item><title>$AXTI</title><pubDate>Wed, 01 Jan 2020 00:00:00 GMT</pubDate></item></channel></rss>","g",mt,NOW,7,g,False);assert g["NO_TIME"]==1 and g["OLD_ITEM"]==1;Y={_I:_W,fQ:fD,d7:[],"quote_observation":{il:"NO_TWO_SIDED"}};assert bmq._i3(Y)
+ with _mp.object(bmq,"_j4",lambda*a,**k:bmq.CyclesResult({hE:dict(Y),hI:dict(Y)},health=[bmq._4(_A,_W,hI,hL,expiry=fD,read=True,two_sided=False)])),_mp.object(bmq,'nasdaq_us_options',lambda*a,**k:bmq.CyclesResult({hE:dict(Y),hI:{_I:_W,fQ:fD,d7:[{bM:130.}]}},health=[bmq._4(_A,_W,hI,hL,expiry=fD,read=True,two_sided=True)])):assert bmq._j8(_W,110.,date(2026,12,16),'2026-12-16T09:05:00Z')[hI][d7]==[{bM:130.}]
+ (TP/iq).mkdir(parents=True,exist_ok=True);b,f=x9(),x7((ROOT/dY).read_text(_c))[dK];lq={dW:True,Zh:True};af={c4:False,jt:_Y,_n:.31,_p:1.62,_z:[i6]};m,ef=dp.equity_capture_severity(af,None,False,f,b);assert m==dN and gQ in ef and dp.gate_reason(af,False,None,lq,None,f,b,None,eq_severity=m)is None;ax=lambda r:{_j:7,_s:{_O:{jo:mk_q8([1e7 if i<4 else 1e7*(1+r)for i in range(8)],unit=g2)}}};assert dp._dil_psc_ok(ax(.31),_k,af,ud(),fF)is True and dp._dil_psc_ok(ax(.5),_k,af,ud(),fF)is False
+ for aj in{c4:False,_n:.46,_p:3.,_z:[i6]},{c4:False,_n:.25,_p:.4,_z:[i6]}:assert dp.equity_capture_severity(aj,None,False,f,b)[0]=="DESTROYED"and dp.gate_reason(aj,False,None,lq,None,f,b,None)==hm
+ assert y8(None,{eC:[[dL,fu,iV]]},AS_OF,b,periodic_filed=dR,quarter_end=dh,periodic_form=_V)[0]is None;assert y8(None,{eC:[[dL,fu,ja]]},AS_OF,b,periodic_filed=dR,quarter_end=dh,periodic_form=_V)[0]==dL;assert y8(None,{eC:[[dL,fu,ja]]},AS_OF,b,periodic_filed=dR,quarter_end=dh,periodic_form=iM)[0]is None;assert y8(None,{eC:[[dL,fu,iV]]},AS_OF,b,periodic_filed=dR,quarter_end=None,periodic_form=_V)[0]==dL;assert y8(None,{eC:[[dL,"2026-06-04",iV],[dL,fu,iV]]},AS_OF,b,periodic_filed=dR,quarter_end=dh,periodic_form=_V)[0]==dL;qv=[1e8,105e6,11e7,115e6,102e6,108e6,118e6,156e6];ag={_j:5,_s:{_O:{_G:mk_q8(qv),bc:mk_q8([.3*v if i<4 else.36*v for i,v in enumerate(qv)]),Ze:mk_q8([.12*v for v in qv])}}};im,n=D3(ag,5,AS_OF);assert dp.check(ag,im,None,AS_OF,b,rev_series=n,sic="6199",has_verified_layer=False)[0]==bN;aC,o=dp.check(ag,im,None,AS_OF,b,rev_series=n,sic="6199",has_verified_layer=True,text="power data center");assert aC is None and gh in o;az={fF:{_f:fF,hR:_A,eN:"AXT",gH:_m,_i:12.65,_R:1.626,_Q:.32,_n:.31,hW:iA,jx:"矽光子",a9:dN,e4:171e6,cD:{Z4:1e7},bI:True,eS:"silicon_photonics_compound_semi",_z:[i6,gQ],b8:hf,dX:jn,gP:True,_M:False},fR:{_f:fR,_j:2,dU:"",hT:f7,hV:"73",hR:_A,eN:"SoftCo",gH:_m,_i:55.,_R:.55,_Q:.78,_n:.02,hW:"ENTERPRISE_RECURRING_MOAT",jx:"企業軟體",a9:gC,e4:18e7,cD:{Z4:2e7},bI:False,eS:None,_z:[dC],b8:hf,dX:jn,gP:True,_M:False},gY:{_f:gY,_j:1,dU:"",hT:"3612",hV:"36",hR:_A,eN:"Powell",gH:_m,_i:56.5,_R:.331,_Q:.35,_n:.01,hW:iA,jx:"電網",a9:gC,e4:125e7,cD:{Z4:3e7},bI:False,eS:"grid_transformers_switchgear",_z:[gh,"ORDER_PREPAY_LEADING",dC],b8:None,dX:jn,gP:True,_M:True}};j=dp.discovery_radar(az,set(),b);assert{r[_f]for r in j}=={fF,gY,fR}and{r[_f]:r[_i]for r in j}[fF]==12.65;aA=dp.pool_doc({_w:[gY,fR],a2:{},hl:{gY:cP,fR:cP},iX:{gY:_k,fR:_k}},az,{cH:{}},b,_k);assert{r[_f]for r in aA[e9]}=={fF};l=TP/"ap.json";l.write_text(jY(aA),_c);h=x8(ROOT,NOW,path=l);assert h and fF in h[_y]and gY in h[_y]
+def test_ce_v14_29_33_16(TP,MP):
+ import os,build_market_quotes_options as bmq,v345_collect as vc;sk,cm=[],[];t=cT(12,11,4,20);b=lambda h:(NOW-timedelta(hours=h)).strftime(gG);assert gu._ck_eval(range(2500),lambda s:-s,sk.append)=={s:-s for s in range(2500)}and[len(p)for p in sk]==[1000,1000,500];[MP.setattr(vc,k,v)for k,v in((ZS,lambda*a,**k:{dV:[],fH:0}),(jc,lambda*a,**k:_v),(dx,lambda*a,**k:{}),(fI,lambda*a,**k:_v),(hP,lambda*a:[]))];MP.setattr(vc.cadence,"append_run_log",lambda*a:None);MP.setattr(rcq,ZQ,lambda*a:_v)
+ with __import__(jT).redirect_stdout(so:=__import__("io").StringIO()):rc=vc.main([jF,str(ROOT)])
+ assert rc==0 and{ZT,fH}<=set(oj:=x7(so.getvalue().splitlines()[-1]))and ec not in oj;MP.undo();assert[vc._a[k][h3]for k in(jz,hu,"nonus_revenue",gd,cY,Zd)]==[4.,6.,8.,8.,24.,48.]and(vc._a[jz][dG],vc._a[do][dG],vc._D,vc._H,bmq._e1)==(72.,72.,8.,12.,12);[y5(TP,k,{},now=t-timedelta(hours=17 if k==gd else vc._a[k][h3]),max_age_hours=99.)for k in z1 if k!=do];MP.setattr(vc,cB,lambda*a:[ZZ]);od=lambda**k:[x["collector"]for x in vc.run_all(TP,now=t,**k)[dV]];pr=gd,hu,"leopold_13f",do;assert od()==[*pr,*(k for k in z1 if k not in pr)]and od(collectors=z1[::-1])==list(z1[::-1]);y5(TP,do,{},now=t-timedelta(hours=5),max_age_hours=72.);assert not vc.overdue(TP,do,t)and od()[0]==gd;ps,rc=TP/"data/cache/price_shards_latest.json",TP/"data/cache/revenue_consensus_quarterly.json";MP.setattr(vc,cB,lambda*a:[]);f=lambda cmd,*a:cm.append(cmd)or 0
+ for h,n in(7,0),(9,1):ps.write_text(jY({_L:b(h)}));vc.heal_stale_caches(TP,NOW,runner=f,tw_bulk=lambda d:{});assert len(cm)==n
+ for h,n in(11,bZ),(13,_v):rc.write_text(Zc);os.utime(rc,(NOW.timestamp()-h*3600,)*2);assert vc.refresh_revenue_consensus(TP,NOW,runner=f)==n
+ ub=TP/"u.json";MP.setattr(bmq,"_j0",lambda e:{"us":["NEW"],co:{}})
+ for h,n in(11,ZC),(13,"NEW"):ub.write_text(jY({aO:"v213-options-universe-v1",_L:b(h),"us":[ZC],co:{"B.ST":1}}));assert bmq._h9(NOW,ub)["us"]==[n]
+def test_a15_v1450(TP,MP):
+ import subprocess as sb,tomllib,build_market_quotes_options as mq,v342_cycle as cy,v345_collect as vc;M=MP.setattr;rt=TP/eB;pb=rt/Zb;pb.mkdir(parents=True);t=cT(12,17,1,1);ledger.init(ledger.ledger_path(rt),t);ledger.enable(rt,t);k=[];cs=pb/Za;mk=pb/Y9;lg=lambda:(pb/"run.log").read_text()
+ for a,b in dict(runtime_root=lambda*_:rt,config=lambda*_:{},real_options=lambda _,**w:0,real_macro=lambda _,**w:0,real_assemble=lambda _:pb,valid_plan=lambda*_:({},ZZ,48),actual_sync=lambda r,u:k.append("sync")or{_l:g1,d6:ha}).items():M(cy,a,b)
+ def bm(_):raise sb.TimeoutExpired(ZZ,600)
  e=lambda h,f:(M(cy,"real_refresh",f),M(cy.clock,"now",lambda:t.replace(hour=h)),cy.cycle(root=rt,now=t.replace(hour=h,minute=h%8)))[-1]
  with z2(sb.TimeoutExpired):e(1,bm)
- assert x7(mk.read_text())=={_cZ:_ba,"hour":1}and e(1,bm)[_l]=="DUPLICATE_SCHEDULED_SLOT"and "\tstep\trefresh\tFAILED:s=0"in lg()and e(2,lambda _:k.append("r"))[_l]==_eD and k==["r","sync"]and not mk.exists()
- st=cadence.read_state(cs,t);assert(st[_dH],st[_fk],e(3,bm)[_l])==([1],1,_dm)
+ assert x7(mk.read_text())=={cG:e7,"hour":1}and e(1,bm)[_l]=="DUPLICATE_SCHEDULED_SLOT"and"\tstep\trefresh\tFAILED:s=0"in lg()and e(2,lambda _:k.append(ZE))[_l]==g1 and k==[ZE,"sync"]and not mk.exists();st=cadence.read_state(cs,t);assert(st[iF],st[ju],e(3,bm)[_l])==([1],1,hq)
  for h in 9,10:
   with z2(sb.TimeoutExpired):e(h,bm)
- assert not mk.exists()and e(11,bm)[_l]==_dm and cadence.read_state(cs,t)[_fk]==2
+ assert not mk.exists()and e(11,bm)[_l]==hq and cadence.read_state(cs,t)[ju]==2
  with z2(sb.TimeoutExpired):e(17,bm)
- assert mk.exists()and e(18,bm)[_l]==_dm
- cy.refresh_step_log(rt,"STEP zh_names exit=0 seconds=3\r\nSTEP bottleneck_v3 exit=1 seconds=601\n");assert "\trefresh\tbottleneck_v3\texit=1:s=601"in lg()
- sys.path.insert(0,str(ROOT/"tools/golive"));import render_worker_config as rw;assert tomllib.loads((ROOT/"cloud/wrangler.v342.production.template.toml").read_text(_c))["vars"][_eH]=="true"and _eH not in(*rw.LIVE_WINS,*rw.CARRY)and "LINE_FREE_PUSH_POLICY"in rw.CARRY
- c=lambda s,ld,ly:{_i:70.-10*ld,_aU:_bL,_a3:1e8,_bZ:{"dv":1e7},_de:ld,_bu:ly,_z:[_bG]};assert[r[_f]for r in dp.discovery_radar({"A":c("A",1,"L"),"B":c("B",0,None),"D":{**c("D",1,None),_i:40.}},set(),x9())]==["B","A"]
- n=_Dt(12,18,3)
- w=lambda f,d:cp.atomic_write_json(rt/_av/f,d,fsync_dir=False);(rt/_av).mkdir();w(_eB,{_ej:{_fe:"FRESH"}});assert vc.stale_lines(rt,n)==[]
- w(_eB,{_ej:{_fe:"DEAD"}});w(_cv,{_L:"2026-12-17T18:00:00Z"});assert vc.stale_lines(rt,n)==["STALE active_pool: generated 2026-12-17T18:00"]and cp.pool_stale({_L:"2026-12-17T20:00:00Z"},n)is None and(cp.pool_stale({_S:_bV},n),cp.pool_stale({},n))==(_bV,_aa)
- import publish_sealed_snapshot as pv;R=x7((ROOT/_eu).read_bytes());vb=lambda**k:x7(pv.build_view_model_lazy(R,report_body="x",**k)[pv.VM_TOP20_KEY]);M(pv,"VM_BLOB_MAX_BYTES",len(_Jd(vb(),separators=(",",":")).encode())+80);q=vb(extras={"pst":_fc,_by:{"x":"y"*99999}});assert q["pst"]==_fc and _by not in q;monkeypatch.undo()
- z={_i:50.,_R:.6,_an:_bE};w(_cv,{_S:_ba,_aO:[{_f:_W,_a3:9e8,_i:60.},{**z,_f:"RR",_e4:True}],_bH:[{**z,_f:"ZZ",_dO:_ez}]})
- assert "sd"not in seal.discovery_radar_block(rt,n)and[x8(rt,n)[_y][x][j]for x,j in(("ZZ",5),("RR",0),("RR",5))]==[seal.UNSCREENED_ZH,"R",seal.UNSCREENED_ZH]and dp._bw_rows({"ZZ":{**z,_M:True,_e4:True}})[0][_dO]==_ez
- v=lambda a,b,c=1e8:{1:{_g:a},2:{_g:b},3:{_g:c}};fr={_fI:{i:{_g:2e8,_af:"N"}for i in(1,2,3)},_dJ:v(1e8,1e8),_fa:v(1.2e8,1.2e8,1.2e8),_e2:v(5e7,5e7,5e7),"operating_income_now":v(2e7,2e7,2e7),"operating_income_prior":v(1e7,1e7,1e7),_e3:v(1.3611e8,1.2337e8,1.01e8),_eU:v(1e8,1e8),_fm:{}}
- sg=lambda i,kd,x:{"signal_id":i,_dd:kd,_c8:_Y,_hr:x,_dF:"sec_issuer",_bb:"https://www.sec.gov/x"};rows=[{_cE:"q","name_zh":"Q",_b8:{_b8:_fd},"strength":80,_cY:"2026 Q3","signals":[{**sg("P","PRICE",12.),"direction":"UP",_dF:"bls_ppi"}],_fL:[1,2,3]}]
- rk=lambda f:[r[_I]for r in ir.rank_companies(rows,f,ir.load_config(),date(2026,11,10),{1:"IONQ",2:"RKLB",3:_v},_Y,{})];assert rk(fr)==[_v]and rk({**fr,"atm_caps":{_v:55.}})==[]and rk({**fr,"atm_caps":{_v:10.}})==[_v]
- assert vc._a[_fq][_dt]>=8 and vc.overdue(tmp_path,_fq,n)and vc.us_close_boundary(n.replace(hour=22))==n.replace(hour=21)
+ assert mk.exists()and e(18,bm)[_l]==hq;cy.refresh_step_log(rt,"STEP zh_names exit=0 seconds=3\r\nSTEP bottleneck_v3 exit=1 seconds=601\n");assert"\trefresh\tbottleneck_v3\texit=1:s=601"in lg();sys.path.insert(0,str(ROOT/"tools/golive"));import render_worker_config as rw;assert tomllib.loads((ROOT/"cloud/wrangler.v342.production.template.toml").read_text(_c))["vars"][hg]=="true"and hg not in(*rw.LIVE_WINS,*rw.CARRY)and"LINE_FREE_PUSH_POLICY"in rw.CARRY;c=lambda s,ld,ly:{_i:70.-10*ld,dX:jn,e4:1e8,cD:{Z4:1e7},bI:ld,eS:ly,_z:[dC]};assert[r[_f]for r in dp.discovery_radar({ZC:c(ZC,1,"L"),ZB:c(ZB,0,None),"D":{**c("D",1,None),_i:40.}},set(),x9())]==[ZB,ZC];n=cT(12,18,3);w=lambda f,d:cp.atomic_write_json(rt/iq/f,d,fsync_dir=False);(rt/iq).mkdir();w(dB,{eD:{fj:"FRESH"}});assert vc.stale_lines(rt,n)==[];w(dB,{eD:{fj:"DEAD"}});w(bT,{_L:"2026-12-17T18:00:00Z"});assert vc.stale_lines(rt,n)==["STALE active_pool: generated 2026-12-17T18:00"]and cp.pool_stale({_L:"2026-12-17T20:00:00Z"},n)is None and(cp.pool_stale({_S:bS},n),cp.pool_stale({},n))==(bS,cv);import publish_sealed_snapshot as pv;R=x7((ROOT/dQ).read_bytes());vb=lambda**k:x7(pv.build_view_model_lazy(R,report_body=ZZ,**k)[pv.VM_TOP20_KEY]);M(pv,"VM_BLOB_MAX_BYTES",len(jY(vb(),separators=(",",":")).encode())+80);q=vb(extras={"pst":gA,ib:{ZZ:"y"*99999}});assert q["pst"]==gA and ib not in q;MP.undo();z={_i:50.,_R:.6,hW:iA};w(bT,{_S:e7,e9:[{_f:_W,e4:9e8,_i:60.},{**z,_f:"RR",gy:True}],jQ:[{**z,_f:"ZZ",jk:fP}]});assert"sd"not in seal.discovery_radar_block(rt,n)and[x8(rt,n)[_y][x][j]for x,j in(("ZZ",5),("RR",0),("RR",5))]==[seal.UNSCREENED_ZH,"R",seal.UNSCREENED_ZH]and dp._bw_rows({"ZZ":{**z,_M:True,gy:True}})[0][jk]==fP;v=lambda a,b,c=1e8:{1:{_g:a},2:{_g:b},3:{_g:c}};fr={gF:{i:{_g:2e8,eN:"N"}for i in(1,2,3)},b9:v(1e8,1e8),ix:v(12e7,12e7,12e7),cI:v(5e7,5e7,5e7),"operating_income_now":v(2e7,2e7,2e7),"operating_income_prior":v(1e7,1e7,1e7),bj:v(13611e4,12337e4,101e6),dS:v(1e8,1e8),bz:{}};sg=lambda i,kd,x:{Zl:i,il:kd,g5:_Y,de:x,gf:"sec_issuer",h7:"https://www.sec.gov/x"};rows=[{eF:Y8,Zp:"Q",eO:{eO:e_},Zo:80,h5:Zn,Zm:[{**sg("P","PRICE",12.),Zk:"UP",gf:Zj}],h1:[1,2,3]}];rk=lambda f:[r[_I]for r in ir.rank_companies(rows,f,ir.load_config(),date(2026,11,10),{1:"IONQ",2:"RKLB",3:_v},_Y,{})];assert rk(fr)==[_v]and rk({**fr,Y7:{_v:55.}})==[]and rk({**fr,Y7:{_v:10.}})==[_v];assert vc._a[hC][dG]>=8 and vc.overdue(TP,hC,n)and vc.us_close_boundary(n.replace(hour=22))==n.replace(hour=21)
  def bm(**_):raise RuntimeError
  for h,ok in(20,0),(21,1):
-  w("prices/latest.json",{_L:f"2026-12-17T{h}:30:00Z",_aJ:{}})
-  with z2(RuntimeError)if not ok else __import__(_eX).nullcontext():assert vc.collect_prices_fx_job(rt,n.replace(hour=0),collect=bm)[_l]==_cz
- g=[];vc.collect_macro_industry(rt,n,runner=lambda m,*a:g.append(m)or 1);assert g[0][g[0].index("--if-older-than-hours")+1]=="0"
- assert cp.deep_reports({_L:"2026-11-26T02:32:29Z","reports":{"A":1}})=={}
- M(mq,"ROOT",tmp_path);z2(OSError,mq.pending_deals);monkeypatch.undo();M(top20,_fg,lambda d:{});u=mq.universe();M(top20,_fg,lambda d:{u[0]:1});assert mq.universe()==u[1:]
- (tmp_path/_fs).mkdir(parents=True);(tmp_path/_fs/dp.POOL_FILE).write_text(_Jd({_ac:[{_f:"X",_bY:_bn}]}),encoding=_c);M(dp,_gA,lambda*a:{});assert _bY not in dp.refresh_numbers(ud(cfg=x9(),records={}),_ba,tmp_path/"lc")[_ac][0];monkeypatch.undo()
- nr=tmp_path/"nr";nc=vc.load_config(ROOT);nc={**nc,**{k:{**nc[k],"feeds":{f:{**v,_b3:False}for f,v in nc[k]["feeds"].items()}}for k in("rss","sec")}};y5(nr,_fS,{"heat":[{_j:c,"gate_ok":True,"first_seen":_ba,_bi:s}for c,s in((1,["google_news",_bf]),(2,["sec_8k",_bf]),(3,["a","b"]))],_bi:{_bf:{}}},now=n,max_age_hours=12.);(nr/_a2).write_text(_Jd({_ac:[{_j:1,_f:"A",_ce:1},{_j:2,_f:"B",_ce:2}]}),encoding=_c)
- assert dp.Inputs(nr).news_radar_ciks=={2,3}
- assert vc.collect(nr,n,config=nc)[_l]!=_cz and vc.collect(nr,n,config=nc)[_l]==_cz
- assert not hasattr(vc,"_serenity_post")and not hasattr(vc,"_refresh_serenity_signals")and _bf not in vc.load_config(ROOT)and[r[_j]for r in vc.heat_rows({"serenity|a|1":_ba,"sec_8k|b|2":_ba},9)[0]]==[2]
-def test_pf25_t76_share_continuity_jump(tmp_path,monkeypatch):
- import build_price_shards as bps
- k,d=sp.symbols("k delta",real=True);fw,rv=k*(1+d)-1,(1+d)/k-1
- assert x3(fw.subs({k:2,d:x0(-1,4)})-x0(1,2))==0 and float(fw.subs({k:2,d:x0(-1,4)}))>.35
- assert x3(rv.subs({k:2,d:x0(1,4)})+x0(3,8))==0 and float(rv.subs({k:2,d:x0(1,4)}))<-.25
- d0,Y=date(2023,12,18),[]
- for i in range(754):
-  di=d0+timedelta(days=int(round(i*1096/753)));px=round(90.+.15*i if di<date(2025,12,31)else 44.6 if di<=date(2026,1,2)else 45.+.13*(i-490),4);Y.append((di,px,px))
- e={_j:1088856,_s:{"dei":{_gg:{_ar:{_b7:[{_t:_dX,_g:103800000,_u:"2025-11-05",_U:_V},{_t:_cI,_g:108003900,_u:_cM,_U:_V}]}}}}}
- sh=bps.extract_sec_dei_shares(e);assert sh[_cs]is True and sh[_n]==x4(.0405,abs=1e-3)
- monkeypatch.setenv(_cA,"1")
- g,jm,_=bps.assess_outliers(Y,{});assert g is None and jm
- ok,cj,vr=bps.adjudicate_price_jumps(ROOT,_e,Y,{},jm,sh);b=bps.mask_jump_windows(bps._a(Y),cj,shares_continuous=ok)
- assert ok is True and vr=="SHARES_CONTINUOUS_VERIFIED"and b[_aq]is not None and b["ret_1y"]is not None and b["ret_2y"]is not None and _gb in(b.get(_fG)or"")
- af,h,_=bps.adjudicate_price_jumps(ROOT,"SPLTX",Y,{},jm,{_b7:1e8,_S:_cI,_aU:"sec_dei",_n:1.05,_cs:False})
- om=bps.mask_jump_windows(bps._a(Y),h,shares_continuous=af)
- assert af is False and om[_aq]is None and om[_b5][_aq]==_dq and rcq._r2_reason(om)==_dq
- for _ in range(120):
-  sy=_Ru(-.85,2.5);ct=-.25<=sy<=.35;m0={"ret_6m":.12,"ret_1y":.35,"ret_1y_start":_fV,"ret_2y":.8,"ret_2y_start":"2024-12-18",_aq:.34,"max_drawdown_12m":-.51,"drawdown_start":_fV,_S:_aa,_AG:"2023-12-18",_b5:{}}
-  m1=bps.mask_jump_windows(m0,[{_cf:_ai,_b0:-50.43}],shares_continuous=ct)
-  assert m1[_aq]==.34 and _aq not in m1[_b5]if ct else m1[_aq]is None and m1[_b5][_aq]==_dq
- rt,f=tmp_path/_dN,tmp_path/_fr;(rt/"data/cache/prices").mkdir(parents=True);(rt/_eP).mkdir(parents=True);(rt/"data/cache/universe_prices/bars").mkdir(parents=True);f.mkdir(parents=True)
- gu.write(f,{"v":2,_j:1088856,_s:e[_s]})
- (rt/_ev).write_text(_Jd({_bj:{_f7:{"t":_e,"c":1088856,"s":_cd}}}),_c)
- (rt/"data/cache/universe_prices/bars/CORT.json").write_text(_Jd([[int(dt.strftime(_er)),c,a,1500000]for dt,a,c in Y]),_c)
- (rt/"data/cache/universe_prices/bars/QUARX.json").write_text(_Jd([[int(dt.strftime(_er)),c,a,1500000]for dt,a,c in Y]),_c)
- (rt/"data/cache/config").mkdir(parents=True,exist_ok=True);(rt/_a2).write_text(_Jd({_S:_aa,_ac:[{_f:_e,_n:.04},{_f:_b9,_n:.03}]}),_c)
- (rt/"data/cache/prices/latest.json").write_text(_Jd({_L:"2026-12-18T10:00:00Z","quarantined":[{_f:_b9,_en:_eO}],_aJ:{_e:{_f:_e,_bR:_em,**om,"outlier_jumps":jm},_b9:{_f:_b9,_bR:_fM,_l:_eO}}}),_c)
- monkeypatch.setattr(seal,_cW,rt)
- ag=seal.price_doc(_Dt(12,18,12))[_aJ];pd=ag[_e]
- assert pd[_aq]is not None and _aq not in(pd.get(_b5)or{})and _gb in(pd.get(_fG)or"")and ag[_b9][_bR]==_fM
- assert bps.adjudicate_price_jumps(ROOT,_e,Y,{},[{_cf:_aj,_b0:-50.43}],sh)[0]is False and bps.adjudicate_price_jumps(ROOT,"UNDATED",Y,{},jm,{_n:.03})[0]is False
-def test_pf26_t77_dual_system_one(tmp_path,monkeypatch):
- p1,p2=sp.symbols("p1 p2",real=True);wv=x0(3,5);cb=wv*p1+(1-wv)*p2
- assert x3(cb+(wv*(1-p1)+(1-wv)*(1-p2))-1)==0 and x3(cb.subs(p2,p1)-p1)==0 and float(cb.subs({p1:x0(51,100),p2:x0(51,100)}))>.5
- nq,mt=cp._normalize_s1_questions({"qc":{_C:_ad,_cV:"pick",_ed:["A","B","C"]},"qs":{_C:_i,_cV:"rate",_bg:["c1","c2"]},"qn":{_C:_au,_cV:"ok",_bg:{"x":"y"}}})
- assert set(nq["qc"][_bg])=={"A","B","C"}and _ed not in nq["qc"]and nq["qs"][_bg]==["c1","c2"]and _bg not in nq["qn"]
- for _ in range(120):
-  v1=[RNG.random()+1e-3 for _ in"abc"];s1=sum(v1);d1=dict(zip("ABC",(x/s1 for x in v1)))
-  v2=[RNG.random()+1e-3 for _ in"abc"];s2=sum(v2);d2=dict(zip("ABC",(x/s2 for x in v2)))
-  x1,x2=_Ru(0,1),_Ru(0,1)
-  r1={"qc":{_C:_ad,_ad:max(d1,key=d1.get),_aD:d1},"qs":{_C:_i,_c2:{"c1":x1,"c2":1-x1}},"qn":{_C:_au,_au:x1,_ay:x1>=.5}}
-  r2={"qc":{_C:_ad,_ad:max(d2,key=d2.get),_aD:d2},"qs":{_C:_i,_c2:{"c1":x2,"c2":1-x2}},"qn":{_C:_au,_au:x2,_ay:x2>=.5}}
-  m=y7(r1,r2,mt);pr=m["qc"][_aD]
-  assert sum(pr.values())==x4(1.,abs=1e-5)and all(min(d1[k],d2[k])-1e-5<=pr[k]<=max(d1[k],d2[k])+1e-5 for k in"ABC")
-  assert m["qs"][_c2]["c1"]==x4(.6*x1+.4*x2,abs=1e-5)and m["qn"][_au]==x4(.6*x1+.4*x2,abs=1e-5)
-  assert y7(r1,None,mt)==r1 and y7(None,r2,mt)==r2
- for u in "http://127.0.0.1:9931","http://localhost:9932","http://[::1]:10615/":assert cp._loopback_base(u)is not None
- for u in "https://127.0.0.1:9931","http://127.0.0.1:80","http://localhost:22","http://[::1]:445/v1","http://192.168.1.2:9931","http://evil.example.com:9931","http://u:p@127.0.0.1:9931","http://127.0.0.1:9931/extra","ftp://127.0.0.1:9931":assert cp._loopback_base(u)is None
- assert y7({"qs":{_C:_i,_aD:{"0":.3,"1":.7}}},{"qs":{_C:_i,_c2:{"c1":.2,"c2":.8}}},{"qs":(_i,("c1","c2"))})["qs"][_aD]=={"0":.3,"1":.7}
- e=tmp_path/"card.png";e.write_bytes(b"\x89PNG\r\n\x1a\nfake");b={}
- monkeypatch.setattr(cp,_cl,lambda*a,**k:{_b3:True,_bA:_cq,_d2:None,_d0:{_d6:_du,_he:"Piccolo-4B-VL"}})
- monkeypatch.setattr(cp,_dE,lambda eng,pl,meta,**kw:(b.update(pl=pl,hi=kw.get("has_images")),{_aE:{_C:_au,_au:.04,_ay:False,_cN:.92},_bO:{_C:_ad,_ad:_bF,_aD:{_cy:.04,_cj:0.,_bF:.96,_dj:0.},_cN:.96}})[1])
- va=y4(e,symbol=_e)
- assert va[_l]==_v and va[_az][_aE][_ay]is False and va[_az][_bO][_ad]==_bF and b["hi"]is True and b["pl"]["assets"]["<image:1>"]["format"]=="png"
-def test_pf27_t78_standalone_zero_ai(tmp_path,monkeypatch):
- import build_price_shards as bps,urllib.request
- e,fd,fa=sp.Symbol("e",integer=True),*sp.symbols("f_det f_ai",real=True)
- assert x3(y0((fd,sp.Eq(e,0)),(fa,True)).subs(e,0)-fd)==0
- monkeypatch.setenv(_cA,"1")
- b=lambda*a,**k:(_ for _ in()).throw(AssertionError("NO_NETWORK_IN_ZERO_AI"))
- monkeypatch.setattr(urllib.request,"urlopen",b);monkeypatch.setattr(cp._LOOPBACK_OPENER,"open",b)
- assert cp.system_one_decide({"x":1},{"q":{_C:_ad,_cV:"q",_bg:{"A":"a","B":"b"}}})[_l]==_d1
- assert bps.adjudicate_price_jumps(tmp_path,_e,[],{},[{_cf:_ai,_b0:-50.43}],{_n:.04,_cs:True,_e9:_dX,_S:_cI})[0]is True
- assert bps.adjudicate_price_jumps(tmp_path,_e,[],{},[{_cf:_aj,_b0:-50.43}],{_n:.04,_cs:True,_e9:_dX,_S:_cI})[0]is False
- assert bps.adjudicate_price_jumps(tmp_path,"UNK",[],{},[{_cf:_ai,_b0:-50.43}],None)[0]is False
- assert seal.classify_filing_events(tmp_path,[{_f:_e,_cB:_cM,_cF:_d7,_U:"8-K",_bb:"https://www.sec.gov/Archives/edgar/data/1088856/000108885626000010/cort-ex99.htm"}],_Dt(12,18,12),{})[0][2]=="SEC 8-K 營運或財報附件申報"
- assert sa.disambiguate_archetype("UNK.DE",None,"industrial parts",{_Q:.35},root=tmp_path)[_aU]=="DEFAULT"
- assert vc.prioritize_offslot_collectors(tmp_path,[_bX,_bP],NOW)==[_bX,_bP]
- assert seal.audit_sealed_cards(tmp_path,{_be:[{_I:_e}]},{},{},{_e:{"c6":[_bz,_ek,_bz,_bn,_bz,_bz]}},NOW)["flagged_count"]==0
- f=tmp_path/"x.png";f.write_bytes(b"\x89PNG\r\n\x1a\nx")
- assert y4(f)[_l]==_d1
+  w("prices/latest.json",{_L:f"2026-12-17T{h}:30:00Z",hd:{}})
+  with z2(RuntimeError)if not ok else __import__(jT).nullcontext():assert vc.collect_prices_fx_job(rt,n.replace(hour=0),collect=bm)[_l]==bZ
+ g=[];vc.collect_macro_industry(rt,n,runner=lambda m,*a:g.append(m)or 1);assert g[0][g[0].index("--if-older-than-hours")+1]=="0";assert cp.deep_reports({_L:"2026-11-26T02:32:29Z","reports":{ZC:1}})=={};M(mq,ZY,TP);z2(OSError,mq.pending_deals);MP.undo();M(top20,ie,lambda d:{});u=mq.universe();M(top20,ie,lambda d:{u[0]:1});assert mq.universe()==u[1:];(TP/ht).mkdir(parents=True);(TP/ht/dp.POOL_FILE).write_text(jY({hz:[{_f:ZN,eo:iO}]}),_c);M(dp,jJ,lambda*a:{});assert eo not in dp.refresh_numbers(ud(cfg=x9(),records={}),e7,TP/"lc")[hz][0];MP.undo();nr=TP/"nr";nc=vc.load_config(ROOT);nc={**nc,**{k:{**nc[k],Y6:{f:{**v,he:False}for f,v in nc[k][Y6].items()}}for k in("rss","sec")}};y5(nr,dy,{"heat":[{_j:c,"gate_ok":True,"first_seen":e7,fC:s}for c,s in((1,["google_news",ec]),(2,["sec_8k",ec]),(3,[ZL,ZI]))],fC:{ec:{}}},now=n,max_age_hours=12.);(nr/jl).write_text(jY({hz:[{_j:1,_f:ZC,aQ:1},{_j:2,_f:ZB,aQ:2}]}),_c);assert dp.Inputs(nr).news_radar_ciks=={2,3};assert vc.collect(nr,n,config=nc)[_l]!=bZ and vc.collect(nr,n,config=nc)[_l]==bZ;assert not hasattr(vc,"_serenity_post")and not hasattr(vc,"_refresh_serenity_signals")and ec not in vc.load_config(ROOT)and[r[_j]for r in vc.heat_rows({"serenity|a|1":e7,"sec_8k|b|2":e7},9)[0]]==[2]
+def test_pf25_t76_share_continuity_jump(TP,MP):
+ import build_price_shards as bps;k,d=XD("k delta",real=True);fw,rv=k*(1+d)-1,(1+d)/k-1;assert x3(fw.subs({k:2,d:x0(-1,4)})-x0(1,2))==0 and float(fw.subs({k:2,d:x0(-1,4)}))>.35;assert x3(rv.subs({k:2,d:x0(1,4)})+x0(3,8))==0 and float(rv.subs({k:2,d:x0(1,4)}))<-.25;d0,Y=date(2023,12,18),[]
+ for i in range(754):di=d0+timedelta(days=int(round(i*1096/753)));px=round(90.+.15*i if di<date(2025,12,31)else 44.6 if di<=date(2026,1,2)else 45.+.13*(i-490),4);Y.append((di,px,px))
+ e={_j:1088856,_s:{Y5:{eM:{fc:{g2:[{_t:ih,_g:103800000,_u:"2025-11-05",_U:_V},{_t:aH,_g:108003900,_u:da,_U:_V}]}}}}};sh=bps.extract_sec_dei_shares(e);assert sh[gU]is True and sh[_n]==x4(.0405,abs=1e-3);MP.setenv(eJ,Y4);g,jm,_=bps.assess_outliers(Y,{});assert g is None and jm;ok,cj,vr=bps.adjudicate_price_jumps(ROOT,_e,Y,{},jm,sh);b=bps.mask_jump_windows(bps._a(Y),cj,shares_continuous=ok);assert ok is True and vr=="SHARES_CONTINUOUS_VERIFIED"and b[jj]is not None and b["ret_1y"]is not None and b["ret_2y"]is not None and bW in(b.get(du)or"");af,h,_=bps.adjudicate_price_jumps(ROOT,"SPLTX",Y,{},jm,{g2:1e8,_S:aH,dX:"sec_dei",_n:1.05,gU:False});om=bps.mask_jump_windows(bps._a(Y),h,shares_continuous=af);assert af is False and om[jj]is None and om[hD][jj]==hY and rcq._r2_reason(om)==hY
+ for _ in range(120):sy=h8(-.85,2.5);ct=-.25<=sy<=.35;m0={"ret_6m":.12,"ret_1y":.35,"ret_1y_start":dI,"ret_2y":.8,"ret_2y_start":"2024-12-18",jj:.34,"max_drawdown_12m":-.51,"drawdown_start":dI,_S:cv,gk:"2023-12-18",hD:{}};m1=bps.mask_jump_windows(m0,[{dP:cZ,aY:-50.43}],shares_continuous=ct);assert m1[jj]==.34 and jj not in m1[hD]if ct else m1[jj]is None and m1[hD][jj]==hY
+ rt,f=TP/eB,TP/i_;(rt/"data/cache/prices").mkdir(parents=True);(rt/jC).mkdir(parents=True);(rt/"data/cache/universe_prices/bars").mkdir(parents=True);f.mkdir(parents=True);gu.write(f,{Zs:2,_j:1088856,_s:e[_s]});(rt/aL).write_text(jY({h9:{gD:{"t":_e,ZH:1088856,Zg:iK}}}),_c);(rt/"data/cache/universe_prices/bars/CORT.json").write_text(jY([[int(dt.strftime(g4)),c,a,1500000]for dt,a,c in Y]),_c);(rt/"data/cache/universe_prices/bars/QUARX.json").write_text(jY([[int(dt.strftime(g4)),c,a,1500000]for dt,a,c in Y]),_c);(rt/"data/cache/config").mkdir(parents=True,exist_ok=True);(rt/jl).write_text(jY({_S:cv,hz:[{_f:_e,_n:.04},{_f:h0,_n:.03}]}),_c);(rt/"data/cache/prices/latest.json").write_text(jY({_L:"2026-12-18T10:00:00Z","quarantined":[{_f:h0,iN:jL}],hd:{_e:{_f:_e,bQ:jR,**om,"outlier_jumps":jm},h0:{_f:h0,bQ:gO,_l:jL}}}),_c);MP.setattr(seal,hB,rt);ag=seal.price_doc(cT(12,18,12))[hd];pd=ag[_e];assert pd[jj]is not None and jj not in(pd.get(hD)or{})and bW in(pd.get(du)or"")and ag[h0][bQ]==gO;assert bps.adjudicate_price_jumps(ROOT,_e,Y,{},[{dP:i7,aY:-50.43}],sh)[0]is False and bps.adjudicate_price_jumps(ROOT,"UNDATED",Y,{},jm,{_n:.03})[0]is False
+def test_pf26_t77_dual_system_one(TP,MP):
+ p1,p2=XD("p1 p2",real=True);wv=x0(3,5);cb=wv*p1+(1-wv)*p2;assert x3(cb+(wv*(1-p1)+(1-wv)*(1-p2))-1)==0 and x3(cb.subs(p2,p1)-p1)==0 and float(cb.subs({p1:x0(51,100),p2:x0(51,100)}))>.5;nq,mt=cp._normalize_s1_questions({Y3:{_C:hH,dD:"pick",gK:[ZC,ZB,ZA]},Y2:{_C:_i,dD:"rate",gx:[Y1,Y0]},Y_:{_C:cC,dD:"ok",gx:{ZZ:"y"}}});assert set(nq[Y3][gx])=={ZC,ZB,ZA}and gK not in nq[Y3]and nq[Y2][gx]==[Y1,Y0]and gx not in nq[Y_]
+ for _ in range(120):v1=[Xx()+1e-3 for _ in"abc"];s1=sum(v1);d1=dict(zip("ABC",(x/s1 for x in v1)));v2=[Xx()+1e-3 for _ in"abc"];s2=sum(v2);d2=dict(zip("ABC",(x/s2 for x in v2)));x1,x2=h8(0,1),h8(0,1);r1={Y3:{_C:hH,hH:max(d1,key=d1.get),iE:d1},Y2:{_C:_i,cq:{Y1:x1,Y0:1-x1}},Y_:{_C:cC,cC:x1,bL:x1>=.5}};r2={Y3:{_C:hH,hH:max(d2,key=d2.get),iE:d2},Y2:{_C:_i,cq:{Y1:x2,Y0:1-x2}},Y_:{_C:cC,cC:x2,bL:x2>=.5}};m=y7(r1,r2,mt);pr=m[Y3][iE];assert sum(pr.values())==x4(1.,abs=1e-5)and all(min(d1[k],d2[k])-1e-5<=pr[k]<=max(d1[k],d2[k])+1e-5 for k in"ABC");assert m[Y2][cq][Y1]==x4(.6*x1+.4*x2,abs=1e-5)and m[Y_][cC]==x4(.6*x1+.4*x2,abs=1e-5);assert y7(r1,None,mt)==r1 and y7(None,r2,mt)==r2
+ for u in"http://127.0.0.1:9931","http://localhost:9932","http://[::1]:10615/":assert cp._loopback_base(u)is not None
+ for u in"https://127.0.0.1:9931","http://127.0.0.1:80","http://localhost:22","http://[::1]:445/v1","http://192.168.1.2:9931","http://evil.example.com:9931","http://u:p@127.0.0.1:9931","http://127.0.0.1:9931/extra","ftp://127.0.0.1:9931":assert cp._loopback_base(u)is None
+ assert y7({Y2:{_C:_i,iE:{"0":.3,Y4:.7}}},{Y2:{_C:_i,cq:{Y1:.2,Y0:.8}}},{Y2:(_i,(Y1,Y0))})[Y2][iE]=={"0":.3,Y4:.7};e=TP/"card.png";e.write_bytes(b"\x89PNG\r\n\x1a\nfake");b={};MP.setattr(cp,cU,lambda*a,**k:{he:True,cg:d9,en:None,dE:{jy:jB,fA:"Piccolo-4B-VL"}});MP.setattr(cp,jD,lambda eng,pl,meta,**kw:(b.update(pl=pl,hi=kw.get("has_images")),{hj:{_C:cC,cC:.04,bL:False,b0:.92},dw:{_C:hH,hH:dF,iE:{fs:.04,f4:0.,dF:.96,aM:0.},b0:.96}})[1]);va=y4(e,symbol=_e);assert va[_l]==_v and va[bP][hj][bL]is False and va[bP][dw][hH]==dF and b["hi"]is True and b["pl"]["assets"]["<image:1>"]["format"]=="png"
+def test_pf27_t78_standalone_zero_ai(TP,MP):import build_price_shards as bps,urllib.request;e,fd,fa=Xz("e",integer=True),*XD("f_det f_ai",real=True);assert x3(y0((fd,sp.Eq(e,0)),(fa,True)).subs(e,0)-fd)==0;MP.setenv(eJ,Y4);b=lambda*a,**k:(_ for _ in()).throw(AssertionError("NO_NETWORK_IN_ZERO_AI"));MP.setattr(urllib.request,"urlopen",b);MP.setattr(cp._LOOPBACK_OPENER,"open",b);assert cp.system_one_decide({ZZ:1},{Y8:{_C:hH,dD:Y8,gx:{ZC:ZL,ZB:ZI}}})[_l]==bx;assert bps.adjudicate_price_jumps(TP,_e,[],{},[{dP:cZ,aY:-50.43}],{_n:.04,gU:True,eu:ih,_S:aH})[0]is True;assert bps.adjudicate_price_jumps(TP,_e,[],{},[{dP:i7,aY:-50.43}],{_n:.04,gU:True,eu:ih,_S:aH})[0]is False;assert bps.adjudicate_price_jumps(TP,"UNK",[],{},[{dP:cZ,aY:-50.43}],None)[0]is False;assert seal.classify_filing_events(TP,[{_f:_e,aR:da,aP:bD,_U:"8-K",h7:"https://www.sec.gov/Archives/edgar/data/1088856/000108885626000010/cort-ex99.htm"}],cT(12,18,12),{})[0][2]=="SEC 8-K 營運或財報附件申報";assert sa.disambiguate_archetype("UNK.DE",None,"industrial parts",{_Q:.35},root=TP)[dX]=="DEFAULT";assert vc.prioritize_offslot_collectors(TP,[hu,jz],NOW)==[hu,jz];assert seal.audit_sealed_cards(TP,{cO:[{_I:_e}]},{},{},{_e:{YZ:[jV,be,jV,iO,jV,jV]}},NOW)["flagged_count"]==0;f=TP/"x.png";f.write_bytes(b"\x89PNG\r\n\x1a\nx");assert y4(f)[_l]==bx
 def test_pf28_t79_utc_midnight_bar_day():
- d,s,o=sp.symbols("d s off",integer=True)
- assert x3((86400*d+s+y0((0,sp.Eq(s,0)),(o,True))).subs(s,0)/86400-d)==0
- bd=lambda t,off:datetime.fromtimestamp(t+(off if t%86400!=0 else 0),tz=timezone.utc).strftime("%Y-%m-%d")
- tm=int(_Dt(12,18,0,0).timestamp())
- assert all(bd(tm,h*3600)==_aa for h in(-10,-8,-5,-4,0,1,8,9))and bd(int(_Dt(12,18,21,0).timestamp()),-18000)==_aa and bd(int(_Dt(12,17,15,0).timestamp()),32400)==_aa
-def test_pf29_t80_zero_sign_sic_c6(tmp_path,monkeypatch):
- v,ep=sp.symbols("v eps",real=True);zf=y0((0,sp.Abs(v)<ep),(v,True))
- assert y3(zf.subs(ep,x0(1,20)),v,0,"-")==0==y3(zf.subs(ep,x0(1,20)),v,0,"+")
- rk,fk={_bz:3,_ek:2,"LOW":1},{_bn:3,"AGING":2,"STALE":1};pt=pf=3
- for l in 0,30,90,135,136,200,270,271,400:
-  c6=sa.confidence6({_f:_e,_j:1088856,_c8:_aa,_u:(date(2026,12,18)-timedelta(days=l)).isoformat(),_a5:{_a8:_eR}})
-  assert c6[_dv]!=_aW and c6[_dB]!=_ee and rk[c6[_dB]]<=pt and fk[c6[_dv]]<=pf
-  pt,pf=rk[c6[_dB]],fk[c6[_dv]]
- assert sa.serenity_evidence({_f:_e,_j:1088856,_u:_cM,_c8:_aa}).get("sv")is None and sa.serenity_evidence({_f:_e,_j:1088856,_fP:_bn})["sv"]==_bn
- e=x7((ROOT/"config/bottleneck-search-catalog-v1.json").read_text(_c))
- assert{_T,_X,_aK}<={r[0]for r in next(t for t in e["topics"]if t[_gB]=="semicap_test")["leaders"]}and e["ts_ui"]["sic_zh"][_cd]=="西藥與生物製劑"and e["ts_ui"]["sic_zh"][_J]=="半導體與相關元件"
- bl=x7((ROOT/"config/bottleneck-layers-v3.json").read_text(_c));assert{_T,_X,_aK}<={c[_f]for c in next(x for x in bl["layers"]if x[_gB]=="packaging")["capturers"]}
- b=sa.order_claims({"orders":{_dd:"RPO","amount":1e8,_bd:_m,_R:0.},"consensus":{"revenue_growth":-.002}})
- assert"YoY 0%"in b["ord_now"][0]and"0%"in b["ord_est"][0]and"+0%"not in str(b)and"-0%"not in str(b)and seal._sr_cr({_n:.0001})==_gc and seal._sr_cr({_n:-.0001})==_gc
- g=x7((ROOT/"config/industry-rotation-v1.json").read_text(_c))["industries"];f=next(x for x in g if x[_cE]==_cn);h=next(x for x in g if x[_cE]=="quantum_computing_cryo_sensing")
- assert _T in f[_bk]and"6223"in f[_f0]and _aK in f["global_peers"]and _T not in h[_bk]and"6223"not in h[_f0]
- rt=tmp_path/_ak;(rt/_av).mkdir(parents=True);(rt/_a2).write_text(_Jd({_S:"2026-12-20",_ac:[{_f:_e,_j:1088856,_an:_eQ,_a4:_aW,_a5:{_a8:_eR}},{_f:_X,_aL:"TW",_an:_bE,_a4:_aW,_a5:{_a8:_cu}}]}),_c)
- monkeypatch.setattr(seal,_cW,rt);monkeypatch.setenv(_cA,"1")
- for ft in{_X:_fW},{}:
-  sr=seal.serenity_blocks({_L:"2026-12-21T01:02:00Z",_be:[{_I:_e,_u:_cM,_cK:_Y}]},nonsec=({},ft))
-  assert sr[_e]["c6"][3]in(_bn,"AGING")and sr[_e]["c6"][4]in(_bz,_ek)and _aW not in sr[_X]["c6"]and _ee not in sr[_X]["c6"]
- j=seal.serenity_blocks({_L:"2026-12-20T18:00:00Z",_be:[]},nonsec=({_X:{_al:[{_ab:_cJ,_ah:_aC,_B:{_K:1e8}}]}},{_X:_fW}))[_X]
- assert j["c6"][3]=="STALE"and j["c6"][4]=="LOW"
-def test_pf30_t81_completeness_gz_events(tmp_path,monkeypatch):
- g,j=sp.symbols("a b",nonnegative=True);assert x3(g+j-g)>=0
- rt,h,t0=tmp_path/_dN,tmp_path/_fr,_Dt(12,18,12)
- for d in _eP,"data/cache/sec_filings","data/v342-sec-core/output",_bm:(rt/d).mkdir(parents=True)
+ d,s,o=XD("d s off",integer=True);assert x3((86400*d+s+y0((0,sp.Eq(s,0)),(o,True))).subs(s,0)/86400-d)==0;import build_price_shards as bp
+ def bd(o,*t):j=jY({YY:{bn:[{"meta":{YX:o},ZV:[int(cT(12,*t).timestamp())],YW:{YV:[{hh:[9.]}],YU:[{YU:[9.]}]}}]}}).encode();return str(bp._s(j)["bars"][0][0])==cv and bp.parse_bars_with_meta(j)[0][0][0]==20261218
+ pn("day",[bd(-18000,18,14,30),bd(-18000,18,21),bd(32400,17,15)],[bd(h*3600,18)for h in(-10,-8,-5,-4,0,1,8,9)])
+def test_pf29_t80_zero_sign_sic_c6(TP,MP):
+ v,ep=XD("v eps",real=True);zf=y0((0,sp.Abs(v)<ep),(v,True));assert y3(zf.subs(ep,x0(1,20)),v,0,Z9)==0==y3(zf.subs(ep,x0(1,20)),v,0,Z8);rk,fk={jV:3,be:2,"LOW":1},{iO:3,"AGING":2,"STALE":1};pt=pf=3
+ for l in 0,30,90,135,136,200,270,271,400:c6=sa.confidence6({_f:_e,_j:1088856,g5:cv,_u:(date(2026,12,18)-timedelta(days=l)).isoformat(),by:{gX:gL}});assert c6[c8]!=gC and c6[iu]!=dH and rk[c6[iu]]<=pt and fk[c6[c8]]<=pf;pt,pf=rk[c6[iu]],fk[c6[c8]]
+ assert sa.serenity_evidence({_f:_e,_j:1088856,_u:da,g5:cv}).get("sv")is None and sa.serenity_evidence({_f:_e,_j:1088856,bC:iO})["sv"]==iO;e=x7((ROOT/"config/bottleneck-search-catalog-v1.json").read_text(_c));assert{_T,_X,g9}<={r[0]for r in next(t for t in e["topics"]if t[gc]=="semicap_test")["leaders"]}and e["ts_ui"]["sic_zh"][iK]=="西藥與生物製劑"and e["ts_ui"]["sic_zh"][_J]=="半導體與相關元件";bl=x7((ROOT/"config/bottleneck-layers-v3.json").read_text(_c));assert{_T,_X,g9}<={c[_f]for c in next(x for x in bl["layers"]if x[gc]=="packaging")[YT]};b=sa.order_claims({"orders":{il:"RPO","amount":1e8,gH:_m,_R:0.},"consensus":{"revenue_growth":-.002}});assert"YoY 0%"in b["ord_now"][0]and"0%"in b["ord_est"][0]and"+0%"not in str(b)and"-0%"not in str(b)and seal._sr_cr({_n:1e-4})==eR and seal._sr_cr({_n:-1e-4})==eR;g=x7((ROOT/"config/industry-rotation-v1.json").read_text(_c))["industries"];f=next(x for x in g if x[eF]==bE);h=next(x for x in g if x[eF]=="quantum_computing_cryo_sensing");assert _T in f[fh]and"6223"in f[fo]and g9 in f["global_peers"]and _T not in h[fh]and"6223"not in h[fo];rt=TP/cV;(rt/iq).mkdir(parents=True);(rt/jl).write_text(jY({_S:"2026-12-20",hz:[{_f:_e,_j:1088856,hW:aT,a9:gC,by:{gX:gL}},{_f:_X,hR:ZM,hW:iA,a9:gC,by:{gX:eG}}]}),_c);MP.setattr(seal,hB,rt);MP.setenv(eJ,Y4)
+ for ft in{_X:bR},{}:sr=seal.serenity_blocks({_L:"2026-12-21T01:02:00Z",cO:[{_I:_e,_u:da,bK:_Y}]},nonsec=({},ft));assert sr[_e][YZ][3]in(iO,"AGING")and sr[_e][YZ][4]in(jV,be)and gC not in sr[_X][YZ]and dH not in sr[_X][YZ]
+ j=seal.serenity_blocks({_L:"2026-12-20T18:00:00Z",cO:[]},nonsec=({_X:{fW:[{je:bU,ij:f_,_B:{_K:1e8}}]}},{_X:bR}))[_X];assert j[YZ][3]=="STALE"and j[YZ][4]=="LOW"
+def test_pf30_t81_completeness_gz_events(TP,MP):
+ g,j=XD("a b",nonnegative=True);assert x3(g+j-g)>=0;rt,h,t0=TP/eB,TP/i_,cT(12,18,12)
+ for d in jC,"data/cache/sec_filings","data/v342-sec-core/output",hs:(rt/d).mkdir(parents=True)
  h.mkdir(parents=True)
- for fn in "bottleneck-layers-v3.json","bottleneck-search-catalog-v1.json","corporate-actions-v1.json":(rt/_bm/fn).write_bytes((ROOT/_bm/fn).read_bytes())
- (rt/"data/v342-sec-core/output/v342-sec-growth-report.json").write_text(_Jd({_c5:[{_I:_e}],_be:[{_I:_e},{_I:_T}]}),_c)
- (rt/_a2).write_text(_Jd({_S:_aa,_ac:[{_f:_e}],_fB:[{_f:_X}],_aO:[{_f:_aK}],_bH:[{_f:_T}]}),_c)
- assert{_e,_T,_X,_aK}<=set(cp.price_target_symbols(rt))
- qr=[{_aM:(y6(e)-timedelta(days=89)).isoformat(),_t:e,_g:1e8*(1+.1*i),_u:(y6(e)+timedelta(days=30)).isoformat(),_U:_V}for i,e in enumerate(ENDS8)]
- gu.write(h,{"v":2,_j:1088856,_s:{_O:{_G:{_ar:{_m:qr}}}}})
- (rt/_ev).write_text(_Jd({_bj:{_f7:{"t":_e,"c":1088856,"s":_cd}}}),_c)
- fi=rcq.facts_index(rt,t0);assert _e in fi and fi[_e][1].name.endswith(".json.gz")and _O in rcq._load_facts_with(fi[_e][1])[_s]
- b=gu.connect(rt/gu.DEFAULT_REL);gu.upsert_fundamentals(b,[{_f:_aK,"metric":_al,_cK:e,_hu:e,_hr:5e7*(1+.08*i),"ccy":_e1,"tier":1,_dw:"yh"}for i,e in enumerate(ENDS8)]);b.close()
- f=rcq.build_all(rcq.build_inputs({_be:[{_I:_e},{_I:_aK}],_c5:[]},rt,t0),t0.date())
- assert f[_gC][_e][_h1]["lv"]is not None and f[_gC][_aK][_h1]["lv"]is not None
- y5(rt,_bP,{_bj:{_e:{"u":_aa,"k8":[[_bU,"2.02","1088856/000108885626000010/d8k.htm"]]}}},now=t0,max_age_hours=72.)
- u8="https://www.sec.gov/Archives/edgar/data/1088856/000108885626000010/d8k.htm"
- (rt/"data/cache/public_event_research_latest.json").write_text(_Jd({_fC:"2026-12-18T11:00:00Z","events":[{_f:_e,_cB:_bU,_cF:_d7,_bb:u8,_l:_dY},{_f:_e,_cB:_bU,_cF:"未自動摘錄",_bb:u8,_l:_dY},{_f:_e,_cB:_dT,_cF:_d7,_bb:"https://www.sec.gov/Archives/edgar/data/1088856/000108885625000001/d10k.htm",_l:_dY}]}),_c)
- monkeypatch.setattr(seal,_cW,rt);monkeypatch.setenv(_cA,"1")
- ev=seal.events(rt,t0)[_e];assert len(ev)==1 and ev[0][0]==_bU and"8-K 項目 2.02｜財報發布"in ev[0][1]
-def test_pf31_t82_bootstrap_hardware_tiers(tmp_path):
- import subprocess as sb
- r=sp.Symbol("r",nonnegative=True);tf=y0((0,r<5),(1,r<7),(2,r<14),(3,True));vs=[int(tf.subs(r,x))for x in(0,4.9,5,6.9,7,13.9,14,64)]
- assert vs==[0,0,1,1,2,2,3,3];aj=_cq,_gs,_g0,_dn
- hp=cp.hardware_profile();assert hp["cpu_cores"]>=1 and hp["ram_gb"]>0 and hp[_ff]in aj
- af={k:v for k,v in __import__("os").environ.items()if k!=_eL}
- p=sb.run([_dI,_dg,_dG,_dC,_el,_hs,str(ROOT/_gu),"-Mode","Bootstrap","-InstallRoot",str(tmp_path/"ii_boot"),_hn],capture_output=True,text=True,encoding=_c,timeout=30,env=af)
- assert p.returncode==0,p.stdout+p.stderr
- ls=[x.strip()for x in p.stdout.splitlines()if x.strip()];b=x7(ls[len(ls)-1])
- assert any("V342GOLIVE BOOTSTRAP PASS dry_run=true mutation=false"in x for x in ls)and b[_aT]=="V342_BOOTSTRAP_V1"and b["dry_run"]is True and b[_hj]is False and b[_fD]is True and b[_ff]in aj and b[_gq]is True and not(tmp_path/"ii_boot").exists()
- Y=tmp_path/"zip_root";Y.mkdir();(Y/_ck).write_bytes((ROOT/_ck).read_bytes());(Y/_dy).write_bytes((ROOT/_dy).read_bytes())
- p2=sb.run([_dI,_dg,_dG,_dC,_el,_hs,str(Y/_ck),_fX,_hn,_fw,str(tmp_path/"ii_rt/V213Runtime")],capture_output=True,text=True,encoding=_c,timeout=30,env=af)
- f=[x.strip()for x in p2.stdout.splitlines()if x.strip()];assert p2.returncode==0 and x7(f[len(f)-1])[_fD]is True and not(tmp_path/"ii_rt").exists()
- ag,g,eb=tmp_path/"pip.log",tmp_path/"fake_py.cmd",tmp_path/"err.txt";eb.write_text("ModuleNotFoundError: No module named curl_cffi\n"*2200,_c)
- g.write_text(f'@echo off\necho %* | findstr /C:"bs4,curl_cffi" >nul && (type "{eb}" 1>&2 & exit /b 1)\necho %* | findstr /C:"pip install" >nul && (type "{eb}" 1>&2 & echo %* > "{ag}" & exit /b 0)\nexit /b 0\n',_c)
- p3=sb.run([_dI,_dg,_dG,_dC,_el,_hs,str(Y/_ck),_fX,_fw,str(tmp_path/"ii_rt2/V213Runtime")],capture_output=True,text=True,encoding=_c,timeout=30,env={**af,_eL:str(g)})
- e=[x.strip()for x in p3.stdout.splitlines()if x.strip()];d3=x7(e[len(e)-1])if e else{}
- assert p3.returncode==1 and d3["missing"]==["python_packages"]and d3[_gq]is False and ag.is_file()and _dy in ag.read_text(_c)and d3.get(_hj)is True and(tmp_path/"ii_rt2/Models/nemotron").is_dir()
- p4=sb.run([_dI,_dg,_dG,_dC,_el,_hs,str(Y/_ck),_fX,_hn,_fw,str(tmp_path/"ii_rt3/V213Runtime")],capture_output=True,text=True,encoding=_c,timeout=30,env={**af,"PATH":af["SYSTEMROOT"]+"\\System32","LOCALAPPDATA":str(tmp_path),"PROGRAMFILES":str(tmp_path)});d4=json.loads(p4.stdout.split("\n")[1]);assert p4.returncode==1 and d4[_fD]is d4[_gq]is d4[_hj]is False and"python312_amd64"in d4["missing"]and"BOOTSTRAP INCOMPLETE"in p4.stdout
-def test_pf32_t83_piccolo_vl_fast_audit(tmp_path,monkeypatch):
- import io;from PIL import Image
- L0,L1,a,tg=sp.symbols("L0 L1 a tg",positive=True);monkeypatch.setattr(cp,_hg,{});monkeypatch.setattr(cp,_gD,[None,None])
- assert x3(L0*a*L0/28**2/(L1*a*L1/28**2)-(L0/L1)**2)==0 and z8(14/tg,tg).is_negative and(14/tg).subs(tg,640)==x0(7,320)
- for _ in range(40):
-  T=uc(640,768);W0=uc(T+1,4000);H0=uc(100,4000);S0=T/max(W0,H0);nw=min(756,max(28,round(W0*S0/28)*28));assert abs(nw-W0*S0)<=14+1e-9 and abs(max(nw,min(756,max(28,round(H0*S0/28)*28)))/T-1)<=x0(7,320)+1e-12
- for j,sz,l in("RGB",(1080,2200),(240,245,250)),("RGBA",(1600,920),(20,30,40,0)),("RGB",(500,400),(255,255,255)):
+ for fn in"bottleneck-layers-v3.json","bottleneck-search-catalog-v1.json","corporate-actions-v1.json":(rt/hs/fn).write_bytes((ROOT/hs/fn).read_bytes())
+ (rt/"data/v342-sec-core/output/v342-sec-growth-report.json").write_text(jY({eW:[{_I:_e}],cO:[{_I:_e},{_I:_T}]}),_c);(rt/jl).write_text(jY({_S:cv,hz:[{_f:_e}],i3:[{_f:_X}],e9:[{_f:g9}],jQ:[{_f:_T}]}),_c);assert{_e,_T,_X,g9}<=set(cp.price_target_symbols(rt));qr=[{jw:(y6(e)-timedelta(days=89)).isoformat(),_t:e,_g:1e8*(1+.1*i),_u:(y6(e)+timedelta(days=30)).isoformat(),_U:_V}for i,e in enumerate(ENDS8)];gu.write(h,{Zs:2,_j:1088856,_s:{_O:{_G:{fc:{_m:qr}}}}});(rt/aL).write_text(jY({h9:{gD:{"t":_e,ZH:1088856,Zg:iK}}}),_c);fi=rcq.facts_index(rt,t0);assert _e in fi and fi[_e][1].name.endswith(".json.gz")and _O in rcq._load_facts_with(fi[_e][1])[_s];b=D8(rt/gu.DEFAULT_REL);gu.upsert_fundamentals(b,[{_f:g9,YS:fW,bK:e,fN:e,de:5e7*(1+.08*i),Z2:h4,"tier":1,aI:"yh"}for i,e in enumerate(ENDS8)]);b.close();f=rcq.build_all(rcq.build_inputs({cO:[{_I:_e},{_I:g9}],eW:[]},rt,t0),t0.date());assert f[eU][_e][gw]["lv"]is not None and f[eU][g9][gw]["lv"]is not None;y5(rt,jz,{h9:{_e:{Zf:cv,"k8":[[h_,"2.02","1088856/000108885626000010/d8k.htm"]]}}},now=t0,max_age_hours=72.);u8="https://www.sec.gov/Archives/edgar/data/1088856/000108885626000010/d8k.htm";(rt/"data/cache/public_event_research_latest.json").write_text(jY({eX:"2026-12-18T11:00:00Z","events":[{_f:_e,aR:h_,aP:bD,h7:u8,_l:cw},{_f:_e,aR:h_,aP:"未自動摘錄",h7:u8,_l:cw},{_f:_e,aR:jg,aP:bD,h7:"https://www.sec.gov/Archives/edgar/data/1088856/000108885625000001/d10k.htm",_l:cw}]}),_c);MP.setattr(seal,hB,rt);MP.setenv(eJ,Y4);ev=seal.events(rt,t0)[_e];assert len(ev)==1 and ev[0][0]==h_ and"8-K 項目 2.02｜財報發布"in ev[0][1]
+def test_pf31_t82_bootstrap_hardware_tiers(TP):import subprocess as sb;r=Xz(ZE,nonnegative=True);tf=y0((0,r<5),(1,r<7),(2,r<14),(3,True));vs=[int(tf.subs(r,x))for x in(0,4.9,5,6.9,7,13.9,14,64)];assert vs==[0,0,1,1,2,2,3,3];aj=d9,f6,gz,hZ;hp=cp.hardware_profile();assert hp[YR]>=1 and hp["ram_gb"]>0 and hp[eA]in aj;af={k:v for k,v in __import__("os").environ.items()if k!=e5};p=sb.run([eK,hx,iY,jd,ge,bF,str(ROOT/e3),"-Mode","Bootstrap","-InstallRoot",str(TP/YQ),cf],capture_output=True,text=True,encoding=_c,timeout=30,env=af);assert p.returncode==0,p.stdout+p.stderr;ls=[x.strip()for x in p.stdout.splitlines()if x.strip()];b=x7(ls[len(ls)-1]);assert any("V342GOLIVE BOOTSTRAP PASS dry_run=true mutation=false"in x for x in ls)and b[aO]=="V342_BOOTSTRAP_V1"and b["dry_run"]is True and b[fU]is False and b[jE]is True and b[eA]in aj and b[hv]is True and not(TP/YQ).exists();Y=TP/"zip_root";Y.mkdir();(Y/b5).write_bytes((ROOT/b5).read_bytes());(Y/fJ).write_bytes((ROOT/fJ).read_bytes());p2=sb.run([eK,hx,iY,jd,ge,bF,str(Y/b5),e6,cf,cA,str(TP/"ii_rt/V213Runtime")],capture_output=True,text=True,encoding=_c,timeout=30,env=af);f=[x.strip()for x in p2.stdout.splitlines()if x.strip()];assert p2.returncode==0 and x7(f[len(f)-1])[jE]is True and not(TP/"ii_rt").exists();ag,g,eb=TP/"pip.log",TP/"fake_py.cmd",TP/"err.txt";eb.write_text("ModuleNotFoundError: No module named curl_cffi\n"*2200,_c);g.write_text(f'@echo off\necho %* | findstr /C:"bs4,curl_cffi" >nul && (type "{eb}" 1>&2 & exit /b 1)\necho %* | findstr /C:"pip install" >nul && (type "{eb}" 1>&2 & echo %* > "{ag}" & exit /b 0)\nexit /b 0\n',_c);p3=sb.run([eK,hx,iY,jd,ge,bF,str(Y/b5),e6,cA,str(TP/"ii_rt2/V213Runtime")],capture_output=True,text=True,encoding=_c,timeout=30,env={**af,e5:str(g)});e=[x.strip()for x in p3.stdout.splitlines()if x.strip()];d3=x7(e[len(e)-1])if e else{};assert p3.returncode==1 and d3[YP]==["python_packages"]and d3[hv]is False and ag.is_file()and fJ in ag.read_text(_c)and d3.get(fU)is True and(TP/"ii_rt2/Models/nemotron").is_dir();p4=sb.run([eK,hx,iY,jd,ge,bF,str(Y/b5),e6,cf,cA,str(TP/"ii_rt3/V213Runtime")],capture_output=True,text=True,encoding=_c,timeout=30,env={**af,"PATH":af["SYSTEMROOT"]+"\\System32","LOCALAPPDATA":str(TP),"PROGRAMFILES":str(TP)});d4=json.loads(p4.stdout.split(ZX)[1]);assert p4.returncode==1 and d4[jE]is d4[hv]is d4[fU]is False and"python312_amd64"in d4[YP]and"BOOTSTRAP INCOMPLETE"in p4.stdout
+def test_pf32_t83_piccolo_vl_fast_audit(TP,MP):
+ import io;from PIL import Image;L0,L1,a,tg=XD("L0 L1 a tg",positive=True);MP.setattr(cp,dq,{});MP.setattr(cp,dz,[None,None]);assert x3(L0*a*L0/28**2/(L1*a*L1/28**2)-(L0/L1)**2)==0 and z8(14/tg,tg).is_negative and(14/tg).subs(tg,640)==x0(7,320)
+ for _ in range(40):T=uc(640,768);W0=uc(T+1,4000);H0=uc(100,4000);S0=T/max(W0,H0);nw=min(756,max(28,round(W0*S0/28)*28));assert abs(nw-W0*S0)<=14+1e-9 and abs(max(nw,min(756,max(28,round(H0*S0/28)*28)))/T-1)<=x0(7,320)+1e-12
+ for j,sz,l in(YO,(1080,2200),(240,245,250)),("RGBA",(1600,920),(20,30,40,0)),(YO,(500,400),(255,255,255)):
   g=io.BytesIO();Image.new(j,sz,l).save(g,format="PNG");m=g.getvalue()
   for me in 600,640,700,728,768,900:
    rb,q,wh=cp._prep_vl_image(m,me);assert q=="jpeg"and wh is not None and wh[0]%28==0 and wh[1]%28==0 and Image.open(io.BytesIO(rb)).size==wh
    if max(sz)>(T:=min(768,max(640,me))):assert 640<=max(wh)<=768 and abs(max(wh)/T-1)<=(14/tg).subs(tg,640)
- nb=io.BytesIO();Image.frombytes("RGB",(1200,1800),__import__("os").urandom(1200*1800*3)).save(nb,format="PNG");f=tmp_path/"c1.png";f.write_bytes(nb.getvalue())
- n,_,p=cp._prep_vl_image(f.read_bytes(),728);assert len(n)<f.stat().st_size and 640<=max(p)<=768
- Y=[];monkeypatch.setenv(_g1,str(tmp_path/"fc"));monkeypatch.delenv(_dr,raising=False)
- monkeypatch.setattr(cp,_cl,lambda*a,**k:{_b3:True,_bA:_cq,_d2:None,_d0:{_d6:_du,_he:"piccolo-4b-vl"}})
- af=lambda eng,pl,meta,**kw:(Y.append(list(pl["questions"])),{_bO:{_C:_ad,_ad:_cy,_aD:{_cy:.99,_cj:.004,_bF:.003,_dj:.003},_cN:.99}})[1]
- monkeypatch.setattr(cp,_dE,af);monkeypatch.setattr(cp,_fn,af);cp._S1_DEC_MEMO.clear()
- r1=y4(f,symbol=_e,root=tmp_path/_ak)
- assert r1[_l]==_v and r1[_aA]is False and Y==[[_bO]]and 640<=max(r1["resized_wh"])<=768 and r1[_az][_aE][_ay]is True and r1[_az][_aE][_au]==.99
- r2=y4(f,symbol=_e,root=tmp_path/_ak);assert r2[_aA]is True and len(Y)==1
- cp._S1_DEC_MEMO.clear();r3=y4(f,symbol=_e,root=tmp_path/_ak);assert r3[_aA]is True and len(Y)==1
- aj=cp.system_one_visual_audit_batch([(f,_e,""),(f,_e,"")],root=tmp_path/_ak);assert len(aj)==2 and all(x[_az][_aE][_ay]for x in aj)and len(Y)==1
- def fk(cls):return lambda eng,pl,meta,**kw:(Y.append(list(pl["questions"])),{_bO:{_C:_ad,_ad:cls,_aD:{k:.97 if k==cls else .01 for k in(_cy,_cj,_bF,_dj)},_cN:.97}})[1]
- h=lambda md:lambda*a,**k:{_b3:True,_bA:_cq,_d2:None,_d0:{_d6:_du,_he:md}};au=lambda s=_e,e="",im=f:y4(im,symbol=s,expected_summary=e,root=tmp_path/_ak);n0=len(Y)
- assert not au(_c9)[_aA]and not au(_e,"x")[_aA]and au(_e,"x")[_aA]and len(Y)==n0+2;monkeypatch.setattr(cp,_cl,h("piccolo-4b-vl-v2"));assert not au()[_aA]and len(Y)==n0+3
- monkeypatch.setenv(_dr,"1");assert not au()[_aA]and not au()[_aA]and len(Y)==n0+5;monkeypatch.delenv(_dr)
- ag=[];op=cp._s1_cache_put;monkeypatch.setattr(cp,"_s1_cache_put",lambda ck,*a:(ck and ag.append(ck),op(ck,*a))[1]);f2=fk(_cj);monkeypatch.setattr(cp,_dE,f2);monkeypatch.setattr(cp,_fn,f2);bd=au("BAD")
- assert len(ag)==1 and bd[_az][_aE][_ay]is False and bd[_az][_aE][_au]<.5 and au("BAD")[_az][_aE][_ay]is False and len(ag)==1
- bb=cp.system_one_visual_audit_batch([(b"",_e,""),(f,"BAD",""),(f,"BAD","")],root=tmp_path/_ak);assert bb[0][_l]=="INVALID_IMAGE"and bb[1][_l]==bb[2][_l]==_v and len(ag)==1
- for o in 1,3,6,8:
-  ex=Image.Exif();ex[0x0112]=o;b=io.BytesIO();Image.new("RGB",(300,200),(9,9,9)).save(b,format="JPEG",exif=ex);assert cp._prep_vl_image(b.getvalue(),728)[2]==((308,196)if o in(1,3)else(196,308))
+ nb=io.BytesIO();Image.frombytes(YO,(1200,1800),__import__("os").urandom(1200*1800*3)).save(nb,format="PNG");f=TP/"c1.png";f.write_bytes(nb.getvalue());n,_,p=cp._prep_vl_image(f.read_bytes(),728);assert len(n)<f.stat().st_size and 640<=max(p)<=768;Y=[];MP.setenv(jW,str(TP/"fc"));MP.delenv(eh,raising=False);MP.setattr(cp,cU,lambda*a,**k:{he:True,cg:d9,en:None,dE:{jy:jB,fA:"piccolo-4b-vl"}});af=lambda eng,pl,meta,**kw:(Y.append(list(pl[YN])),{dw:{_C:hH,hH:fs,iE:{fs:.99,f4:.004,dF:.003,aM:.003},b0:.99}})[1];MP.setattr(cp,jD,af);MP.setattr(cp,fg,af);cp._S1_DEC_MEMO.clear();r1=y4(f,symbol=_e,root=TP/cV);assert r1[_l]==_v and r1[hK]is False and Y==[[dw]]and 640<=max(r1["resized_wh"])<=768 and r1[bP][hj][bL]is True and r1[bP][hj][cC]==.99;r2=y4(f,symbol=_e,root=TP/cV);assert r2[hK]is True and len(Y)==1;cp._S1_DEC_MEMO.clear();r3=y4(f,symbol=_e,root=TP/cV);assert r3[hK]is True and len(Y)==1;aj=cp.system_one_visual_audit_batch([(f,_e,""),(f,_e,"")],root=TP/cV);assert len(aj)==2 and all(x[bP][hj][bL]for x in aj)and len(Y)==1
+ def fk(cls):return lambda eng,pl,meta,**kw:(Y.append(list(pl[YN])),{dw:{_C:hH,hH:cls,iE:{k:.97 if k==cls else.01 for k in(fs,f4,dF,aM)},b0:.97}})[1]
+ h=lambda md:lambda*a,**k:{he:True,cg:d9,en:None,dE:{jy:jB,fA:md}};au=lambda s=_e,e="",im=f:y4(im,symbol=s,expected_summary=e,root=TP/cV);n0=len(Y);assert not au(g_)[hK]and not au(_e,ZZ)[hK]and au(_e,ZZ)[hK]and len(Y)==n0+2;MP.setattr(cp,cU,h("piccolo-4b-vl-v2"));assert not au()[hK]and len(Y)==n0+3;MP.setenv(eh,Y4);assert not au()[hK]and not au()[hK]and len(Y)==n0+5;MP.delenv(eh);ag=[];op=cp._s1_cache_put;MP.setattr(cp,"_s1_cache_put",lambda ck,*a:(ck and ag.append(ck),op(ck,*a))[1]);f2=fk(f4);MP.setattr(cp,jD,f2);MP.setattr(cp,fg,f2);bd=au(YM);assert len(ag)==1 and bd[bP][hj][bL]is False and bd[bP][hj][cC]<.5 and au(YM)[bP][hj][bL]is False and len(ag)==1;bb=cp.system_one_visual_audit_batch([(b"",_e,""),(f,YM,""),(f,YM,"")],root=TP/cV);assert bb[0][_l]=="INVALID_IMAGE"and bb[1][_l]==bb[2][_l]==_v and len(ag)==1
+ for o in 1,3,6,8:ex=Image.Exif();ex[274]=o;b=io.BytesIO();Image.new(YO,(300,200),(9,9,9)).save(b,format="JPEG",exif=ex);assert cp._prep_vl_image(b.getvalue(),728)[2]==((308,196)if o in(1,3)else(196,308))
  cp._s1_db_close()
 def test_pf33_identity_fill_semi_cadence():
- S=_gE,_dK,_bQ;ok=lambda v,a:0<v<a
- for _ in range(40):
-  e0=gu._ax(_dR,-3*uc(0,8));sl=[gu._ax(e0,-3*j)for j in range(4)];k,k2=RNG.sample(range(4),2);m={b:{s:_Ru(10,100)for s in sl}for b in S};t={b:sum(v.values())for b,v in m.items()};dr=lambda*x:{b:{s:v for s,v in d.items()if s not in x}for b,d in m.items()};f=gu._identity_fill(dr(sl[k]),t,sl,ok)
-  assert{b:(f[b][0],round(f[b][1],6))for b in f}=={b:(sl[k],round(m[b][sl[k]],6))for b in S}and gu._identity_fill(dr(sl[k],sl[k2]),t,sl,ok)=={}==gu._identity_fill(dr(sl[k]),t,sl,lambda v,a:False)==gu._identity_fill(dr(sl[k]),{**t,S[1]:None},sl,ok)
-  h=[_Ru(50,150)for _ in range(3)];r={_cJ:h[0],_ai:h[1],_aQ:h[2]};u=_Ru(.6,1.2);mk=RNG.choice(sorted(gu.SEMI_ANNUAL_MARKETS)+[_A,"JP","TW"])
-  assert gu._semi_cadence(r,mk,{_ai:(h[0]+h[1])/u})==(mk in gu.SEMI_ANNUAL_MARKETS and u>=.8)and not gu._semi_cadence({**r,_E:h[0]},mk)
+ S=gV,hJ,bc;ok=lambda v,a:0<v<a
+ for _ in range(40):e0=gu._ax(g7,-3*uc(0,8));sl=[gu._ax(e0,-3*j)for j in range(4)];k,k2=Xv(range(4),2);m={b:{s:h8(10,100)for s in sl}for b in S};t={b:sum(v.values())for b,v in m.items()};dr=lambda*x:{b:{s:v for s,v in d.items()if s not in x}for b,d in m.items()};f=gu._identity_fill(dr(sl[k]),t,sl,ok);assert{b:(f[b][0],round(f[b][1],6))for b in f}=={b:(sl[k],round(m[b][sl[k]],6))for b in S}and gu._identity_fill(dr(sl[k],sl[k2]),t,sl,ok)=={}==gu._identity_fill(dr(sl[k]),t,sl,lambda v,a:False)==gu._identity_fill(dr(sl[k]),{**t,S[1]:None},sl,ok);h=[h8(50,150)for _ in range(3)];r={bU:h[0],cZ:h[1],iR:h[2]};u=h8(.6,1.2);mk=Xw(sorted(gu.SEMI_ANNUAL_MARKETS)+[_A,"JP",ZM]);assert gu._semi_cadence(r,mk,{cZ:(h[0]+h[1])/u})==(mk in gu.SEMI_ANNUAL_MARKETS and u>=.8)and not gu._semi_cadence({**r,_E:h[0]},mk)
 def test_pf34_ytd_gap_linear_and_tamper_guard():
- import sec_core_b33 as b33;q=lambda s,e,v,fd:{_aM:s,_t:e,_g:v,_u:fd,_U:_V,"accn":_dx,"fy":int(e[:4]),"fp":"Q","frame":None}
+ import sec_core_b33 as b33;q=lambda s,e,v,fd:{jw:s,_t:e,_g:v,_u:fd,_U:_V,"accn":bi,"fy":int(e[:4]),"fp":"Q","frame":None}
  for _ in range(12):
-  bs=_Ru(5e7,3e8);v=[bs*_Ru(.8,1.25)for _ in range(6)];d=[q(_dT,"2025-03-31",v[0],"2025-05-01"),q("2025-04-01",_cJ,v[1],"2025-08-01"),q(_hv,_E,v[2],_dU),q("2025-10-01",_ai,v[3],_dV),q(_f1,_bT,v[4],"2026-05-01"),q(_hw,_Y,v[5],_aG)];y=bs*_Ru(.8,1.25);d.append(q(_f1,_Y,v[4]+y+v[5],_aG))
-  a=b33._extract_quarter_series_guarded({_s:{_O:{_G:{_ar:{_m:d}}}}})[2][_aQ];assert a["derived"]=="ytd_minus_quarters"and a[_g]==x4(y,rel=1e-12)and len(a[_b1])==3
-  b=b33.derive_quarterly_revenue({_s:{_O:{_G:{_ar:{_m:d}}}}},"a"*64,report_day=AS_OF)["revenue_trend_basis"];assert cp.validate_basis(b,AS_OF)==b
+  bs=h8(5e7,3e8);v=[bs*h8(.8,1.25)for _ in range(6)];d=[q(jg,"2025-03-31",v[0],"2025-05-01"),q("2025-04-01",bU,v[1],"2025-08-01"),q(ey,_E,v[2],i1),q(YL,cZ,v[3],aD),q(iH,es,v[4],YK),q(cE,_Y,v[5],jq)];y=bs*h8(.8,1.25);d.append(q(iH,_Y,v[4]+y+v[5],jq));a=b33._extract_quarter_series_guarded({_s:{_O:{_G:{fc:{_m:d}}}}})[2][iR];assert a["derived"]=="ytd_minus_quarters"and a[_g]==x4(y,rel=1e-12)and len(a[hX])==3;b=b33.derive_quarterly_revenue({_s:{_O:{_G:{fc:{_m:d}}}}},ZL*64,report_day=AS_OF)["revenue_trend_basis"];assert cp.validate_basis(b,AS_OF)==b
   for i in range(3):
-   for dv in 1.,-1.:assert cp.validate_basis({**b,_b1:[*b[_b1][:2],[{**op,_g:op[_g]+(dv if j==i else 0)}for j,op in enumerate(b[_b1][2])],b[_b1][3]]},AS_OF)is None
+   for dv in 1.,-1.:assert cp.validate_basis({**b,hX:[*b[hX][:2],[{**op,_g:op[_g]+(dv if j==i else 0)}for j,op in enumerate(b[hX][2])],b[hX][3]]},AS_OF)is None
 def test_pf35_nt_cure_alignment_non_retroactive():
- for _ in range(60):
-  nf=f"2026-{uc(2,11):02d}-{uc(10,28):02d}";p=f"2026-{uc(1,int(nf[5:7])-1):02d}-28";fm=RNG.choice((_b4,_ef,"NT 10-Q/A"));Y=fm[3:].removesuffix("/A");af=str(y6(nf)+timedelta(days=uc(0,40)))
-  ag=[(_bC if Y==_V else _V,af,p),(Y,str(y6(nf)-timedelta(days=uc(1,60))),p),(Y,af,str(y6(p)-timedelta(days=uc(1,90))))]
-  assert gu.nt_cured_on(ag,fm,nf,p)is None and gu.nt_cured_on([*ag,(Y,af,p)],fm,nf,p)==af==gu.nt_cured_on([(Y,af,p),*ag],fm.removesuffix("/A")+"/A",nf,p)and gu.nt_cured_on([(Y,af,p),(Y,_bS,p)],fm,nf,p)==af
-def test_pf36_fpi_overlay_preserves_killers_and_max_dilution(monkeypatch):
+ for _ in range(60):nf=f"2026-{uc(2,11):02d}-{uc(10,28):02d}";p=f"2026-{uc(1,int(nf[5:7])-1):02d}-28";fm=Xw((iV,ja,"NT 10-Q/A"));Y=fm[3:].removesuffix("/A");af=str(y6(nf)+timedelta(days=uc(0,40)));ag=[(iM if Y==_V else _V,af,p),(Y,str(y6(nf)-timedelta(days=uc(1,60))),p),(Y,af,str(y6(p)-timedelta(days=uc(1,90))))];assert gu.nt_cured_on(ag,fm,nf,p)is None and gu.nt_cured_on([*ag,(Y,af,p)],fm,nf,p)==af==gu.nt_cured_on([(Y,af,p),*ag],fm.removesuffix("/A")+"/A",nf,p)and gu.nt_cured_on([(Y,af,p),(Y,fD,p)],fm,nf,p)==af
+def test_pf36_fpi_overlay_preserves_killers_and_max_dilution(MP):
  b=x9();e=ud(cfg=b)
- for _ in range(40):
-  s0,s1=_Ru(-.05,.3),_Ru(-.05,.3);q0=RNG.choice((None,"SHELL_OR_SPAC_SIC",_dk,_fj));ov={_a6:_Y,"metrics":{_a6:_Y,_p:_Ru(-.2,1.),_n:s1,_ag:.1},_z:["X"],"quality":"OVR"};monkeypatch.setattr(dp.t11,_fN,lambda*a,_o=ov:x7(_Jd(_o)))
-  m={_fx:"FPI_ANNUAL",_a6:_ai,_x:5e8,_n:s0,_ag:None,_j:1};r,q,fl=dp._fpi_fuse(e,"X",m,AS_OF,q0,[],None,{},b,is_fpi=True)
-  assert r[_n]==max(s0,s1)and r[_a6]==_Y and q==(q0 if q0 else"OVR")and"FPI_QUARTERLY_OVERLAY"in fl and _fx not in r
-  monkeypatch.setattr(dp.t11,_fN,lambda*a:{"mismatch":True});assert dp._fpi_fuse(e,"X",m,AS_OF,q0,[],None,{},b,is_fpi=True)==(m,q0,["FPI_CROSS_SOURCE_MISMATCH"])
+ for _ in range(40):s0,s1=h8(-.05,.3),h8(-.05,.3);q0=Xw((None,"SHELL_OR_SPAC_SIC",bN,hm));ov={jt:_Y,"metrics":{jt:_Y,_p:h8(-.2,1.),_n:s1,g8:.1},_z:[ZN],YJ:"OVR"};MP.setattr(dp.t11,cJ,lambda*a,_o=ov:x7(jY(_o)));m={hN:"FPI_ANNUAL",jt:cZ,_x:5e8,_n:s0,g8:None,_j:1};r,q,fl=dp._fpi_fuse(e,ZN,m,AS_OF,q0,[],None,{},b,is_fpi=True);assert r[_n]==max(s0,s1)and r[jt]==_Y and q==(q0 if q0 else"OVR")and"FPI_QUARTERLY_OVERLAY"in fl and hN not in r;MP.setattr(dp.t11,cJ,lambda*a:{"mismatch":True});assert dp._fpi_fuse(e,ZN,m,AS_OF,q0,[],None,{},b,is_fpi=True)==(m,q0,["FPI_CROSS_SOURCE_MISMATCH"])
 def test_pf37_payback_scale_invariant_monotone_buyback_gated():
- V=w8()[_dL]["valuation"];pv=lambda ev,gp,g:sa.valuation_payback_multiplier({"ev_usd":ev,"gp_run_usd":gp},g,V)[0]
- for _ in range(60):
-  ev,gp,g,k=_Ru(1e8,5e10),_Ru(1e7,2e9),_Ru(-.2,2.),RNG.choice((.1,1,30,150,1400));p=pv(ev,gp,g);assert V["p_floor"]<=p<=1. and pv(ev*k,gp*k,g)==x4(p,abs=1e-12)and pv(ev*1.3,gp,g)<=p+1e-12 and pv(ev,gp,g+.2)>=p-1e-12
- a={_p:.45,_ag:.35,_x:100.,_bl:35.,_dQ:35.,_aX:30.,_bh:30.,_bJ:200.,_aw:28.,_a9:.28,_P:300.}
- for _ in range(20):
-  sy,of=_Ru(-.08,-.006),_Ru(5.,30.);sc=lambda bb,**o:x5("T",_J,"",{**a,_n:sy,"owner_fcf_ttm":of,"buyback_ttm":bb,**o})[_i];s0,s1=sc(of*1.01),sc(of*_Ru(0.,1.))
-  assert s1==x4(min(99.999999,s0*(1.+min(V["buyback_max"],V["buyback_slope"]*-sy))),rel=1e-5)and sc(of*.5,has_atm=True)==x4(s0,rel=1e-9)
+ V=w8()[aK]["valuation"];pv=lambda ev,gp,g:sa.valuation_payback_multiplier({"ev_usd":ev,"gp_run_usd":gp},g,V)[0]
+ for _ in range(60):ev,gp,g,k=h8(1e8,5e10),h8(1e7,2e9),h8(-.2,2.),Xw((.1,1,30,150,1400));p=pv(ev,gp,g);assert V["p_floor"]<=p<=1. and pv(ev*k,gp*k,g)==x4(p,abs=1e-12)and pv(ev*1.3,gp,g)<=p+1e-12 and pv(ev,gp,g+.2)>=p-1e-12
+ a={_p:.45,g8:.35,_x:1e2,eI:35.,aE:35.,ci:30.,hS:30.,ei:2e2,cL:28.,a6:.28,_P:3e2}
+ for _ in range(20):sy,of=h8(-.08,-.006),h8(5.,30.);sc=lambda bb,**o:x5(Z6,_J,"",{**a,_n:sy,"owner_fcf_ttm":of,"buyback_ttm":bb,**o})[_i];s0,s1=sc(of*1.01),sc(of*h8(0.,1.));assert s1==x4(min(99.999999,s0*(1.+min(V["buyback_max"],V["buyback_slope"]*-sy))),rel=1e-5)and sc(of*.5,has_atm=True)==x4(s0,rel=1e-9)
 def test_pf38_fragility_monotone_and_capex_ramp_continuous():
- fr=lambda**o:x5("T",_J,"",{_p:.4,_x:1e9,"ebit":2e7,**o})[_eg]["fragility"]
+ fr=lambda**o:x5(Z6,_J,"",{_p:.4,_x:1e9,"ebit":2e7,**o})[iI][YI]
  for _ in range(40):
-  b=dict(ebit_ttm=_Ru(-5e7,2e8),ebitda_ttm=_Ru(-5e7,3e8),cfo_ttm=_Ru(-5e7,3e8),cash=_Ru(0,5e8),total_debt=_Ru(1e8,3e9),interest_expense=_Ru(1e7,1.5e8),invested_capital=_Ru(5e8,3e9),capex_to_revenue=_Ru(0.,.4));p=fr(**b)
-  for e,d in(_bh,1),("ebitda_ttm",1),(_ao,1),(_P,1),("total_debt",-1):assert(fr(**{**b,e:b[e]+abs(b[e])*.5+1e7})-p)*d>=-1e-9,(e,b)
-  for c in .10,:assert abs(fr(**{**b,_bK:c+1e-9})-fr(**{**b,_bK:c}))<1e-6 and fr(**{**b,_bK:c+.05})<=fr(**{**b,_bK:c})+1e-12
+  b=dict(ebit_ttm=h8(-5e7,2e8),ebitda_ttm=h8(-5e7,3e8),cfo_ttm=h8(-5e7,3e8),cash=h8(0,5e8),total_debt=h8(1e8,3e9),interest_expense=h8(1e7,15e7),invested_capital=h8(5e8,3e9),capex_to_revenue=h8(0.,.4));p=fr(**b)
+  for e,d in(hS,1),("ebitda_ttm",1),(iC,1),(_P,1),(YH,-1):assert(fr(**{**b,e:b[e]+abs(b[e])*.5+1e7})-p)*d>=-1e-9,(e,b)
+  for c in.1,:assert abs(fr(**{**b,j0:c+1e-9})-fr(**{**b,j0:c}))<1e-6 and fr(**{**b,j0:c+.05})<=fr(**{**b,j0:c})+1e-12
 def test_pf39_organic_haircut_continuity_and_currency_invariance():
- M=_x,_dJ,_cr,_aP,_bJ,_P,_cG,_aX,_aN;oh=x6
+ M=_x,b9,gT,hn,ei,_P,aJ,ci,b4;oh=x6
  for _ in range(60):
-  m={_p:_Ru(-.3,3.),_ag:_Ru(-.3,1.),_aR:_Ru(-.2,1.5),_n:_Ru(-.05,.2),_x:_Ru(1e8,1e10),_bJ:_Ru(1e8,2e10),_P:_Ru(0,1e9),_cG:_Ru(0,1e9),_aX:_Ru(-1e8,1e9),_aN:_Ru(1e8,1e10),_aP:RNG.choice((None,0.,_Ru(0,2e9)))}
-  r=oh(m);assert r==oh(m)
-  for k in .1,1,30,150,1400:
-   s=oh({x:v*k if x in M and v is not None else v for x,v in m.items()});assert s[0]==x4(r[0],rel=1e-9,abs=1e-12)and s[1]==x4(r[1],rel=1e-9)and s[2]==r[2]
-  z=oh({**m,_aP:0.});assert abs(oh({**m,_aP:1e-6})[0]-z[0])<1e-6 and abs(oh({**m,_aP:1e-6})[1]-z[1])<1e-6
-  c=m[_p]
-  if c>0:
-   p=max(.35,1.35*c)
-   lo,hi=oh({**m,_aR:p-1e-9}),oh({**m,_aR:p+1e-9});assert abs(lo[0]-hi[0])<1e-6 and abs(lo[1]-hi[1])<1e-6
+  m={_p:h8(-.3,3.),g8:h8(-.3,1.),ee:h8(-.2,1.5),_n:h8(-.05,.2),_x:h8(1e8,1e10),ei:h8(1e8,2e10),_P:h8(0,1e9),aJ:h8(0,1e9),ci:h8(-1e8,1e9),b4:h8(1e8,1e10),hn:Xw((None,0.,h8(0,2e9)))};r=oh(m);assert r==oh(m)
+  for k in.1,1,30,150,1400:s=oh({x:v*k if x in M and v is not None else v for x,v in m.items()});assert s[0]==x4(r[0],rel=1e-9,abs=1e-12)and s[1]==x4(r[1],rel=1e-9)and s[2]==r[2]
+  z=oh({**m,hn:0.});assert abs(oh({**m,hn:1e-6})[0]-z[0])<1e-6 and abs(oh({**m,hn:1e-6})[1]-z[1])<1e-6;c=m[_p]
+  if c>0:p=max(.35,1.35*c);lo,hi=oh({**m,ee:p-1e-9}),oh({**m,ee:p+1e-9});assert abs(lo[0]-hi[0])<1e-6 and abs(lo[1]-hi[1])<1e-6
 def test_pf40_five_quarter_bridge_unbiased():
- E=[_E,_ai,_bT,_aQ,_Y]
- for _ in range(40):
-  p=[_Ru(50,200)for _ in range(4)];g=_Ru(-.3,1.5);q=[p[3]]+[x*(1+g)for x in p[:3]]+[p[3]*(1+g)];rq=list(zip(E,q));ap=_E,sum(p);ca=_Y,sum(q[1:])
-  h,y,e=gu._five_q_annual_bridge(rq,[(_f8,sum(p)/(1+g)),ap,ca]);assert e is None and h==x4(g)and y==x4(g)
-  assert gu._five_q_annual_bridge(rq,[ap,(ca[0],ca[1]*_Ru(1.06,1.5))])==(None,None,"YTD_NON_MONOTONE_OR_RESTATED")and gu._five_q_annual_bridge(rq[1:],[ap,ca])==(None,None,None)
+ E=[_E,cZ,es,iR,_Y]
+ for _ in range(40):p=[h8(50,200)for _ in range(4)];g=h8(-.3,1.5);q=[p[3]]+[x*(1+g)for x in p[:3]]+[p[3]*(1+g)];rq=list(zip(E,q));ap=_E,sum(p);ca=_Y,sum(q[1:]);h,y,e=D5(rq,[(jp,sum(p)/(1+g)),ap,ca]);assert e is None and h==x4(g)and y==x4(g);assert D5(rq,[ap,(ca[0],ca[1]*h8(1.06,1.5))])==(None,None,"YTD_NON_MONOTONE_OR_RESTATED")and D5(rq[1:],[ap,ca])==(None,None,None)
 def test_pf41_subunit_scale_and_mixed_ccy_fail_closed():
- for _ in range(40):
-  mk=RNG.choice(sorted(gu._ae));b,h=gu._ae[mk];fx=_Ru(.05,2.);px=_Ru(600,9000);e=[[20261201+i,px*(1+.01*i)]for i in range(20)]
-  assert gu._lse_scale_check(mk,b,fx,e,20261231,_Y,1e8,5e7,None,[],None,{})==(x4(fx*.01),h,False)and gu._lse_scale_check(mk,b,fx,[[20261201+i,px/100]for i in range(20)],20261231,_Y,1e8,5e7,None,[],None,{})==(fx,b,False)
-  assert gu._lse_scale_check(mk,b,fx,e[:5]+[[20261210,px*60]],20261231,_Y,1e8,5e7,None,[],None,{})[2]is True and gu._lse_scale_check(_A,_m,1.,e,20261231,_Y,1e8,5e7,None,[],None,{})==(1.,_m,False)
-  c1,c2=RNG.sample([_m,_e1,"GBP",_aZ,"CLP",_aC],2);f={_al:[{_ab:f"2026-0{i}-30",_ah:c1 if i<5 else c2,_B:{_K:1.}}for i in range(3,8)]};g,c,j=gu._ccy_guard(f);assert(c,j)==(c2,True)and{r[_ah]for r in g[_al]}=={c2}and gu._ccy_guard(f,"2026-04-30")[1:]==(c1,False)
+ for _ in range(40):mk=Xw(sorted(gu._ae));b,h=gu._ae[mk];fx=h8(.05,2.);px=h8(600,9000);e=[[20261201+i,px*(1+.01*i)]for i in range(20)];assert gu._lse_scale_check(mk,b,fx,e,20261231,_Y,1e8,5e7,None,[],None,{})==(x4(fx*.01),h,False)and gu._lse_scale_check(mk,b,fx,[[20261201+i,px/100]for i in range(20)],20261231,_Y,1e8,5e7,None,[],None,{})==(fx,b,False);assert gu._lse_scale_check(mk,b,fx,e[:5]+[[20261210,px*60]],20261231,_Y,1e8,5e7,None,[],None,{})[2]is True and gu._lse_scale_check(_A,_m,1.,e,20261231,_Y,1e8,5e7,None,[],None,{})==(1.,_m,False);c1,c2=Xv([_m,h4,Zv,fT,"CLP",f_],2);f={fW:[{je:f"2026-0{i}-30",ij:c1 if i<5 else c2,_B:{_K:1.}}for i in range(3,8)]};g,c,j=gu._ccy_guard(f);assert(c,j)==(c2,True)and{r[ij]for r in g[fW]}=={c2}and gu._ccy_guard(f,"2026-04-30")[1:]==(c1,False)
 def test_pf42_rotation_confirm_days_rate_limit_idempotent():
- b=x9();rt=b[_cT];c=lambda s,sc:{_f:s,_i:sc,_M:True,_bt:True,_a7:None,_z:[]}
- for _ in range(15):
-  a={f"M{i:02d}":c(f"M{i:02d}",90.-i if i<28 else 61.)for i in range(30)};lo=61.;dl=_Ru(0.,6.);nn=uc(1,5);e={**a,**{f"N{j}":c(f"N{j}",lo+dl+j*.01)for j in range(nn)}}
-  d0=z9(None,_aj,a,0,b);d1=z9(d0,_fY,e,0,b);assert d1[_eq]=={}and z9(d0,_fY,e,0,b)==d1
-  d2=z9(d1,"2026-12-03",e,0,b);n=len(d2[_eq]);assert n==(min(nn,rt["max_changes_per_day"])if round(dl,6)>=rt["min_delta"]else 0)and all(v=="OUTSCORED"for v in d2[_eq].values())and len(d2[_w])==len(d0[_w])
-def test_pf43_split_rebase_turnover_and_backoff(tmp_path):
+ b=x9();rt=b[bo];c=lambda s,sc:{_f:s,_i:sc,_M:True,gP:True,b8:None,_z:[]}
+ for _ in range(15):a={f"M{i:02d}":c(f"M{i:02d}",90.-i if i<28 else 61.)for i in range(30)};lo=61.;dl=h8(0.,6.);nn=uc(1,5);e={**a,**{f"N{j}":c(f"N{j}",lo+dl+j*.01)for j in range(nn)}};d0=z9(None,i7,a,0,b);d1=z9(d0,ic,e,0,b);assert d1[fe]=={}and z9(d0,ic,e,0,b)==d1;d2=z9(d1,"2026-12-03",e,0,b);n=len(d2[fe]);assert n==(min(nn,rt["max_changes_per_day"])if round(dl,6)>=rt["min_delta"]else 0)and all(v=="OUTSCORED"for v in d2[fe].values())and len(d2[_w])==len(d0[_w])
+def test_pf43_split_rebase_turnover_and_backoff(TP):
  import build_price_shards as bps
- for _ in range(30):
-  c,a=RNG.choice(((1,2),(1,3),(1,10),(2,1),(5,1),(1,4)));P,V=_Ru(5,500),uc(10**4,10**7);e=[[20261101+i,P,P,V,P,P]for i in range(10)];f=[[20261101+i,P*a/c,P*a/c,int(V*c/a),P*a/c,P*a/c]for i in range(10)]
-  bps._rebase(e,f,[[20261120,c,a]],[]);assert all(b[1]==x4(P*a/c)and b[1]*b[3]==x4(P*V,rel=a/c/V+1e-12)for b in e)
- st,t=tmp_path/"y.json",1.0e9;cd=[]
+ for _ in range(30):c,a=Xw(((1,2),(1,3),(1,10),(2,1),(5,1),(1,4)));P,V=h8(5,500),uc(10**4,10**7);e=[[20261101+i,P,P,V,P,P]for i in range(10)];f=[[20261101+i,P*a/c,P*a/c,int(V*c/a),P*a/c,P*a/c]for i in range(10)];bps._rebase(e,f,[[20261120,c,a]],[]);assert all(b[1]==x4(P*a/c)and b[1]*b[3]==x4(P*V,rel=a/c/V+1e-12)for b in e)
+ st,t=TP/"y.json",1e9;cd=[]
  for h in(True,)*6:bps.yahoo_mark(h,now=t,path=st);cd.append(bps.yahoo_cooldown(now=t,path=st))
  assert cd==sorted(cd)and 0<cd[0]and cd[-1]<=14*86400 and(bps.yahoo_mark(False,now=t,path=st),bps.yahoo_cooldown(now=t,path=st))==(0,0.)
-def test_pf44_name_hygiene_cap_carry(tmp_path,monkeypatch):
+def test_pf44_name_hygiene_cap_carry(TP,MP):
  import build_identity_shards as bis,build_price_shards as bps
- for _ in range(30):
-  zh="".join(chr(uc(0x4e00,0x9fa5))for _ in range(uc(2,4)))+RNG.choice(("","-KY"));g=_Jd([{_eS:"6643","CompanyName":"Acme Inc.","CompanyAbbreviation":"".join(f"&#{ord(ch)};"if RNG.random()<.5 else ch for ch in zh)+"\u200b\x07"}]).encode();r=bis.parse_feed("tpex-listed",g)[0]
-  assert r[4]==zh and"&#"not in _Jd(r,ensure_ascii=False)and bis._nm(r[4])==r[4]
-  rows={f"US|S{i}":[1.,0.,f"2026-{uc(1,12):02d}-01",_m]for i in range(3000)};rows.update({f"TW|K{i}":[1.,0.,"2020-01-01",_aC]for i in range(5)});e=uc(20000,90000);s=bps._cap({_at:dict(rows),_bi:[]},{"K0","K1","K2","K3","K4"},e);b=s[_at]
-  assert len(_Jd(s,separators=(",",":")).encode())<=e+200 and all(f"TW|K{i}"in b for i in range(5))and max((rows[k][2]for k in rows if k not in b),default="")<=min(v[2]for k,v in b.items()if k[0]=="U")
- import urllib.error;rt=tmp_path/_ak;cn=gu.connect(rt/"data/cache/global_pit.sqlite");d0=date(2025,12,1);B=[(d0+timedelta(days=i)).isoformat()for i in range(380)if(d0+timedelta(days=i)).weekday()<5]
- gu.upsert_prices(cn,[{_f:_d8,_dS:d,_hd:100+i*.01,_g8:100+i*.01,_h3:1e6,"ccy":_aC}for i,d in enumerate(B)]);gu.close_safely(cn);monkeypatch.setattr(bps.price_gate,"price_provider_admitted",lambda*a,**k:True)
- monkeypatch.setattr(bps,"_m",lambda u,*a,**k:(_ for _ in()).throw(urllib.error.HTTPError(u,429,"",{},None)));r=bps.collect_prices_fx(now=NOW,symbols=[_d8],shares_map={},lineage_map={},adr_map={},min_interval=0.,root=rt)[_aJ][_d8];F=rt/"data/cache/yahoo_rate_state.json"
- assert r[_bR]==_em and r[_S]==_k<B[-1]and r["price"]==x4(100+.01*B.index(_k))and x7(F.read_text())["strikes"]==1 and bps.yahoo_cooldown(path=F)>0
- assert bps.yahoo_mark(False,path=F)==0==x7(F.read_text())["strikes"]and bps.yahoo_cooldown(path=F)==0.;bps.yahoo_mark(True,path=F);monkeypatch.setattr(rcq,"refresh_symbol",lambda*a,**k:1/0);monkeypatch.setattr(sys,"argv",["x","--symbols","A","B","--cache-path",str(F.parent/"c.json")])
- monkeypatch.setattr(__import__("time"),"sleep",lambda s:1/0);assert rcq.main()==0
- for k in "RepaymentOfCapitalLeaseObligations",_ey:
-  v=[{_ab:_Y,_B:{_K:-5.}}];o=bps.parse(_Jd({_f9:{_es:[{_al:[{_ab:_Y,_B:{_K:9.}}],_cR+k:v,_c3+k:v}]}}).encode());assert{_cR+k,_c3+k}<=set(bps.TYPES)and o[_c3+k][0][_B][_K]==o[_cR+k][0][_B][_K]==-5.
- s0,s1=x7((ROOT/"config/company-zh-names-v1.json").read_text(_c))["s2tw"];assert len(s0)==len(s1)==len(set(s0))and _gd.translate(bis.S2T)==_gd
- cn=bis.parse_feed("sse-listed",_Jd({_es:[{"A_STOCK_CODE":"688981","SEC_NAME_CN":"中芯国际"}]}).encode())[0];ky=bis.parse_feed("twse-listed",_Jd([{_bx:"6854","公司名稱":_dD,"公司簡稱":_d3}]).encode())[0]
- f={_fo:{"x":{_at:[cn,ky,["5299","TPEX",_hh,"Taiwan","杰力科技股份有限公司","杰力",_2,_aC]]}}};assert ky[4:6]==[_d3,_dD]and bis.zh_name(cn,{})[0]==_ge==cn[5]and[r["n"]for r in seal.build(["688981.SS","6854.TW","5299.TWO"],f,{})[_at]]==["杰力",_d3,_ge]
- p={_at:{"A":[1,0,"d","X",0],"B":[2,0,"d","Y",1]},_bi:[{_gB:"a"},{_gB:"b"}]};s=bps._carry({_at:{"A":[9,0,"d","X",0]},_bi:[{_gB:"new"}]},p);assert s[_at]=={"A":[9,0,"d","X",0],"B":[2,0,"d","Y",1]}and s[_bi][1]=={_gB:"b","partial_carry":True}
+ for _ in range(30):zh="".join(chr(uc(19968,40869))for _ in range(uc(2,4)))+Xw(("","-KY"));g=jY([{i4:"6643","CompanyName":"Acme Inc.","CompanyAbbreviation":"".join(f"&#{ord(ch)};"if Xx()<.5 else ch for ch in zh)+"\u200b\x07"}]).encode();r=bis.parse_feed("tpex-listed",g)[0];assert r[4]==zh and"&#"not in jY(r,ensure_ascii=False)and bis._nm(r[4])==r[4];rows={f"US|S{i}":[1.,0.,f"2026-{uc(1,12):02d}-01",_m]for i in range(3000)};rows.update({f"TW|K{i}":[1.,0.,"2020-01-01",f_]for i in range(5)});e=uc(20000,90000);s=bps._cap({hF:dict(rows),fC:[]},{"K0","K1","K2","K3","K4"},e);b=s[hF];assert len(jY(s,separators=(",",":")).encode())<=e+200 and all(f"TW|K{i}"in b for i in range(5))and max((rows[k][2]for k in rows if k not in b),default="")<=min(v[2]for k,v in b.items()if k[0]=="U")
+ import urllib.error;rt=TP/cV;cn=D8(rt/"data/cache/global_pit.sqlite");d0=date(2025,12,1);B=[(d0+timedelta(days=i)).isoformat()for i in range(380)if(d0+timedelta(days=i)).weekday()<5];F1(cn,[{_f:fK,gJ:d,hh:100+i*.01,gI:100+i*.01,eH:1e6,Z2:f_}for i,d in enumerate(B)]);gu.close_safely(cn);MP.setattr(bps.price_gate,"price_provider_admitted",lambda*a,**k:True);MP.setattr(bps,"_m",lambda u,*a,**k:(_ for _ in()).throw(urllib.error.HTTPError(u,429,"",{},None)));r=bps.collect_prices_fx(now=NOW,symbols=[fK],shares_map={},lineage_map={},adr_map={},min_interval=0.,root=rt)[hd][fK];F=rt/"data/cache/yahoo_rate_state.json";assert r[bQ]==jR and r[_S]==_k<B[-1]and r["price"]==x4(100+.01*B.index(_k))and x7(F.read_text())[YG]==1 and bps.yahoo_cooldown(path=F)>0;assert bps.yahoo_mark(False,path=F)==0==x7(F.read_text())[YG]and bps.yahoo_cooldown(path=F)==0.;bps.yahoo_mark(True,path=F);MP.setattr(rcq,"refresh_symbol",lambda*a,**k:1/0);MP.setattr(sys,"argv",[ZZ,"--symbols",ZC,ZB,"--cache-path",str(F.parent/"c.json")]);MP.setattr(__import__("time"),"sleep",lambda s:1/0);assert rcq.main()==0
+ for k in"RepaymentOfCapitalLeaseObligations",bt:v=[{je:_Y,_B:{_K:-5.}}];o=bps.parse(jY({jO:{bn:[{fW:[{je:_Y,_B:{_K:9.}}],hQ+k:v,b1+k:v}]}}).encode());assert{hQ+k,b1+k}<=set(bps.TYPES)and o[b1+k][0][_B][_K]==o[hQ+k][0][_B][_K]==-5.
+ s0,s1=x7((ROOT/"config/company-zh-names-v1.json").read_text(_c))["s2tw"];assert len(s0)==len(s1)==len(set(s0))and jZ.translate(bis.S2T)==jZ;cn=bis.parse_feed("sse-listed",jY({bn:[{"A_STOCK_CODE":"688981","SEC_NAME_CN":"中芯国际"}]}).encode())[0];ky=bis.parse_feed("twse-listed",jY([{fS:"6854","公司名稱":iS,"公司簡稱":fy}]).encode())[0];f={f9:{ZZ:{hF:[cn,ky,["5299","TPEX",dO,"Taiwan","杰力科技股份有限公司","杰力",_2,f_]]}}};assert ky[4:6]==[fy,iS]and bis.zh_name(cn,{})[0]==aU==cn[5]and[r[YF]for r in seal.build(["688981.SS",YE,"5299.TWO"],f,{})[hF]]==["杰力",fy,aU];p={hF:{ZC:[1,0,"d",ZN,0],ZB:[2,0,"d","Y",1]},fC:[{gc:ZL},{gc:ZI}]};s=bps._carry({hF:{ZC:[9,0,"d",ZN,0]},fC:[{gc:"new"}]},p);assert s[hF]=={ZC:[9,0,"d",ZN,0],ZB:[2,0,"d","Y",1]}and s[fC][1]=={gc:ZI,"partial_carry":True}
 def test_pf45_nonop_shell_st_archetype_orthogonal():
- A=w8()["archetypes"];K={a:{k.lower()for k in v["keywords"]}for a,v in A.items()};q=x9().get("quality")or x9()
- assert len(K)==6 and all(not K[x]&K[y]for x,y in itertools.combinations(K,2))
+ A=w8()["archetypes"];K={a:{k.lower()for k in v["keywords"]}for a,v in A.items()};q=x9().get(YJ)or x9();assert len(K)==6 and all(not K[x]&K[y]for x,y in itertools.combinations(K,2))
  for a,ks in K.items():
-  for kw in RNG.sample(sorted(ks),min(5,len(ks))):assert{b for b,o in K.items()if sa._kw_hits(f"Acme {kw} Corp",o)}>={a}
- for _ in range(30):
-  n="".join(chr(uc(0x4e00,0x9fa5))for _ in range(3));sx=RNG.choice((".SS",".SZ"));fw=lambda t:t.translate({ord(ch):ord(ch)+0xFEE0 for ch in"ST*"})
-  assert gu.exchange_st_status(_c4+sx,fw("*ST")+n)==gu.exchange_st_status(_c4+sx,"*ST"+n)=="DELIST"and gu.exchange_st_status(_c4+sx,fw("ST")+n)=="WARN"and gu.exchange_st_status("600000.HK","ST"+n)is None and gu.exchange_st_status(_c4+sx,n)is None
-  s=RNG.choice(sorted(q["non_operating_financial_sics"]));assert gu.non_operating_financial(s,RNG.choice(("","semiconductor","bank")),q)and not gu.non_operating_financial(_J,"semiconductor equipment",q)
-def test_pf46_system_one_offline_fallback_never_blocks(tmp_path,monkeypatch):
- monkeypatch.syspath_prepend(str(ROOT/"tools/workflows"));import run_gemini_github_workflow as rg,v342_cycle as cy
- monkeypatch.setattr(cp,_cl,lambda*a,**k:{_b3:False,_bA:_dn,_en:"NO_ENGINE_ONLINE"})
- for n in 0,1,19,20,399,400,uc(401,3000):
-  r=rg.triage_with_system_one(["+x = 1"]*n,{"hits":0},root=ROOT);assert(r[_l],r[_bA],r["privacy_risk"],r["change_tier"])==(_d1,_dn,"SAFE",("TRIVIAL","STANDARD","HIGH_IMPACT_ARCH")[(n>=20)+(n>=400)])
- monkeypatch.setattr(cp,_e5,lambda*a,**k:1/0);assert rg.triage_with_system_one(["a"],{},root=ROOT)[_en]=="ZeroDivisionError"
- b=tmp_path/"run";b.mkdir();(tmp_path/"data").mkdir();g=cy._s1_publish_gate(tmp_path,b);assert g[_l]=="SKIPPED"and g[_ay]==_ee
- monkeypatch.setattr(cp,_e5,lambda m,q,**k:{_l:_v,_bA:"m",_az:k["fallback"]});monkeypatch.setattr(cy.products,"parts",lambda*a:{"lazy":{}});(b/_g3).write_text("{}")
- for d,n in({_by:{_5:{_N:"&#21488;積電"}},"lk":{_at:[{"s":"6854.TW","n":_dD}]}},2),({_by:{_5:{"4958.TW":"GIS-KY","3673.TW":"TPK-KY"}},"rdr":{_5:{"6643.TWO":["M31"]}},"lk":{_at:[{"s":_N,"n":"台積電"}]}},0):(b/_hk).write_text(_Jd({"k":_Jd(d)}));assert cy._s1_publish_gate(tmp_path,b)["tw_name_leaks"]==n
+  for kw in Xv(sorted(ks),min(5,len(ks))):assert{b for b,o in K.items()if sa._kw_hits(f"Acme {kw} Corp",o)}>={a}
+ for _ in range(30):n="".join(chr(uc(19968,40869))for _ in range(3));sx=Xw((".SS",".SZ"));fw=lambda t:t.translate({ord(ch):ord(ch)+65248 for ch in"ST*"});assert D4(dT+sx,fw("*ST")+n)==D4(dT+sx,"*ST"+n)=="DELIST"and D4(dT+sx,fw("ST")+n)=="WARN"and D4("600000.HK","ST"+n)is None and D4(dT+sx,n)is None;s=Xw(sorted(q["non_operating_financial_sics"]));assert gu.non_operating_financial(s,Xw(("","semiconductor","bank")),q)and not gu.non_operating_financial(_J,"semiconductor equipment",q)
+def test_pf46_system_one_offline_fallback_never_blocks(TP,MP):
+ MP.syspath_prepend(str(ROOT/"tools/workflows"));import run_gemini_github_workflow as rg,v342_cycle as cy;MP.setattr(cp,cU,lambda*a,**k:{he:False,cg:hZ,iN:"NO_ENGINE_ONLINE"})
+ for n in 0,1,19,20,399,400,uc(401,3000):r=rg.triage_with_system_one(["+x = 1"]*n,{"hits":0},root=ROOT);assert(r[_l],r[cg],r["privacy_risk"],r["change_tier"])==(bx,hZ,"SAFE",("TRIVIAL","STANDARD","HIGH_IMPACT_ARCH")[(n>=20)+(n>=400)])
+ MP.setattr(cp,d_,lambda*a,**k:1/0);assert rg.triage_with_system_one([ZL],{},root=ROOT)[iN]=="ZeroDivisionError";b=TP/ZQ;b.mkdir();(TP/YD).mkdir();g=cy._s1_publish_gate(TP,b);assert g[_l]=="SKIPPED"and g[bL]==dH;MP.setattr(cp,d_,lambda m,q,**k:{_l:_v,cg:"m",bP:k["fallback"]});MP.setattr(cy.products,YC,lambda*a:{"lazy":{}});(b/dm).write_text(Zc)
+ for d,n in({ib:{_5:{_N:"&#21488;積電"}},"lk":{hF:[{Zg:YE,YF:iS}]}},2),({ib:{_5:{"4958.TW":"GIS-KY","3673.TW":"TPK-KY"}},YB:{_5:{"6643.TWO":["M31"]}},"lk":{hF:[{Zg:_N,YF:"台積電"}]}},0):(b/dJ).write_text(jY({"k":jY(d)}));assert cy._s1_publish_gate(TP,b)["tw_name_leaks"]==n
 def test_t84_t93_formal_proofs():
- L0,L1,a,tg,w,x,mu,t,u,kn,k,d,Ji,Jj,s,xg,cx,h,wp,W,kp,pr,l,th,P,V,k1,k2,g,p1,p2,p3,q0=sp.symbols("L0 L1 a tg w x mu t u kn k d J_i J_j s xg cx num wp W kappa prior rho theta P V k1 k2 g p1 p2 p3 q0",positive=True)
- z=sp.asinh((x-mu)/t);j=(1+z/sp.sqrt(1+z**2))/2;Z=sp.Symbol("z",real=True);pz=(1+Z/sp.sqrt(1+Z**2))/2;K=lambda g,**o:x5("T",_J,"",{_p:g,_x:1e9,**o})["kernels"];m0=w8()[_dL]["growth_kernel"]["rev_yoy"]["mu"]
- for _ in range(20):uu=_Ru(.01,1.5);assert K(m0+uu)[_bo]+K(m0-uu)[_bo]==x4(2*K(m0)[_bo],abs=2e-6)and K(m0+uu)[_bo]>K(m0+uu/2)[_bo]>K(m0)[_bo]
- assert x3(z8(pz,Z)-1/(2*(1+Z**2)**x0(3,2)))==0 and z8(z,x).is_positive and j.subs(x,mu)==x0(1,2)and x3(j.subs(x,mu-u)+j.subs(x,mu+u)-1)==0 and y3(pz,Z,sp.oo)==1 and y3(pz,Z,-sp.oo)==0
- ua=(h+(W-wp)*sp.Min((h+kp*pr)/(wp+kp),l))/W;assert x3(ua.subs(wp,W)-h/W)==0 and K(.3)["unit_econ"]==x4(float(ua.subs({h:0,wp:0,pr:sa._g(w8())[1],l:w8()[_dL]["evidence_eb"]["structural_cap"]})),abs=1e-6);e1,e2=sp.symbols("e1 e2",positive=True);assert sp.expand((W-((1-e1)*wp+(W-wp)*(1-e2))).subs(W,wp+u)).is_positive
- assert x3((1+g)*(p1+p2+p3)/(p1+p2+p3+q0-q0)-1-g)==0 and x3(q0+p1+p2+p3-(p1+p2+p3)-q0)==0
- for _ in range(10):pp=[_Ru(50,200)for _ in range(4)];gq=_Ru(-.3,1.5);qq=[pp[3]]+[v*(1+gq)for v in pp[:3]]+[pp[3]*(1+gq)];assert gu._five_q_annual_bridge(list(zip([_E,_ai,_bT,_aQ,_Y],qq)),[(_f8,sum(pp)/(1+gq)),(_E,sum(pp)),(_Y,sum(qq[1:]))])[0]==x4(float(((1+g)*(p1+p2+p3)/(p1+p2+p3)-1).subs({g:gq,p1:pp[0],p2:pp[1],p3:pp[2]})))
- kv=1-kn;lc=kv+kn*sp.tanh((x-kv)/kn);assert lc.subs(x,kv)==kv and x3(z8(lc,x).subs(x,kv)-1)==0 and y3(lc,x,sp.oo)==1 and x3(1-lc-kn*(1-sp.tanh((x-kv)/kn)))==0
- sg=sa.SupplyChainLeadGraph([{"upstream":"U","downstream":"D","lead_days":30,"weight":1}]);kq=1-sg.knee
- for xv in .2,.51,.7,.95,1.:assert sg.propagate({"U":[("2026-11-11",xv)]},_k)["D"]["lead_confidence"]==x4(min(xv,float(lc.subs({kn:kq,x:xv}))),abs=1e-6)
- f=lambda tt,J:sp.exp(-k*sp.Max(0,tt-J));assert x3(f(Ji+d,Ji)-f(Jj+d,Jj))==0
- sf=lambda m,end,asof:gu.statutory_freshness(end,m,asof)
- for _ in range(20):
-  dd=uc(0,200);y={round(sf(m,n,date.fromordinal(y6(n[-1]).toordinal()+J+dd))[0],12)for m,n,J in((_A,[_bT,_aQ],136),("JP",[_bT,_aQ],151),("HK",[_cJ,_ai,_aQ],272))};assert y=={round(w7(-.015*dd),12)}
- G,D=sp.symbols("G D",nonnegative=True);b3=sp.Min(G,sp.Max(0,(D-35)/55));b2=(75-D)/20*b3+(1-(75-D)/20)*G;p=y0((G,D>=75),(b2,D>55),(b3,True))
- assert x3(b2.subs(D,75)-G)==0==x3(b2.subs(D,55)-b3.subs(D,55))and b3.subs(D,35)==0==sp.Max(0,(D-35)/55).subs(D,34)
- for _ in range(60):
-  gg,dv=_Ru(0,3),_Ru(0,150);v=float(p.subs({G:gg,D:dv}));assert 0<=v<=gg+1e-12 and x5("T",_J,"",{_p:.3,_x:1e9,"ar_yoy":1.3*(1+gg)-1,"dso_days":dv})[_eg]["wc"]==x4(w7(-2.5*max(0.,v-.15)),abs=2e-6)
- pc=sp.exp(-s*xg*(cx-x0(1,10))/x0(1,10));assert y3(pc,cx,x0(1,10),"+")==1 and z8(pc,cx).is_negative
- fr=lambda c,E,IC:x5("T",_J,"",{_p:.4,_x:1e9,_ao:E,"invested_capital":IC,_bK:c})[_eg]["fragility"]
- for _ in range(20):
-  E,IC,c=_Ru(1e6,9e7),1e9,_Ru(.1001,.35);xv=1-E/IC/.10;assert fr(c,E,IC)==x4(w7(-.5*xv*min(1.,(c-.10)/.10)),abs=2e-6)and fr(.10,E,IC)==1.
+ L0,L1,a,tg,w,x,mu,t,u,kn,k,d,Ji,Jj,s,xg,cx,h,wp,W,kp,pr,l,th,P,V,k1,k2,g,p1,p2,p3,q0=XD("L0 L1 a tg w x mu t u kn k d J_i J_j s xg cx num wp W kappa prior rho theta P V k1 k2 g p1 p2 p3 q0",positive=True);z=sp.asinh((x-mu)/t);j=(1+z/XB(1+z**2))/2;Z=Xz("z",real=True);pz=(1+Z/XB(1+Z**2))/2;K=lambda g,**o:x5(Z6,_J,"",{_p:g,_x:1e9,**o})["kernels"];m0=w8()[aK]["growth_kernel"]["rev_yoy"]["mu"]
+ for _ in range(20):uu=h8(.01,1.5);assert K(m0+uu)[fV]+K(m0-uu)[fV]==x4(2*K(m0)[fV],abs=2e-6)and K(m0+uu)[fV]>K(m0+uu/2)[fV]>K(m0)[fV]
+ assert x3(z8(pz,Z)-1/(2*(1+Z**2)**x0(3,2)))==0 and z8(z,x).is_positive and j.subs(x,mu)==x0(1,2)and x3(j.subs(x,mu-u)+j.subs(x,mu+u)-1)==0 and y3(pz,Z,sp.oo)==1 and y3(pz,Z,-sp.oo)==0;ua=(h+(W-wp)*Xt((h+kp*pr)/(wp+kp),l))/W;assert x3(ua.subs(wp,W)-h/W)==0 and K(.3)["unit_econ"]==x4(float(ua.subs({h:0,wp:0,pr:sa._g(w8())[1],l:w8()[aK]["evidence_eb"]["structural_cap"]})),abs=1e-6);e1,e2=XD("e1 e2",positive=True);assert Xs((W-((1-e1)*wp+(W-wp)*(1-e2))).subs(W,wp+u)).is_positive;assert x3((1+g)*(p1+p2+p3)/(p1+p2+p3+q0-q0)-1-g)==0 and x3(q0+p1+p2+p3-(p1+p2+p3)-q0)==0
+ for _ in range(10):pp=[h8(50,200)for _ in range(4)];gq=h8(-.3,1.5);qq=[pp[3]]+[v*(1+gq)for v in pp[:3]]+[pp[3]*(1+gq)];assert D5(list(zip([_E,cZ,es,iR,_Y],qq)),[(jp,sum(pp)/(1+gq)),(_E,sum(pp)),(_Y,sum(qq[1:]))])[0]==x4(float(((1+g)*(p1+p2+p3)/(p1+p2+p3)-1).subs({g:gq,p1:pp[0],p2:pp[1],p3:pp[2]})))
+ kv=1-kn;lc=kv+kn*sp.tanh((x-kv)/kn);assert lc.subs(x,kv)==kv and x3(z8(lc,x).subs(x,kv)-1)==0 and y3(lc,x,sp.oo)==1 and x3(1-lc-kn*(1-sp.tanh((x-kv)/kn)))==0;sg=sa.SupplyChainLeadGraph([{"upstream":"U","downstream":"D","lead_days":30,"weight":1}]);kq=1-sg.knee
+ for xv in.2,.51,.7,.95,1.:assert sg.propagate({"U":[("2026-11-11",xv)]},_k)["D"]["lead_confidence"]==x4(min(xv,float(lc.subs({kn:kq,x:xv}))),abs=1e-6)
+ f=lambda tt,J:Xy(-k*Xr(0,tt-J));assert x3(f(Ji+d,Ji)-f(Jj+d,Jj))==0;sf=lambda m,end,asof:gu.statutory_freshness(end,m,asof)
+ for _ in range(20):dd=uc(0,200);y={round(sf(m,n,date.fromordinal(y6(n[-1]).toordinal()+J+dd))[0],12)for m,n,J in((_A,[es,iR],136),("JP",[es,iR],151),("HK",[bU,cZ,iR],272))};assert y=={round(w7(-.015*dd),12)}
+ G,D=XD("G D",nonnegative=True);b3=Xt(G,Xr(0,(D-35)/55));b2=(75-D)/20*b3+(1-(75-D)/20)*G;p=y0((G,D>=75),(b2,D>55),(b3,True));assert x3(b2.subs(D,75)-G)==0==x3(b2.subs(D,55)-b3.subs(D,55))and b3.subs(D,35)==0==Xr(0,(D-35)/55).subs(D,34)
+ for _ in range(60):gg,dv=h8(0,3),h8(0,150);v=float(p.subs({G:gg,D:dv}));assert 0<=v<=gg+1e-12 and x5(Z6,_J,"",{_p:.3,_x:1e9,"ar_yoy":1.3*(1+gg)-1,"dso_days":dv})[iI]["wc"]==x4(w7(-2.5*max(0.,v-.15)),abs=2e-6)
+ pc=Xy(-s*xg*(cx-x0(1,10))/x0(1,10));assert y3(pc,cx,x0(1,10),Z8)==1 and z8(pc,cx).is_negative;fr=lambda c,E,IC:x5(Z6,_J,"",{_p:.4,_x:1e9,iC:E,"invested_capital":IC,j0:c})[iI][YI]
+ for _ in range(20):E,IC,c=h8(1e6,9e7),1e9,h8(.1001,.35);xv=1-E/IC/.1;assert fr(c,E,IC)==x4(w7(-.5*xv*min(1.,(c-.1)/.1)),abs=2e-6)and fr(.1,E,IC)==1.
  for e in a/(a+u),(L0-L1)/(L0/(1+x)-L1),a/(x0(1,400)*(L0+L1+sp.Abs(L0-L1))):assert x3(e.subs({a:k1*a,u:k1*u,L0:k1*L0,L1:k1*L1},simultaneous=True)-e)==0
- mm={_p:.8,_ag:.3,_aR:.9,_n:.03,_x:1e9,_bJ:2e9,_P:1e8,_cG:2e8,_aX:-1e7,_aN:1e9,_aP:4e8};oh=x6;assert oh(mm)[0]<.8 and all(oh({q:v*kk if q in(_x,_bJ,_P,_cG,_aX,_aN,_aP)else v for q,v in mm.items()})[:2]==x4(oh(mm)[:2])for kk in(.01,7,1400))
- bb=lambda v,lo,hi:sp.Min(1,sp.Max(0,(v-lo)/(hi-lo)));ac,sl=sp.symbols("acc sloan",real=True);ex=bb(ac,x0(1,20),x0(1,10))*bb(-sl,0,x0(1,50))
- assert((ac-x0(1,20))*20).subs(ac,x0(1,20))==0==(-sl*50).subs(sl,0)==ex.subs(ac,x0(1,20))==ex.subs(sl,0)and all(sa._b(.05+ep,.05,.10)*sa._b(-sv,0.,.02)<=20*abs(ep)+1e-12 and sa._b(av,.05,.10)*sa._b(ep/1e3,0.,.02)<=abs(ep)/20+1e-12 for ep,sv,av in((_Ru(-1e-3,1e-3),_Ru(-.1,.1),_Ru(0,.2))for _ in range(50)))
- assert all(sa._b(v,lo,hi)==x4(float(bb(v,lo,hi)))for v,lo,hi in((_Ru(-.1,.2),.05,.10)for _ in range(30)))
- assert x3(P/(k1*k2)*(V*(k1*k2))-P*V)==0;import build_price_shards as bps
+ mm={_p:.8,g8:.3,ee:.9,_n:.03,_x:1e9,ei:2e9,_P:1e8,aJ:2e8,ci:-1e7,b4:1e9,hn:4e8};oh=x6;assert oh(mm)[0]<.8 and all(oh({q:v*kk if q in(_x,ei,_P,aJ,ci,b4,hn)else v for q,v in mm.items()})[:2]==x4(oh(mm)[:2])for kk in(.01,7,1400));bb=lambda v,lo,hi:Xt(1,Xr(0,(v-lo)/(hi-lo)));ac,sl=XD("acc sloan",real=True);ex=bb(ac,x0(1,20),x0(1,10))*bb(-sl,0,x0(1,50));assert((ac-x0(1,20))*20).subs(ac,x0(1,20))==0==(-sl*50).subs(sl,0)==ex.subs(ac,x0(1,20))==ex.subs(sl,0)and all(sa._b(.05+ep,.05,.1)*sa._b(-sv,0.,.02)<=20*abs(ep)+1e-12 and sa._b(av,.05,.1)*sa._b(ep/1e3,0.,.02)<=abs(ep)/20+1e-12 for ep,sv,av in((h8(-1e-3,1e-3),h8(-.1,.1),h8(0,.2))for _ in range(50)));assert all(sa._b(v,lo,hi)==x4(float(bb(v,lo,hi)))for v,lo,hi in((h8(-.1,.2),.05,.1)for _ in range(30)));assert x3(P/(k1*k2)*(V*(k1*k2))-P*V)==0;import build_price_shards as bps
  for c,r in(1,2),(1,10),(5,1):o=[[20261101+i,9.,9.,1000,9.,9.]for i in range(5)];bps._rebase(o,[[20261110,9*r/c,9*r/c,1000*c//r,9*r/c,9*r/c]],[[20261108,c,r]],[]);assert all(b[1]==x4(9*r/c)and b[1]*b[3]==x4(float((P/(k1*k2)*V*k1*k2).subs({P:9,V:1000})),rel=1e-9)for b in o)
 def test_pf47_mops_12_sector_and_mixed_keys():
- J=lambda r:_Jd(r).encode();c={_bx:_dc,"年度":"115","季別":"1",_gF:"1150510",_cb:"1000"};B=vc.TWSE_IS[:-2];P={vc.TWSE_IS:[c],B+"basi":[{**c,_bx:"2801",_cb:None,"利息淨收益":"300","利息以外淨損益":"200"}],B+"fh":[{**c,_bx:"2881",_cb:None,"淨收益":"900","本期稅後淨利（淨損）":"100"}],B+"bd":[{**c,_bx:"6005",_cb:None,"收益":"400"}],B+"ins":[{**c,_bx:"2823",_cb:"700"}],B+"mim":[{_eS:"1234","Year":"2026","Season":"1","Date":"1150510","收入":"50"}]}
+ J=lambda r:jY(r).encode();c={fS:eq,"年度":"115","季別":Y4,bG:YA,b6:"1000"};B=vc.TWSE_IS[:-2];P={vc.TWSE_IS:[c],B+"basi":[{**c,fS:Yz,b6:None,"利息淨收益":"300","利息以外淨損益":"200"}],B+"fh":[{**c,fS:Yy,b6:None,"淨收益":"900","本期稅後淨利（淨損）":"100"}],B+"bd":[{**c,fS:"6005",b6:None,"收益":"400"}],B+"ins":[{**c,fS:"2823",b6:"700"}],B+"mim":[{i4:"1234","Year":"2026","Season":Y4,Yx:YA,"收入":"50"}]}
  def F(u,bad=()):
   if u in bad or u.endswith("O_basi"):raise OSError(u)
   return J(P.get(u,[]))
- for bad,er in((),0),((vc.TWSE_IS,),1):
-  h,_,_,f=vc.collect_tw_quarterly(lambda u:F(u,bad),today=date(2026,6,1));q=lambda s:h[s][_al][0][_B][_K]
-  assert f["errors"]==er and[q(s+".TW")for s in("2801","2881","6005","2823","1234")]==[5e5,9e5,4e5,7e5,5e4]and(_N in h)==(not er)
- assert h["2881.TW"][_dz][0][_B][_K]==1e5
-def _trt(tmp_path):
- rt=tmp_path/_ak;[(rt/d).mkdir(parents=True)for d in("cloud/src/v213",_bm,_av)];(rt/_ex).write_bytes((ROOT/_ex).read_bytes());(rt/_et).write_bytes((ROOT/_et).read_bytes());return rt
-_tx=lambda c,k,oi:{_dS:_aF,"trading_session":"REGULAR","contract_code":c,"contract_month_week":_gk,"option_type":"call",_c1:k,"settlement_price":1.,"open_interest_contracts":oi,"volume_contracts":1}
-def test_pf48_taifex_37_dynamic_no_mix_and_budget_trim(tmp_path,monkeypatch):
- tr=lambda*c:"<tr>"+"".join(f"<td>{x}</td>"for x in c)+"</tr>";h="".join([tr("CD","TSMC",_dc,"x",_fE,"x","TWSE"),tr("CD","TSMC",_dc,"x","Stock Future","x","TWSE"),tr("QB","Q","3105","x",_fE,"x","TPEx"),*(tr(p,"ETF",e,"x","ETF Option","x","TWSE")for p,e in zip(("OA","OB","OJ",_v,"OO","OS"),("006205","006206","00636","00639","00643","00893")))])
- m=vc.parse_taifex_stock_lists(h);assert m[_dc]=="CDO"and m["3105.TWO"]=="QBO"and len(m)==8 and m["006205"]=="OAO"
- rt=_trt(tmp_path);(rt/"data/cache/taifex_underlyings_latest.json").write_text(_Jd({"single_stock_options":{"8888":"QQO"}}))
- r=_tx
- (rt/"data/cache/taifex-options-eod-latest.json").write_text(_Jd({_y:[r("CDO",1000,5),r("CDA",37,999),r("DHA",88,3),r("QQO",50,"bad"),r("TXO",23000,1),r("TEO",900,2),r("TFO",2000,4),r("TGO",3000,6)]}))
- E=lambda:x7(seal.taifex_eod_lazy(rt,NOW).get(seal.TAIFEX_KEY,"{}")).get(_aJ,{});a=E();n=len(seal.taifex_eod_lazy(rt,NOW)[seal.TAIFEX_KEY].encode())
- assert{s:v["contract"]for s,v in a.items()}=={_N:"CDO","2317.TW":"DHA",_AK:"QQO","TAIEX":"TXO",_f2:"TEO","TAIEX_FIN":"TFO","GOLD":"TGO"}and a[_N]["expiries"][0]["c"]==[[1000,1.,5,1]]
- ks=[];[(monkeypatch.setattr(seal,"TAIFEX_BLOB_MAX_BYTES",L),ks.append(sorted(E())))for L in range(n,0,-40)]
- I={"TAIEX",_f2,"TAIEX_FIN","GOLD"};assert a[_AK]["expiries"][0]["c"]==[[50,1.,0,1]]and ks[0]==sorted(a)and sorted(set(a)-{_AK})in ks and sorted(I|{_N})in ks and all(k==[]or I<=set(k)or set(k)<I for k in ks)
-def test_pf49_zero_stale_caches_edinet_opendart_kr_names_and_minor_fixes(tmp_path,monkeypatch):
- import os,re,build_identity_shards as bis;from tests.test_security_and_invariants import _v51_min_rt
- rt=_v51_min_rt(tmp_path/_ak);cz=rt/"data/cache/cision_interim_revenue.json";t=str(date.today());cz.write_text(_Jd({_L:t,"ERIC-B.ST":{_fC:t,"q":1}}))
- assert"ERIC-B.ST"in dp.Inputs(rt).cision_revenue;os.utime(cz,(0,e.time()-40*86400)if(e:=__import__("time"))else 0);assert dp.Inputs(rt).cision_revenue=={}
- monkeypatch.setattr(top20,"ROOT",tmp_path);assert top20._leopold_path().name=="leopold_positions_latest.json";(tmp_path/_av).mkdir(parents=True);(tmp_path/"data/cache/leopold_13f_t10_latest.json").write_text("{}");assert top20._leopold_path().name=="leopold_13f_t10_latest.json"
- K="SECRETKEY123";c=[];monkeypatch.delenv(_fh,raising=False);monkeypatch.delenv(_fb,raising=False)
- for g in w5,z7:assert g(tmp_path,NOW,fetch_fn=lambda u:c.append(u))=={_l:"SKIPPED_NO_API_KEY",_bj:0}and c==[]
- monkeypatch.setenv(_fh,K);monkeypatch.setenv(_fb,K);b=lambda u:(_ for _ in()).throw(ValueError(u))
- for g in w5,z7:assert K not in _Jd(g(tmp_path,NOW,fetch_fn=b))and g(tmp_path,NOW,fetch_fn=b)[_l]=="FAILED:ValueError"
- assert w5(tmp_path,NOW,fetch_fn=lambda u:_Jd({_ct:[{"secCode":"72030","docID":"S1",_fQ:"120"},{"secCode":"",_fQ:"120"}]}).encode())=={_l:_v,_bj:1}
- assert z7(tmp_path,NOW,fetch_fn=lambda u:_Jd({_l:"000","list":[{"corp_cls":"K",_ga:"484120","rcept_no":"R1"},{"corp_cls":"E",_ga:"000001"}]}).encode())[_bj]==1
- o=(tmp_path/"data/cache/edinet_filings_latest.json").read_text()+(tmp_path/"data/cache/opendart_filings_latest.json").read_text();assert K not in o and _6 in o and _3 in o
- mk=[];monkeypatch.setattr(rcq,"_yb",lambda:ud(yahoo_mark=lambda*a,**k:mk.append(a)));monkeypatch.setattr(rcq,"_o",lambda s:{});monkeypatch.setattr(rcq,"validate_consensus_entry",lambda*a:True);monkeypatch.setattr(rcq,"extract_quarterly_consensus",lambda*a:None)
- for hr,m in(1,[]),(48,[(False,)]):monkeypatch.setattr(rcq,"load_cache",lambda p,hr=hr:{_bD:[{"captured_at":(NOW-timedelta(hours=hr)).strftime(_dA)}]});rcq.refresh_symbol(_bD,NOW,cache_path=tmp_path/"c.json");assert mk==m
- s=bis._s();assert s[_fz]==[_1,"EN"]and bis.listing_key(_3)==_fz and s["US:LITE"][1]=="OFFICIAL"and all(v[1]=="EN"or re.search("[\u4e00-\u9fff]",v[0])for v in s.values())
- cd=lambda sc,ar=_c9,**k:{_M:True,_R:.5,_i:sc,_an:ar,**k};monkeypatch.setattr(dp,"_bnk_cat",frozenset);assert[(r[_f],r.get("auto"))for r in dp._bw_rows({"AUTO1":cd(80,layer="L2"),"PLAIN":cd(90),"HW":cd(70,_bE)})]==[("AUTO1",True),("HW",True)]
- l=tmp_path/_cv;l.write_text(_Jd({_S:_k,_bH:[{_f:"ZZAU",_an:_c9,"auto":True,_i:70,_R:.5},{_f:"ZZNO",_an:_c9,_i:90,_R:.5}]}));i=x8(ROOT,NOW,path=l)[_y];assert"ZZAU"in i and"ZZNO"not in i
+ for bad,er in((),0),((vc.TWSE_IS,),1):h,_,_,f=vc.collect_tw_quarterly(lambda u:F(u,bad),today=date(2026,6,1));q=lambda s:h[s][fW][0][_B][_K];assert f["errors"]==er and[q(s+".TW")for s in(Yz,Yy,"6005","2823","1234")]==[5e5,9e5,4e5,7e5,5e4]and(_N in h)==(not er)
+ assert h["2881.TW"][bk][0][_B][_K]==1e5
+def _trt(TP):rt=TP/cV;[(rt/d).mkdir(parents=True)for d in("cloud/src/v213",hs,iq)];(rt/bv).write_bytes((ROOT/bv).read_bytes());(rt/bq).write_bytes((ROOT/bq).read_bytes());return rt
+gR=lambda c,k,oi:{gJ:e8,"trading_session":"REGULAR","contract_code":c,"contract_month_week":fL,"option_type":"call",bM:k,"settlement_price":1.,"open_interest_contracts":oi,"volume_contracts":1}
+def test_pf48_taifex_37_dynamic_no_mix_and_budget_trim(TP,MP):tr=lambda*c:"<tr>"+"".join(f"<td>{x}</td>"for x in c)+"</tr>";h="".join([tr("CD","TSMC",eq,ZZ,h6,ZZ,Yw),tr("CD","TSMC",eq,ZZ,"Stock Future",ZZ,Yw),tr("QB","Q","3105",ZZ,h6,ZZ,"TPEx"),*(tr(p,"ETF",e,ZZ,"ETF Option",ZZ,Yw)for p,e in zip(("OA","OB","OJ",_v,"OO","OS"),("006205","006206","00636","00639","00643","00893")))]);m=vc.parse_taifex_stock_lists(h);assert m[eq]=="CDO"and m["3105.TWO"]=="QBO"and len(m)==8 and m["006205"]=="OAO";rt=_trt(TP);(rt/"data/cache/taifex_underlyings_latest.json").write_text(jY({"single_stock_options":{"8888":"QQO"}}));r=gR;(rt/"data/cache/taifex-options-eod-latest.json").write_text(jY({_y:[r("CDO",1000,5),r("CDA",37,999),r("DHA",88,3),r("QQO",50,"bad"),r(Yv,23000,1),r("TEO",900,2),r("TFO",2000,4),r("TGO",3000,6)]}));E=lambda:x7(seal.taifex_eod_lazy(rt,NOW).get(seal.TAIFEX_KEY,Zc)).get(hd,{});a=E();n=len(seal.taifex_eod_lazy(rt,NOW)[seal.TAIFEX_KEY].encode());assert{s:v["contract"]for s,v in a.items()}=={_N:"CDO","2317.TW":"DHA",aV:"QQO",Yu:Yv,em:"TEO",Yt:"TFO","GOLD":"TGO"}and a[_N][Ys][0][ZH]==[[1000,1.,5,1]];ks=[];[(MP.setattr(seal,"TAIFEX_BLOB_MAX_BYTES",L),ks.append(sorted(E())))for L in range(n,0,-40)];I={Yu,em,Yt,"GOLD"};assert a[aV][Ys][0][ZH]==[[50,1.,0,1]]and ks[0]==sorted(a)and sorted(set(a)-{aV})in ks and sorted(I|{_N})in ks and all(k==[]or I<=set(k)or set(k)<I for k in ks)
+def test_pf49_zero_stale_caches_edinet_opendart_kr_names_and_minor_fixes(TP,MP):
+ import os,re,build_identity_shards as bis;from tests.test_security_and_invariants import _v51_min_rt;rt=_v51_min_rt(TP/cV);cz=rt/"data/cache/cision_interim_revenue.json";t=str(date.today());cz.write_text(jY({_L:t,Yr:{eX:t,Y8:1}}));assert Yr in dp.Inputs(rt).cision_revenue;os.utime(cz,(0,e.time()-40*86400)if(e:=__import__("time"))else 0);assert dp.Inputs(rt).cision_revenue=={};MP.setattr(top20,ZY,TP);assert top20._leopold_path().name=="leopold_positions_latest.json";(TP/iq).mkdir(parents=True);(TP/"data/cache/leopold_13f_t10_latest.json").write_text(Zc);assert top20._leopold_path().name=="leopold_13f_t10_latest.json";K="SECRETKEY123";c=[];MP.delenv(hy,raising=False);MP.delenv(eT,raising=False)
+ for g in w5,z7:assert g(TP,NOW,fetch_fn=lambda u:c.append(u))=={_l:"SKIPPED_NO_API_KEY",h9:0}and c==[]
+ MP.setenv(hy,K);MP.setenv(eT,K);b=lambda u:(_ for _ in()).throw(ValueError(u))
+ for g in w5,z7:assert K not in jY(g(TP,NOW,fetch_fn=b))and g(TP,NOW,fetch_fn=b)[_l]=="FAILED:ValueError"
+ assert w5(TP,NOW,fetch_fn=lambda u:jY({dV:[{Yq:"72030","docID":"S1",dj:"120"},{Yq:"",dj:"120"}]}).encode())=={_l:_v,h9:1};assert z7(TP,NOW,fetch_fn=lambda u:jY({_l:"000","list":[{Yp:"K",iy:"484120","rcept_no":"R1"},{Yp:"E",iy:"000001"}]}).encode())[h9]==1;o=(TP/"data/cache/edinet_filings_latest.json").read_text()+(TP/"data/cache/opendart_filings_latest.json").read_text();assert K not in o and _6 in o and _3 in o;mk=[];MP.setattr(rcq,"_yb",lambda:ud(yahoo_mark=lambda*a,**k:mk.append(a)));MP.setattr(rcq,"_o",lambda s:{});MP.setattr(rcq,"validate_consensus_entry",lambda*a:True);MP.setattr(rcq,"extract_quarterly_consensus",lambda*a:None)
+ for hr,m in(1,[]),(48,[(False,)]):MP.setattr(rcq,"load_cache",lambda p,hr=hr:{eV:[{"captured_at":(NOW-timedelta(hours=hr)).strftime(gG)}]});rcq.refresh_symbol(eV,NOW,cache_path=TP/"c.json");assert mk==m
+ s=bis._s();assert s[aN]==[_1,"EN"]and bis.listing_key(_3)==aN and s["US:LITE"][1]=="OFFICIAL"and all(v[1]=="EN"or re.search("[\u4e00-\u9fff]",v[0])for v in s.values());cd=lambda sc,ar=g_,**k:{_M:True,_R:.5,_i:sc,hW:ar,**k};MP.setattr(dp,"_bnk_cat",frozenset);assert[(r[_f],r.get("auto"))for r in dp._bw_rows({"AUTO1":cd(80,layer="L2"),"PLAIN":cd(90),"HW":cd(70,iA)})]==[("AUTO1",True),("HW",True)];l=TP/bT;l.write_text(jY({_S:_k,jQ:[{_f:"ZZAU",hW:g_,"auto":True,_i:70,_R:.5},{_f:"ZZNO",hW:g_,_i:90,_R:.5}]}));i=x8(ROOT,NOW,path=l)[_y];assert"ZZAU"in i and"ZZNO"not in i
 def test_t94_mirage_clamp_strict_inequality_proof():
- f,t=sp.symbols("f t",real=True);al,d=sp.symbols("alpha d",positive=True);h=(1-al)*f+al*sp.Min(f,t)
- assert x3(f-h-al*(f-sp.Min(f,t)))==0 and x3(h.subs(t,f-d)-(f-al*d))==0 and x3(h.subs(t,f+d)-f)==0 and sp.expand(h.subs(t,f)-f)==0==sp.expand(h.subs(al,0)-f)
- for _ in range(20):
-  c,e=_Ru(2.05,6.),_Ru(-.09,.04);g,_,j=x6({},(c,e,None,None));a=min(1.,(c-2.)/1.5)*min(1.,(.05-e)/.15);u=math.sqrt((1+c)*(1+e))-1;fb=c if e>=0 else(1+c)**(1-(b:=min(1.,-e/.2)/2))*(1+e)**b-1
-  assert a>0 and u<fb and _cm in j and g<fb and g==x4(float(h.subs({al:a,f:fb,t:u})))
-  g,_,j=x6({_x:1+c,_cr:1.,_aN:10.},(c,e,None,None));assert _cm not in j and g<u
- g,_,j=x6({_p:3.,_ag:0.,_aR:4/3+.2,_n:.20});assert g==1. and _cm not in j
-def test_pf51_korean_en_names_end_to_end_and_aux_digest(tmp_path):
- import build_identity_shards as bis,ranking_write_policy as rwp;k=_3;assert"EN"in bis.ZH_SOURCES and _af in dp.RADAR_KEYS
- (z:=tmp_path/"zh.json").write_text(_Jd({_aT:"v213-zh-names-v1",_5:{"US:ZZ":["測試","ZHWIKI"],_fz:[_AQ,"WIKIDATA_LABEL"]}}),encoding=_c);a=bis._w(z)[0]
- assert a[_fz]==[_1,"EN"]==bis._w(tmp_path/"none.json")[0][_fz]and a["US:ZZ"]==["測試","ZHWIKI"]
- r=["484120","KOSDAQ",_AJ,"",_AQ,"",_2,"KRW",""];r.append(bis.zh_name(r,a));assert gu.load_global_identity_roster({_fo:{"x":{_at:[r]}}})[0][k][_af]==_1
- (p:=tmp_path/"pool.json").write_text(_Jd({_S:_aF,_aO:[{_f:k,_aL:_AJ,_af:_1,_a3:5e7,_i:60.,"adv_usd":1e6}]}),encoding=_c)
- assert seal.discovery_radar_block(ROOT,NOW,p)[_5][k]==_1
- rt=_trt(tmp_path)
- X=lambda oi,hr=0:(rt/_av/"taifex-options-eod-latest.json").write_text(_Jd({_y:[_tx("TXO",23000,oi)]}))and seal.taifex_eod_lazy(rt,NOW+timedelta(hours=hr))[seal.TAIFEX_KEY]
- T=X(5),X(5,1),X(6);a,b,c=map(x7,T);assert a[_L]==b[_L]==f"{a[_dS]}T08:00:00Z"and a[_aJ]==b[_aJ]!=c[_aJ]
- def due(ts=_AB,nm=_1,bnk=("A","B"),sc=80,tx=T[0],prev=None):
-  v=_Jd({_L:ts,"rdr":{_S:ts,_at:[[1,k]],_5:{k:nm}},_by:{_at:[[1,"S1"]],_5:{"S1":"甲"}},_AH:{_S:ts,_y:{s:["S",1,sc,None,None,"C"]for s in bnk}}});h=cp.sha256_hex(v)
-  c={"top":[f"S{i}"for i in range(10)],_L:ts,**rwp._aux_digest({"objects":{_AE:{_AC:h},"v213:taifex-eod:v1":{_AC:(y:=cp.sha256_hex(tx))}}},{_AI+h:v,**({_AI+y:tx}if tx else{})})};return c if prev is None else rwp.publication_due(prev,c,_Dt(12,11,1))
- p0=due();assert set(p0[_AO])=={_by,"rdr","nm",_AH,"taifex"}and set(due(tx=None)[_AO])=={_by,"rdr","nm",_AH}
- assert[due(prev=p0,**x)for x in({"ts":"2026-12-11T00:30:00Z","tx":T[1]},{_AH:("A","B","C")},{"sc":81},{"tx":T[2]},{"nm":_AQ})]==["NO_CHANGE",_AA,_AA,_AA,_AA]
- import v345_collect as vc;(o:=(r:=tmp_path/"ids")/"data/cache/identity_shards_latest.json").parent.mkdir(parents=True);y5(r,_AF,{},now=NOW);R=[]
- S=lambda s:(o.write_text(_Jd({_gG:list(bis.FEEDS),"zh_names":{_AC:s}})),vc.collect_identity_shards(r,NOW,runner=lambda*x:R.append(1)or 1)[_l])[1]
- assert S(None)==_cz and not R and S("old")!=_cz and R
+ f,t=XD("f t",real=True);al,d=XD("alpha d",positive=True);h=(1-al)*f+al*Xt(f,t);assert x3(f-h-al*(f-Xt(f,t)))==0 and x3(h.subs(t,f-d)-(f-al*d))==0 and x3(h.subs(t,f+d)-f)==0 and Xs(h.subs(t,f)-f)==0==Xs(h.subs(al,0)-f)
+ for _ in range(20):c,e=h8(2.05,6.),h8(-.09,.04);g,_,j=x6({},(c,e,None,None));a=min(1.,(c-2.)/1.5)*min(1.,(.05-e)/.15);u=Xu((1+c)*(1+e))-1;fb=c if e>=0 else(1+c)**(1-(b:=min(1.,-e/.2)/2))*(1+e)**b-1;assert a>0 and u<fb and cM in j and g<fb and g==x4(float(h.subs({al:a,f:fb,t:u})));g,_,j=x6({_x:1+c,gT:1.,b4:10.},(c,e,None,None));assert cM not in j and g<u
+ g,_,j=x6({_p:3.,g8:0.,ee:4/3+.2,_n:.2});assert g==1. and cM not in j
+def test_pf51_korean_en_names_end_to_end_and_aux_digest(TP):
+ import build_identity_shards as bis,ranking_write_policy as rwp;k=_3;assert"EN"in bis.ZH_SOURCES and eN in dp.RADAR_KEYS;(z:=TP/"zh.json").write_text(jY({aO:"v213-zh-names-v1",_5:{"US:ZZ":["測試","ZHWIKI"],aN:[jv,"WIKIDATA_LABEL"]}}),_c);a=bis._w(z)[0];assert a[aN]==[_1,"EN"]==bis._w(TP/"none.json")[0][aN]and a["US:ZZ"]==["測試","ZHWIKI"];r=["484120","KOSDAQ",iT,"",jv,"",_2,Yo,""];r.append(bis.zh_name(r,a));assert gu.load_global_identity_roster({f9:{ZZ:{hF:[r]}}})[0][k][eN]==_1;(p:=TP/ZO).write_text(jY({_S:e8,e9:[{_f:k,hR:iT,eN:_1,e4:5e7,_i:60.,"adv_usd":1e6}]}),_c);assert seal.discovery_radar_block(ROOT,NOW,p)[_5][k]==_1;rt=_trt(TP);X=lambda oi,hr=0:(rt/iq/Yn).write_text(jY({_y:[gR(Yv,23000,oi)]}))and seal.taifex_eod_lazy(rt,NOW+timedelta(hours=hr))[seal.TAIFEX_KEY];T=X(5),X(5,1),X(6);a,b,c=map(x7,T);assert a[_L]==b[_L]==f"{a[gJ]}T08:00:00Z"and a[hd]==b[hd]!=c[hd]
+ def due(ts=eL,nm=_1,bnk=(ZC,ZB),sc=80,tx=T[0],prev=None):v=jY({_L:ts,YB:{_S:ts,hF:[[1,k]],_5:{k:nm}},ib:{hF:[[1,"S1"]],_5:{"S1":"甲"}},ek:{_S:ts,_y:{s:[Ym,1,sc,None,None,ZA]for s in bnk}}});h=cp.sha256_hex(v);c={"top":[f"S{i}"for i in range(10)],_L:ts,**rwp._aux_digest({Yl:{b_:{bB:h},"v213:taifex-eod:v1":{bB:(y:=cp.sha256_hex(tx))}}},{jH+h:v,**({jH+y:tx}if tx else{})})};return c if prev is None else rwp.publication_due(prev,c,cT(12,11,1))
+ p0=due();assert set(p0[aS])=={ib,YB,"nm",ek,"taifex"}and set(due(tx=None)[aS])=={ib,YB,"nm",ek};assert[due(prev=p0,**x)for x in({"ts":"2026-12-11T00:30:00Z","tx":T[1]},{ek:(ZC,ZB,ZA)},{"sc":81},{"tx":T[2]},{"nm":jv})]==[Yk,fZ,fZ,fZ,fZ];import v345_collect as vc;(o:=(r:=TP/"ids")/"data/cache/identity_shards_latest.json").parent.mkdir(parents=True);y5(r,cY,{},now=NOW);R=[];S=lambda s:(o.write_text(jY({cF:list(bis.FEEDS),Zd:{bB:s}})),vc.collect_identity_shards(r,NOW,runner=lambda*x:R.append(1)or 1)[_l])[1];assert S(None)==bZ and not R and S("old")!=bZ and R
 def _pit(rt,sql=()):
- c=gu.connect(rt/gu.DEFAULT_REL)
+ c=D8(rt/gu.DEFAULT_REL)
  try:[c.execute(*q)for q in sql];c.commit();return c.execute("SELECT symbol,trade_date,open,close,volume FROM prices_daily ORDER BY 1,2").fetchall()
  finally:gu.close_safely(c)
-def test_pf52_tw_bulk_official_and_shard_to_pit_bridge(tmp_path):
- rt=tmp_path/"r";(rt/_av).mkdir(parents=True);T=date(2026,12,21);w=lambda f,o:(rt/_av/f).write_text(_Jd(o),encoding=_c);tw=lambda c,d:{"Code":c,"Date":d,"OpeningPrice":"","HighestPrice":"","LowestPrice":"990",_gH:"995","TradeVolume":"7"}
+def test_pf52_tw_bulk_official_and_shard_to_pit_bridge(TP):
+ rt=TP/ZE;(rt/iq).mkdir(parents=True);T=date(2026,12,21);w=lambda f,o:(rt/iq/f).write_text(jY(o),_c);tw=lambda c,d:{"Code":c,Yx:d,"OpeningPrice":"","HighestPrice":"","LowestPrice":"990",iG:"995","TradeVolume":"7"}
  def f(u):
   if"tpex"in u:raise OSError
-  return _Jd([tw(c,d)for c,d in((_dc,_gm),("2881A",_gm),("00679B",_gm),("03001P",_gm),("72572U",_gm),("700001",_gm),("2317","1151222"),("BAD!",_gm))])
- r=vc.sync_tw_official_daily_prices(rt,fetch_fn=f,today=T);assert vc.sync_tw_official_daily_prices(tmp_path/"q",f,T,_Dt(12,19,6))[_at]==0;assert(r[_at],r["max_date"])==(3,_0)and[x[0]for x in _pit(rt)]==["00679B.TW",_N,"2881A.TW"]
- w("identity_shards_latest.json",{_fo:{"x":{_at:[["005930","KRX",_AJ,"","S","",_2,"KRW",""],["SHOP",_aY,_c0,"","S","",_2,"CAD",""],["ARTG","TSXV",_c0,"","S","","REVIEW_REQUIRED","CAD",""],["BP.","LSE","UK","","S","",_2,"GBX",""],["BT.A","LSE","UK","","S","",_2,"GBX",""]]}}})
- R=lambda p,d=T.isoformat(),c=_m:[p,0,d,c,0];sh={_A:{_L:_gv,_at:{"BRK.B":R(5.,_0),_AM:R(9.),"MSFT":R(2.,_AP)}},_AJ:{_at:{"005930":R(7.,_0,"KRW"),"000660":R(1.,_0,"KRW")}},_c0:{_at:{"SHOP":R(3.,_0,"CAD"),"ARTG":R(2.,_0,"CAD"),"ZZZ":R(1.,_0,"CAD")}},"UK":{_at:{"BP.":R(4.,_0,"GBX"),"BT.A":R(5.,_0,"GBX")}},_hh:{_bi:[{_gB:_gI},{_gB:"tpex-daily-close"}],_at:{_dc:R(1.,_0,_aC),"6488":[4.,0,_0,_aC,1],"03001P":R(1.,_0,_aC)}},_hp:{_at:{_h5:R(6.,_0,_aZ)}}};W=lambda:w(_gp,{_L:_gv,_g4:sh})
- W();assert vc.sync_price_shards_to_pit(rt,now=_Dt(12,21,22))[_ht]==9
- sh[_A][_L]="2026-12-21T21:30:00Z";W();assert vc.sync_price_shards_to_pit(rt,now=_Dt(12,21,22))[_at]==1
- b={x[0]:x[1:]for x in _pit(rt)};assert b[_N]==(_0,995.,995.,7.)and b[_AM]==(T.isoformat(),None,9.,None)and{"005930.KS","6488.TWO",_6,"ARTG.V","BP.L","BT-A.L","BRK-B","SHOP.TO"}<=set(b)and not{"BP..L","BT.A.L","03001P.TW"}&set(b)
- db=gu.connect(rt/gu.DEFAULT_REL);D0=date(2026,11,1);D1=D0+timedelta(days=36);di=lambda n:(D0+timedelta(days=n)).isoformat();gu.upsert_prices(db,[{_f:_6,_hx:di(i),_hd:3e3,_g8:3e3,_h3:15e6,"ccy":_aZ}for i in range(25)])
- db.executemany("INSERT OR IGNORE INTO prices_daily VALUES(?,?,NULL,NULL,NULL,?,?,NULL,?)",[(_6,di(25+i),3100.,3100.,_aZ)for i in range(12)]+[("8035.T",di(i),3100.,3100.,_aZ)for i in range(12,37)]);db.commit()
- e=x9();p,g=gu.liquidity_screen(db,di(36),e,{_aZ:.0065},symbols=[_6,"8035.T"]);bs=gu._av(ud(),db,di(36),{_6:_aZ}).bars(_6);lq=dp.liquidity(bs,D1,e,.0065)
- pc=gu.pec_open(tmp_path/"c",rt,"e"*28);ns=ud(cfg=e,fx_rates={_aZ:.0065});s0=gu._be(ns,pc,db,di(36))["p"][_6];db.execute("UPDATE prices_daily SET volume=0.0 WHERE symbol=? AND volume IS NULL",(_6,));db.commit();s1=gu._be(ns,pc,db,di(36))["p"][_6];pc["c"].close();gu.close_safely(db)
- assert _6 in p and"8035.T"not in p and g["ILLIQUID"]==1 and not gu.is_halted_5d(bs,D1)and lq["dv_ok"]and lq[_hf]and s0!=s1 and s0[1]<s1[1]
-def test_pf53_tier0_priority_queue_and_future_filed_clamp(tmp_path):
- rt=tmp_path;(b:=rt/_av/"bars").mkdir(parents=True);(b/cp.bar_cache_name(_N)).write_text("[]");(rt/_av/_cv).write_text(_Jd({_fB:[{_f:_N}],_ac:[{_f:_6}],_aO:[{_f:_3}],_bH:[{_f:_ap},_AM,"BRK.B"]}))
- tg=vc._global_price_targets(rt,_Dt(12,21,1));assert tg[:4]==[_N,_6,_3,_ap]and"BRK.B"not in tg
- q="INSERT INTO fundamentals_pit VALUES(?,?,?,?,'',1.0,'TWD',3,?)";F=lambda:sorted(x[0]for x in gu.connect(p).execute("SELECT filed_date FROM fundamentals_pit"))
- _pit(rt,[(q,("A.TW",_h1,_Y,_8,_9)),(q,("B.TW",_h1,_Y,_AN,_9)),(q,("C.TW",_h1,_Y,_8,_hb))]);p=rt/gu.DEFAULT_REL
- _pit(rt/"o",[("INSERT INTO fundamentals_pit VALUES('Z','rev',?,?,?,?,'TWD',3,'s')",(_Y,*x))for x in((_8,"",2.),(_AN,_AN,1.))]);z=lambda v,o,f=_8:{_f:"Z","metric":_h1,_cK:_Y,_dw:"s",_hr:v,"observed_at_utc":o,_hu:f};c=gu.connect(rt/"o"/gu.DEFAULT_REL);assert not vc._new_pit_rows(c,[z(2.,_8),z(3.,_AN)])and vc._new_pit_rows(c,[z(1.,_8)]);c.close()
- assert gu.clamp_future_filed_dates(p,date(2026,12,21))==1 and gu.clamp_future_filed_dates(p,date(2026,12,21))==0 and F()==[_AN,_fW,_8]
-def test_pf54_multi_market_asof_negzero_sndk_copy_and_s1_pit(tmp_path):
- import ranking_write_policy as rwp,v342_cycle as cy;mr=seal._ma({_aJ:{_N:{_S:_fW},_6:{_S:_fW},_ap:{_S:_0},"SAP.DE":{_S:_0},_AM:{_S:_fW}}})
- assert mr=={"亞":_fW,"歐":_0}and seal._ma_txt({**mr,"歐":_fW},_0)=="亞歐 12/21"and seal._ma_txt(mr,_aa)=="亞 12/21 歐 12/19"and not seal._ma_txt(mr,"2026-12-21T21:00:00Z")
- def dg(ma):v=_Jd({_by:{_at:[],"ma":ma}});h=cp.sha256_hex(v);return{"top":[f"S{i}"for i in range(10)],_L:"2026-12-22T00:00:00Z",**rwp._aux_digest({"objects":{_AE:{_AC:h}}},{_AI+h:v})}
- assert rwp.publication_due(dg(_AL),dg("亞 12/22"),_Dt(12,22,1))==_AA!=rwp.publication_due(dg(_AL),dg(_AL),_Dt(12,22,1))
- px={_bR:_em,_S:_fW,_aq:-1e-4,_AG:"2025-02-13",_b5:{_aq:_7}};z=rcq._y(None,px,None)["r2"][0];assert z==0. and math.copysign(1,z)==1
- m={_AD:rcq._y(None,{**px,_aq:None},None),"OLD":{"r2":_7},"EQ":{"r2":_7},"FUT":{"r2":_7},"LIN":{"r2":_7}};assert m[_AD]["r2"]==_7
- b=seal._r2_copy(m,{_aJ:{_AD:px,"OLD":{**px,_AG:"2022-01-03"},"EQ":{**px,_AG:"2024-12-21"},"FUT":{**px,_AG:"2027-01-01"},"LIN":{**px,_AG:"2018-01-01","lineage":{"regular_way_start":"2025-06-01"}}}})
- assert b[_AD]["r2"]=="自 2025-02 起約 22 月（股價歷史不足兩年）"and b["LIN"]["r2"]=="自 2025-06 起約 19 月（股價歷史不足兩年）"and all(b[k]["r2"]==_7 for k in("OLD","EQ","FUT"))
- rt=tmp_path;T=date(2026,12,21);assert cy._s1_pit(rt,T)==(0,0);(rt/_av).mkdir(parents=True,exist_ok=True);(rt/_av/_cv).write_text(_Jd({_fB:[{_f:"A.T"},{_f:"B.T"},{_f:_AM}]}))
- q="INSERT INTO fundamentals_pit VALUES(?,'rev','2026-09-30',?,'',1.0,'JPY',3,'x')";_pit(rt,[(q,("A.T",_AP)),(q,("B.T",_8)),("INSERT INTO prices_daily VALUES('A.T','2026-12-14',1,1,1,1,1,1,'JPY')",),("INSERT INTO prices_daily VALUES('B.T','2026-12-01',1,1,1,1,1,1,'JPY')",),("INSERT INTO prices_daily VALUES('NVDA','2026-12-14',1,1,1,1,1,1,'USD')",)])
- assert cy._s1_pit(rt,T)==(1,2)and cy._s1_pit(rt,_Dt(12,21,1))==(1,2)
-def test_pf55_t95_pit_filed_clamp_causal_invariants_proof(tmp_path):
- f,t,p=sp.symbols("d_f d_t d_p",real=True);a,b,c=sp.symbols("a b c",nonnegative=True);C=lambda x:sp.Min(x,t);pw=C(f).rewrite(y0)
- assert all(x3(e-p).is_nonnegative for e,_ in sp.Min(p+a,p+b).rewrite(y0).args)and[(x3(t-e),k)for e,k in pw.args]==[(t-f,f<=t),(0,True)]
- assert sp.Min(f,f+c)==f and C(C(f))==C(f)and sp.Min(f-c,f)==f-c
- for i in range(8):
-  rt=tmp_path/str(i);T=AS_OF+timedelta(days=uc(0,30));d=[(T+timedelta(days=uc(-60,60))).isoformat()for _ in range(12)];q="INSERT INTO fundamentals_pit VALUES(?,'rev','2026-01-31',?,'',1.0,'JPY',3,'nonsec-timeseries-lag')"
-  _pit(rt,[(q,(f"S{j}.T",x))for j,x in enumerate(d)]);db=rt/gu.DEFAULT_REL;n=gu.clamp_future_filed_dates(db,T);c2=gu.connect(db);g=dict(c2.execute("SELECT symbol,filed_date FROM fundamentals_pit").fetchall());gu.close_safely(c2)
-  assert n==sum(x>T.isoformat()for x in d)and g=={f"S{j}.T":min(x,T.isoformat())for j,x in enumerate(d)}and gu.clamp_future_filed_dates(db,T)==0
-_yq=lambda k,rows:{k:[{_ab:d,_ah:_m,_B:{_K:v}}for d,v in rows]}
+  return jY([tw(c,d)for c,d in((eq,c_),("2881A",c_),("00679B",c_),("03001P",c_),("72572U",c_),("700001",c_),("2317",Yj),("BAD!",c_))])
+ r=vc.sync_tw_official_daily_prices(rt,fetch_fn=f,today=T);assert vc.sync_tw_official_daily_prices(TP/Y8,f,T,cT(12,19,6))[hF]==0;assert(r[hF],r["max_date"])==(3,_0)and[x[0]for x in _pit(rt)]==["00679B.TW",_N,"2881A.TW"];w("identity_shards_latest.json",{f9:{ZZ:{hF:[[Yi,"KRX",iT,"",Ym,"",_2,Yo,""],[Yh,ji,b7,"",Ym,"",_2,Yg,""],["ARTG","TSXV",b7,"",Ym,"","REVIEW_REQUIRED",Yg,""],["BP.",Zz,Zy,"",Ym,"",_2,Zu,""],["BT.A",Zz,Zy,"",Ym,"",_2,Zu,""]]}}});R=lambda p,d=T.isoformat(),c=_m:[p,0,d,c,0];sh={_A:{_L:bX,hF:{Yf:R(5.,_0),ip:R(9.),Ye:R(2.,c7)}},iT:{hF:{Yi:R(7.,_0,Yo),"000660":R(1.,_0,Yo)}},b7:{hF:{Yh:R(3.,_0,Yg),"ARTG":R(2.,_0,Yg),"ZZZ":R(1.,_0,Yg)}},Zy:{hF:{"BP.":R(4.,_0,Zu),"BT.A":R(5.,_0,Zu)}},dO:{fC:[{gc:hk},{gc:"tpex-daily-close"}],hF:{eq:R(1.,_0,f_),"6488":[4.,0,_0,f_,1],"03001P":R(1.,_0,f_)}},ew:{hF:{cR:R(6.,_0,fT)}}};W=lambda:w(cK,{_L:bX,f5:sh});W();assert F0(rt,now=cT(12,21,22))[i9]==9;sh[_A][_L]="2026-12-21T21:30:00Z";W();assert F0(rt,now=cT(12,21,22))[hF]==1;b={x[0]:x[1:]for x in _pit(rt)};assert b[_N]==(_0,995.,995.,7.)and b[ip]==(T.isoformat(),None,9.,None)and{"005930.KS","6488.TWO",_6,"ARTG.V","BP.L","BT-A.L","BRK-B",Yd}<=set(b)and not{"BP..L","BT.A.L","03001P.TW"}&set(b);db=D8(rt/gu.DEFAULT_REL);D0=date(2026,11,1);D1=D0+timedelta(days=36);di=lambda n:(D0+timedelta(days=n)).isoformat();F1(db,[{_f:_6,fz:di(i),hh:3e3,gI:3e3,eH:15e6,Z2:fT}for i in range(25)]);db.executemany("INSERT OR IGNORE INTO prices_daily VALUES(?,?,NULL,NULL,NULL,?,?,NULL,?)",[(_6,di(25+i),31e2,31e2,fT)for i in range(12)]+[(Yc,di(i),31e2,31e2,fT)for i in range(12,37)]);db.commit();e=x9();p,g=gu.liquidity_screen(db,di(36),e,{fT:.0065},symbols=[_6,Yc]);bs=gu._av(ud(),db,di(36),{_6:fT}).bars(_6);lq=dp.liquidity(bs,D1,e,.0065);pc=gu.pec_open(TP/ZH,rt,"e"*28);ns=ud(cfg=e,fx_rates={fT:.0065});s0=gu._be(ns,pc,db,di(36))["p"][_6];db.execute("UPDATE prices_daily SET volume=0.0 WHERE symbol=? AND volume IS NULL",(_6,));db.commit();s1=gu._be(ns,pc,db,di(36))["p"][_6];pc[ZH].close();gu.close_safely(db);assert _6 in p and Yc not in p and g[Yb]==1 and not gu.is_halted_5d(bs,D1)and lq[Zh]and lq[dW]and s0!=s1 and s0[1]<s1[1]
+def test_pf53_tier0_priority_queue_and_future_filed_clamp(TP):rt=TP;(b:=rt/iq/"bars").mkdir(parents=True);(b/cp.bar_cache_name(_N)).write_text("[]");(rt/iq/bT).write_text(jY({i3:[{_f:_N}],hz:[{_f:_6}],e9:[{_f:_3}],jQ:[{_f:gB},ip,Yf]}));tg=vc._global_price_targets(rt,cT(12,21,1));assert tg[:4]==[_N,_6,_3,gB]and Yf not in tg;q="INSERT INTO fundamentals_pit VALUES(?,?,?,?,'',1.0,'TWD',3,?)";F=lambda:sorted(x[0]for x in D8(p).execute("SELECT filed_date FROM fundamentals_pit"));_pit(rt,[(q,("A.TW",gw,_Y,_8,_9)),(q,("B.TW",gw,_Y,iJ,_9)),(q,("C.TW",gw,_Y,_8,et))]);p=rt/gu.DEFAULT_REL;_pit(rt/"o",[("INSERT INTO fundamentals_pit VALUES('Z','rev',?,?,?,?,'TWD',3,'s')",(_Y,*x))for x in((_8,"",2.),(iJ,iJ,1.))]);z=lambda v,o,f=_8:{_f:"Z",YS:gw,bK:_Y,aI:Zg,de:v,"observed_at_utc":o,fN:f};c=D8(rt/"o"/gu.DEFAULT_REL);assert not vc._new_pit_rows(c,[z(2.,_8),z(3.,iJ)])and vc._new_pit_rows(c,[z(1.,_8)]);c.close();assert D7(p,date(2026,12,21))==1 and D7(p,date(2026,12,21))==0 and F()==[iJ,bR,_8]
+def test_pf54_multi_market_asof_negzero_sndk_copy_and_s1_pit(TP):
+ import ranking_write_policy as rwp,v342_cycle as cy;mr=seal._ma({hd:{_N:{_S:bR},_6:{_S:bR},gB:{_S:_0},"SAP.DE":{_S:_0},ip:{_S:bR}}});assert mr=={"亞":bR,"歐":_0}and seal._ma_txt({**mr,"歐":bR},_0)=="亞歐 12/21"and seal._ma_txt(mr,cv)=="亞 12/21 歐 12/19"and not seal._ma_txt(mr,"2026-12-21T21:00:00Z")
+ def dg(ma):v=jY({ib:{hF:[],"ma":ma}});h=cp.sha256_hex(v);return{"top":[f"S{i}"for i in range(10)],_L:"2026-12-22T00:00:00Z",**rwp._aux_digest({Yl:{b_:{bB:h}}},{jH+h:v})}
+ assert rwp.publication_due(dg(cW),dg("亞 12/22"),cT(12,22,1))==fZ!=rwp.publication_due(dg(cW),dg(cW),cT(12,22,1));px={bQ:jR,_S:bR,jj:-1e-4,gk:"2025-02-13",hD:{jj:_7}};z=rcq._y(None,px,None)[Ya][0];assert z==0. and math.copysign(1,z)==1;m={hA:rcq._y(None,{**px,jj:None},None),"OLD":{Ya:_7},"EQ":{Ya:_7},"FUT":{Ya:_7},"LIN":{Ya:_7}};assert m[hA][Ya]==_7;b=seal._r2_copy(m,{hd:{hA:px,"OLD":{**px,gk:"2022-01-03"},"EQ":{**px,gk:"2024-12-21"},"FUT":{**px,gk:"2027-01-01"},"LIN":{**px,gk:"2018-01-01","lineage":{"regular_way_start":"2025-06-01"}}}});assert b[hA][Ya]=="自 2025-02 起約 22 月（股價歷史不足兩年）"and b["LIN"][Ya]=="自 2025-06 起約 19 月（股價歷史不足兩年）"and all(b[k][Ya]==_7 for k in("OLD","EQ","FUT"));rt=TP;T=date(2026,12,21);assert cy._s1_pit(rt,T)==(0,0);(rt/iq).mkdir(parents=True,exist_ok=True);(rt/iq/bT).write_text(jY({i3:[{_f:"A.T"},{_f:"B.T"},{_f:ip}]}));q="INSERT INTO fundamentals_pit VALUES(?,'rev','2026-09-30',?,'',1.0,'JPY',3,'x')";_pit(rt,[(q,("A.T",c7)),(q,("B.T",_8)),("INSERT INTO prices_daily VALUES('A.T','2026-12-14',1,1,1,1,1,1,'JPY')",),("INSERT INTO prices_daily VALUES('B.T','2026-12-01',1,1,1,1,1,1,'JPY')",),("INSERT INTO prices_daily VALUES('NVDA','2026-12-14',1,1,1,1,1,1,'USD')",)]);assert cy._s1_pit(rt,T)==(1,2)and cy._s1_pit(rt,cT(12,21,1))==(1,2)
+def test_pf55_t95_pit_filed_clamp_causal_invariants_proof(TP):
+ f,t,p=XD("d_f d_t d_p",real=True);a,b,c=XD("a b c",nonnegative=True);C=lambda x:Xt(x,t);pw=C(f).rewrite(y0);assert all(x3(e-p).is_nonnegative for e,_ in Xt(p+a,p+b).rewrite(y0).args)and[(x3(t-e),k)for e,k in pw.args]==[(t-f,f<=t),(0,True)];assert Xt(f,f+c)==f and C(C(f))==C(f)and Xt(f-c,f)==f-c
+ for i in range(8):rt=TP/str(i);T=AS_OF+timedelta(days=uc(0,30));d=[(T+timedelta(days=uc(-60,60))).isoformat()for _ in range(12)];q="INSERT INTO fundamentals_pit VALUES(?,'rev','2026-01-31',?,'',1.0,'JPY',3,'nonsec-timeseries-lag')";_pit(rt,[(q,(f"S{j}.T",x))for j,x in enumerate(d)]);db=rt/gu.DEFAULT_REL;n=D7(db,T);c2=D8(db);g=dict(c2.execute("SELECT symbol,filed_date FROM fundamentals_pit").fetchall());gu.close_safely(c2);assert n==sum(x>T.isoformat()for x in d)and g=={f"S{j}.T":min(x,T.isoformat())for j,x in enumerate(d)}and D7(db,T)==0
+gl=lambda k,rows:{k:[{je:d,ij:_m,_B:{_K:v}}for d,v in rows]}
 def test_pf56_t96_t97_t101_period_alignment_h2_quarantine_and_scale():
- n,c,a,dn,v,q1,q2,q3,y,r,m=sp.symbols("NI CFO TA dNI v q1 q2 q3 y r m",positive=True);assert sp.simplify((n+dn-c)/a-(n-c)/a)==dn/a and sp.simplify(((n+dn-c)/a-(n-c)/a).subs(dn,0))==0
- rs=lambda y:y-v-q1-q2;assert rs(q1+q2+v)==0 and sp.simplify(rs(q1+q2+q3+v))==q3 and sp.simplify((51+r)*m-51*m).is_positive and sp.simplify(y*m/(r*m)-y/r)==0
- g=[(e,100.+10*i)for i,e in enumerate(ENDS8)];s={**_yq(_al,g),**_yq(_dz,[(d,.2*x)for d,x in g]),**_yq(_gh,[(d,1e3+100*i)for i,(d,_)in enumerate(g)]),**_yq("annualTotalRevenue",[(_f6,350.),(_ai,460.)]),**_yq("annualNetIncome",[(_ai,50.)]),**_yq("annualOperatingCashFlow",[(_ai,70.)]),**_yq("annualCapitalExpenditure",[(_ai,-24.)])}
- P=lambda**o:(lambda t:(t[5:8],[t[12][k]for k in(_dQ,"total_assets_avg",_a9,_bK)]))(gu._nonsec_ttm_pack(z:={**s,**o},_k,ENDS8[4:],ENDS8[:4],gu._pit_rows(z,_al,_k)));assert P()==((70.,46.,1700.),[50.,1200.,.1,24/460])and not gu.fcf_burn_unfunded(-300,500,50,-.3)and gu.fcf_burn_unfunded(-300,500,50)
- Q=_yq(_eJ,[(d,20.)for d,_ in g]);F=lambda**o:(lambda t:(t[6],t[12][_bK],t[12].get(_a9)))(gu._nonsec_ttm_pack(z:={**s,**Q,**o},_k,ENDS8[4:],ENDS8[:4],gu._pit_rows(z,_al,_k)));assert F()==(46.,24/460,.1)and F(annualCapitalExpenditure=_yq("x",[(ENDS8[7],-24.)])["x"])==(56.,24/sum(x for _,x in g[4:]),None)
- for i,ta,av in(7,1600.,1200.),(6,1700.,1200.),(0,1700.,1400.):assert P(**_yq(_gh,[(d,1e15 if j==i else 1e3+100*j)for j,(d,_)in enumerate(g)]))==((70.,46.,ta),[50.,av,.1,24/460])
- for k in 1.,1e3,1e9:
-  h=lambda a,b,c,f:gu._h2([(_bT,a*k),(_aQ,b*k),(_dR,c*k)],[(_dR,f*k)]);assert len(h(100,100,200,400))==2 and len(h(100,150,400,900))==3 and len(h(100,100,100,400))==3
-  h=lambda a:gu._h2([(_ai,a*k),*((e,100*k)for e in(_bT,_aQ,_Y))],[(_ai,600*k)]);assert len(h(300))==3 and len(h(200))==4
+ n,c,a,dn,v,q1,q2,q3,y,r,m=XD("NI CFO TA dNI v q1 q2 q3 y r m",positive=True);assert Xq((n+dn-c)/a-(n-c)/a)==dn/a and Xq(((n+dn-c)/a-(n-c)/a).subs(dn,0))==0;rs=lambda y:y-v-q1-q2;assert rs(q1+q2+v)==0 and Xq(rs(q1+q2+q3+v))==q3 and Xq((51+r)*m-51*m).is_positive and Xq(y*m/(r*m)-y/r)==0;g=[(e,1e2+10*i)for i,e in enumerate(ENDS8)];s={**gl(fW,g),**gl(bk,[(d,.2*x)for d,x in g]),**gl(jf,[(d,1e3+100*i)for i,(d,_)in enumerate(g)]),**gl("annualTotalRevenue",[(aF,350.),(cZ,460.)]),**gl("annualNetIncome",[(cZ,50.)]),**gl("annualOperatingCashFlow",[(cZ,70.)]),**gl("annualCapitalExpenditure",[(cZ,-24.)])};P=lambda**o:(lambda t:(t[5:8],[t[12][k]for k in(aE,"total_assets_avg",a6,j0)]))(gu._nonsec_ttm_pack(z:={**s,**o},_k,ENDS8[4:],ENDS8[:4],gu._pit_rows(z,fW,_k)));assert P()==((70.,46.,17e2),[50.,12e2,.1,24/460])and not gu.fcf_burn_unfunded(-300,500,50,-.3)and gu.fcf_burn_unfunded(-300,500,50);Q=gl(bg,[(d,20.)for d,_ in g]);F=lambda**o:(lambda t:(t[6],t[12][j0],t[12].get(a6)))(gu._nonsec_ttm_pack(z:={**s,**Q,**o},_k,ENDS8[4:],ENDS8[:4],gu._pit_rows(z,fW,_k)));assert F()==(46.,24/460,.1)and F(annualCapitalExpenditure=gl(ZZ,[(ENDS8[7],-24.)])[ZZ])==(56.,24/sum(x for _,x in g[4:]),None)
+ for i,ta,av in(7,16e2,12e2),(6,17e2,12e2),(0,17e2,14e2):assert P(**gl(jf,[(d,1e15 if j==i else 1e3+100*j)for j,(d,_)in enumerate(g)]))==((70.,46.,ta),[50.,av,.1,24/460])
+ for k in 1.,1e3,1e9:h=lambda a,b,c,f:gu._h2([(es,a*k),(iR,b*k),(g7,c*k)],[(g7,f*k)]);assert len(h(100,100,200,400))==2 and len(h(100,150,400,900))==3 and len(h(100,100,100,400))==3;h=lambda a:gu._h2([(cZ,a*k),*((e,100*k)for e in(es,iR,_Y))],[(cZ,600*k)]);assert len(h(300))==3 and len(h(200))==4
 def test_pf57_t98_t99_t100_convert_neutral_peak_and_resonance():
- S,C,x,l,b,k,p,g=sp.symbols("S C x l b k p g",positive=True);assert sp.simplify(sp.Max(S+C,S+C)/sp.Max(S,S+C)-1)==0
- pk=sp.exp(-k*x*sp.Min(1,g));assert pk.subs(x,0)==1 and sp.limit(pk,g,0)==1 and sp.diff(sp.exp(-k*x*g),g).is_negative and sp.diff(sp.exp(-k*x*g),x).is_negative and sp.simplify(pk.subs(g,2)-pk.subs(g,1))==0
- t=1/(1+l);B=1/(1+b);R=B+t*(1-B)*x**sp.Rational(1,4)/(1+x**sp.Rational(1,4));assert all(sp.factor(sp.simplify(e)).is_positive for e in(R-B,1-R,sp.diff(B+t*(1-B)*x**sp.Rational(1,4),x)))
- h=lambda e,v,f,s=None:{_t:e,_g:v,_u:f,_U:_V,**({_aM:s}if s else{})};F=lambda o0,o1,d0,d1:top20.split_adjusted_shares({_s:{"dei":{_gg:{_ar:{_b7:[h("2025-10-20",o0,_hy),h("2026-10-20",o1,_hz)]}}},_O:{_di:{_ar:{_b7:[h(_E,d0,_hy,_hv),h(_Y,d1,_hz,_hw)]}}}}},_Y)[0]
- for _ in range(30):s0=_Ru(1e8,9e8);c0=_Ru(.05,.3)*s0;assert F(s0,s0+c0,s0+c0,s0+c0)==0. and F(s0,s0+c0,s0,s0+c0)==pytest.approx(c0/s0)
- assert F(100,150,200,140)==.5 and F(100,125,130,120)==.25
- M={_p:.3,_ag:.1,_Q:.6,"gross_margin_change":.02,_dQ:1e7,_aX:2e7,_bJ:1e9,_n:0.};sc=lambda o,sic=_J:sa.precision_score_v5("X",sic,"",{**M,**o});assert["CASHFLOW_FLOAT_ANOMALY"in sc({_x:1.,_aw:2.,_a9:m})[_z]for m in(.1,1.1,None)]==[False,True,True];H={_hq:[.3,.4,.5,.55]};z=sc(H,"1311")
- for iv in .1,.3,.45,.6,.9,2.:w=sc({**H,_fl:iv},"1311");assert w[_i]<=z[_i]and w[_eg][_hc]<=z[_eg][_hc]<1.
- v=[sc({**H,_fl:.3+d})[_eg][_hc]for d in(.1,.2,.25,.3,.4,.6)];assert v==sorted(v)[::-1]and v[0]==1.>v[len(v)-1]and abs(sc({**H,_fl:.450001})[_eg][_hc]-sc({**H,_fl:.449999})[_eg][_hc])<1e-4
+ S,C,x,l,b,k,p,g=XD("S C x l b k p g",positive=True);assert Xq(Xr(S+C,S+C)/Xr(S,S+C)-1)==0;pk=Xy(-k*x*Xt(1,g));assert pk.subs(x,0)==1 and sp.limit(pk,g,0)==1 and Xp(Xy(-k*x*g),g).is_negative and Xp(Xy(-k*x*g),x).is_negative and Xq(pk.subs(g,2)-pk.subs(g,1))==0;t=1/(1+l);B=1/(1+b);R=B+t*(1-B)*x**Xo(1,4)/(1+x**Xo(1,4));assert all(sp.factor(Xq(e)).is_positive for e in(R-B,1-R,Xp(B+t*(1-B)*x**Xo(1,4),x)));h=lambda e,v,f,s=None:{_t:e,_g:v,_u:f,_U:_V,**({jw:s}if s else{})};F=lambda o0,o1,d0,d1:top20.split_adjusted_shares({_s:{Y5:{eM:{fc:{g2:[h(X9,o0,hO),h(X8,o1,cN)]}}},_O:{jo:{fc:{g2:[h(_E,d0,hO,ey),h(_Y,d1,cN,cE)]}}}}},_Y)[0]
+ for _ in range(30):s0=h8(1e8,9e8);c0=h8(.05,.3)*s0;assert F(s0,s0+c0,s0+c0,s0+c0)==0. and F(s0,s0+c0,s0,s0+c0)==pytest.approx(c0/s0)
+ assert F(100,150,200,140)==.5 and F(100,125,130,120)==.25;M={_p:.3,g8:.1,_Q:.6,X7:.02,aE:1e7,ci:2e7,ei:1e9,_n:0.};sc=lambda o,sic=_J:sa.precision_score_v5(ZN,sic,"",{**M,**o});assert["CASHFLOW_FLOAT_ANOMALY"in sc({_x:1.,cL:2.,a6:m})[_z]for m in(.1,1.1,None)]==[False,True,True];H={ig:[.3,.4,.5,.55]};z=sc(H,Z5)
+ for iv in.1,.3,.45,.6,.9,2.:w=sc({**H,dk:iv},Z5);assert w[_i]<=z[_i]and w[iI][bA]<=z[iI][bA]<1.
+ v=[sc({**H,dk:.3+d})[iI][bA]for d in(.1,.2,.25,.3,.4,.6)];assert v==sorted(v)[::-1]and v[0]==1.>v[len(v)-1]and abs(sc({**H,dk:.450001})[iI][bA]-sc({**H,dk:.449999})[iI][bA])<1e-4
  for _ in range(60):
-  o={_Q:_Ru(.1,.6),_a9:_Ru(-.1,.3),_g6:_Ru(-.1,.6)};q=0.
-  for u in None,_Q,_a9,_g6:
-   if u:o[u]+=_Ru(0.,.3)
+  o={_Q:h8(.1,.6),a6:h8(-.1,.3),dM:h8(-.1,.6)};q=0.
+  for u in None,_Q,a6,dM:
+   if u:o[u]+=h8(0.,.3)
    e=sc(o)["base"];assert q-1e-6<=e<=1.;q=e
-def test_pf58_intraday_guards_cap_antipodes_small_split_and_signature(tmp_path,monkeypatch):
- import pandas as pd,build_price_shards as bp;D=date(2026,12,21);l=str(D);z0=_Dt(12,21)
+def test_pf58_intraday_guards_cap_antipodes_small_split_and_signature(TP,MP):
+ import pandas as pd,build_price_shards as bp;D=date(2026,12,21);l=str(D);z0=cT(12,21)
  for m,n in{**bp.CLOSE_UTC,"??":1440}.items():assert[bp.bar_final(m,l,z0+timedelta(minutes=n+d))for d in(-1,0,1)]==[False,True,True]
- monkeypatch.setitem(bp._a5,_hp,1);df=pd.DataFrame({("Close",_6):[10.,11.]},index=pd.to_datetime([_g5,l]));y=lambda n:bp.yahoo_shard(_hp,{_6:(_h5,_aZ)},z0+timedelta(minutes=n),download=lambda*a,**k:df)[_at][_h5][:3];assert y(419)==[10.,None,_g5]and y(420)==[11.,10.,l]
- rt=tmp_path/"r";(rt/_av).mkdir(parents=True);q="INSERT INTO prices_daily VALUES(?,?,NULL,NULL,NULL,?,?,?,'JPY')";_pit(rt,[(q,(_6,l,1.,1.,None)),(q,("9984.T",l,5.,5.,8.))])
- def sync(at,src=()):(rt/_av/_gp).write_text(_Jd({_g4:{_hp:{_L:at,_bi:[{_fC:x}for x in src],_at:{_h5:[3.,0,l,_aZ,0],"9984":[9.,0,l,_aZ,0]}}}}));return vc.sync_price_shards_to_pit(rt,now=_Dt(12,21,22))[_ht]
- assert sync("2026-12-21T06:59:00Z")==sync("2026-12-21T20:00:00Z",["2026-12-21T03:00:00Z"])==0 and sync("2026-12-21T07:00:00Z")==2 and[(x[0],x[3],x[4])for x in _pit(rt)]==[(_6,3.,None),("9984.T",5.,8.)]
- r={**{f"{i:04d}":[9.,0,l,_aC,0]for i in range(1101,1201)},**{f"{i:05d}P":[99.,0,l,_aC,0]for i in range(3001,3401)}};s=bp._cap({_aL:_hh,_at:dict(r)},set(),9000);assert{k for k in r if len(k)==4}<=set(s[_at])and s["trimmed"]==len(r)-len(s[_at])>0 and len(_Jd(s).encode())<20000
- t0=int(datetime(2026,12,6,23,tzinfo=timezone.utc).timestamp());ts=[t0+86400*i for i in range(5)];b=bp._s(_Jd({"chart":{_es:[{"meta":{"gmtoffset":39600},"timestamp":ts,"indicators":{"quote":[{_hd:[1.]*5}],"adjclose":[{"adjclose":[1.]*5}]}}]}}).encode(),ts[4]+86400);d=[x[0]for v in b.values()if isinstance(v,list)for x in v];assert[x.weekday()for x in d]==[0,1,2,3,4]and d[0]==date(2026,12,7)
- assert[bp._d9(1/f,{_gJ:n,_hm:e})for f,n,e in((1.05,21,20),(1.11,111,100),(2.,2,1),(.1,1,10))]==[False,False,True,True]and bp._d9(20/21,k:={_gJ:21,_hm:20},20/21)and not bp._d9(20/21,k,1.)
+ MP.setitem(bp._a5,ew,1);df=pd.DataFrame({("Close",_6):[10.,11.]},index=pd.to_datetime([f8,l]));y=lambda n:bp.yahoo_shard(ew,{_6:(cR,fT)},z0+timedelta(minutes=n),download=lambda*a,**k:df)[hF][cR][:3];assert y(419)==[10.,None,f8]and y(420)==[11.,10.,l];rt=TP/ZE;(rt/iq).mkdir(parents=True);q="INSERT INTO prices_daily VALUES(?,?,NULL,NULL,NULL,?,?,?,'JPY')";_pit(rt,[(q,(_6,l,1.,1.,None)),(q,("9984.T",l,5.,5.,8.))])
+ def sync(at,src=()):(rt/iq/cK).write_text(jY({f5:{ew:{_L:at,fC:[{eX:x}for x in src],hF:{cR:[3.,0,l,fT,0],"9984":[9.,0,l,fT,0]}}}}));return F0(rt,now=cT(12,21,22))[i9]
+ assert sync("2026-12-21T06:59:00Z")==sync("2026-12-21T20:00:00Z",["2026-12-21T03:00:00Z"])==0 and sync("2026-12-21T07:00:00Z")==2 and[(x[0],x[3],x[4])for x in _pit(rt)]==[(_6,3.,None),("9984.T",5.,8.)];r={**{f"{i:04d}":[9.,0,l,f_,0]for i in range(1101,1201)},**{f"{i:05d}P":[99.,0,l,f_,0]for i in range(3001,3401)}};s=bp._cap({hR:dO,hF:dict(r)},set(),9000);assert{k for k in r if len(k)==4}<=set(s[hF])and s["trimmed"]==len(r)-len(s[hF])>0 and len(jY(s).encode())<20000;X=lambda i:"".join("ABCDEFGHIJ"[int(x)]for x in f"{i:03d}");c={k:[p,0,l,_m,0]for v,p in(((ip,Ye),200.),([f"Q{X(i)}W"for i in range(500)],900.),(map(X,range(1000)),5.))for k in v};assert len(c)==1502;s=bp._cap({hR:_A,hF:c},(),35200)[hF];pn(ZD,[{ip,Ye}<=set(s)],[not any(k[0]=="Q"for k in s)]);t0=int(datetime(2026,12,6,23,tzinfo=timezone.utc).timestamp());ts=[t0+86400*i for i in range(5)];b=bp._s(jY({YY:{bn:[{"meta":{YX:39600},ZV:ts,YW:{YV:[{hh:[1.]*5}],YU:[{YU:[1.]*5}]}}]}}).encode(),ts[4]+86400);d=[x[0]for v in b.values()if isinstance(v,list)for x in v];assert[x.weekday()for x in d]==[0,1,2,3,4]and d[0]==date(2026,12,7);assert[bp._d9(1/f,{gW:n,eP:e})for f,n,e in((1.05,21,20),(1.11,111,100),(2.,2,1),(.1,1,10))]==[False,False,True,True]and bp._d9(20/21,k:={gW:21,eP:20},20/21)and not bp._d9(20/21,k,1.)
  # 300 sessions of 1.2e9-2e9 shares: one combined day-weighted sum passes 2**53
- w=[str(D-timedelta(299-j))for j in range(300)];X={"C":([100.]*299+[60.],[2e9]*300),"E":([100.]*298+[60.,100.],[2e9]*300),"G":([9.]*300,[1.2e9]*295+[0.,0.]+[1.2e9]*3),"H":([9.]*300,[1.2e9]*294+[0.,1.2e9,0.]+[1.2e9]*3)}
- g=[f"2026-12-{i:02d}"for i in range(1,21)];pt=tmp_path/"p";pt.mkdir();_pit(pt,[(q,(f"{s}.T",x,3e3,3e3,None if j==a else 0. if j==b else 2e9))for s,a,b in(("A",3,4),("B",4,3))for j,x in enumerate(g)]+[(q,(s,d,c,c,v))for s,x in X.items()for d,c,v in zip(w,*x)]);db=gu.connect(pt/gu.DEFAULT_REL);gu.upsert_prices(db,[{_f:"BHP.AX",_hx:f"2026-12-{d}",_hd:1.}for d in(20,21)]);pc=gu.pec_open(tmp_path/"c",pt,"e"*28)
- try:p=gu._be(ud(cfg=dp.load_config(),fx_rates={_aZ:.0065}),pc,db,l)["p"]
- finally:pc["c"].close();gu.close_safely(db)
- assert p["A.T"]!=p["B.T"]
- assert p["BHP.AX"][0]==1 and p["C"]!=p["E"]and p["G"]!=p["H"]
- B={s:[[int(d.replace("-","")),c,c,v]for d,c,v in zip(w,*x)]for s,x in X.items()};assert[gu.acute_drawdown_break(B[s],20261221)for s in"CE"]==[True,False]and gu.is_halted_5d(B["G"])!=gu.is_halted_5d(B["H"])
- monkeypatch.setattr(bp,"FEEDS",{_gy:(_A,"u")});monkeypatch.setitem(bp.MINIMUM_ROWS,_gy,1);pv={_A:{_aT:bp.SHARD_SCHEMA,_aL:_A,_L:_gw,_bi:[{}],_at:{"AA":[8.,0,_g5,_m,0],"AB":[8.,0,l,_m,0]}}}
- bd=lambda h:bp.build(lambda u:_Jd({"data":{"asOf":_gK,_at:[{_f:s,"lastsale":"9"}for s in("AA","AB")]}}).encode(),_Dt(12,21,h),pv)[_g4][_A][_at];assert{k:v[0]for k,v in bd(17).items()}=={"AA":8.}and bd(22)["AA"][0]==9. and[bp.bar_final(m,None,z0+timedelta(hours=h))for m,h in(("UK",6),("UK",12),("UK",18),(_hh,2))]==[True,False,True,False]
- (o:=tmp_path/"s.json").write_text(_Jd({_aT:bp.SHARD_SCHEMA,_L:_gw,_g4:pv}));assert list(json.loads(seal.global_price_lazy(_Dt(12,21,22),o)["v213:prices:v1:US"])[_at])==["AA"]and bp.refresh("AA",{"k":100,"re":200},tmp_path/"b",lambda*a:(_ for _ in()).throw(OSError()),bp.RateLimiter(0),D,lambda*a:None,now_ts=9999)["k"]==100
-def test_pf59_dynamic_system_one_budget_breaker_cache_only_and_consensus(tmp_path,monkeypatch):
- [monkeypatch.delenv(k,raising=False)for k in(_cA,"B37_OFFLINE_NO_NETWORK","II_SYSTEM_ONE_URL","II_SYSTEM_ONE_VL_URL","II_SYSTEM_ONE_URLS",_gn,_dr)];monkeypatch.setenv(_g1,str(tmp_path/"fc"));monkeypatch.setattr(cp,_hg,{});monkeypatch.setattr(cp,_gD,[None,None]);monkeypatch.setattr(cp,"hardware_profile",lambda*a:{"ram_gb":64.,"cpu_cores":8})
- U=lambda p:f"http://127.0.0.1:{p}";L={};monkeypatch.setattr(cp,"_probe_s1_base",lambda b,*a:{_d6:b,_he:L[b],"role":_d0 if"vl"in L[b]else _d2,"supports_vision":"vl"in L[b]}if b in L else None);h=lambda:cp.detect_system_one(tmp_path/"r",force_refresh=True)
- for e,md,n in({},_dn,0),({9931:_gj},_gs,1),({9931:_gj,8781:_gj},_gs,1),({9932:_gf},_g0,1),({9931:_gj,9932:_gf},_cq,2),({9931:_gj,9932:_gf,11434:_hb},"multi_complementary",3):L.clear();L.update({U(k):v for k,v in e.items()});d=h();assert(d[_bA],len(d["engines"]),d[_b3])==(md,n,n>0)
- Q={"q":{_C:_ad,_cV:"?",_bg:["a","b"]}};f=lambda i,x=True:cp.system_one_decide({"i":i},Q,root=tmp_path/"r",cross_check=x);Y=[];g={_gj:.9,_gf:.8,_hb:.7}
+ w=[str(D-timedelta(299-j))for j in range(300)];X={ZA:([1e2]*299+[60.],[2e9]*300),"E":([1e2]*298+[60.,1e2],[2e9]*300),"G":([9.]*300,[12e8]*295+[0.,0.]+[12e8]*3),"H":([9.]*300,[12e8]*294+[0.,12e8,0.]+[12e8]*3)};g=[f"2026-12-{i:02d}"for i in range(1,21)];pt=TP/"p";pt.mkdir();_pit(pt,[(q,(f"{s}.T",x,3e3,3e3,None if j==a else 0. if j==b else 2e9))for s,a,b in((ZC,3,4),(ZB,4,3))for j,x in enumerate(g)]+[(q,(s,d,c,c,v))for s,x in X.items()for d,c,v in zip(w,*x)]);db=D8(pt/gu.DEFAULT_REL);F1(db,[{_f:"BHP.AX",fz:f"2026-12-{d}",hh:1.}for d in(20,21)]);pc=gu.pec_open(TP/ZH,pt,"e"*28)
+ try:p=gu._be(ud(cfg=dp.load_config(),fx_rates={fT:.0065}),pc,db,l)["p"]
+ finally:pc[ZH].close();gu.close_safely(db)
+ assert p["A.T"]!=p["B.T"];assert p["BHP.AX"][0]==1 and p[ZA]!=p["E"]and p["G"]!=p["H"];B={s:[[int(d.replace(Z9,"")),c,c,v]for d,c,v in zip(w,*x)]for s,x in X.items()};assert[gu.acute_drawdown_break(B[s],20261221)for s in"CE"]==[True,False]and gu.is_halted_5d(B["G"])!=gu.is_halted_5d(B["H"]);MP.setattr(bp,X6,{bY:(_A,Zf)});MP.setitem(bp.MINIMUM_ROWS,bY,1);pv={_A:{aO:bp.SHARD_SCHEMA,hR:_A,_L:dA,fC:[{}],hF:{X5:[8.,0,f8,_m,0],"AB":[8.,0,l,_m,0]}}};bd=lambda h:bp.build(lambda u:jY({YD:{"asOf":ik,hF:[{_f:s,X4:"9"}for s in(X5,"AB")]}}).encode(),cT(12,21,h),pv)[f5][_A][hF];assert{k:v[0]for k,v in bd(17).items()}=={X5:8.}and bd(22)[X5][0]==9. and[bp.bar_final(m,None,z0+timedelta(hours=h))for m,h in((Zy,6),(Zy,12),(Zy,18),(dO,2))]==[True,False,True,False];(o:=TP/"s.json").write_text(jY({aO:bp.SHARD_SCHEMA,_L:dA,f5:pv}));assert list(json.loads(seal.global_price_lazy(cT(12,21,22),o)[X3])[hF])==[X5]and bp.refresh(X5,{"k":100,"re":200},TP/ZI,lambda*a:(_ for _ in()).throw(OSError()),bp.RateLimiter(0),D,lambda*a:None,now_ts=9999)["k"]==100
+def test_pf59_dynamic_system_one_budget_breaker_cache_only_and_consensus(TP,MP):
+ [MP.delenv(k,raising=False)for k in(eJ,"B37_OFFLINE_NO_NETWORK","II_SYSTEM_ONE_URL","II_SYSTEM_ONE_VL_URL","II_SYSTEM_ONE_URLS",hG,eh)];MP.setenv(jW,str(TP/"fc"));MP.setattr(cp,dq,{});MP.setattr(cp,dz,[None,None]);MP.setattr(cp,"hardware_profile",lambda*a:{"ram_gb":64.,YR:8});U=lambda p:f"http://127.0.0.1:{p}";L={};MP.setattr(cp,"_probe_s1_base",lambda b,*a:{jy:b,fA:L[b],"role":dE if"vl"in L[b]else en,X2:"vl"in L[b]}if b in L else None);h=lambda:cp.detect_system_one(TP/ZE,force_refresh=True)
+ for e,md,n in({},hZ,0),({9931:eY},f6,1),({9931:eY,8781:eY},f6,1),({9932:ff},gz,1),({9931:eY,9932:ff},d9,2),({9931:eY,9932:ff,11434:et},"multi_complementary",3):L.clear();L.update({U(k):v for k,v in e.items()});d=h();assert(d[cg],len(d["engines"]),d[he])==(md,n,n>0)
+ Q={Y8:{_C:hH,dD:"?",gx:[ZL,ZI]}};f=lambda i,x=True:cp.system_one_decide({"i":i},Q,root=TP/ZE,cross_check=x);Y=[];g={eY:.9,ff:.8,et:.7}
  class Op:
   def open(self,rq,timeout):
-   import io;Y.append(m:=json.loads(rq.data)[_he]);assert 0<timeout<=45.
+   import io;Y.append(m:=json.loads(rq.data)[fA]);assert 0<timeout<=45.
    if g[m]is None:raise TimeoutError
-   return io.BytesIO(_Jd({_az:{"q":{_aD:{"a":g[m],"b":1-g[m]}}}}).encode())
- monkeypatch.setattr(cp,"_LOOPBACK_OPENER",Op());r=f(1);assert r[_l]==_v and r[_gt]and sorted(Y)==sorted(g)and r[_az]["q"]["agreement"]is True and f(1)[_aA]is True and len(Y)==3
- g[_hb]=.1;r=f(2);assert r[_l]==_gx==f(2)[_l]and r[_az]["q"]["agreement"]is False
- monkeypatch.setenv(_gn,"1");n=len(Y);assert f(1)[_l]==_v and f(9)[_en]=="CACHE_ONLY_MISS"and len(Y)==n;monkeypatch.delenv(_gn)
- g.update({_gj:None,_hb:None});r=f(3);assert r[_l]==_gx and not r[_gt]and cp._S1_BAD=={U(9931)};n=len(Y);assert f(4,False)[_l]==_v and Y[n:]==[_hb,_gf]and cp._S1_BAD=={U(9931),U(11434)}
- n=len(Y);r=f(3);assert r[_aA]and r[_l]==_gx and not r[_gt]and len(Y)==n;cp._S1_BAD.clear();cp._S1_MEMO.clear();cp._S1_SPENT[0]=0.;g.update({_gj:.9,_gf:None,_hb:.8});assert f(98)[_l]==_v and U(9932)not in cp._S1_BAD;g.update({_gj:None,_hb:None})
- for s,w,k in(19.99,_g2,0),(18.5,"ENGINE_CALL_FAILED",3):cp._S1_SPENT[0]=s;n=len(Y);assert f(s)[_en]==w and len(Y)==n+k and not cp._S1_BAD
- g[_gf]=.8;assert cp.system_one_decide({},Q,root=tmp_path/"r",assets={"i":{}})[_l]==_v
- cp._S1_SPENT[0]=20.;n=len(Y);assert f(5)[_en]==_g2 and len(Y)==n;cp._s1_db_close()
- import build_price_shards as bp;monkeypatch.setattr(cp,_e5,lambda*a,**k:{_l:_gx,_az:{"v":{_ay:"QUARANTINE",_cN:.99}}});assert bp.adjudicate_price_jumps(tmp_path,"Z",[],{},[{_cf:"2026-06-15",_b0:-33.,"suspect_split":True}],{_n:.25,_cs:True,_e9:_f1,_S:_bc})[::2]==(False,"QUARANTINED_WINDOW")
-def test_pf60_nul_self_heal_contain_and_kv_compare_and_set(tmp_path,monkeypatch):
- import sync_sealed_snapshot_kv as SY,v342_cycle as cy
- rt=tmp_path/_dN;c=rt/cy._CFG;p=rt/"data/v342-snapshots"/cy.carry.CONFIRMED_NAME;e=ledger.enable_path(rt);[x.parent.mkdir(parents=True,exist_ok=True)for x in(c,p,e)];c.write_bytes(b"ok=1\n");cy._keep_config(rt)
- cy._heal(rt);assert not e.exists()and c.read_bytes()==b"ok=1\n"
+   return io.BytesIO(jY({bP:{Y8:{iE:{ZL:g[m],ZI:1-g[m]}}}}).encode())
+ MP.setattr(cp,X1,Op());r=f(1);assert r[_l]==_v and r[jI]and sorted(Y)==sorted(g)and r[bP][Y8][X0]is True and f(1)[hK]is True and len(Y)==3;g[et]=.1;r=f(2);assert r[_l]==gj==f(2)[_l]and r[bP][Y8][X0]is False;MP.setenv(hG,Y4);n=len(Y);assert f(1)[_l]==_v and f(9)[iN]=="CACHE_ONLY_MISS"and len(Y)==n;MP.delenv(hG);g.update({eY:None,et:None});r=f(3);assert r[_l]==gj and not r[jI]and cp._S1_BAD=={U(9931)};n=len(Y);assert f(4,False)[_l]==_v and Y[n:]==[et,ff]and cp._S1_BAD=={U(9931),U(11434)};n=len(Y);r=f(3);assert r[hK]and r[_l]==gj and not r[jI]and len(Y)==n;cp._S1_BAD.clear();cp._S1_MEMO.clear();cp._S1_SPENT[0]=0.;g.update({eY:.9,ff:None,et:.8});assert f(98)[_l]==_v and U(9932)not in cp._S1_BAD;g.update({eY:None,et:None})
+ for s,w,k in(19.99,bu,0),(18.5,"ENGINE_CALL_FAILED",3):cp._S1_SPENT[0]=s;n=len(Y);assert f(s)[iN]==w and len(Y)==n+k and not cp._S1_BAD
+ g[ff]=.8;assert cp.system_one_decide({},Q,root=TP/ZE,assets={"i":{}})[_l]==_v;cp._S1_SPENT[0]=20.;n=len(Y);assert f(5)[iN]==bu and len(Y)==n;cp._s1_db_close();import build_price_shards as bp;MP.setattr(cp,d_,lambda*a,**k:{_l:gj,bP:{Zs:{bL:"QUARANTINE",b0:.99}}});assert bp.adjudicate_price_jumps(TP,"Z",[],{},[{dP:"2026-06-15",aY:-33.,"suspect_split":True}],{_n:.25,gU:True,eu:iH,_S:jU})[::2]==(False,"QUARANTINED_WINDOW")
+def test_pf60_nul_self_heal_contain_and_kv_compare_and_set(TP,MP):
+ import sync_sealed_snapshot_kv as SY,v342_cycle as cy;rt=TP/eB;c=rt/cy._CFG;p=rt/X_/cy.carry.CONFIRMED_NAME;e=ledger.enable_path(rt);[x.parent.mkdir(parents=True,exist_ok=True)for x in(c,p,e)];c.write_bytes(b"ok=1\n");cy._keep_config(rt);cy._heal(rt);assert not e.exists()and c.read_bytes()==b"ok=1\n"
  for x in c,p,e:x.write_bytes(b"\0"*64)
- cy._heal(rt);assert c.read_bytes()==b"ok=1\n"and not p.exists()and p.with_name(p.name+".nul").exists()and ledger.enabled(rt)
- e.unlink();c.write_bytes(b"\0"*9);cy._sha(ledger.state_dir(rt)/c.name).write_text("0"*64);cy._heal(rt);assert not e.exists()and cp.nul_file(c)
- m=[f"202612{d}T000000Z-0123456789ab"for d in(18,20,22,19)];b,h,j,l=m;g=tmp_path/"s"/h;g.mkdir(parents=True);K=f"snapshot:{h}:{SY.carry.SEALED_MANIFEST_KEY}";P=lambda i:_Jd({"run_id":i});(g/_hk).write_text(_Jd({K:"{}"}));(g/_g3).write_text(P(h))
- for k,f in{"parts":lambda*a:{"physical":{},"core_run_id":h,"manifest":{}},"ranking_from_objects":lambda*a:{},"publication_due":lambda*a:_AA,"write_plan":lambda*a:{"counts":{_g7:6},"reused":set(),"assignment":{K:_g7,_gr:_g7}}}.items():monkeypatch.setattr(SY.carry,k,f)
- monkeypatch.setattr(SY,"LEDGER",tmp_path/"l/kv.json");monkeypatch.setattr(SY,"_discover_last_good",lambda r:({"run_id":b,_g7:{}},False))
- def go(*ptr):
-  it=iter(ptr);st={};monkeypatch.setattr(SY,"client_get",lambda k:st.get(k)or(next(it)if k==_gr else None));monkeypatch.setattr(SY,"client_put",lambda k,f,*t:st.__setitem__(k,Path(f).read_text())or True);o=SY._o("SYNC");return SY.sync_run(g,o),o[_l],o.get("retained_run_id"),o[_ha],_gr in st
- R="RETAINED_LAST_GOOD";N="NOT_ATTEMPTED";assert go(P(j))==(0,R,j,N,False)and go(P(b),P(j))==(0,R,j,N,False)and go(P(b),P(l))==(0,R,l,N,False)and go(P(b),None)[::4]==(1,False)and go(P(b),P(b))==(0,"SUCCEEDED",None,_gz,True)
-_TB=[[int((AS_OF-timedelta(days=260-i)).strftime(_er)),25.,25.,2e6]for i in range(260)]
-def _Ev(k,s,n="X",sic=_bv,sec="Software",c=_m,**w):return gu.evaluate_global_symbol(k,s,AS_OF,ud(cfg=x9(),limits=gu.load_thresholds(),fx_rates={c:1.},global_identity={k:{_af:n,"sector":sec,_h0:sic}},rotation_subindustries={},static_layers={},fallback_names={},phases={},price_currencies={k:c},bars=lambda s:_TB),**w)
-def test_pf61_engine_flags_biotech_industry_buckets_taifex_pair_and_logon_trigger(tmp_path):
- mk=lambda a,l=None:{_i:60.,_R:.5,_M:True,_an:a,_bu:l};assert[r[_f]for r in dp._bw_rows({"ZBIO":mk(_eQ,"x"),"ZHW":mk(_bE),"ZSW":mk("SOFTWARE_CLOUD_NETWORK")})]==["ZHW"]
- g=[(e,100. if i<4 else 160.)for i,e in enumerate(ENDS8)];f=lambda k,x:_yq(k,[(d,x*v)for d,v in g]);s={**f(_al,1.),**f(_eW,.6),**f(_fy,.4),**f(_eN,.2),**f(_dz,.4),**f(_eJ,-.1),**f(_eE,-.02),**f(_gh,2.)}
- r=_Ev(_cS,s);assert{"SLOAN_ACCRUAL_HIGH"}<=set(r[_z])
- rt=_trt(tmp_path);(rt/_a2).write_text(_Jd({_ac:[{_f:"AA",_cU:_h6},{_f:"BB",_cU:"造船"},{_f:"CC"},{_f:"DD",_h0:_J,_cU:_h6}]}),_c);assert{l[_gB]:[t[_f]for t in l["capturers"]]for l in cp.layers_doc(rt)["layers"]}=={_h6:["AA"],"造船":["BB"],"sic-other":["CC"],"sic-3674":["DD"]}
- for i,o in(("202612W4",_gk,_h4,"202612W5","202612F4"),[_gk,"202612W4"]),((_gk,_h4),[_gk,_h4]),(("202612F3",_gk),[_gk,"202612F3"]),((_gk,"202612W2","202612W1"),["202612W1",_gk]):assert seal._tx_exp(i)==o
- T=lambda n:(ROOT/n).read_text(_c);v,l=T(_gu),T("tests/golive/run_l1.py");assert"Chk 'task_logon_trigger'"in v and"New-ScheduledTaskTrigger -AtLogOn"in T(_ck)and"'TimeTrigger','LogonTrigger'"in l and v.count("wrangler.v342.production.toml")and'"wrangler.v342.production.toml.sha256"'in l
-def test_pf62_serenity_v191_precision(tmp_path,monkeypatch):
- L=lambda k,v:_yq(k,list(zip(ENDS8,v)));q=lambda k,x:L(_cR+k,[x*v for v in[1e8]*4+[1.6e8]*4]);an=lambda k,v:_yq(_c3+k,[(_ai,v)]);D=_k;R=q(_gE,1.);s={**R,**q(_dK,.6),**q(_bQ,.4),**q("OperatingIncome",.2),**q(_gL,2.)}
- _Ev("0009K0.KQ",L(_al,[3e8,3e8,3e8,1e7,3.1e8,3.3e8,3.5e8,4e8]),m_out=(o:={}));m={_p:.5,_Q:.4,_x:6e8,_cr:4e8};a,b,z=[x5(_W,_J,"",x)for x in({**m,_dJ:1e8},m,o)];T="TINY_BASE_YOY_CLAMP";assert a==b and T not in a[_z]and T in z[_z]
- r=lambda k,v:len(gu._qr({**L(k,v),**L(_eW,[100.]*8)},k,D));I=_eN;assert(r(I,[20.]*7+[100.]),r(I,[100.]*8),r("quarterlyAccountsReceivable",[100.]*6+[2.7,100.]))==(7,8,7)
- for k,f in("AccountsReceivable","RECEIVABLES_OUTPACING_REVENUE"),("Inventory","INVENTORY_OUTPACING_REVENUE"):assert[f in _Ev("T.KQ",{**s,**L(_cR+k,[x]*4+[3*x]*4)})[_z]for x in(5e6,1.3e7)]==[False,True]
- P,A=_ae,"PaymentsToAcquireProductiveAssets";F=mk_facts({P:[2e6]*8,A:[2e6]*8});u=F[_s][_O];del u[P][_ar][_m][4];u[A][_ar][_m][:]=u[A][_ar][_m][4:5];c=lambda:z3(F,{_a6:ENDS8[7],_x:4e8},D,{d:{_g:1e8,_t:d}for d in ENDS8})[_bK];assert c()==.02;del u[A]
- for v,w in(1e6,.0025),(9e6,None):u[P][_ar][_m]=[{_aM:_dT,_t:_ai,_g:v,_u:"2026-02-01",_U:_bC}];assert c()==w
- assert[len(dp._live_kl({_gi:[[_dl,_aG,f]]},lambda:[[d+i,9.,9.,v]for i in range(n)],20261211)[_gi])for f,d,n,v in(("25-NSE",20261116,5,2e4),("25",20261115,5,1e9),("25",20261116,9,1.),("15-12G",20261116,9,1e9))]==[0,1,1,1]
- for k,w in(5e6,[None,None,False]),(5e7,[4.,4.,True]):o={_x:1e9,"inventory":k,"accounts_receivable":k,_fl:5.,"ar_yoy":5.,_p:.2};assert[sa._DERIVED["_inv_gap"](o,{}),sa._DERIVED["_ar_gap"](o,{}),sa.bullwhip_blocked(o)]==[x4(v)if v else v for v in w]
- a,b=[_Ev(k,s,"Besi",i,"",_e1)for k,i in((_gM,None),(_gN,_bv))];b[_bt]=False;d=z6({_gM:a,_gN:b});w=d[_gM];assert d[_gN][_gl]==_gM and(w[_h0],w[_an])==(_bv,b[_an])!=(None,a[_an])and"_m"in a and"_m"not in w
- I="INFLECTION_BRIDGE_CONFIRMED";T="CYCLICAL_PEAK_TRAP";c={**a,_z:[T,I],_b8:"CONSENSUS"};X=lambda i,c=c:(lambda r:(r[_a7],r["eligible"],r["serenity_audit"]["gates_passed"],I in r[_z],T in r[_z],r[_b8]))(gu.adopt_sic(c,{_h0:i}));N="NON_OPERATING_FINANCIAL_SIC",False,False,True,False,None
- assert[X("6798"),X("6770"),X(_J),X("1311"),X(_J,{**c,"_m":(*a["_m"][:4],"BROKEN")})]==[N,N,(None,True,True,True,False,None),("YOY_NOT_CONFIRMED_2Q",False,False,False,True,"CONSENSUS"),("PHASE_BROKEN",False,False,True,False,"BROKEN")]and"・"in w[_cU]!=a[_cU]
- y=lambda k:_yq(_c3+k,[(_f6,100.),(_ai,150.)]);p=lambda z,*a:gu._nonsec_ttm_pack(z,D,ENDS8[4:],ENDS8[:4],*a)[12];assert p(y(_gL))[_aR]==.5 and gu._gw_pack({**y("Goodwill"),**_yq("quarterlyGoodwill",[(ENDS8[7],160.)])},D,ENDS8[7],1e3,None,[None]*4,None,.45)[0]==50.
- k="6666.TW";Z=lambda x:{**s,**an("OperatingCashFlow",-4e8),**an("CapitalExpenditure",-1e7),**x};tw=lambda x:dp.evaluate_tw(ud(cfg=x9(),limits=gu.load_thresholds(),tw_rows=[{_f:k,"ym":"2026-11",_R:60.,"ytd_yoy":40.,"ytd_twd":8e9}],nonsec_symbols={k:Z(x)},nonus_bases={k},fx_rates={_aC:1.}),AS_OF)[k][_a7];assert[tw({}),*(tw(an(_gE,v))for v in(3e9,3e8)),_Ev(k,Z({}),c=_aC)[_a7]]==[None,None,"SEVERE_FCF_BURN_UNFUNDED",None]
- z=_Ev("304100.KQ",{**s,**q(_bQ,.9975),_fy:s[_fy][-1:]});assert z[_Q]is None and _go in z[_z]
- assert sa.classify_archetype("GLW","3357","",{})[_an]==_bE and p({**R,**L(_eW,[4e7,1.2e8,-1e7,1e8,6.4e7,1.6e8,8e7,8e7])},[(d,1e8 if i<4 else 1.6e8)for i,d in enumerate(ENDS8)])[_hq]==[.4,.4,.5]
- assert["CYCLICAL_PEAK_TRAP"in sa.archetype_checks("ENERGY_COMMODITY_CYCLICAL",{_Q:.5,_hq:[.4]*n+[.6]*(5-n)})[_gC]for n in(4,5)]==[False,True]
- (e:=tmp_path/_av/dp.POOL_FILE).parent.mkdir(parents=True);d={_fB:[{_f:"X"}],_ac:[{_f:"X"}]};e.write_text(_Jd(d));monkeypatch.setattr(dp,_gA,lambda*a:{});assert dp.refresh_numbers(ud(cfg=x9(),records={}),D,tmp_path)==d
-def test_pf63_sources_seal_and_kv_calibration(tmp_path,monkeypatch):
- import build_price_shards as bp,build_identity_shards as bis,v342_cycle as cy;M=monkeypatch.setattr;b=_Dt(12,21,22);F,W=_gy,_gI;N,O,t=_fW,_aa,tmp_path;[monkeypatch.setitem(bp.MINIMUM_ROWS,k,1)for k in(F,W)]
- def bd(d,n):
-  p=bp.build(lambda u:_Jd({"data":{"asOf":_gK,_at:[{_f:f"A{i}","lastsale":"9"}for i in range(60)]}}).encode(),_Dt(12,22,22),{_A:{_L:"2026-12-22T01:00:00Z",_bi:[{}],_at:{f"A{i}":[8. if i<n else 9.,0,d,_m,0]for i in range(60)}}});return p[_eo]+p[_gG],p[_g4][_A][_at]["A0"][0]
- M(bp,"FEEDS",{F:(_A,"u")});S=[F+":STALE_ASOF"],8.;assert[bd(_AP,60),bd(N,31),bd(N,30),bd(O,60)]==[S,S,([],9.),([],9.)]
- M(bp,"FEEDS",{W:(_hh,"u")});C='日期,證券代號,證券名稱,成交股數,成交金額,開盤價,最高價,最低價,收盤價\n1151221,2330,T,7,1,1,1,1,995'
- for c,w in(C,995.),(C[:-3]+"--",990.),("<html>",990.),(C.replace("收","x"),990.):assert bp.build(lambda u:(c if u==bp.TWSE_CSV else _Jd([{"Code":_dc,"Date":"1151218",_gH:"990"}])).encode(),b)[_g4][_hh][_at][_dc][0]==w
- assert[bp._e1(d)for d in("20261222","115/12/22","1151222","20261322")]==["2026-12-22"]*3+[None];h=lambda n:f"2026-12-21T{n}:00:00Z"
- assert[bp.close_due(_hh,b-timedelta(hours=k),b,{_at:{"A":[1,0,O,"",0]},"retry":[N,*r]})for k,*r in((1,0),(2,0),(2,2),(2,3),(5,1,h(21)),(5,1,h(20)))]==[False,True,True,False,False,True]
- g=str(datetime.now(timezone.utc)-timedelta(hours=3))[:19].replace(" ","T")+"Z";M(bp,"yahoo_symbols",dict);M(bp,"build",lambda**k:{_L:g,_eo:[],_gG:[],_g4:{_A:{_L:g,_bi:[],_at:{"A":[1,0,O,"",0]}}}});f=t/"p.json";R=lambda:x7(f.read_text())[_g4][_A]["retry"];assert[(k and f.write_text(f.read_text().replace(R()[2],g)),bp.main(["--output",str(f)]),R()[1])[2]for k in(0,0,1,1,1,1)]==[0,0,1,2,3,3]
- p=x7(f.read_text());w={"schema":bp.SCHEMA,"market":_A};f.write_text(_Jd({**p,**w,_g4:{_A:{**p[_g4][_A],**w}}}));p=seal.global_price_lazy(datetime.now(timezone.utc),f);assert len(p)==1 and"retry"not in str(p)
- r=lambda d,i:[1.,0,d,_e1,i];Y={_gB:"yahoo-daily-close"};assert[v[2]for v in bp._eu_merge({_bi:[Y,{_gB:"n"}],_at:{"a":r(N,1),"b":r(O,1)}},Y,{"a":r(O,0),"b":r(N,0)})[_at].values()]==[N,N]
- assert[r[0]for r in bis.parse_feed("tmx-tsx",_Jd({_ct:[{_f:s,_af:n}for s,n in(("CCO","Cameco Corporation"),(_bB,"NVIDIA CDR (CAD Hedged)"),("XIU","iShares S&P/TSX 60 Index ETF"),("B","Global Bonded Warehousing Inc."),("C","Corp Bonds"))]}).encode())]==["CCO","B"]and bis.FEEDS["tmx-tsx"].endswith("%5E*")
- e={_bx:"2881","年度":"115","季別":"1",_gF:"1150515"};n="稅後淨利";y={"淨收益":"5","利息以外淨收益":"8"};y=vc.collect_tw_quarterly(lambda u:_Jd({"14_L":[{**e,_cb:"9",n:"3"}],"L_fh":[{**e,**y,n:"4"}],"basi":[{**e,**y,_bx:"2801"}]}.get(u[-4:],[])),today=date(2026,6,1))[1];assert[y[f"28{k}.TW|2026|Q1"].get(v)for k,v in((81,_h1),(81,"ni"),("01",_h1))]==[9e3,3e3,5e3]
- d=lambda n:date(2026,12,n);assert[bool(bp._E([(d(n-1),21.,21.),(d(n),20.,20.)],{d(16):{_gJ:21,_hm:20,_cf:_bV}},.6)[0])for n in(16,17,18)]==[True,False,False]
- assert seal.option_priority({_c5:[],_be:[]},["ZZ.ST",_ax])==[_ax,"ZZ.ST"]
- (c:=t/"r"/"cloud/wrangler.v342.production.toml").parent.mkdir(parents=True);c.touch();l=ledger.ledger_path(t/"r");M(cy.sync,"_run_with_retry",lambda*a:ud(returncode=0,stdout="\n".join(f'"snapshot:20261221T0{i}0000Z-0123456789ab:k{j}"'for i in range(6)for j in range(15))))
- with z2(ledger.LedgerDenied):cy._kv_calibrate(t/"r",b,t/"g.json")
- l.write_bytes(b"\0"*9);assert cy._kv_calibrate(t/"r",b,t/"g.json")and 90<ledger.read(l,b)[_df]<=549
- monkeypatch.setenv(_g1,str(t/"fc"));M(cp,_gD,[None,None]);(p:=t/"fc/system_one_cache.sqlite").parent.mkdir();p.write_bytes(b"\0"*4096);assert cp._s1_cache_db(None,lambda c:c.execute("SELECT count(*)FROM s1_decisions").fetchone())==(0,);cp._s1_db_close()
- assert[cp._fill_vl_complete({_l:s,_az:{_bO:{_ad:_cy,_aD:{_cy:1.}}}})[_az][_aE][_ay]for s in(_d1,_v)]==[False,True]
+ cy._heal(rt);assert c.read_bytes()==b"ok=1\n"and not p.exists()and p.with_name(p.name+".nul").exists()and ledger.enabled(rt);e.unlink();c.write_bytes(b"\0"*9);cy._sha(ledger.state_dir(rt)/c.name).write_text("0"*64);cy._heal(rt);assert not e.exists()and cp.nul_file(c);m=[f"202612{d}T000000Z-0123456789ab"for d in(18,20,22,19)];b,h,j,l=m;g=TP/Zg/h;g.mkdir(parents=True);K=f"snapshot:{h}:{SY.carry.SEALED_MANIFEST_KEY}";P=lambda i:jY({XZ:i});(g/dJ).write_text(jY({K:Zc}));(g/dm).write_text(P(h))
+ for k,f in{YC:lambda*a:{"physical":{},"core_run_id":h,"manifest":{}},"ranking_from_objects":lambda*a:{},"publication_due":lambda*a:fZ,"write_plan":lambda*a:{"counts":{eZ:6},"reused":set(),"assignment":{K:eZ,jK:eZ}}}.items():MP.setattr(SY.carry,k,f)
+ MP.setattr(SY,"LEDGER",TP/"l/kv.json");MP.setattr(SY,"_discover_last_good",lambda r:({XZ:b,eZ:{}},False))
+ def go(*ptr):it=iter(ptr);st={};MP.setattr(SY,XY,lambda k:st.get(k)or(next(it)if k==jK else None));MP.setattr(SY,"client_put",lambda k,f,*t:st.__setitem__(k,Path(f).read_text())or True);o=SY._o("SYNC");return SY.sync_run(g,o),o[_l],o.get(XX),o[d6],jK in st
+ R=XW;N="NOT_ATTEMPTED";assert go(P(j))==(0,R,j,N,False)and go(P(b),P(j))==(0,R,j,N,False)and go(P(b),P(l))==(0,R,l,N,False)and go(P(b),None)[::4]==(1,False)and go(P(b),P(b))==(0,"SUCCEEDED",None,ha,True);MP.setattr(SY.carry,"publication_due",lambda*a:"NO_CHANGE");pn("bad",[go(P(b))==(0,R,b,N,False)],[go(x,x)==(0,"SUCCEEDED",None,ha,True)for x in("","\0{","[]")]);import os;F,B=os.fsync,os.replace;(w:=TP/"w").mkdir()
+ def W(x,f=0,n=0):
+  c=[]
+  with MP.context()as m:
+   m.setattr(os,"fsync",lambda h:(c.append("F"),f and cp.throw(OSError())or F(h)));m.setattr(os,"replace",lambda*a:(c.append("R"),cp.throw(PermissionError())if len(c)<n+2 else B(*a)))
+   try:cp.atomic_write_bytes(w/ZL,x,fsync_dir=False)
+   except OSError as e:c.append(type(e).__name__)
+  return"".join(c),(w/ZL).read_bytes(),len([*w.iterdir()])
+ pn("atomic",[W(b"1")==("FR",b"1",1),W(b"3",0,2)==("FRRR",b"3",1)],[W(b"2",1)==("FOSError",b"3",1),W(b"4",0,99)==("FRRRRRRPermissionError",b"3",1)])
+iW=[[int((AS_OF-timedelta(days=260-i)).strftime(g4)),25.,25.,2e6]for i in range(260)]
+def ez(k,s,n=ZN,sic=f7,sec=ZG,c=_m,**w):return D9(k,s,AS_OF,ud(cfg=x9(),limits=gu.load_thresholds(),fx_rates={c:1.},global_identity={k:{eN:n,"sector":sec,hT:sic}},rotation_subindustries={},static_layers={},fallback_names={},phases={},price_currencies={k:c},bars=lambda s:iW),**w)
+def test_pf61_engine_flags_biotech_industry_buckets_taifex_pair_and_logon_trigger(TP):
+ mk=lambda a,l=None:{_i:60.,_R:.5,_M:True,hW:a,eS:l};assert[r[_f]for r in dp._bw_rows({"ZBIO":mk(aT,ZZ),"ZHW":mk(iA),"ZSW":mk("SOFTWARE_CLOUD_NETWORK")})]==["ZHW"];g=[(e,1e2 if i<4 else 160.)for i,e in enumerate(ENDS8)];f=lambda k,x:gl(k,[(d,x*v)for d,v in g]);s={**f(fW,1.),**f(jM,.6),**f(cc,.4),**f(gN,.2),**f(bk,.4),**f(bg,-.1),**f(jS,-.02),**f(jf,2.)};r=ez(fX,s);assert{"SLOAN_ACCRUAL_HIGH"}<=set(r[_z]);rt=_trt(TP);(rt/jl).write_text(jY({hz:[{_f:X5,jx:bH},{_f:"BB",jx:"造船"},{_f:"CC"},{_f:"DD",hT:_J,jx:bH}]}),_c);assert{l[gc]:[t[_f]for t in l[YT]]for l in cp.layers_doc(rt)["layers"]}=={bH:[X5],"造船":["BB"],"sic-other":["CC"],"sic-3674":["DD"]}
+ for i,o in((XV,fL,cS,"202612W5","202612F4"),[fL,XV]),((fL,cS),[fL,cS]),((XU,fL),[fL,XU]),((fL,"202612W2",XT),[XT,fL]):assert seal._tx_exp(i)==o
+ T=lambda n:(ROOT/n).read_text(_c);v,l=T(e3),T("tests/golive/run_l1.py");assert"Chk 'task_logon_trigger'"in v and"New-ScheduledTaskTrigger -AtLogOn"in T(b5)and"'TimeTrigger','LogonTrigger'"in l and v.count("wrangler.v342.production.toml")and'"wrangler.v342.production.toml.sha256"'in l
+def test_pf62_serenity_v191_precision(TP,MP):
+ L=lambda k,v:gl(k,list(zip(ENDS8,v)));q=lambda k,x:L(hQ+k,[x*v for v in[1e8]*4+[16e7]*4]);an=lambda k,v:gl(b1+k,[(cZ,v)]);D=_k;R=q(gV,1.);s={**R,**q(hJ,.6),**q(bc,.4),**q(XS,.2),**q(f3,2.)};ez("0009K0.KQ",L(fW,[3e8,3e8,3e8,1e7,31e7,33e7,35e7,4e8]),m_out=(o:={}));m={_p:.5,_Q:.4,_x:6e8,gT:4e8};a,b,z=[x5(_W,_J,"",x)for x in({**m,b9:1e8},m,o)];T="TINY_BASE_YOY_CLAMP";assert a==b and T not in a[_z]and T in z[_z];r=lambda k,v:len(gu._qr({**L(k,v),**L(jM,[1e2]*8)},k,D));I=gN;assert(r(I,[20.]*7+[1e2]),r(I,[1e2]*8),r("quarterlyAccountsReceivable",[1e2]*6+[2.7,1e2]))==(7,8,7)
+ for k,f in("AccountsReceivable","RECEIVABLES_OUTPACING_REVENUE"),("Inventory","INVENTORY_OUTPACING_REVENUE"):assert[f in ez("T.KQ",{**s,**L(hQ+k,[x]*4+[3*x]*4)})[_z]for x in(5e6,13e6)]==[False,True]
+ P,A=c9,"PaymentsToAcquireProductiveAssets";F=mk_facts({P:[2e6]*8,A:[2e6]*8});u=F[_s][_O];del u[P][fc][_m][4];u[A][fc][_m][:]=u[A][fc][_m][4:5];c=lambda:z3(F,{jt:ENDS8[7],_x:4e8},D,{d:{_g:1e8,_t:d}for d in ENDS8})[j0];assert c()==.02;del u[A]
+ for v,w in(1e6,.0025),(9e6,None):u[P][fc][_m]=[{jw:jg,_t:cZ,_g:v,_u:"2026-02-01",_U:iM}];assert c()==w
+ assert[len(dp._live_kl({eC:[[fY,jq,f]]},lambda:[[d+i,9.,9.,v]for i in range(n)],20261211)[eC])for f,d,n,v in(("25-NSE",20261116,5,2e4),("25",20261115,5,1e9),("25",20261116,9,1.),("15-12G",20261116,9,1e9))]==[0,1,1,1]
+ for k,w in(5e6,[None,None,False]),(5e7,[4.,4.,True]):o={_x:1e9,XR:k,"accounts_receivable":k,dk:5.,"ar_yoy":5.,_p:.2};assert[sa._DERIVED["_inv_gap"](o,{}),sa._DERIVED["_ar_gap"](o,{}),sa.bullwhip_blocked(o)]==[x4(v)if v else v for v in w]
+ a,b=[ez(k,s,"Besi",i,"",h4)for k,i in((bO,None),(ho,f7))];b[gP]=False;d=z6({bO:a,ho:b});w=d[bO];assert d[ho][iQ]==bO and(w[hT],w[hW])==(f7,b[hW])!=(None,a[hW])and"_m"in a and"_m"not in w;I=gh;T=XQ;c={**a,_z:[T,I],eO:XP};X=lambda i,c=c:(lambda r:(r[b8],r[_M],r[by]["gates_passed"],I in r[_z],T in r[_z],r[eO]))(gu.adopt_sic(c,{hT:i}));N=bN,False,False,True,False,None;assert[X("6798"),X("6770"),X(_J),X(Z5),X(_J,{**c,"_m":(*a["_m"][:4],Zi)})]==[N,N,(None,True,True,True,False,None),("YOY_NOT_CONFIRMED_2Q",False,False,False,True,XP),("PHASE_BROKEN",False,False,True,False,Zi)]and"・"in w[jx]!=a[jx];y=lambda k:gl(b1+k,[(aF,1e2),(cZ,150.)]);p=lambda z,*a:gu._nonsec_ttm_pack(z,D,ENDS8[4:],ENDS8[:4],*a)[12];assert p(y(f3))[ee]==.5 and gu._gw_pack({**y("Goodwill"),**gl("quarterlyGoodwill",[(ENDS8[7],160.)])},D,ENDS8[7],1e3,None,[None]*4,None,.45)[0]==50.;k="6666.TW";Z=lambda x:{**s,**an(XO,-4e8),**an("CapitalExpenditure",-1e7),**x};tw=lambda x:dp.evaluate_tw(ud(cfg=x9(),limits=gu.load_thresholds(),tw_rows=[{_f:k,"ym":"2026-11",_R:60.,"ytd_yoy":40.,"ytd_twd":8e9}],nonsec_symbols={k:Z(x)},nonus_bases={k},fx_rates={f_:1.}),AS_OF)[k][b8];assert[tw({}),*(tw(an(gV,v))for v in(3e9,3e8)),ez(k,Z({}),c=f_)[b8]]==[None,None,"SEVERE_FCF_BURN_UNFUNDED",None];z=ez("304100.KQ",{**s,**q(bc,.9975),cc:s[cc][-1:]});assert z[_Q]is None and a3 in z[_z];assert sa.classify_archetype("GLW","3357","",{})[hW]==iA and p({**R,**L(jM,[4e7,12e7,-1e7,1e8,64e6,16e7,8e7,8e7])},[(d,1e8 if i<4 else 16e7)for i,d in enumerate(ENDS8)])[ig]==[.4,.4,.5];assert[XQ in sa.archetype_checks(XN,{_Q:.5,ig:[.4]*n+[.6]*(5-n)})[eU]for n in(4,5)]==[False,True];(e:=TP/iq/dp.POOL_FILE).parent.mkdir(parents=True);d={i3:[{_f:ZN}],hz:[{_f:ZN}]};e.write_text(jY(d));MP.setattr(dp,jJ,lambda*a:{});assert dp.refresh_numbers(ud(cfg=x9(),records={}),D,TP)==d
+def test_pf63_sources_seal_and_kv_calibration(TP,MP):
+ import build_price_shards as bp,build_identity_shards as bis,v342_cycle as cy;M=MP.setattr;b=cT(12,21,22);F,W=bY,hk;N,O,t=bR,cv,TP;[MP.setitem(bp.MINIMUM_ROWS,k,1)for k in(F,W)]
+ def bd(d,n):p=bp.build(lambda u:jY({YD:{"asOf":ik,hF:[{_f:f"A{i}",X4:"9"}for i in range(60)]}}).encode(),cT(12,22,22),{_A:{_L:"2026-12-22T01:00:00Z",fC:[{}],hF:{f"A{i}":[8. if i<n else 9.,0,d,_m,0]for i in range(60)}}});return p[fH]+p[cF],p[f5][_A][hF]["A0"][0]
+ M(bp,X6,{F:(_A,Zf)});S=[F+":STALE_ASOF"],8.;assert[bd(c7,60),bd(N,31),bd(N,30),bd(O,60)]==[S]*4;M(bp,X6,{W:(dO,Zf)});C='日期,證券代號,證券名稱,成交股數,成交金額,開盤價,最高價,最低價,收盤價\n1151221,2330,T,7,1,1,1,1,995'
+ for c,w in(C,995.),(C[:-3]+"--",990.),("<html>",990.),(C.replace("收",ZZ),990.):assert bp.build(lambda u:(c if u==bp.TWSE_CSV else jY([{"Code":eq,Yx:"1151218",iG:"990"}])).encode(),b)[f5][dO][hF][eq][0]==w
+ assert[bp._e1(d)for d in("20261222","115/12/22",Yj,"20261322")]==[c7]*3+[None];h=lambda n:f"2026-12-21T{n}:00:00Z";assert[bp.close_due(dO,b-timedelta(hours=k),b,{hF:{ZC:[1,0,O,"",0]},XM:[N,*r]})for k,*r in((1,0),(2,0),(2,2),(2,3),(5,1,h(21)),(5,1,h(20)))]==[False,True,True,False,False,True];g=str(datetime.now(timezone.utc)-timedelta(hours=3))[:19].replace(" ",Z6)+"Z";M(bp,"yahoo_symbols",dict);M(bp,"build",lambda**k:{_L:g,fH:[],cF:[],f5:{_A:{_L:g,fC:[],hF:{ZC:[1,0,O,"",0]}}}});f=t/"p.json";R=lambda:x7(f.read_text())[f5][_A][XM];assert[(k and f.write_text(f.read_text().replace(R()[2],g)),bp.main(["--output",str(f)]),R()[1])[2]for k in(0,0,1,1,1,1)]==[0,0,1,2,3,3];p=x7(f.read_text());w={aO:bp.SCHEMA,hR:_A};f.write_text(jY({**p,**w,f5:{_A:{**p[f5][_A],**w}}}));p=seal.global_price_lazy(datetime.now(timezone.utc),f);assert len(p)==1 and XM not in str(p);r=lambda d,i:[1.,0,d,h4,i];Y={gc:"yahoo-daily-close"};assert[v[2]for v in bp._eu_merge({fC:[Y,{gc:YF}],hF:{ZL:r(N,1),ZI:r(O,1)}},Y,{ZL:r(O,0),ZI:r(N,0)})[hF].values()]==[N,N];assert[r[0]for r in bis.parse_feed(XL,jY({dV:[{_f:s,eN:n}for s,n in(("CCO","Cameco Corporation"),(ej,"NVIDIA CDR (CAD Hedged)"),("XIU","iShares S&P/TSX 60 Index ETF"),(ZB,"Global Bonded Warehousing Inc."),(ZA,"Corp Bonds"))]}).encode())]==["CCO",ZB]and bis.FEEDS[XL].endswith("%5E*");e={fS:Yy,"年度":"115","季別":Y4,bG:"1150515"};n="稅後淨利";y={"淨收益":"5","利息以外淨收益":"8"};y=vc.collect_tw_quarterly(lambda u:jY({"14_L":[{**e,b6:"9",n:"3"}],"L_fh":[{**e,**y,n:"4"}],"basi":[{**e,**y,fS:Yz}]}.get(u[-4:],[])),today=date(2026,6,1))[1];assert[y[f"28{k}.TW|2026|Q1"].get(v)for k,v in((81,gw),(81,"ni"),("01",gw))]==[9e3,3e3,5e3];d=lambda n:date(2026,12,n);assert[bool(bp._E([(d(n-1),21.,21.),(d(n),20.,20.)],{d(16):{gW:21,eP:20,dP:bS}},.6)[0])for n in(16,17,18)]==[True,False,False];assert seal.option_priority({eW:[],cO:[]},["ZZ.ST",jG])==[jG,"ZZ.ST"];(c:=t/ZE/"cloud/wrangler.v342.production.toml").parent.mkdir(parents=True);c.touch();l=ledger.ledger_path(t/ZE);M(cy.sync,XK,lambda*a:ud(returncode=0,stdout=ZX.join(f'"snapshot:20261221T0{i}0000Z-0123456789ab:k{j}"'for i in range(6)for j in range(15))))
+ with z2(ledger.LedgerDenied):cy._kv_calibrate(t/ZE,b,t/"g.json")
+ l.write_bytes(b"\0"*9);assert cy._kv_calibrate(t/ZE,b,t/"g.json")and 90<ledger.read(l,b)[jX]<=549;MP.setenv(jW,str(t/"fc"));M(cp,dz,[None,None]);(p:=t/"fc/system_one_cache.sqlite").parent.mkdir();p.write_bytes(b"\0"*4096);assert cp._s1_cache_db(None,lambda c:c.execute("SELECT count(*)FROM s1_decisions").fetchone())==(0,);cp._s1_db_close();assert[cp._fill_vl_complete({_l:s,bP:{dw:{hH:fs,iE:{fs:1.}}}})[bP][hj][bL]for s in(bx,_v)]==[False,True]
+def pn(f,P,N):assert P and N and all(P)and all(N),(f,P,N) # each family needs POS and NEG cases
+def test_pf64_global_sources_caps_carry_tmx_pit_currency_and_mops(TP,MP):
+ import build_price_shards as bp,build_identity_shards as bis,tests.test_security_and_invariants;import test_options_and_collectors as tc;l=bR;D=y6(l);b=cT(12,21,22);iz=lambda t:f"{t:%Y-%m-%dT%H:%M:%SZ}";m=lambda*s,a=None:bp.compute_market_cap(1.,1.,{g2:100,_u:YK},adr_ratio=a,splits={date(2026,i,1):{gW:n,eP:d}for i,n,d in s},asof=l)['market_cap_usd'];pn(ZD,[m()==100,m((4,8,1))==100,m((6,8,1),a=1.)==100],[m((6,8,1))==800,m((6,1,10))==10,m((6,8,1),(9,1,10))==80]);(f:=TP/"i").write_text(jY({f9:{ZZ:{hF:[[s,v,c,"",Ym,"",_2,y]for s,v,c,y in(("CPG",Zz,Zy,_m),("VOD",Zz,Zy,Zu),("GR.U",ji,b7,Yg),(Yh,ji,b7,Yg))]}}}));y={k:v[1]for g in bp.yahoo_symbols(f).values()for k,v in g.items()};pn(Z2,[y[XJ]==Zu,y[Yd]==Yg],[y[XI]==_m,y["GR-U.TO"]==_m]);(rt:=TP/ZE).joinpath(iq).mkdir(parents=True);q="INSERT INTO prices_daily VALUES(?,?,NULL,NULL,NULL,5,5,?,'GBX')";_pit(rt,[(q,(XI,l,None)),(q,(XJ,l,8.))]);(rt/iq/cK).write_text(jY({f5:{Zy:{_L:l+"T21:00:00Z",hF:{k:[5.,0,l,_m,0]for k in("CPG","VOD")}}}}));F0(rt,now=b);c=D8(rt/gu.DEFAULT_REL);r=dict(c.execute("SELECT symbol,ccy FROM prices_daily"));c.close();pn("pit",[r[XI]==_m],[r[XJ]==Zu]);S=lambda d,u:(lambda x:x and x[g2])(bp.extract_sec_dei_shares({_s:{f:{t:{fc:{g2:[{_t:e,_g:v,_u:e}for e,v in w]}}}for f,t,w in((Y5,eM,d),(_O,"CommonStockSharesOutstanding",u))}},D));e=(_Y,9);pn(Y5,[S([(X8,7)],[(i7,9)])==7],[S([("2012-02-01",3)],[e])==9,S((),[e,("2062-01-01",4)])==9,S((),[(YL,9)])is None]);z=lambda v,*s:len(bp._sane([(D-timedelta(9-i),x)for i,x in enumerate((9.,9.,v))],[(D-timedelta(7),*s)]if s else()));pn("odd",[z(36.)==3,z(225.,1,25)==3,z(.4,10,1)==3],[z(42e7)==2,z(9e2)==2,z(.09)==2,z(225.)==2,z(.4)==2]);M=MP.setattr;F=[];o=lambda h,c=0,n=9:M(bp,"yahoo_cooldown",lambda:c)or bp._tail({fC:[{}],hF:{i:[2,0,l,"",0]for i in range(n-1)}},{_L:iz(b),fC:[{eX:iz(b-timedelta(hours=h))}],hF:{i:[1,0,l,"",0]for i in range(n)}},b,F,Zy)[hF];pn("carry",[o(119)[8]==[1,0,l,"",1],39 in o(1,1,40),F==["yahoo-uk:PARTIAL"]*2],[8 not in o(121),39 not in o(1,0,40)]);bp.write_cache_atomic(bp.bars_file(TP,"Z"),[[20261218,9.,9.,1]]);u,v=[bp.refresh("Z",{Zf:cv},TP,w,bp.RateLimiter(0),D,lambda*a:0)for w in(lambda*a:(jY({YY:{bn:[{ZV:[int(cT(12,21).timestamp())],YW:{YV:[{hh:[9.]}]}}]}}).encode(),{}),lambda*a:cp.throw(OSError()))];pn(Zf,[u[Zf]==l],[v[Zf]==cv,v[ZL]==l]);K="krx-listed"
+ def k(d):x=bis.build(lambda u:cp.throw(TimeoutError())if u==bis.FEEDS[K]else tc.fetch(u),b,({},None),sec_cache=None,prev={Y6:[{gc:K,eX:iz(b-timedelta(d))}],f9:{ZL:{hF:[[Yi,"KRX",iT,"",Ym,None,_2,Yo,0]]}}});return x.get("carried_forward_feeds"),any(r[0]==Yi for s in x[f9].values()for r in s[hF])
+ pn("krx",[k(29)==([{gc:K,"age_days":29}],True)],[k(31)==(None,False)]);T={r[0]for r in bis.parse_feed(XL,jY({dV:[{_f:s+".A",eN:s,"instruments":[{_f:s+x}for x in(".B",".PR.B",".WT",".DB")]}for s in("BBD","TECK")]}).encode())};pn("tmx",[{"BBD.B","TECK.B"}<=T],[T=={s+x for s in("BBD","TECK")for x in(".A",".B")}])
+ def Q(p):h=lambda u:jY([{fS:eq,"年度":"115","季別":"3",bG:"1151110","普通股每股面額":p,"股本":"1000","資產總計":"9","權益總計":"5"}]*(u.endswith("07_L_ci")or p and u.endswith("14_L")or cp.throw(OSError()))).encode();x=vc.collect_tw_quarterly(h,today=date(2026,12,1))[0][_N];return[x[k][0][_B][_K]if k in x else 0 for k in(XH,jf,'quarterlyStockholdersEquity')]
+ pn("par",[Q("新台幣 2.5000元")==[4e5,9e3,5e3],Q("新台幣10.0000元")[0]==1e5],[Q("")==[0,9e3,5e3]]);M(bp,X6,{bY:(_A,"n")});MP.setitem(bp.MINIMUM_ROWS,bY,1)
+ h=lambda t,a:bp.build(lambda u:jY({YD:{"asOf":f"{t-a*y:%b %d, %Y}",hF:[{_f:"A",X4:"9"}]}}).encode(),t,{_A:{_L:iz(t),fC:[{}],hF:{"A":[8.,0,"",_m,0]}}})[fH]==[]
+ y=timedelta(1);X=cT(12,31,22)+y;pn("hol",[h(cT(12,25,22),1),h(cT(12,26,12),2),h(cT(4,3,22),1),h(cT(11,26,22),1),h(X,1),bp.last_session(1290,X+364*y,_A)==date(2027,12,31),{f"{d:%m%d}"for d in bp._us_holidays(2027)}==set("0101 0118 0215 0326 0531 0618 0705 0906 1125 1224".split())],[not h(cT(12,22,22),1),not h(cT(4,3,22),2),bp.last_session(1290,X)==X.date()])
+ rt=TP/eB;(p:=TP/i_).mkdir(parents=True);w=lambda k,d:((f:=rt/k).parent.mkdir(parents=True,exist_ok=True),f.write_text(jY(d)));w(aL,{h9:{str(i):{"t":s}for i,s in((1,ip),(2,ga))}});w(jl,{i3:[{_f:ip},{_f:ga}]});w("config/option-adr-map-v1.json",{"listings":{_N:{"adr":ga,"ratio":5}}});w(iq+"/prices/latest.json",{_L:0,hd:{}});w(iq+"/universe_prices/latest.json",{"payload":{_5:{s:{"sp":[[20260610,10,1]]}for s in(ip,ga)}}})
+ for i,s in(1,ip),(2,ga):gu.write(p,{Zs:2,_j:i,_s:{Y5:{eM:{fc:{g2:[{_t:e,_g:v,_u:u,_U:_V}for e,v,u in(("2026-05-20",24e8,"2026-05-20"),(e7,9e9,"2026-12-20"))]}}}}});w(iq+f"/universe_prices/bars/{s}.json",[[int(f"{D-timedelta(400-i):%Y%m%d}"),120.,120.,1e6]for i in range(398)])
+ M(seal,hB,rt);y=seal.price_doc(cT(12,18,12))[hd];S={};vc.collect_prices_fx_job(rt,cT(12,18,12),force=True,collect=lambda**k:S.update(k["shares_map"])or cp.throw(bp.price_gate.PublicPricesProviderError()));c=lambda k:y[k]["market_cap_usd"];pn("cap",[c(ga)==120*24e8/5],[c(ip)==288e10,S[ip][g2]==24e8])
+def test_pf65_serenity_runway_margin_cache_goodwill_and_continuity(TP):
+ import hashlib,tests.test_security_and_invariants as si;q=lambda k,a,b=None:gl(hQ+k,[(e,a if i<4 or b is None else b)for i,e in enumerate(ENDS8)]);S=lambda o,s=_J,**k:x5(ZN,s,"",{_p:.5,_Q:.5,**o},**k);m={_x:1e9,hS:-1e9,iC:-9e8,YH:1e9,"interest_expense":5e7};A,B,C={_P:5e7,ZF:15e8},{_P:155e7},{_P:5e7};R=lambda x:sa._DERIVED["_runway"]({**m,**x},{})
+ def U(x):d=si.tcc.pq_doc({Z7:si.tcc.q8([-25e7]*8),Ze:si.tcc.q8([-2e8]*8),**{t:si.tcc.i2(v,v)for t,v in zip(("CashAndCashEquivalentsAtCarryingValue","ShortTermInvestments"),x.values())}});return dp.check(d,gu.facts_metrics(d,7,si.z2),None,si.z2,si.w9)[0]
+ s={**q(gV,1e9,16e8),**q(bc,6e8,9e8),**q(hJ,4e8,7e8),**q(XS,-3e8),**q(XO,-25e7),**q(f3,5e9)};E=lambda x:(lambda r:(r[b8],r[_i],r[_z]))(ez("T.TO",{**s,**q("CashAndCashEquivalents",x[_P]),**q("CashCashEquivalentsAndShortTermInvestments",sum(x.values()))}));pn("sti",[*(S({**m,**A},i)==S({**m,**B},i)for i in(_J,"2836",f7)),R(A)==R(B)==6.2,U(A)is U(B)is None,E(A)==E(B),E(A)[0]is None],[R(C)==.2,U(C)==E(C)[0]=="FUNDING_RUNWAY_CRITICAL"]);h=lambda k,o,x:{_f:k,hR:o,eN:"HSBC Holdings",_i:x,_M:True,gP:True,b8:None,e4:6e10,_R:.3,_Q:.5,gH:_m,cD:{Z4:1e8},_z:[]};d=lambda**o:[r.get(iQ)for r in z6({XG:h(XG,_A,80),XF:{**h(XF,'HK',50),**o}}).values()];pn("dup",[d()==[XF,None]],[d(eligible=False,exit_reason=Yb)==[None,XG]]);g=lambda*a:(lambda o:(sa._DERIVED["_gm_pct"](o,{}),XQ in sa.archetype_checks(XN,o)[eU]))({_Q:a[0],ig:a[1:]});pn("gm",[g(x,*[.3]*5)==(.5,False)for x in(.3,.31)],[g(.55,.1,.15,.2,.25,.3)==(1.,True)]);rt=si._v51_min_rt(TP/eB);(p:=TP/i_).mkdir(parents=True);w=lambda p,d:((f:=rt/iq/p).parent.mkdir(parents=True,exist_ok=True),f.write_text(jY(d)));gu.write(p,{Zs:2,_j:1,**{k:{**v,Y5:{eM:{fc:{g2:[{_t:e,_g:x,_u:e,_U:_V}for e,x in((X9,1e8),(X8,2e8))]}}}}for k,v in mk_facts({_G:[1e8]*4+[16e7]*4,bc:[5e7]*4+[8e7]*4}).items()if k==_s}});w("sec_universe/latest.json",{h9:{XE:{"t":Z6,YF:"N",Zg:_J,ZH:1}}});w("universe_prices/bars/T.json",iW);k=_6;c=D8(rt/gu.DEFAULT_REL);F1(c,[{_f:k,gJ:str(AS_OF-timedelta(i)),hh:3e3,eH:4e6,Z2:fT}for i in range(90)]);gu.upsert_fx_daily(c,[{Z2:fT,Z0:i7,cX:.01}]);gu.upsert_fundamentals(c,[{_f:k,YS:n,bK:e,fN:e,de:v,Z2:fT,"tier":1,aI:"t"}for i,e in enumerate(ENDS8)for n,v in((fW,1e12*(1+.6*(i>3))),(XH,1e9*(1+(i>5))))]);c.close()
+ def V(n):
+  with dp.Inputs(rt,fast_cache_dir=TP/n)as i:return dp.evaluate_us(i,[XE],[AS_OF])[AS_OF][Z6],gu.evaluate_global(i,[AS_OF])[AS_OF][k]
+ a=V("f"),V("f");w("universe_prices/latest.json",{_5:{x:{"sp":[[20260601,2,1]]}for x in(Z6,k)}});b=V("f");G=lambda n:hashlib.sha256(b"".join((ROOT/Z_/f"{x}.py").read_bytes()for x in"serenity_archetypes dynamic_pool global_universe core_primitives bottleneck_top20_v3 build_price_shards".split()[:n])).hexdigest()==gu._CODE_SIG;pn(ZW,[a[0]==a[1],b==V("cold"),G(6)],[*(x[b8]==hm and y[b8]is None for x,y in zip(a[0],b)),not G(4)]);H=lambda a,i:x6({_p:.6,g8:.3,_x:16e8,gT:1e9,ee:.9,ei:4e9,_n:.01,hn:a,"goodwill_impairment_loss":i});pn("gw",[H(-6e8,6e8)==(.6,1.,[]),(_O,"GoodwillImpairmentLoss")in cp.PIT_CONCEPTS],[H(0.,6e8)[0]<.4]);j=lambda v:S({},freshness=v);pn("fresh",[j(1.)==S({})],[j(math.nan)[_i]==0.<j(1.)[_i]]);P=lambda**o:dp._psc_ok({_n:.4,_p:3.,_Q:.5,X7:.01,**o});pn("psc",[P()],[not P(revenue_prior=1e6,revenue_ttm=11e7,revenue_ttm_prior=1e8),not P(shares_yoy=.46)]);I=lambda r:sa._mat_f({dk:5.,XR:r,_x:1.,_p:.2},dk);T=lambda b:sa._tiny_base({_p:3.,_x:1.5,gT:1.,"yoy_base_ratio":b});e=1e-9;L=[I(.02+.003*i)for i in range(11)];N=[T(.25+.025*i-e*(i>9))for i in range(11)];x,v,y,l,r=XD("x v y l r");u=(x-l)/(r-l);f=u*v+(1-u)*y;pn("c0",[L==sorted(L),N==sorted(N),max(b-a for z in(L,N)for a,b in zip(z,z[1:]))<.5,I(.05)==I(.05+e)==5.,I(.02)==x4(I(.02+e))==.2,T(.25-e)==x4(T(.25+e))==.5,N[10]==x4(3.),f.subs(x,r)==v,f.subs(x,l)==y,x3(z8(f,x)-(v-y)/(r-l))==0],[I(.0199)is None,T(.5)is None])
+def test_pf66_retry_calibration_heal_pit_gate_vl_breaker_and_fallbacks(TP,MP):
+ import http.client as hc,io,os,urllib.error as ue,sec_core_b33 as b33,v342_cycle as cy;M=MP.setattr;t=TP;rt=t/eB;(p:=rt/Zb).mkdir(parents=True);b=cT(12,21,9,5);l=ledger.ledger_path(rt);ledger.init(l,b);ledger.enable(rt,b);k,g=p/Y9,p/Za;X=[1,0];M(cy,"runtime_root",lambda _:rt);M(cy,hs,lambda _:0);M(cy,"_publish",lambda*a:cp.throw(KeyboardInterrupt())if X.pop(0)else{_l:"PUB"})
+ with z2(KeyboardInterrupt):cy.cycle(now=b)
+ os.utime(k,(b.timestamp(),)*2);u=k.exists();r=[cy.cycle(now=cT(12,21,*x))[_l]for x in((9,10),(10,5),(11,5))];pn(XM,[u,r[1]=="PUB",not k.exists()],[r[0]!="PUB"!=r[2]]);c=rt/cy._CFG;c.parent.mkdir(parents=True);c.write_bytes(b"o=1");Z=b"\0"*64;P=lambda h:f"20261221T0{h}0000Z-0123456789ab"
+ def K(n,ptr,f="g",s=None,rc=0):
+  if s is not None:l.write_text(jY({**ledger._new(bR),jX:s}))
+  M(cy.sync,XK,lambda*a:ud(returncode=rc,stdout="".join(f'"snapshot:{P(h)}:k{j}"'for h in(1,2,3,4,5,9)[6-n[0]:]for j in range(n[1]))));M(cy.sync,XY,lambda _:jY({XZ:P(ptr)}));o=cy._kv_calibrate(rt,b,f:=t/f);return o and(cadence.read_state(f,b)[iF],ledger.read(l,b)[jX],ledger.reserve(l,b))
+ (n:=t/YF).write_bytes(Z);y=l.read_bytes();pn("kv",[K((6,15),9,YF,0)==([1,9],204,True),K((6,15),5,s=0)==([1],204,True)],[K((6,100),9,ZL,0)==([1,9],600,False),K((1,1),9,ZI,500)[1]==500,(n.write_bytes(Z),K((1,1),9,YF,rc=1))[1]is False and n.read_bytes()==Z]);g.write_bytes(Z);M(cy,"_kv_calibrate",lambda*a:False)
+ with z2(cy.CycleDenied,match="V342_STATE_NUL_KV_UNREADABLE"):cy.cycle(now=b)
+ e,q=ledger.enable_path(rt),rt/X_/cy.carry.CONFIRMED_NAME;q.parent.mkdir();cy._keep_config(rt);H=[]
+ for x in b"",b'{"a":',b'{"a'+Z:q.write_bytes(x);c.unlink();cy._heal(rt);H+=[not q.exists()and c.read_bytes()==b"o=1"]
+ cy._sha(ledger.state_dir(rt)/c.name).write_text("0"*64);c.unlink();e.unlink();cy._heal(rt);pn("heal",H,[not c.exists(),not e.exists()]);(r:=t/ZQ).mkdir();[(r/x).write_text(Zc)for x in(dJ,dm)];M(cy.products,YC,lambda*a:{"lazy":{X3:'{"rows":{"A":1}}'}});M(cp,cU,lambda*a,**k:{he:False});(d:=rt/gu.DEFAULT_REL).parent.mkdir();G=lambda:(lambda o:(o[bL],o["pit_unreadable"]))(cy._s1_publish_gate(rt,r));w=("WARN_PARTIAL",1);N=[G()==w,d.write_bytes(Z*64)and G()==w];d.unlink();_pit(rt);x=rt/jl;N+=[x.write_bytes(z)and G()==w for z in(Z,b"[]")];x.write_text(Zc);pn("pit",[G()==("CLEAN",0)],N)
+ def Y(x,o):
+  M(cy.sync,"main",lambda:Path(sys.argv[4]).write_text(jY({_l:XW,eO:"COMPLETE","retention_reason":Yk,XZ:ZI,XX:o,"last_cli_exit_code":x}))*0)
+  try:return cy.actual_sync(rt,r)[d6]
+  except cy.CycleDenied as e:return str(e)
+ J=ha;pn("ptr",[Y(0,ZL)==J,Y(1,ZH)==J],[Y(1,ZL)=="V342_SYNC_READBACK_NOT_CONFIRMED"]);MP.undo();U=jB;D={he:True,cg:ZZ,en:None,dE:{jy:U,fA:"vl",X2:True}}
+ class O:
+  def open(s,q,timeout):C.append(1);return A.pop(0)and cp.throw(TimeoutError())or io.BytesIO(jY({bP:{Y8:{iE:{ZL:1,ZI:0}}}}).encode())
+ M(cp,X1,O())
+ def v(y,*im):A[:]=y;C.clear();cp._S1_BAD.clear();return[cp.system_one_decide({"i":i},{Y8:{_C:hH,dD:"?",gx:[ZL,ZI]}},root=t,_det=D,_nocache=True,**{"assets":{"i":{}}}if x else{})[_l]==_v for i,x in enumerate(im)]+[len(C)]
+ A,C=[],[];pn("vl",[v([1,0,0],1,1,1)==[0,1,1,3],v([1,0],0,1)==[0,1,2],v([1,0,1,0],1,1,1,1)==[0,1,0,1,4]],[v([1,1,0],1,1,1)==[0,0,0,2]]);x=_trt(t/ZZ);f,o=x/iq/Yn,t/"x/local-observations/taifex/taifex-options-eod-latest.json";o.parent.mkdir(parents=True);y=gR(Yv,23000,5);o.write_text(jY({_y:[y,{**y,gJ:"2026-12-12",bM:9}]}));os.utime(o,(1,1));f.write_bytes(Z);T=lambda:x7(seal.taifex_eod_lazy(x,NOW).get(seal.TAIFEX_KEY,Zc));a=T();o.write_bytes(Z);pn("tx",[a[gJ]==e8],[a[hd][Yu][Ys][0][ZH]==[[23000,1.,5,1]],T()=={}]);[M(b33,*x)for x in(("CACHE",t/"sc"),("assert_scratch",lambda p:p),("LIMITER",ud(wait=lambda:0)),("declared_agent",lambda:ZZ))];M(b33.time,"sleep",lambda s:0);u="https://www.sec.gov/files/company_tickers.json"
+ class R(io.BytesIO):headers={};getcode=lambda s:200
+ def s(*e):
+  C.clear();e=[*e];M(b33,"_OPENER",ud(open=lambda*a,**k:(C.append(1),cp.throw(x)if isinstance(x:=e.pop(0),Exception)else R(x))[1]))
+  try:return b33.source_get(u,a=0)[0],len(C)
+  except b33.SourceFailure as x:return str(x),len(C)
+ pn("get",[s(ue.URLError(ZZ),hc.IncompleteRead(b""),b"{}")==(b"{}",3)],[s(ue.HTTPError(u,403,ZZ,{},None),b"{}")==("SEC_HTTP403_ACCESS_DENIED",1)])

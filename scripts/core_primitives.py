@@ -6,7 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import suppress
 from datetime import date,datetime,timedelta,timezone
 from pathlib import Path
-from typing import Any,Callable,Iterable,Mapping
+from typing import Mapping
 from urllib.parse import urlsplit
 _UTC_Z_RE,_DAY_RE,_DTD_RE=re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$"),re.compile(r"^\d{4}-\d{2}-\d{2}$"),re.compile(r"<!\s*(?:DOCTYPE|ENTITY)",re.I)
 _MISSING,_DAY_CACHE,_ORD_CACHE,_MAX_DAY_CACHE,NASDAQ_MAX_BYTES=object(),{},{},65536,16*1024*1024
@@ -44,7 +44,7 @@ def throw(exc,*cause):
 def within(cm,fn):
  with cm as v:return fn(v)
 _try=try_call
-rjson=lambda path,enc=_A:json.loads(Path(path).read_text(encoding=enc))
+rjson=lambda path,enc=_A:json.loads(Path(path).read_text(enc))
 compact_json=lambda val,*,allow_nan=False,ensure_ascii=False:json.dumps(val,ensure_ascii=ensure_ascii,separators=(",",":"),allow_nan=allow_nan)
 utc_now=lambda*,floor_sec=False:datetime.now(timezone.utc).replace(microsecond=0)if floor_sec else datetime.now(timezone.utc)
 utc_iso=lambda dt=None:(dt or utc_now()).astimezone(timezone.utc).replace(microsecond=0).strftime(_ar)
@@ -55,8 +55,7 @@ def parse_utc_iso(raw,*,strict_z=False):
  dt=dt.replace(tzinfo=timezone.utc)if dt.tzinfo is None else dt.astimezone(timezone.utc);return dt if not strict_z or utc_iso(dt)==s else None
 def parse_utc_flex(raw):
  if(dt:=parse_utc_iso(raw))is not None or not _C(raw,str)or not raw.strip():return dt
- with suppress(TypeError,ValueError,IndexError):
-  dt=email.utils.parsedate_to_datetime(raw.strip());return(dt.replace(tzinfo=timezone.utc)if dt.tzinfo is None else dt.astimezone(timezone.utc))if dt else None
+ with suppress(TypeError,ValueError,IndexError):dt=email.utils.parsedate_to_datetime(raw.strip());return(dt.replace(tzinfo=timezone.utc)if dt.tzinfo is None else dt.astimezone(timezone.utc))if dt else None
  return None
 def _cache_day(val):
  if len(val)==10 and val[4]=="-"and val[7]=="-"and val.isascii()and val[:4].isdigit()and val[5:7].isdigit()and val[8:10].isdigit():
@@ -88,34 +87,29 @@ def pos_float(val,*,allow_str=False):
 def is_synthetic_full_gm(gp_val,rev_val,has_cost):
  if has_cost:return False
  r,g=finite_float(rev_val),finite_float(gp_val);return r is not None and r>0. and g is not None and g/r>=.985
-canon_bytes=lambda val,*,ensure_ascii=False,indent=None,newline=False,allow_nan=False:(json.dumps(val,ensure_ascii=ensure_ascii,sort_keys=True,separators=None if indent is not None else(",",":"),indent=indent,allow_nan=allow_nan)+("\n"if newline else "")).encode(_A)
-sha256_hex=lambda raw:hashlib.sha256(raw if _C(raw,(bytes,bytearray))else str(raw).encode(_A)).hexdigest()
+canon_bytes=lambda val,*,ensure_ascii=False,indent=None,newline=False,allow_nan=False:(json.dumps(val,ensure_ascii=ensure_ascii,sort_keys=True,separators=None if indent is not None else(",",":"),indent=indent,allow_nan=allow_nan)+("\n"if newline else"")).encode()
+sha256_hex=lambda raw:hashlib.sha256(raw if _C(raw,(bytes,bytearray))else str(raw).encode()).hexdigest()
 _d=frozenset(("CON","PRN","AUX","NUL",*(f"COM{i}"for i in range(1,10)),*(f"LPT{i}"for i in range(1,10))))
 bar_cache_name=lambda sym:f"_{sym}.json"if str(sym).upper().split(".",1)[0]in _d else f"{sym}.json"
-bar_cache_sym=lambda name:(a[1:]if a.startswith("_")and a[1:].upper().split(".",1)[0]in _d else a)if(a:=name[:-5]if name.endswith(".json")else "")else ""
+bar_cache_sym=lambda name:(a[1:]if a.startswith("_")and a[1:].upper().split(".",1)[0]in _d else a)if(a:=name[:-5]if name.endswith(".json")else"")else""
 def assert_no_reparse(path,*,check_file=True,err="UNSAFE_PATH"):
  a=getattr(stat,"FILE_ATTRIBUTE_REPARSE_POINT",0)
  for c in reversed((path.absolute(),*path.absolute().parents)):
-  with suppress(FileNotFoundError):
-   b=c.lstat();req(not(stat.S_ISLNK(b.st_mode)or getattr(b,"st_file_attributes",0)&a),err)
+  with suppress(FileNotFoundError):b=c.lstat();req(not(stat.S_ISLNK(b.st_mode)or getattr(b,"st_file_attributes",0)&a),err)
  req(not(check_file and path.exists()and not path.is_file()),err)
-def assert_inside(root,target,*,err="OFFSLOT_PATH_OUTSIDE_ROOT"):
- r,t=Path(root).resolve(),Path(target).resolve();req(t==r or r in t.parents,err);return t
+def assert_inside(root,target,*,err="OFFSLOT_PATH_OUTSIDE_ROOT"):r,t=Path(root).resolve(),Path(target).resolve();req(t==r or r in t.parents,err);return t
 def _no_dup_pairs(pairs):
  a={}
- for k,v in pairs:
-  req(k not in a,f"DUPLICATE_KEY:{k}");a[k]=v
+ for k,v in pairs:req(k not in a,f"DUPLICATE_KEY:{k}");a[k]=v
  return a
 def read_bounded_bytes(path,max_bytes,*,check_reparse=False,err=_a3):
  if check_reparse:assert_no_reparse(path,err=err)
  req(path.stat().st_size<=max_bytes and len(a:=path.read_bytes())<=max_bytes,err);return a
-read_json=lambda path,*,max_bytes=None,strict_dup=False,check_reparse=False,err=_a3:json.loads((read_bounded_bytes(path,max_bytes,check_reparse=check_reparse,err=err)if max_bytes is not None else path.read_bytes()).decode(_A),object_pairs_hook=_no_dup_pairs if strict_dup else None)
-safe_read_json=lambda path,default=None,*,encoding=_A:try_call(lambda:loads_quiet(Path(path).read_text(encoding=encoding)),default,(OSError,ValueError,UnicodeError))
+read_json=lambda path,*,max_bytes=None,strict_dup=False,check_reparse=False,err=_a3:json.loads((read_bounded_bytes(path,max_bytes,check_reparse=check_reparse,err=err)if max_bytes is not None else path.read_bytes()).decode(),object_pairs_hook=_no_dup_pairs if strict_dup else None)
+safe_read_json=lambda path,default=None,*,encoding=_A:try_call(lambda:loads_quiet(Path(path).read_text(encoding)),default,(OSError,ValueError,UnicodeError))
 def stat_memo(path,cache,cap,load,default=None):
- try:
-  st=path.stat();b=str(path),st.st_mtime_ns,st.st_size
- except OSError:
-  return default
+ try:st=path.stat();b=str(path),st.st_mtime_ns,st.st_size
+ except OSError:return default
  if(c:=cache.get(b))is not None:return c
  a=load(path)
  if len(cache)>=cap:cache.clear()
@@ -123,9 +117,9 @@ def stat_memo(path,cache,cap,load,default=None):
 def atomic_write_bytes(path,raw,*,fsync_dir=True):
  path.parent.mkdir(parents=True,exist_ok=True);a:str|None=None
  try:
-  with tempfile.NamedTemporaryFile(mode="wb",dir=str(path.parent),prefix=f".{path.name}.{os.getpid()}.{threading.get_ident()}.",suffix=".tmp",delete=False)as fh:
-   a=fh.name;fh.write(raw);fh.flush();os.fsync(fh.fileno())
-  os.replace(a,path);a=None
+  with tempfile.NamedTemporaryFile(mode="wb",dir=str(path.parent),prefix=f".{path.name}.{os.getpid()}.{threading.get_ident()}.",suffix=".tmp",delete=False)as fh:a=fh.name;fh.write(raw);fh.flush();os.fsync(fh.fileno())
+  # held by a Windows reader
+  https_fetch_retry(lambda p:os.replace(a,p),path,pauses=(.04,)*5,retry_exc=PermissionError);a=None
   if fsync_dir and hasattr(os,"O_RDONLY"):
    with suppress(OSError):
     b=os.open(str(path.parent),os.O_RDONLY)
@@ -136,36 +130,32 @@ def atomic_write_bytes(path,raw,*,fsync_dir=True):
    with suppress(OSError):Path(a).unlink()
 # power loss leaves full-length all-NUL files
 nul_file=lambda path:bool(b:=try_call(path.read_bytes,b"",OSError))and not b.strip(b"\0")
+# not if missing or locked
+corrupt_json=lambda p:(b:=try_call(p.read_bytes))is not None and not _C(try_call(lambda:json.loads(b)),dict)
 atomic_write_json=lambda path,val,*,ensure_ascii=False,indent=None,newline=False,allow_nan=False,fsync_dir=True:atomic_write_bytes(path,canon_bytes(val,ensure_ascii=ensure_ascii,indent=indent,newline=newline,allow_nan=allow_nan),fsync_dir=fsync_dir)
-atomic_write_gzip_json=lambda path,val,*,compresslevel=6,mtime=0,ensure_ascii=False,allow_nan=False,fsync_dir=False:atomic_write_bytes(path,gzip.compress(json.dumps(val,separators=(",",":"),ensure_ascii=ensure_ascii,allow_nan=allow_nan).encode(_A),compresslevel,mtime=mtime),fsync_dir=fsync_dir)
-safe_read_gzip_json=lambda path,default=None:try_call(lambda:loads_quiet(gzip.decompress(Path(path).read_bytes()).decode(_A)),default,(OSError,ValueError,EOFError,UnicodeError,zlib.error))
+atomic_write_gzip_json=lambda path,val,*,compresslevel=6,mtime=0,ensure_ascii=False,allow_nan=False,fsync_dir=False:atomic_write_bytes(path,gzip.compress(json.dumps(val,separators=(",",":"),ensure_ascii=ensure_ascii,allow_nan=allow_nan).encode(),compresslevel,mtime=mtime),fsync_dir=fsync_dir)
+safe_read_gzip_json=lambda path,default=None:try_call(lambda:loads_quiet(gzip.decompress(Path(path).read_bytes()).decode()),default,(OSError,ValueError,EOFError,UnicodeError,zlib.error))
 class gc_paused:
  def __enter__(self):self.on=gc.isenabled();gc.disable();return self
  def __exit__(self,*_):
   if self.on:gc.enable()
   return False
 loads_quiet=lambda raw:within(gc_paused(),lambda _:json.loads(raw))
-def safe_parse_xml(raw,*,err="XML_DTD_REFUSED",exc_cls=ValueError):
- a=raw.decode(_A,"replace")if _C(raw,(bytes,bytearray))else str(raw);req(not _DTD_RE.search(re.sub(r"<!--.*?-->|<\?.*?\?>|<!\[CDATA\[.*?\]\]>","",a,flags=re.S)),err,exc_cls);return ET.fromstring(a)
-def check_https_url(url,*,allowed_hosts=None,allow_query=True,err=_a9,exc_cls=ValueError):
- a=urlsplit(str(url or "").strip());c=(a.hostname or "").lower();b={h.lower()for h in allowed_hosts}if allowed_hosts is not None else None;req(not(a.scheme!="https"or not c or a.username is not None or a.password is not None or a.port is not None or b is not None and c not in b or not allow_query and a.query),err,exc_cls);return a
+def safe_parse_xml(raw,*,err="XML_DTD_REFUSED",exc_cls=ValueError):a=raw.decode(_A,"replace")if _C(raw,(bytes,bytearray))else str(raw);req(not _DTD_RE.search(re.sub(r"<!--.*?-->|<\?.*?\?>|<!\[CDATA\[.*?\]\]>","",a,flags=re.S)),err,exc_cls);return ET.fromstring(a)
+def check_https_url(url,*,allowed_hosts=None,allow_query=True,err=_a9,exc_cls=ValueError):a=urlsplit(str(url or"").strip());c=(a.hostname or"").lower();b={h.lower()for h in allowed_hosts}if allowed_hosts is not None else None;req(not(a.scheme!="https"or not c or a.username is not None or a.password is not None or a.port is not None or b is not None and c not in b or not allow_query and a.query),err,exc_cls);return a
 class NoRedirectHandler(urllib.request.HTTPRedirectHandler):
  def redirect_request(self,*a,**k):return None
-def read_bounded_stream(resp,max_bytes,*,err=_aT,exc_cls=ValueError):
- a=try_do(lambda:resp.read(max_bytes+1),lambda:resp.read(),TypeError);req(len(a)<=max_bytes,err,exc_cls);return a
+def read_bounded_stream(resp,max_bytes,*,err=_aT,exc_cls=ValueError):a=try_do(lambda:resp.read(max_bytes+1),lambda:resp.read(),TypeError);req(len(a)<=max_bytes,err,exc_cls);return a
 def make_https_getter(*,allowed_hosts=None,headers=None,timeout=30.,max_bytes=12000000,allow_redirects=False,allow_query=True,no_proxy=True,use_certifi=False,err=_a9,exc_cls=RuntimeError):
  hosts,b={h.lower()for h in allowed_hosts}if allowed_hosts is not None else None,None
  class _Guard(urllib.request.HTTPRedirectHandler):
-  def redirect_request(self,r,fp,code,msg,hdrs,newurl):
-   req(allow_redirects,f"{err}:REDIRECT_{code}",exc_cls);check_https_url(newurl,allowed_hosts=hosts,allow_query=allow_query,err=err,exc_cls=exc_cls);return super().redirect_request(r,fp,code,msg,hdrs,newurl)
+  def redirect_request(self,r,fp,code,msg,hdrs,newurl):req(allow_redirects,f"{err}:REDIRECT_{code}",exc_cls);check_https_url(newurl,allowed_hosts=hosts,allow_query=allow_query,err=err,exc_cls=exc_cls);return super().redirect_request(r,fp,code,msg,hdrs,newurl)
  if use_certifi:
-  with suppress(ImportError):
-   import certifi;b=certifi.where()
+  with suppress(ImportError):import certifi;b=certifi.where()
  c=urllib.request.build_opener(urllib.request.HTTPSHandler(context=ssl.create_default_context(cafile=b)if b else _SSL_CTX),_Guard(),*[urllib.request.ProxyHandler({})]if no_proxy else[]);a=dict(headers or{})
  def _fetch(url,*,extra_headers=None,data=None):
   check_https_url(url,allowed_hosts=hosts,allow_query=allow_query,err=err,exc_cls=exc_cls)
-  with c.open(urllib.request.Request(url,data=data,headers={**a,**(extra_headers or{})}),timeout=timeout)as d:
-   return read_bounded_stream(d,max_bytes,err=_aT,exc_cls=exc_cls)
+  with c.open(urllib.request.Request(url,data=data,headers={**a,**(extra_headers or{})}),timeout=timeout)as d:return read_bounded_stream(d,max_bytes,err=_aT,exc_cls=exc_cls)
  return _fetch
 def https_fetch_retry(fetcher,url,*,pauses=(1.,2.,4.),retry_codes=(429,500,502,503,504),retry_exc=(OSError,TimeoutError,urllib.error.URLError),sleep_fn=time.sleep):
  for a in range(len(pauses)+1):
@@ -179,34 +169,29 @@ class _i:
  def __init__(self,data):self._data=data
  def __enter__(self):return self
  def __exit__(self,*exc):return False
- def read(self,size=-1):
-  a,self._data=self._data,b"";return a
+ def read(self,size=-1):a,self._data=self._data,b"";return a
 def open_nasdaq(request,timeout=None,max_bytes=NASDAQ_MAX_BYTES):
  from curl_cffi import requests as curl_requests;a=curl_requests.get(request.full_url,impersonate="chrome",timeout=timeout,allow_redirects=False,stream=True,headers=dict(request.header_items()))
  try:
   if a.status_code>=300:raise urllib.error.HTTPError(request.full_url,a.status_code,"HTTP error",None,None)
   b=bytearray()
-  for c in a.iter_content(chunk_size=65536):
-   b+=c;req(len(b)<=max_bytes,"PUBLIC_RESPONSE_SIZE_LIMIT")
+  for c in a.iter_content(chunk_size=65536):b+=c;req(len(b)<=max_bytes,"PUBLIC_RESPONSE_SIZE_LIMIT")
   return _i(bytes(b))
- finally:
-  a.close()
-_h=lambda h:bool(h)and h!="localhost"and not h.endswith(".localhost")and(ip.is_global if(ip:=try_call(lambda:ipaddress.ip_address(h),None,ValueError))is not None else ":"not in h and not re.fullmatch(r"(?:0x[0-9a-f]*|\d+)(?:\.(?:0x[0-9a-f]*|\d+)){0,3}",h))
+ finally:a.close()
+_h=lambda h:bool(h)and h!="localhost"and not h.endswith(".localhost")and(ip.is_global if(ip:=try_call(lambda:ipaddress.ip_address(h),None,ValueError))is not None else":"not in h and not re.fullmatch(r"(?:0x[0-9a-f]*|\d+)(?:\.(?:0x[0-9a-f]*|\d+)){0,3}",h))
 class SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
  def redirect_request(self,r,fp,code,msg,hdrs,newurl):
-  p=urlsplit(newurl);a=(p.hostname or "").lower().rstrip(".");req(p.scheme=="https"and _h(a),f"REDIRECT_REFUSED_{code}");b=urllib.request.HTTPRedirectHandler.redirect_request(self,r,fp,code,msg,hdrs,newurl)
-  if b is not None and a!=(urlsplit(r.full_url).hostname or "").lower().rstrip("."):
-   for h in "Origin","Referer","Authorization","Cookie":b.remove_header(h)
+  p=urlsplit(newurl);a=(p.hostname or"").lower().rstrip(".");req(p.scheme=="https"and _h(a),f"REDIRECT_REFUSED_{code}");b=urllib.request.HTTPRedirectHandler.redirect_request(self,r,fp,code,msg,hdrs,newurl)
+  if b is not None and a!=(urlsplit(r.full_url).hostname or"").lower().rstrip("."):
+   for h in"Origin","Referer","Authorization","Cookie":b.remove_header(h)
   return b
 _SSL_CTX=ssl.create_default_context();_SSL_CTX.set_alpn_protocols(["http/1.1"]);_SAFE_OPENER=urllib.request.build_opener(SafeRedirectHandler,urllib.request.HTTPSHandler(context=_SSL_CTX))
 opener_for=lambda url:open_nasdaq if urllib.parse.urlsplit(url).hostname=="api.nasdaq.com"else _SAFE_OPENER.open
 LSE_API,LSE_COMPONENT="https://api.londonstockexchange.com/api/v1/components/refresh","block_content:9524a5dd-7053-4f7a-ac75-71d12db796b4"
-lse_post=lambda url,user_agent,*,timeout=120.:within(_SAFE_OPENER.open(urllib.request.Request(LSE_API,data=json.dumps({"path":"live-markets/market-data-dashboard/price-explorer",_bf:"","components":[{"componentId":LSE_COMPONENT,_bf:f"markets={url.split('#markets=', 1)[1]}&categories=EQUITY&page=0&size=3000"}]}).encode(_A),method="POST",headers={_bc:user_agent,_a8:_ag,_aL:_ag}),timeout=timeout),lambda r:r.read())
-def lse_rows(raw):
- a=next((list(it["value"]["content"])for b in json.loads(raw.decode(_A))for it in b.get("content")or[]if it.get("name")=="priceexplorersearch"),None);req(a is not None,"LSE_PRICE_EXPLORER_MISSING");return a
+lse_post=lambda url,user_agent,*,timeout=120.:within(_SAFE_OPENER.open(urllib.request.Request(LSE_API,data=json.dumps({"path":"live-markets/market-data-dashboard/price-explorer",_bf:"","components":[{"componentId":LSE_COMPONENT,_bf:f"markets={url.split('#markets=',1)[1]}&categories=EQUITY&page=0&size=3000"}]}).encode(),method="POST",headers={_bc:user_agent,_a8:_ag,_aL:_ag}),timeout=timeout),lambda r:r.read())
+def lse_rows(raw):a=next((list(it["value"]["content"])for b in json.loads(raw.decode())for it in b.get("content")or[]if it.get("name")=="priceexplorersearch"),None);req(a is not None,"LSE_PRICE_EXPLORER_MISSING");return a
 class PaceLimiter:
- def __init__(self,*,max_rps=None,min_interval=None,clock_fn=time.monotonic,sleep_fn=time.sleep):
-  self.min_interval=float(min_interval if min_interval is not None else 1./max(.1,4. if max_rps is None else float(max_rps)));self._clock,self._sleep,self._lock,self._next=clock_fn,sleep_fn,threading.Lock(),0.
+ def __init__(self,*,max_rps=None,min_interval=None,clock_fn=time.monotonic,sleep_fn=time.sleep):self.min_interval=float(min_interval if min_interval is not None else 1./max(.1,4. if max_rps is None else float(max_rps)));self._clock,self._sleep,self._lock,self._next=clock_fn,sleep_fn,threading.Lock(),0.
  def wait(self):
   with self._lock:
    b=self._clock();a=max(0.,self._next-b)
@@ -214,50 +199,41 @@ class PaceLimiter:
    self._next=max(self._next,b)+self.min_interval;return a
  acquire=wait
 def iter_sec_tickers(doc):
- if _C(doc,dict)and _C(doc.get("fields"),list)and _C(doc.get(_aq),list):
-  e={d:i for i,d in enumerate(doc["fields"])if _C(d,str)};b=lambda row,k:row[e[k]]if k in e and e[k]<len(row)else "";return[(int(c),s,str(b(a,"name")or b(a,"title")or "").strip(),str(b(a,"exchange")or "").strip())for a in doc[_aq]if _C(a,(list,tuple))and(s:=str(b(a,_aN)or "").strip().upper())and str((c:=b(a,"cik"))or "").isdigit()]
- if _C(doc,dict):
-  return[(int(c),s,str(a.get("title")or a.get("name")or "").strip(),str(a.get("exchange")or "").strip())for a in doc.values()if _C(a,dict)and(s:=str(a.get(_aN)or "").strip().upper())and str((c:=a.get("cik_str",a.get("cik")))or "").isdigit()]
+ if _C(doc,dict)and _C(doc.get("fields"),list)and _C(doc.get(_aq),list):e={d:i for i,d in enumerate(doc["fields"])if _C(d,str)};b=lambda row,k:row[e[k]]if k in e and e[k]<len(row)else"";return[(int(c),s,str(b(a,"name")or b(a,"title")or"").strip(),str(b(a,"exchange")or"").strip())for a in doc[_aq]if _C(a,(list,tuple))and(s:=str(b(a,_aN)or"").strip().upper())and str((c:=b(a,"cik"))or"").isdigit()]
+ if _C(doc,dict):return[(int(c),s,str(a.get("title")or a.get("name")or"").strip(),str(a.get("exchange")or"").strip())for a in doc.values()if _C(a,dict)and(s:=str(a.get(_aN)or"").strip().upper())and str((c:=a.get("cik_str",a.get("cik")))or"").isdigit()]
  return[]
-fact_revision_key=lambda row:(str(row.get(_x)or ""),json.dumps(row,sort_keys=True,separators=(",",":"),ensure_ascii=True))
+fact_revision_key=lambda row:(str(row.get(_x)or""),json.dumps(row,sort_keys=True,separators=(",",":"),ensure_ascii=True))
 fact_operand=lambda row,unit:{k:row[k]for k in(_u,_l,_x,_v)}|{_O:unit}
 valid_filed_fact=lambda row:_C(row,dict)and _C(b:=row.get(_l),str)and _C(a:=row.get(_x),str)and a>=b and parse_iso_day(b)is not None and parse_iso_day(a)is not None and finite_float(row.get(_v))is not None
 def _b(rows):
  n=len(rows)
  if n<=1:return rows
- rows.sort(key=lambda r:str(r.get(_x)or ""));i=0
+ rows.sort(key=lambda r:str(r.get(_x)or""));i=0
  while i<n-1:
-  if(rows[i+1].get(_x)or "")==(a:=rows[i].get(_x)or ""):
+  if(rows[i+1].get(_x)or"")==(a:=rows[i].get(_x)or""):
    j=i+2
-   while j<n and(rows[j].get(_x)or "")==a:j+=1
+   while j<n and(rows[j].get(_x)or"")==a:j+=1
    rows[i:j],i=sorted(rows[i:j],key=fact_revision_key),j
-  else:
-   i+=1
+  else:i+=1
  return rows
 def latest_facts(rows,*,duration,conflicted_ends=None,sort_output=True):
  i,h,k,ff,f={},_DAY_CACHE,_cache_day,finite_float,_MISSING
  for j in rows:
-  if not _C(j,dict)or not(_C(e:=j.get(_l),str)and _C(d:=j.get(_x),str)and d>=e):
-   continue
-  if(k(e)if(de:=h.get(e,f))is f else de)is None or(k(d)if(df:=h.get(d,f))is f else df)is None or ff(j.get(_v))is None:
-   continue
+  if not _C(j,dict)or not(_C(e:=j.get(_l),str)and _C(d:=j.get(_x),str)and d>=e):continue
+  if(k(e)if(de:=h.get(e,f))is f else de)is None or(k(d)if(df:=h.get(d,f))is f else df)is None or ff(j.get(_v))is None:continue
   if duration:
-   if not _C(c:=j.get(_u),str)or(k(c)if(ds:=h.get(c,f))is f else ds)is None:
-    continue
+   if not _C(c:=j.get(_u),str)or(k(c)if(ds:=h.get(c,f))is f else ds)is None:continue
    m=c,e
-  else:
-   m=e,
+  else:m=e,
   i.setdefault(m,[]).append(j)
  b=[]
  for g in i.values():
-  if len(g)==1:
-   b.append(g[0])
+  if len(g)==1:b.append(g[0])
   else:
    l=max(r[_x]for r in g);a=[r for r in g if r[_x]==l];v0=a[0][_v]
    if any(r[_v]!=v0 for r in a[1:]):
     if conflicted_ends is not None:conflicted_ends.add(a[0][_l])
-   else:
-    b.append(a[0]if len(a)==1 else max(a,key=fact_revision_key))
+   else:b.append(a[0]if len(a)==1 else max(a,key=fact_revision_key))
  return _b(b)if sort_output else b
 def near_period(series,end,days,tol=20):
  if not series:return None
@@ -268,27 +244,21 @@ def scan_unit_quarter_buckets(rows,unit):
   c,b=e[_l],e[_u];h=f(c)-f(b)
   if 80<=h<=105:
    k=d.get(c)
-   if k is None or e[_x]>k[_x]or e[_x]==k[_x]and fact_revision_key(e)>fact_revision_key(k):
-    d[c]={**e,_O:unit}
-  elif 170<=h<=195:
-   j[b,c]=e
-  elif 260<=h<=285:
-   g[b,c]=e
-  elif 350<=h<=385:
-   i.append(e)
+   if k is None or e[_x]>k[_x]or e[_x]==k[_x]and fact_revision_key(e)>fact_revision_key(k):d[c]={**e,_O:unit}
+  elif 170<=h<=195:j[b,c]=e
+  elif 260<=h<=285:g[b,c]=e
+  elif 350<=h<=385:i.append(e)
  return d,j,g,i,a
 derive_q4_candidates=lambda series,annual,nine_month,conflicted_ends,unit:{a[_l]:d for o in(_day_ord,)for a in _b(list(annual))if(b:=[r for r in nine_month.values()if r[_l]not in conflicted_ends and abs(o(r[_u])-o(a[_u]))<=5 and 81<=o(a[_l])-o(r[_l])<=105])and a[_l]not in conflicted_ends and(a[_l]not in series or series[a[_l]].get(_N)==_a2)and valid_filed_fact(d:={**a,_v:a[_v]-(c:=b[0]if len(b)==1 else max(b,key=lambda r:(r[_u]==a[_u],fact_revision_key(r))))[_v],_O:unit,_N:_a2,_u:date.fromordinal(o(c[_l])+1).isoformat(),_x:max(a[_x],c[_x]),_K18:[fact_operand(a,unit),fact_operand(c,unit)]})}
 derive_q1_candidates=lambda series,six_month,conflicted_ends,unit:{b:d for o in(_day_ord,)for a in _b(list(six_month.values()))if a[_l]not in conflicted_ends and(q2:=series.get(a[_l]))and not q2.get(_N)and 80<=o(q2[_l])-o(q2[_u])<=105 and 80<=(c:=o(q2[_u])-1)-o(a[_u])<=105 and(b:=date.fromordinal(c).isoformat())not in conflicted_ends and(b not in series or series[b].get(_N)==_bb)and valid_filed_fact(d:={**a,_u:a[_u],_l:b,_x:max(a[_x],q2[_x]),_v:a[_v]-q2[_v],_O:unit,_N:_bb,_K18:[fact_operand(a,unit),fact_operand(q2,unit)]})}
 derive_q2_q3_candidates=lambda series,six_month,nine_month,conflicted_ends,unit:{a[_l]:g for o in(_day_ord,)for f,a,c in((k,y,sh)for k,h,sh in(("6m_minus_q1",six_month,list(series.values())),("9m_minus_6m",nine_month,list(six_month.values())))for y in _b(list(h.values())))if(e:=a[_l])not in conflicted_ends and(e not in series or series[e].get(_N))and(d:=[r for r in c if not r.get(_N)and r[_l]not in conflicted_ends and abs(o(r[_u])-o(a[_u]))<=5 and 81<=o(e)-o(r[_l])<=105])and valid_filed_fact(g:={**a,_u:date.fromordinal(o((b:=max(d,key=lambda r:(r[_u]==a[_u],fact_revision_key(r))))[_l])+1).isoformat(),_v:a[_v]-b[_v],_O:unit,_N:f,_x:max(a[_x],b[_x]),_K18:[fact_operand(a,unit),fact_operand(b,unit)]})}
 ttm_sum=lambda series,upto=None,max_lag_days=None:sum(float(series[k][_v])for k in c)if len(c:=sorted(e for e in series if upto is None or e<=upto)[-4:])==4 and(max_lag_days is None or upto is None or _day_ord(upto)-_day_ord(c[-1])<=max_lag_days)and all(65<=_day_ord(b)-_day_ord(a)<=125 for a,b in zip(c,c[1:]))else None
 def ttm_daily(series,end,prior_end):
- """Theorem 66: (TTM now, TTM prior) with the prior rescaled to the current day count when all 8 quarters span 80..105 days and each 4Q window 350..380 days, so a 53-week year shows no phantom growth."""
- now,pri=ttm_sum(series,end),ttm_sum(series,prior_end)
+ """Theorem 66: (TTM now, TTM prior) with the prior rescaled to the current day count when all 8 quarters span 80..105 days and each 4Q window 350..380 days, so a 53-week year shows no phantom growth.""";now,pri=ttm_sum(series,end),ttm_sum(series,prior_end)
  if now is None or pri is None:return now,pri
- sp=lambda e:[_day_ord(series[k][_l])-_day_ord(series[k][_u])+1 if parse_iso_day(series[k].get(_u))else 0 for k in sorted(x for x in series if x<=e)[-4:]]
- a,b=sp(end),sp(prior_end);return(now,pri*sum(a)/sum(b))if all(80<=x<=105 for x in a+b)and 350<=sum(a)<=380 and 350<=sum(b)<=380 else(now,pri)
+ sp=lambda e:[_day_ord(series[k][_l])-_day_ord(series[k][_u])+1 if parse_iso_day(series[k].get(_u))else 0 for k in sorted(x for x in series if x<=e)[-4:]];a,b=sp(end),sp(prior_end);return(now,pri*sum(a)/sum(b))if all(80<=x<=105 for x in a+b)and 350<=sum(a)<=380 and 350<=sum(b)<=380 else(now,pri)
 yoy_ratio=lambda cur,prior:c/p-1. if(c:=finite_float(cur))is not None and(p:=finite_float(prior))is not None and p>0 else None
-gross_margin_from=lambda rev,gross,cost=None:gp/r if(r:=finite_float(rev))is not None and r>0 and(gp:=g if(g:=finite_float(gross))is not None else(r-c if(c:=finite_float(cost))is not None else None))is not None else None
+gross_margin_from=lambda rev,gross,cost=None:gp/r if(r:=finite_float(rev))is not None and r>0 and(gp:=g if(g:=finite_float(gross))is not None else r-c if(c:=finite_float(cost))is not None else None)is not None else None
 REVENUE_TAGS=[(_n,"Revenues"),(_n,"RevenueFromContractWithCustomerExcludingAssessedTax"),(_n,"RevenueFromContractWithCustomerIncludingAssessedTax"),(_n,"SalesRevenueNet"),(_y,"Revenue"),(_y,"RevenueFromContractsWithCustomers"),*((_n,t)for t in("SalesRevenueGoodsNet","ElectricUtilityRevenue","RegulatedAndUnregulatedOperatingRevenue","RealEstateRevenueNet","OperatingLeaseLeaseIncome","RevenuesNetOfInterestExpense")),(_y,"RevenueFromSaleOfGoods")]
 GROSS_TAGS,COST_TAGS,RPO_TAGS,SHARES_TAGS,DILUTED_SHARES_TAG=[(_n,_ba),(_y,_ba)],[(_n,"CostOfRevenue"),(_n,"CostOfGoodsAndServicesSold"),(_y,"CostOfSales")],[(_n,"RevenueRemainingPerformanceObligation")],[("dei","EntityCommonStockSharesOutstanding")],(_n,"WeightedAverageNumberOfDilutedSharesOutstanding")
 ACQUIREE_TAG,ACQ_SPEND_TAGS=(_n,"BusinessCombinationRevenueOfAcquireeSinceAcquisitionDateActual"),((_n,"PaymentsToAcquireBusinessesNetOfCashAcquired"),(_n,"BusinessCombinationConsiderationTransferred1"))
@@ -306,7 +276,7 @@ NI_DISC_TAGS,NI_CONT_TAGS,CFO_DISC_TAGS,FV_GAIN_TAGS,SPLIT_TAGS=_ug("IncomeLossF
 FL_TAGS=[(_n,"FinanceLeasePrincipalPayments"),(_y,"PaymentsOfLeaseLiabilitiesClassifiedAsFinancingActivities")]
 II_TAGS=[(_n,"InvestmentIncomeInterest"),(_n,"InterestIncomeOther"),(_n,"InterestAndDividendIncomeOperating"),(_n,"InvestmentIncomeInterestAndDividend"),(_y,"FinanceIncome"),(_y,"InterestRevenueCalculatedUsingEffectiveInterestMethod")]
 QUALITY_TAGS=tuple(REVENUE_TAGS+GROSS_TAGS+NI_TAGS+[ACQUIREE_TAG,*ACQ_SPEND_TAGS]+OI_TAGS+CFO_TAGS+CAPEX_TAGS+CASH_TAGS+AR_TAGS+INV_TAGS+IE_TAGS+STD_TAGS+LTD_TAGS+LTD_TOTAL_TAGS+STI_TAGS+RCF_TAGS+GW_TAGS+TA_TAGS+SBC_TAGS+DA_TAGS+DR_TAGS+EQ_TAGS+INTANG_TAGS+sum(DR_SPLIT,[])+NI_DISC_TAGS+NI_CONT_TAGS+CFO_DISC_TAGS+FV_GAIN_TAGS+RPO_TAGS+FL_TAGS+II_TAGS)
-PIT_CONCEPTS=frozenset([(_n,t)for t in "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents CostOfGoodsAndServicesSold CostOfRevenue IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest IncomeTaxExpenseBenefit Liabilities PaymentsForCapitalImprovements PaymentsForRepurchaseOfCommonStock PaymentsOfDividends PaymentsOfDividendsCommonStock PaymentsToAcquireOtherPropertyPlantAndEquipment PaymentsToAcquireProductiveAssets ProfitLoss ResearchAndDevelopmentExpense ResearchAndDevelopmentExpenseExcludingAcquiredInProcessCost StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest WeightedAverageNumberOfDilutedSharesOutstanding".split()]+[(_y,t)for t in "Borrowings CashFlowsFromUsedInOperatingActivitiesContinuingOperations CostOfSales CurrentTradeReceivables DividendsPaidClassifiedAsFinancingActivities ExpenseFromSharebasedPaymentTransactionsWithEmployees IncomeTaxExpenseContinuingOperations IssuedCapital Liabilities NoncurrentPortionOfNoncurrentBondsIssued NoncurrentPortionOfNoncurrentLoansReceived NoncurrentPortionOfNoncurrentNotesAndDebenturesIssued PaymentsToAcquireOrRedeemEntitysShares ProfitLossAttributableToOwnersOfParent ProfitLossBeforeTax PurchaseOfPropertyPlantAndEquipment WeightedAverageShares".split()]+[("dei",t)for t in "EntityCommonStockSharesOutstanding EntityPublicFloat".split()]+list(QUALITY_TAGS)+SPLIT_TAGS)
+PIT_CONCEPTS=frozenset([(_n,t)for t in"CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents CostOfGoodsAndServicesSold CostOfRevenue GoodwillImpairmentLoss IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest IncomeTaxExpenseBenefit Liabilities PaymentsForCapitalImprovements PaymentsForRepurchaseOfCommonStock PaymentsOfDividends PaymentsOfDividendsCommonStock PaymentsToAcquireOtherPropertyPlantAndEquipment PaymentsToAcquireProductiveAssets ProfitLoss ResearchAndDevelopmentExpense ResearchAndDevelopmentExpenseExcludingAcquiredInProcessCost StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest WeightedAverageNumberOfDilutedSharesOutstanding".split()]+[(_y,t)for t in"Borrowings CashFlowsFromUsedInOperatingActivitiesContinuingOperations CostOfSales CurrentTradeReceivables DividendsPaidClassifiedAsFinancingActivities ExpenseFromSharebasedPaymentTransactionsWithEmployees IncomeTaxExpenseContinuingOperations IssuedCapital Liabilities NoncurrentPortionOfNoncurrentBondsIssued NoncurrentPortionOfNoncurrentLoansReceived NoncurrentPortionOfNoncurrentNotesAndDebenturesIssued PaymentsToAcquireOrRedeemEntitysShares ProfitLossAttributableToOwnersOfParent ProfitLossBeforeTax PurchaseOfPropertyPlantAndEquipment WeightedAverageShares".split()]+[("dei",t)for t in"EntityCommonStockSharesOutstanding EntityPublicFloat".split()]+list(QUALITY_TAGS)+SPLIT_TAGS)
 GROWTH_FLOOR,GROWTH_CAP,YOY_FAULT,MAX_ANCHOR_DAYS,QUARTERS,QUARTER_GAP_DAYS,Q4_NEIGHBOUR_BOUNDS=-.5,1.,3.,200,4,(76,106),(.5,2.)
 CURRENCY,SHA256_RE,BASIS_KEYS,FACT_KEYS,_num=re.compile(r"^[A-Z]{3}$"),re.compile(r"^[0-9a-f]{64}$"),frozenset((_aD,"yoy",_aG,_at,_K18,_aw)),frozenset((_u,_l,_x,_v,_O)),finite_float
 _day=lambda value:d if(d:=parse_iso_day(value))is not None and 1990<=d.year<=2100 else None
@@ -314,20 +284,16 @@ def quarters_of(series,latest_end):
  g=lambda v:v if _C(v,str)else getattr(v,"isoformat",lambda:None)();d={t[:10]:h for k,v in series.items()if _C(t:=g(k),str)and _day(t[:10])is not None and(h:=_num(v))is not None};c=t[:10]if _C(t:=g(latest_end),str)else None
  if _day(c)is None or c not in d:return None
  f=sorted(e for e in d if e<=c)[-QUARTERS:]
- if len(f)!=QUARTERS or f[-1]!=c or any(not QUARTER_GAP_DAYS[0]<=(_day(b)-_day(a)).days<=QUARTER_GAP_DAYS[1]for a,b in zip(f,f[1:])):
-  return None
+ if len(f)!=QUARTERS or f[-1]!=c or any(not QUARTER_GAP_DAYS[0]<=(_day(b)-_day(a)).days<=QUARTER_GAP_DAYS[1]for a,b in zip(f,f[1:])):return None
  return[{_l:e,_K14:d[e]}for e in f]
 _middle=lambda values:(lambda s,n:s[(n-1)//2]if n%2 else(s[n//2-1]+s[n//2])/2)(sorted(values),len(values))
 def _e(raw,anchor,*,exact_keys):
- if not _C(raw,list)or len(raw)!=QUARTERS or any(not _C(a,Mapping)or exact_keys and set(a.keys())!={_l,_K14}or _day(a.get(_l))is None or(f:=_num(a.get(_K14)))is None or f<=0 for a in raw):
-  return None
+ if not _C(raw,list)or len(raw)!=QUARTERS or any(not _C(a,Mapping)or exact_keys and set(a.keys())!={_l,_K14}or _day(a.get(_l))is None or(f:=_num(a.get(_K14)))is None or f<=0 for a in raw):return None
  c=[{_l:e[_l],_K14:_num(e[_K14])}for e in raw];d=[_day(q[_l])for q in c];return c if d[-1]==anchor and all(QUARTER_GAP_DAYS[0]<=(b-a).days<=QUARTER_GAP_DAYS[1]for a,b in zip(d,d[1:]))else None
 def validate_basis(basis,report_day=None):
- if not _C(basis,Mapping)or set(basis.keys())!=BASIS_KEYS or(w:=_day(l:=basis.get(_aD)))is None or not _C(o:=basis.get(_aw),str)or not SHA256_RE.fullmatch(o):
-  return None
+ if not _C(basis,Mapping)or set(basis.keys())!=BASIS_KEYS or(w:=_day(l:=basis.get(_aD)))is None or not _C(o:=basis.get(_aw),str)or not SHA256_RE.fullmatch(o):return None
  g,e=basis.get("yoy"),basis.get(_aG);z,i=None if g is None else _num(g),None if e is None else _num(e)
- if g is not None and z is None or e is not None and i is None or(c:=_e(basis.get(_at),w,exact_keys=True))is None or not _C(m:=basis.get(_K18),list)or len(m)!=QUARTERS:
-  return None
+ if g is not None and z is None or e is not None and i is None or(c:=_e(basis.get(_at),w,exact_keys=True))is None or not _C(m:=basis.get(_K18),list)or len(m)!=QUARTERS:return None
  b,j=None,[]
  for v,(q,h)in enumerate(zip(c,m)):
   if not _C(h,list)or not 1<=len(h)<=4:return None
@@ -335,26 +301,21 @@ def validate_basis(basis,report_day=None):
   for f in h:
    if not _C(f,Mapping)or set(f.keys())!=FACT_KEYS:return None
    fs,fe,ff,fv,fu=_day(f.get(_u)),_day(f.get(_l)),_day(f.get(_x)),_num(f.get(_v)),f.get(_O)
-   if None in(fs,fe,ff,fv)or fs>fe or ff<fe or report_day is not None and ff>report_day or not _C(fu,str)or not CURRENCY.fullmatch(fu)or b is not None and fu!=b:
-    return None
+   if None in(fs,fe,ff,fv)or fs>fe or ff<fe or report_day is not None and ff>report_day or not _C(fu,str)or not CURRENCY.fullmatch(fu)or b is not None and fu!=b:return None
    b=fu;a.append({_u:f[_u],_l:f[_l],_x:f[_x],_v:fv,_O:fu})
   if len(a)==1:
-   if a[0][_l]!=q[_l]or not 80<=(_day(a[0][_l])-_day(a[0][_u])).days<=105 or not math.isclose(a[0][_v],q[_K14],rel_tol=1e-9,abs_tol=1e-6):
-    return None
+   if a[0][_l]!=q[_l]or not 80<=(_day(a[0][_l])-_day(a[0][_u])).days<=105 or not math.isclose(a[0][_v],q[_K14],rel_tol=1e-9,abs_tol=1e-6):return None
   elif len(a)>2:
-   if(ab:=derive_ytd_gap_candidates({op[_l]:op for op in a[1:]},{},{},[a[0]],(),b).get(q[_l]))is None or not math.isclose(ab[_v],q[_K14],rel_tol=1e-9,abs_tol=1e-6):
-    return None
+   if(ab:=derive_ytd_gap_candidates({op[_l]:op for op in a[1:]},{},{},[a[0]],(),b).get(q[_l]))is None or not math.isclose(ab[_v],q[_K14],rel_tol=1e-9,abs_tol=1e-6):return None
   else:
    k,n=a;s0,s1=(_day(k[_l])-_day(k[_u])).days,(_day(n[_l])-_day(n[_u])).days;y=k[_u]==n[_u]and k[_l]==q[_l]and 81<=(_day(k[_l])-_day(n[_l])).days<=105;x=y and 350<=s0<=385 and 260<=s1<=285;r=y and(170<=s0<=195 and 80<=s1<=105 or 260<=s0<=285 and 170<=s1<=195);p=(_day(n[_u])-timedelta(days=1)).isoformat()if n[_u]>k[_u]else None;u=p==q[_l]and k[_l]==n[_l]and 170<=s0<=195 and 80<=s1<=105 and 80<=(_day(p)-_day(k[_u])).days<=105;d=k[_v]-n[_v]
-   if not(x or u or r)or not math.isfinite(d)or d<=0 or not math.isclose(d,q[_K14],rel_tol=1e-9,abs_tol=1e-6):
-    return None
-   if(v>0 or u or r)and(aa:=([c[v-1][_K14]]if v>0 else[])+([c[v+1][_K14]]if v+1<QUARTERS else[]))and all(not Q4_NEIGHBOUR_BOUNDS[0]*nb<=d<=Q4_NEIGHBOUR_BOUNDS[1]*nb for nb in aa):
-    return None
+   if not(x or u or r)or not math.isfinite(d)or d<=0 or not math.isclose(d,q[_K14],rel_tol=1e-9,abs_tol=1e-6):return None
+   if(v>0 or u or r)and(aa:=([c[v-1][_K14]]if v>0 else[])+([c[v+1][_K14]]if v+1<QUARTERS else[]))and all(not Q4_NEIGHBOUR_BOUNDS[0]*nb<=d<=Q4_NEIGHBOUR_BOUNDS[1]*nb for nb in aa):return None
   j.append(a)
  return{_aD:l,"yoy":z,_aG:i,_at:c,_K18:j,_aw:o}if b else None
 build=lambda fund,report_day,basis=None:validate_basis(basis if basis is not None else(fund or{}).get("revenue_trend_basis"),report_day)
 POOL_REL,LAYERS_REL=Path(_aq)/"cache"/"active_pool.json",Path("config")/"bottleneck-layers-v3.json"
-_rj=lambda path,default=None:try_do(lambda:json.loads(Path(path).read_text(encoding=_A)),lambda:default,(OSError,ValueError))
+_rj=lambda path,default=None:try_do(lambda:json.loads(Path(path).read_text(_A)),lambda:default,(OSError,ValueError))
 load=lambda root:a if _C(a:=_rj(Path(root)/POOL_REL),dict)and _C(a.get(_aa),list)and a[_aa]else None
 _j=lambda root,layers_path=None:_rj(layers_path or Path(root)/LAYERS_REL,{_ad:[]})
 symbols=lambda root,layers_path=None:list(dict.fromkeys(str(c[_B]).strip().upper()for b in _j(root,layers_path).get(_ad,[])for c in b.get(_T,[])))if(a:=load(root))is None else[str(m[_B]).upper()for m in sorted(a[_aa],key=lambda m:m.get("rank")or 9999)]
@@ -363,25 +324,21 @@ def apply_pool(root,static):
  if(j:=load(root))is None:return static
  h={str(c[_B]).upper():(g,c)for g in static.get(_ad,[])for c in g.get(_T,[])};e,a={},sorted(j[_aa],key=lambda m:m.get("rank")or 9999);d={str(m[_B]).upper()for m in a}
  for n in j.get(_aV)or():
-  f=str(n.get(_B)or "").upper()
-  if f and f not in d and len(a)<60:
-   a.append(n);d.add(f)
+  f=str(n.get(_B)or"").upper()
+  if f and f not in d and len(a)<60:a.append(n);d.add(f)
  for b in a:
   l=str(b[_B]).upper()
-  if l in h:
-   g,o=h[l];i=g["id"];e.setdefault(i,{**{k:v for k,v in g.items()if k!=_T},_aJ:b.get("industry")or g.get(_aJ)or _bg,_be:1,_T:[]})[_T].append(o)
-  else:
-   i=f"sic-{b['sic']}"if b.get("sic")else str(b.get("industry")or"sic-other");e.setdefault(i,{"id":i,_aJ:b.get("industry")or _bg,"chain":"pool",_be:1,"leopold_constraint":"","leopold_constraint_zh":"","filing_terms":[],_T:[]})[_T].append({_B:l,_ap:"dynamic pool member","role_zh":"動態觀察池成員","source_url":None,"source_date":None})
+  if l in h:g,o=h[l];i=g["id"];e.setdefault(i,{**{k:v for k,v in g.items()if k!=_T},_aJ:b.get("industry")or g.get(_aJ)or _bg,_be:1,_T:[]})[_T].append(o)
+  else:i=f"sic-{b['sic']}"if b.get("sic")else str(b.get("industry")or"sic-other");e.setdefault(i,{"id":i,_aJ:b.get("industry")or _bg,"chain":"pool",_be:1,"leopold_constraint":"","leopold_constraint_zh":"","filing_terms":[],_T:[]})[_T].append({_B:l,_ap:"dynamic pool member","role_zh":"動態觀察池成員","source_url":None,"source_date":None})
  return{**{k:v for k,v in static.items()if k!=_ad},_ad:list(e.values())}
 def evicted(root,today):
  a=load(root);d,c=int((a or{}).get("evicted_keep_days")or 14),{}
  for b in(a or{}).get("evicted",[]):
   with suppress(KeyError,ValueError,TypeError):
-   if today-date.fromisoformat(b["evicted_on"])<=timedelta(days=d):
-    c[str(b[_B]).upper()]=b
+   if today-date.fromisoformat(b["evicted_on"])<=timedelta(days=d):c[str(b[_B]).upper()]=b
  return c
 tw_symbols=lambda root:[]if(a:=load(root))is None else list(dict.fromkeys(s for s in[str(m[_B]).upper()for m in a[_aa]]+[str(s).upper()for s in a.get(_aE,[])]if s.endswith((".TW",".TWO"))))
-global_symbols=lambda root:[s for s in symbols(root)if "."in s]if(pool:=load(root))is None else list(dict.fromkeys(s for s in[str(m[_B]).upper()for m in sorted(pool[_aa],key=lambda m:m.get("rank")or 9999)]+[str(r.get(_B)).upper()for r in pool.get(_aZ)or()if _C(r,dict)]+[str(s).upper()for s in pool.get(_a4,[])]+[str(s).upper()for s in pool.get(_aE,[])]if "."in s))
+global_symbols=lambda root:[s for s in symbols(root)if"."in s]if(pool:=load(root))is None else list(dict.fromkeys(s for s in[str(m[_B]).upper()for m in sorted(pool[_aa],key=lambda m:m.get("rank")or 9999)]+[str(r.get(_B)).upper()for r in pool.get(_aZ)or()if _C(r,dict)]+[str(s).upper()for s in pool.get(_a4,[])]+[str(s).upper()for s in pool.get(_aE,[])]if"."in s))
 @functools.cache
 def _markets():
  b,a={m["suffix"]:m for m in read_json(Path(__file__).resolve().parents[1]/"config"/"markets-v1.json")["markets"]},{}
@@ -392,23 +349,19 @@ def _markets():
 _f=lambda m:{**m,_aK:list(m[_aK])}
 def markets_registry():return{k:_f(m)for k,m in _markets().items()}
 _g=frozenset("ABCUWRK")
-def market_record(symbol):
- b,up=_markets(),str(symbol).strip().upper();a=""if "."not in up else ".SS"if(s:="."+up.rsplit(".",1)[1])==".SH"else s;m=b.get(a)or(b[""]if len(a)==2 and a[1]in _g else None);return None if m is None else _f(m)
+def market_record(symbol):b,up=_markets(),str(symbol).strip().upper();a=""if"."not in up else".SS"if(s:="."+up.rsplit(".",1)[1])==".SH"else s;m=b.get(a)or(b[""]if len(a)==2 and a[1]in _g else None);return None if m is None else _f(m)
 def derive_ytd_gap_candidates(series,six_m,nine_m,annual,conflicted,unit):
  m,o={},_day_ord;qs=[(o(q[_u]),o(q[_l]),q)for q in sorted((q for q in series.values()if not q.get(_N)),key=lambda q:q[_u])]
  for g in sorted([*six_m.values(),*nine_m.values(),*annual],key=lambda r:(r[_x],r[_l])):
   lo,hi=o(g[_u]),o(g[_l]);c=[q for a,b,q in qs if a>=lo-5 and b<=hi+5];h=list(zip([lo]+[o(q[_l])+1 for q in c],[o(q[_u])for q in c]+[hi+1]));f=[(a,b-1)for a,b in h if b-a>5]
-  if g[_l]in conflicted or any(q[_l]in conflicted for q in c)or any(b-a<-5 for a,b in h)or len(c)!=round((hi-lo)/91.3)-1 or len(f)!=1 or not 80<=f[0][1]-f[0][0]<=119:
-   continue
+  if g[_l]in conflicted or any(q[_l]in conflicted for q in c)or any(b-a<-5 for a,b in h)or len(c)!=round((hi-lo)/91.3)-1 or len(f)!=1 or not 80<=f[0][1]-f[0][0]<=119:continue
   i,e=(date.fromordinal(d).isoformat()for d in f[0]);j=g[_v]-sum(q[_v]for q in c);p=[r[_v]for k,r in series.items()if 65<=abs(o(k)-f[0][1])<=125 and r[_v]>0]
-  if j<=0 or e in conflicted or e in series or any(not .5*nb<=j<=2*nb for nb in p):
-   continue
+  if j<=0 or e in conflicted or e in series or any(not.5*nb<=j<=2*nb for nb in p):continue
   n=[g,*c];l={**g,_u:i,_l:e,_v:j,_O:unit,_N:"ytd_minus_quarters",_x:max(op[_x]for op in n),_K18:[fact_operand(op,unit)for op in n]}
-  if valid_filed_fact(l):
-   m[e]=l
+  if valid_filed_fact(l):m[e]=l
  return m
 def ltm_from_ytd(pit,tag_name,series,*,signed=False):
- if not series or not tag_name or ":"not in tag_name:return None
+ if not series or not tag_name or":"not in tag_name:return None
  c,o=max(series),_day_ord;n,p=tag_name.split(":",1);j=series[c].get(_O);l=pit.get("facts",{}).get(n,{}).get(p,{}).get("units",{}).get(j)
  if not l:return None
  _,m,f,h,b=scan_unit_quarter_buckets(l,j);ai=[r for r in sorted((r for r in[*m.values(),*f.values()]if r[_l]not in b),key=lambda r:(r[_x],r[_l]),reverse=True)if valid_filed_fact(r)];di=[r for r in ai if r[_l]==c];g=series[c].get(_v)or 0
@@ -420,9 +373,8 @@ def ltm_from_ytd(pit,tag_name,series,*,signed=False):
     if abs(o(d[_u])-o(fy[_l])-1)<=5 and abs(o(a[_u])-o(fy[_u]))<=5 and abs(o(a[_l])-o(a[_u])-o(d[_l])+o(d[_u]))<=10:
      v=fy[_v]+d[_v]-a[_v]
      if signed:return v
-     k,e=fy[_v]-a[_v],round((o(d[_l])-o(d[_u]))/91.3);ok=d[_v]>0 and a[_v]>0 and d[_v]>=max(g,0)and k>0 and 1<=e<=3 and .25<=k/(4-e)/(d[_v]/e)<=4.;return v if ok and v>0 else None
+     k,e=fy[_v]-a[_v],round((o(d[_l])-o(d[_u]))/91.3);ok=d[_v]>0 and a[_v]>0 and d[_v]>=max(g,0)and k>0 and 1<=e<=3 and.25<=k/(4-e)/(d[_v]/e)<=4.;return v if ok and v>0 else None
  return None
-
 deep_reports=lambda d,days=7:r if _C(d,dict)and _C(r:=d.get('reports'),dict)and(p:=parse_utc_iso(str(d.get(_aC)or'')))is not None and timedelta(0)<=datetime.now(timezone.utc)-p<=timedelta(days=days)else{}
 utc_stamp=lambda:datetime.now(timezone.utc).strftime(_ar)
 pool_stale=lambda doc,now,h=8:None if _C(doc,dict)and(p:=parse_utc_iso(str(doc.get(_aC)or'')))is not None and timedelta(0)<=now-p<=timedelta(hours=h)else str((d:=doc if _C(doc,dict)else{}).get(_aC)or d.get('asof')or f'{now:%Y-%m-%d}')[:16]
@@ -435,10 +387,10 @@ def price_target_symbols(root,layers_path=None):
   for k in _aa,"global_top20",_aZ,"bottleneck_watchlist",_aV,"evicted",_a4,_aE:
    for it in p.get(k)or():
     if s:=str((it.get(_B)if _C(it,Mapping)else it)or"").strip().upper():o.append(s)
- for rel in "data/v342-sec-core/output/v342-sec-growth-report.json","data/v342-sec-growth/v342-sec-growth-report.json","data/cache/v342_sec_growth_latest.json":
+ for rel in"data/v342-sec-core/output/v342-sec-growth-report.json","data/v342-sec-growth/v342-sec-growth-report.json","data/cache/v342_sec_growth_latest.json":
   d=_rj(r/rel);d=d["payload"]if _C(d,dict)and _C(d.get("payload"),dict)else d
   if _C(d,dict):
-   for k in "ranks","universe":
+   for k in"ranks","universe":
     for it in d.get(k)or():
      if _C(it,Mapping)and(s:=str(it.get(_aN)or it.get(_B)or"").strip().upper()):o.append(s)
  return list(dict.fromkeys(o))
@@ -448,8 +400,7 @@ def _loopback_base(raw):
  if not(s:=str(raw or"").strip().rstrip("/")):return None
  p=urlsplit(s);h=(p.hostname or"").lower()
  if p.scheme!="http"or h not in(_ai,"localhost","::1")or p.username is not None or p.password is not None or p.query or p.fragment:return None
- pt=try_call(lambda:p.port)
- return(f"http://[::1]:{pt}"if h=="::1"else f"http://127.0.0.1:{pt}")if pt and 1024<=pt<=65535 and p.path in("","/v1")else None
+ pt=try_call(lambda:p.port);return(f"http://[::1]:{pt}"if h=="::1"else f"http://127.0.0.1:{pt}")if pt and 1024<=pt<=65535 and p.path in("","/v1")else None
 def hardware_profile(target_path=None):
  ram=8.
  if os.name=="nt":
@@ -457,23 +408,19 @@ def hardware_profile(target_path=None):
   ms=_MS();ms.dwLength=ctypes.sizeof(_MS)
   if try_call(lambda:ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(ms)),0):ram=round(ms.ullTotalPhys/1024**3,2)
  elif Path(_a7).is_file()and(m:=re.search(r"MemTotal:\s*(\d+)\s*kB",try_call(lambda:Path(_a7).read_text("ascii","ignore"),""))):ram=round(int(m.group(1))/1024**2,2)
- dp=Path(target_path or Path.cwd()).resolve();du=try_call(lambda:shutil.disk_usage(dp if dp.exists()else dp.anchor or"."))
- return{"os":platform.system()or os.name,"arch":platform.machine()or"UNKNOWN",_aF:int(os.cpu_count()or 1),_an:ram,"free_disk_gb":round(du.free/1024**3,2)if du else 0.,"recommended_tier":_aS if ram>=14. else _a0 if ram>=7. else _aU if ram>=5. else _R}
+ dp=Path(target_path or Path.cwd()).resolve();du=try_call(lambda:shutil.disk_usage(dp if dp.exists()else dp.anchor or"."));return{"os":platform.system()or os.name,"arch":platform.machine()or"UNKNOWN",_aF:int(os.cpu_count()or 1),_an:ram,"free_disk_gb":round(du.free/1024**3,2)if du else 0.,"recommended_tier":_aS if ram>=14. else _a0 if ram>=7. else _aU if ram>=5. else _R}
 def _probe_s1_base(base,timeout=.75):
  if not(b:=_loopback_base(base)):return None
  pt=int(b.rsplit(":",1)[1]);host="::1"if"[::1]"in b else _ai
  try:
   with socket.create_connection((host,pt),timeout=.25):pass
  except OSError:return None
- raw=try_call(lambda:within(_LOOPBACK_OPENER.open(urllib.request.Request(f"{b}/v1/models",headers={_aL:_ag}),timeout=timeout),lambda r:read_bounded_stream(r,262144)))
- doc=try_call(lambda:json.loads(raw.decode(_A)),{})if raw else{};ids=[str(it["id"])for it in doc.get(_aq)or()if _C(it,Mapping)and it.get("id")]
+ raw=try_call(lambda:within(_LOOPBACK_OPENER.open(urllib.request.Request(f"{b}/v1/models",headers={_aL:_ag}),timeout=timeout),lambda r:read_bounded_stream(r,262144)));doc=try_call(lambda:json.loads(raw.decode()),{})if raw else{};ids=[str(it["id"])for it in doc.get(_aq)or()if _C(it,Mapping)and it.get("id")]
  if not ids:
   hr=try_call(lambda:within(_LOOPBACK_OPENER.open(urllib.request.Request(f"{b}/health"),timeout=timeout),lambda r:read_bounded_stream(r,65536)if r.status==200 else None))
   if not hr:return None
-  ids=[str(try_call(lambda:json.loads(hr.decode(_A)),{}).get(_S)or f"systemone-{pt}")]
- low=" ".join(ids).lower();vl=any(t in low for t in("piccolo","vl","vision"))
- mid=next((x for x in ids if any(t in x.lower()for t in(("piccolo","vl")if vl else("nemotron","decision","jev")))),ids[0])
- return{_J:b,"port":pt,_S:mid,"models":ids,_ap:_z if vl else _G,"supports_vision":vl}
+  ids=[str(try_call(lambda:json.loads(hr.decode()),{}).get(_S)or f"systemone-{pt}")]
+ low=" ".join(ids).lower();vl=any(t in low for t in("piccolo","vl","vision"))or b==_loopback_base(os.getenv("II_SYSTEM_ONE_VL_URL"));mid=next((x for x in ids if any(t in x.lower()for t in(("piccolo","vl")if vl else("nemotron","decision","jev")))),ids[0]);return{_J:b,"port":pt,_S:mid,"models":ids,_ap:_z if vl else _G,"supports_vision":vl}
 def _disk_s1_installs():
  la=os.getenv("LOCALAPPDATA","").strip();rs,o=[],[None]*5;G=_aO
  if la:rs.append(Path(la)/_aQ)
@@ -483,7 +430,7 @@ def _disk_s1_installs():
   for i,cs in(1,("llama-cpu/llama-server.exe","llama-cpu/llama-server","Engines/llama-cpu/llama-server.exe","Engines/llama_cpu/llama-server.exe")),(0,(f"nemotron/{G}.gguf",f"Models/{G}/{G}.gguf",f"Models/{G}.gguf",f"{G}.gguf")),(2,("piccolo_vl/piccolo_vl_server.py","Engines/piccolo_vl/piccolo_vl_server.py")),(3,("piccolo_vl/.venv/Scripts/python.exe","piccolo_vl/.venv/bin/python","Engines/piccolo_vl/.venv/Scripts/python.exe","Engines/piccolo_vl/.venv/bin/python")):
    for c in cs:
     if o[i]is None and try_call((r/c).is_file,False):o[i]=str(r/c)
-  for c in "Piccolo-4B-VL","Models/Piccolo-4B-VL":
+  for c in"Piccolo-4B-VL","Models/Piccolo-4B-VL":
    if o[4]is None and try_call((r/c/_S).is_dir,False):o[4]=str(r/c)
  return dict(zip((_az,_aA,_au,_av,_as),o))
 def detect_system_one(root=None,*,force_refresh=False):
@@ -491,18 +438,14 @@ def detect_system_one(root=None,*,force_refresh=False):
  with _S1_LOCK:
   if not force_refresh and(hit:=_S1_MEMO.get(ek))is not None and tm-hit[0]<15.:return dict(hit[1])
  hw,inst=hardware_profile(root),_disk_s1_installs()
- if"1"in(ek[0],ek[1],ek[5])or hw[_an]<5.:
-  res={_am:False,_E:_R,_aM:"DISABLED_BY_ENV_OR_RAM",_G:None,_z:None,"engines":[],_ay:inst,_aH:hw}
+ if"1"in(ek[0],ek[1],ek[5])or hw[_an]<5.:res={_am:False,_E:_R,_aM:"DISABLED_BY_ENV_OR_RAM",_G:None,_z:None,"engines":[],_ay:inst,_aH:hw}
  else:
   cs=[]
   for u in ek[2],ek[3],*ek[4].split(","),*(f"http://127.0.0.1:{p}"for p in _S1_PORTS),*(v[_J]for v in _S1_SPAWNED.values()):
    if(b:=_loopback_base(u))and b not in cs and b not in _S1_BAD:cs.append(b)
   with ThreadPoolExecutor(max_workers=8)as ex:es=[x for x in ex.map(_probe_s1_base,cs)if x is not None]
   es=[e for i,e in enumerate(es)if e[_S]not in[x[_S]for x in es[:i]]]  # one model behind two ports is not a consensus
-  re0=next((e for e in es if e[_J]==_loopback_base(ek[2])),None)or next((e for e in es if e[_ap]==_G),None)
-  ve0=next((e for e in es if e[_J]==_loopback_base(ek[3])),None)or next((e for e in es if e[_ap]==_z),None)
-  md=("multi_complementary"if len(es)>2 else _aS if len(es)>1 else next((v for t,v in(("nemotron",_a0),("piccolo",_aU))if t in es[0][_S].lower()),"single_"+es[0][_ap]))if es else _R
-  res={_am:bool(re0 or ve0),_E:md,_G:re0,_z:ve0,"engines":es,_ay:inst,_aH:hw}
+  re0=next((e for e in es if e[_J]==_loopback_base(ek[2])),None)or next((e for e in es if e[_ap]==_G),None);ve0=next((e for e in es if e[_J]==_loopback_base(ek[3])),None)or next((e for e in es if e[_ap]==_z),None);md=("multi_complementary"if len(es)>2 else _aS if len(es)>1 else next((v for t,v in(("nemotron",_a0),("piccolo",_aU))if t in es[0][_S].lower()),"single_"+es[0][_ap]))if es else _R;res={_am:bool(re0 or ve0),_E:md,_G:re0,_z:ve0,"engines":es,_ay:inst,_aH:hw}
  with _S1_LOCK:_S1_MEMO[ek]=tm,res
  return dict(res)
 def shutdown_spawned_system_one():
@@ -518,15 +461,12 @@ def _free_loopback_port():
 def ensure_system_one_live(role="any",*,root=None,allow_spawn=False,wait_seconds=90.):
  det=detect_system_one(root,force_refresh=allow_spawn)
  if not allow_spawn or det.get(_aM):return det
- inst,hw,spw=det[_ay],det[_aH],False
- own=lambda p:bool(p and(la:=os.getenv("LOCALAPPDATA","").strip())and try_call(lambda:Path(p).resolve().is_relative_to((Path(la)/_aQ).resolve()),False))
+ inst,hw,spw=det[_ay],det[_aH],False;own=lambda p:bool(p and(la:=os.getenv("LOCALAPPDATA","").strip())and try_call(lambda:Path(p).resolve().is_relative_to((Path(la)/_aQ).resolve()),False))
  if role in("any",_G)and det[_G]is None and hw[_an]>=7. and own(inst[_aA])and inst[_az]and _G not in _S1_SPAWNED:
   pt=_free_loopback_port();pr=try_call(lambda:subprocess.Popen([inst[_aA],"-m",inst[_az],"--host",_ai,"--port",str(pt),"-ngl","0","-c","4096","-t",str(max(1,min(8,hw[_aF]//2 or 1))),"--alias",_aO],stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,env={**os.environ,_aR:""}))
   if pr is not None:_S1_SPAWNED[_G]={"proc":pr,_J:f"http://127.0.0.1:{pt}",_aI:None};spw=True
  if role in("any",_z)and det[_z]is None and hw[_an]>=5. and own(inst[_au])and own(inst[_av])and own(inst[_as])and _z not in _S1_SPAWNED:
-  pt=_free_loopback_port();md=Path(inst[_as]);fd,cp0=tempfile.mkstemp(prefix="ii_piccolo_cfg_",suffix=".json");os.close(fd)
-  Path(cp0).write_text(compact_json({"host":_ai,"port":pt,"dtype":"bfloat16","model_dir":str(md/_S),"ocr_det":str(md/"ocr_det"),"ocr_rec":str(md/"ocr_rec")}),encoding=_A)
-  pr=try_call(lambda:subprocess.Popen([inst[_av],"-B",inst[_au]],stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,env={**os.environ,_aR:"","HF_HUB_OFFLINE":"1","OMP_NUM_THREADS":str(max(1,min(6,hw[_aF]//2 or 1))),"PYTHONDONTWRITEBYTECODE":"1","PICCOLO_CONFIG":cp0}))
+  pt=_free_loopback_port();md=Path(inst[_as]);fd,cp0=tempfile.mkstemp(prefix="ii_piccolo_cfg_",suffix=".json");os.close(fd);Path(cp0).write_text(compact_json({"host":_ai,"port":pt,"dtype":"bfloat16","model_dir":str(md/_S),"ocr_det":str(md/"ocr_det"),"ocr_rec":str(md/"ocr_rec")}),_A);pr=try_call(lambda:subprocess.Popen([inst[_av],"-B",inst[_au]],stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,env={**os.environ,_aR:"","HF_HUB_OFFLINE":"1","OMP_NUM_THREADS":str(max(1,min(6,hw[_aF]//2 or 1))),"PYTHONDONTWRITEBYTECODE":"1","PICCOLO_CONFIG":cp0}))
   if pr is not None:_S1_SPAWNED[_z]={"proc":pr,_J:f"http://127.0.0.1:{pt}",_aI:cp0};spw=True
   else:
    with suppress(OSError):Path(cp0).unlink(missing_ok=True)
@@ -539,16 +479,14 @@ def ensure_system_one_live(role="any",*,root=None,allow_spawn=False,wait_seconds
  return detect_system_one(root,force_refresh=True)if spw else det
 def _s1_cache_db(root,fn,heal=False):
  if os.getenv("II_FAST_CACHE_DISABLE")=="1":return None
- fc,la=os.getenv("II_FAST_CACHE_DIR","").strip(),os.getenv("LOCALAPPDATA","").strip()
- d=Path(fc)if fc else Path(la)/"InvestorIntelligence/Cache"if la else None
+ fc,la=os.getenv("II_FAST_CACHE_DIR","").strip(),os.getenv("LOCALAPPDATA","").strip();d=Path(fc)if fc else Path(la)/"InvestorIntelligence/Cache"if la else None
  if d is None:return None
  if root is not None and(rr:=try_call(lambda:Path(root).resolve()))is not None and(dr:=try_call(d.resolve))is not None and(dr==rr or rr in dr.parents):return None
  try:
   assert_no_reparse(d,check_file=False);d.mkdir(parents=True,exist_ok=True);dbp=d/"system_one_cache.sqlite";assert_no_reparse(dbp,check_file=False)
   with _S1_LOCK:
    if heal:_s1_db_close();[Path(f"{dbp}{x}").unlink(True)for x in("","-wal","-shm")]
-   if _S1_DB[0]!=str(dbp):
-    _s1_db_close();c=sqlite3.connect(str(dbp),timeout=5.,check_same_thread=False);_S1_DB[:]=[str(dbp),c];c.executescript("PRAGMA journal_mode=WAL;PRAGMA synchronous=NORMAL;PRAGMA busy_timeout=5000;CREATE TABLE IF NOT EXISTS s1_decisions (k TEXT PRIMARY KEY, mode TEXT NOT NULL, val TEXT NOT NULL, ts INTEGER NOT NULL)")
+   if _S1_DB[0]!=str(dbp):_s1_db_close();c=sqlite3.connect(str(dbp),timeout=5.,check_same_thread=False);_S1_DB[:]=[str(dbp),c];c.executescript("PRAGMA journal_mode=WAL;PRAGMA synchronous=NORMAL;PRAGMA busy_timeout=5000;CREATE TABLE IF NOT EXISTS s1_decisions (k TEXT PRIMARY KEY, mode TEXT NOT NULL, val TEXT NOT NULL, ts INTEGER NOT NULL)")
    return fn(_S1_DB[1])
  # rebuild once if corrupt, not locked
  except Exception as e:_s1_db_close();return _s1_cache_db(root,fn,True)if type(e)is sqlite3.DatabaseError and not heal else None
@@ -558,8 +496,7 @@ def _s1_db_close():
 def _norm_simplex(probs,keys):
  raw=[finite_float(probs.get(k))if _C(probs,Mapping)else None for k in keys]
  if any(v is None or v<-1e-6 for v in raw):return None
- pos=[max(0.,float(v))for v in raw];s=sum(pos)
- return{k:round(v/s,6)for k,v in zip(keys,pos)}if .98<=s<=1.02 and s>0. else None
+ pos=[max(0.,float(v))for v in raw];s=sum(pos);return{k:round(v/s,6)for k,v in zip(keys,pos)}if.98<=s<=1.02 and s>0. else None
 def _normalize_s1_questions(questions,instructions=""):
  out,meta,pre={},{},str(instructions or"").strip()
  for qid,q in questions.items()if _C(questions,Mapping)else():
@@ -568,20 +505,19 @@ def _normalize_s1_questions(questions,instructions=""):
   if pre:qq=f"{pre} {qq}".strip()
   if qt==_P:out[qid]={_M:_P,_ak:qq};meta[qid]=_P,()
   elif qt==_ab:cr=list(q.get(_aj)or q.get("items")or());out[qid]={_M:_ab,_ak:qq,_aj:cr};meta[qid]=_ab,tuple(str(x)for x in cr)
-  else:
-   cr=q.get(_aj);cm={str(k):str(v)for k,v in cr.items()}if _C(cr,Mapping)else{str(o):str(o)for o in cr or q.get("options")or()}
-   out[qid]={_M:_I,_ak:qq,_aj:cm};meta[qid]=_I,tuple(cm.keys())
+  else:cr=q.get(_aj);cm={str(k):str(v)for k,v in cr.items()}if _C(cr,Mapping)else{str(o):str(o)for o in cr or q.get("options")or()};out[qid]={_M:_I,_ak:qq,_aj:cm};meta[qid]=_I,tuple(cm.keys())
  return out,meta
 def _call_s1_engine(eng,payload,meta,*,has_images=False,timeout=15.,budget_clamped=False):
  if not(b:=_loopback_base(eng.get(_J))):return None
- body=compact_json({**payload,_S:eng[_S]}).encode(_A);hdrs={_a8:_ag,_aL:_ag,**({"TypeSafe-Danger-Zone-Images":"true"}if has_images else{})}
+ body=compact_json({**payload,_S:eng[_S]}).encode();hdrs={_a8:_ag,_aL:_ag,**({"TypeSafe-Danger-Zone-Images":"true"}if has_images else{})}
  try:raw=within(_LOOPBACK_OPENER.open(urllib.request.Request(f"{b}/v1/systemone",data=body,method="POST",headers=hdrs),timeout=timeout),lambda r:read_bounded_stream(r,1048576))
  except Exception as x:
-  # one timeout/connection failure (or no such endpoint) trips this engine for the whole process
+  # one timeout/connection failure (or no such endpoint) trips this engine for the whole process; vision engine: text trips only #t, images need 2 #
   if not budget_clamped and getattr(x,"code",0)in(0,404,405):
-   with _S1_LOCK:_S1_BAD.add(b);_S1_MEMO.clear()
+   with _S1_LOCK:_S1_BAD.add(b+"#"*(b+"#"not in _S1_BAD)if has_images else b+"#t"*bool(eng.get("supports_vision")));_S1_MEMO.clear()
   return None
- doc=try_call(lambda:json.loads(raw.decode(_A)),None)if raw else None
+ if has_images:_S1_BAD.discard(b+"#")
+ doc=try_call(lambda:json.loads(raw.decode()),None)if raw else None
  if not _C(doc,Mapping)or not _C(am:=doc.get(_L),Mapping):return None
  out={}
  for qid,(qt,keys)in meta.items():
@@ -596,10 +532,8 @@ def _call_s1_engine(eng,payload,meta,*,has_images=False,timeout=15.,budget_clamp
    out[qid]=_ch(pr,keys)
   elif qt==_ab:
    ik=tuple(str(i)for i in range(len(keys)))
-   if keys and(pr:=_norm_simplex(a.get(_K),ik))is not None:
-    out[qid]=_sv(pr,len(keys))
-   elif _C(sc:=a.get(_af),Mapping)and len(sm:={k:round(min(1.,max(0.,float(v))),6)for k in keys if(v:=finite_float(sc.get(k)))is not None})==len(keys):
-    out[qid]=_ss(sm)
+   if keys and(pr:=_norm_simplex(a.get(_K),ik))is not None:out[qid]=_sv(pr,len(keys))
+   elif _C(sc:=a.get(_af),Mapping)and len(sm:={k:round(min(1.,max(0.,float(v))),6)for k in keys if(v:=finite_float(sc.get(k)))is not None})==len(keys):out[qid]=_ss(sm)
    else:return None
  return out
 _ORIG_CALL_S1=_call_s1_engine
@@ -614,8 +548,7 @@ def _prep_vl_image(raw,max_edge=728):
   from PIL import Image,ImageOps
   with Image.open(io.BytesIO(b))as im0:
    im=ImageOps.exif_transpose(im0)
-   if im.mode in("RGBA","LA")or im.mode=="P"and"transparency"in im.info:
-    ra=im.convert("RGBA");bg=Image.new("RGB",ra.size,(255,255,255));bg.paste(ra,mask=ra.split()[3]);im=bg
+   if im.mode in("RGBA","LA")or im.mode=="P"and"transparency"in im.info:ra=im.convert("RGBA");bg=Image.new("RGB",ra.size,(255,255,255));bg.paste(ra,mask=ra.split()[3]);im=bg
    else:im=im.convert("RGB")
    w,h=im.size;mx=max(w,h);s=tg/float(mx)if mx>tg else 1.;nw=min(756,max(28,int(round(w*s/28.))*28));nh=min(756,max(28,int(round(h*s/28.))*28))
    if(nw,nh)!=(w,h):im=im.resize((nw,nh),Image.Resampling.LANCZOS)
@@ -642,8 +575,7 @@ def combine_system_one_answers(a_pri,a_sec,meta,weight_primary=.6):
  if a_pri is None:return a_sec
  ag=lambda f:a1.get(f)is not None and a1.get(f)==a2.get(f)and a1.get("agreement")is not False;w1=min(1.,max(0.,float(weight_primary)));w2=1.-w1;out={}
  for qid,(qt,keys)in meta.items():
-  a1,a2=a_pri[qid],a_sec[qid]
-  mx=lambda ks:(lambda raw:{k:round(v/(sum(raw.values())or 1.),6)for k,v in raw.items()})({k:w1*a1[_K][k]+w2*a2[_K][k]for k in ks})
+  a1,a2=a_pri[qid],a_sec[qid];mx=lambda ks:(lambda raw:{k:round(v/(sum(raw.values())or 1.),6)for k,v in raw.items()})({k:w1*a1[_K][k]+w2*a2[_K][k]for k in ks})
   if qt==_P:p=min(1.,max(0.,w1*a1[_P]+w2*a2[_P]));out[qid]={**_nl(p,abs(2.*p-1.)),"agreement":ag(_al)}
   elif qt==_I:out[qid]={**_ch(mx(keys),keys),"agreement":ag(_I)}
   elif _K in a1 and _K in a2:out[qid]=_sv(mx(tuple(str(i)for i in range(len(keys)))),len(keys))
@@ -653,10 +585,9 @@ def combine_system_one_answers(a_pri,a_sec,meta,weight_primary=.6):
 # cross_check OK requires >=2 agreeing engines
 _s1_st=lambda am,x:"REVIEW_NEEDED"if x and any(v.get(_M)!=_ab and v.get("agreement")is not True for v in am.values())else"OK"
 def system_one_decide(state,questions,*,instructions="",root=None,fallback=None,cross_check=False,assets=None,allow_spawn=False,timeout=15.,_det=None,_nocache=False):
- fb=lambda r="STANDALONE_FALLBACK":{_V:"FALLBACK",_E:_R,_W:_R,_aM:r,_L:fallback()if callable(fallback)else fallback or{}}
- nq,C=_normalize_s1_questions(questions,instructions)
+ fb=lambda r="STANDALONE_FALLBACK":{_V:"FALLBACK",_E:_R,_W:_R,_aM:r,_L:fallback()if callable(fallback)else fallback or{}};nq,C=_normalize_s1_questions(questions,instructions)
  if not nq:return fb("EMPTY_QUESTIONS")
- hi=bool(assets);ck=None if _nocache or"1"in(os.getenv("B33_NO_MODEL"),os.getenv("B37_OFFLINE_NO_NETWORK"))else sha256_hex(canon_bytes({"v":2,"s":state,"q":nq,"x":bool(cross_check),**({"a":{str(k):sha256_hex(compact_json(v).encode(_A))for k,v in assets.items()}}if hi else{})}))
+ hi=bool(assets);ck=None if _nocache or"1"in(os.getenv("B33_NO_MODEL"),os.getenv("B37_OFFLINE_NO_NETWORK"))else sha256_hex(canon_bytes({"v":2,"s":state,"q":nq,"x":bool(cross_check),**({"a":{str(k):sha256_hex(compact_json(v).encode())for k,v in assets.items()}}if hi else{})}))
  if(hit:=_s1_cache_get(ck,root,_ao))is not None:return{**hit,_V:_s1_st(hit[_L],cross_check)}
  if os.getenv("II_S1_CACHE_ONLY")=="1":return fb("CACHE_ONLY_MISS")
  # 45s image limit; 20s text budget
@@ -666,7 +597,7 @@ def system_one_decide(state,questions,*,instructions="",root=None,fallback=None,
  if hi and det[_z]is None:return fb("NO_VISION_VL_ONLINE")
  pl,A={"state":state,"questions":nq,**({"assets":assets}if hi else{})},{}
  for e in None if hi else det[_G],det[_z],*det.get("engines",()):
-  if e and e[_J]not in _S1_BAD and(not hi or e is det[_z]or e.get("supports_vision")):A.setdefault(e[_J],e)
+  if e and e[_J]not in _S1_BAD and(e is det[_z]or e.get("supports_vision")if hi else e[_J]+"#t"not in _S1_BAD):A.setdefault(e[_J],e)
  A,t0=list(A.values()),time.monotonic();B=lambda:20.-_S1_SPENT[0]-time.monotonic()+t0
  # lone-engine cross-check caches per engine
  if cross_check and ck and len(A)==1 and(hit:=_s1_cache_get(f"{ck}|{A[0][_S]}",root,det[_E])):return{**hit,_V:_s1_st(hit[_L],1),"dual_consensus":False}
@@ -682,23 +613,17 @@ def system_one_decide(state,questions,*,instructions="",root=None,fallback=None,
  if not rs:return fb("VISION_CALL_FAILED"if hi else"BUDGET_EXHAUSTED"if _S1_SPENT[0]>19. else"ENGINE_CALL_FAILED")
  fa,n=rs[0][1],len(rs)
  for k in range(1,n):fa=combine_system_one_answers(fa,rs[k][1],C,(.6+.4*(k-1)/(n-1))/(.6+.4*k/(n-1)))
- ue="+".join(e[_S]for e,_ in rs)
- _s1_cache_put(ck and(ck if n>1 or not cross_check else f"{ck}|{ue}"),ue,fa,root)
- return{_V:_s1_st(fa,cross_check),_ao:False,_E:det[_E],_W:ue,"dual_consensus":n>1,_L:fa}
+ ue="+".join(e[_S]for e,_ in rs);_s1_cache_put(ck and(ck if n>1 or not cross_check else f"{ck}|{ue}"),ue,fa,root);return{_V:_s1_st(fa,cross_check),_ao:False,_E:det[_E],_W:ue,"dual_consensus":n>1,_L:fa}
 def _fill_vl_complete(res):
  am=res.get(_L)
- if _C(am,dict)and _C(dc:=am.get(_aB),Mapping)and _a5 not in am:
-  pr=dc.get(_K)if _C(dc.get(_K),Mapping)else{};p0=round(min(1.,max(0.,float(finite_float(pr.get(_ah))or 0.))),6)
-  am[_a5]={**_nl(p0,abs(2.*p0-1.)),_al:res.get(_V)!="FALLBACK"and dc.get(_I)==_ah and p0>=.5}
+ if _C(am,dict)and _C(dc:=am.get(_aB),Mapping)and _a5 not in am:pr=dc.get(_K)if _C(dc.get(_K),Mapping)else{};p0=round(min(1.,max(0.,float(finite_float(pr.get(_ah))or 0.))),6);am[_a5]={**_nl(p0,abs(2.*p0-1.)),_al:res.get(_V)!="FALLBACK"and dc.get(_I)==_ah and p0>=.5}
  return res
 def system_one_visual_audit(image_source,*,symbol="",expected_summary="",root=None,allow_spawn=False,timeout=None,max_edge=728,_prepped=None,_det=None):
  raw=image_source if _C(image_source,(bytes,bytearray))else try_call(lambda:Path(image_source).read_bytes())
  if not raw or len(raw)>12000000:return{_V:_a6,_E:_R,_W:_R,_L:{}}
  sym,tg=str(symbol or"").upper(),_tg(max_edge);det=_det or ensure_system_one_live(_z,root=root,allow_spawn=allow_spawn);vk=_vk(det,sha256_hex(bytes(raw)),sym,expected_summary,tg)
  if vk and(hit:=_s1_cache_get(vk,root,det[_E]))is not None:return _vl_hit(hit)
- rb,fmt,sz=_prepped if _prepped is not None else _prep_vl_image(raw,tg)
- cr={_ah:"Complete Chinese stock card with valid returns, localized industry, clean percentages, and valid confidence/bottleneck data.","FALSE_UNDER_2Y_OR_JUMP_WIPE":"Shows '股價歷史不足兩年' or wiped 1Y/2Y returns on a multi-year listing.","RAW_SIC_OR_TEXT_DEFECT":"Shows raw 'sic-' code, '+0.0%'/'-0.0%', duplicate '非已簽約', or '來源無｜時點未知'.","DATE_SHIFT_OR_MISSING_BOTTLENECK":"Shows shifted prior-day close date or lacks bottleneck supply-chain section."}
- res=_fill_vl_complete(system_one_decide({_B:sym,"card_image":"<image:1>",**({"expected":expected_summary}if expected_summary else{})},{_aB:{_M:_I,'question':"Classify the visual state of <image:1>.",_aj:cr}},instructions="Inspect <image:1> with OCR and layout reading before judging completeness.",root=root,assets={"<image:1>":{_M:"image","format":fmt,"data_base64":base64.b64encode(rb).decode("ascii")}},allow_spawn=allow_spawn,timeout=(45. if sz else 90.)if timeout is None else timeout,_det=det,_nocache=True,fallback={_aB:{_M:_I,_I:_ah,_K:{k:.5 if k==_ah else round(.5/3,6)for k in cr},_ac:0.}}))
+ rb,fmt,sz=_prepped if _prepped is not None else _prep_vl_image(raw,tg);cr={_ah:"Complete Chinese stock card with valid returns, localized industry, clean percentages, and valid confidence/bottleneck data.","FALSE_UNDER_2Y_OR_JUMP_WIPE":"Shows '股價歷史不足兩年' or wiped 1Y/2Y returns on a multi-year listing.","RAW_SIC_OR_TEXT_DEFECT":"Shows raw 'sic-' code, '+0.0%'/'-0.0%', duplicate '非已簽約', or '來源無｜時點未知'.","DATE_SHIFT_OR_MISSING_BOTTLENECK":"Shows shifted prior-day close date or lacks bottleneck supply-chain section."};res=_fill_vl_complete(system_one_decide({_B:sym,"card_image":"<image:1>",**({"expected":expected_summary}if expected_summary else{})},{_aB:{_M:_I,'question':"Classify the visual state of <image:1>.",_aj:cr}},instructions="Inspect <image:1> with OCR and layout reading before judging completeness.",root=root,assets={"<image:1>":{_M:"image","format":fmt,"data_base64":base64.b64encode(rb).decode("ascii")}},allow_spawn=allow_spawn,timeout=(45. if sz else 90.)if timeout is None else timeout,_det=det,_nocache=True,fallback={_aB:{_M:_I,_I:_ah,_K:{k:.5 if k==_ah else round(.5/3,6)for k in cr},_ac:0.}}))
  if sz:res[_bd]=list(sz)
  if vk and res.get(_V)=="OK":_s1_cache_put(vk,res[_W],{**res[_L],**({"_wh":list(sz)}if sz else{})},root)
  return res
@@ -707,8 +632,7 @@ def _vl_hit(hit):
  if w:=hit[_L].pop("_wh",None):hit[_bd]=w
  return _fill_vl_complete(hit)
 def system_one_visual_audit_batch(items,*,root=None,allow_spawn=False,timeout=None,max_edge=728):
- tg=_tg(max_edge);D=[(x["image"],str(x.get(_B)or""),str(x.get("expected_summary")or""))if _C(x,Mapping)else(x[0],str(x[1])if len(x)>1 else"",str(x[2])if len(x)>2 else"")if _C(x,(tuple,list))else(x,"","")for x in items]
- F=[im if _C(im,(bytes,bytearray))else try_call(lambda p=im:Path(p).read_bytes())for im,_,_ in D];C,out={},[None]*len(D)
+ tg=_tg(max_edge);D=[(x["image"],str(x.get(_B)or""),str(x.get("expected_summary")or""))if _C(x,Mapping)else(x[0],str(x[1])if len(x)>1 else"",str(x[2])if len(x)>2 else"")if _C(x,(tuple,list))else(x,"","")for x in items];F=[im if _C(im,(bytes,bytearray))else try_call(lambda p=im:Path(p).read_bytes())for im,_,_ in D];C,out={},[None]*len(D)
  for i,(raw,(_,sym,exp))in enumerate(zip(F,D)):
   k=(sha256_hex(bytes(raw)),sym.upper(),exp)if raw and len(raw)<=12000000 else None
   if k is not None:C.setdefault(k,[raw,sym,exp,[]])[3].append(i)
@@ -720,8 +644,7 @@ def system_one_visual_audit_batch(items,*,root=None,allow_spawn=False,timeout=No
    else:A.append((raw,sym,exp,B))
   if A:
    with ThreadPoolExecutor(max_workers=min(4,max(1,len(A))))as ex:E=list(ex.map(lambda t:_prep_vl_image(t[0],tg),A))
-   for(raw,sym,exp,B),pr in zip(A,E):
-    _fan(out,B,system_one_visual_audit(raw,symbol=sym,expected_summary=exp,root=root,allow_spawn=allow_spawn,timeout=timeout,max_edge=tg,_prepped=pr,_det=det))
+   for(raw,sym,exp,B),pr in zip(A,E):_fan(out,B,system_one_visual_audit(raw,symbol=sym,expected_summary=exp,root=root,allow_spawn=allow_spawn,timeout=timeout,max_edge=tg,_prepped=pr,_det=det))
  return out
 def _fan(out,idxs,r):
  for n,j in enumerate(idxs):out[j]=r if n==0 else json.loads(compact_json(r))

@@ -1,1 +1,1 @@
-"""Investor Intelligence retained regression test package."""
+"Investor Intelligence retained regression test package."

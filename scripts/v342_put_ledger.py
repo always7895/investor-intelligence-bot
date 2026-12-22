@@ -15,7 +15,7 @@ def _c(path):
  try:
   with path.open('rb')as s:r=s.read(MAX_BYTES+1)
  except FileNotFoundError:raise LedgerDenied('PUT_LEDGER_MISSING')from None
- try:a=json.loads(r.decode('utf-8'),object_pairs_hook=cp._no_dup_pairs);b=a[_G];_req(len(r)<=MAX_BYTES and set(a)=={_F,_A,_D,_G}and a[_F]==LEDGER_SCHEMA and type(a[_D])is int and type(b)is int and(b==DAY_CAP or b in LEGACY_CAPS and b<DAY_CAP)and 0<=a[_D]<=b and datetime.strptime(a[_A],_H).strftime(_H)==a[_A],_B)
+ try:a=json.loads(r.decode(),object_pairs_hook=cp._no_dup_pairs);b=a[_G];_req(len(r)<=MAX_BYTES and set(a)=={_F,_A,_D,_G}and a[_F]==LEDGER_SCHEMA and type(a[_D])is int and type(b)is int and(b==DAY_CAP or b in LEGACY_CAPS and b<DAY_CAP)and 0<=a[_D]<=b and datetime.strptime(a[_A],_H).strftime(_H)==a[_A],_B)
  except(ValueError,TypeError,KeyError):raise LedgerDenied(_B)from None
  return r,a
 def _load(path,now,*,locked=False):
@@ -47,7 +47,7 @@ def enabled(root):
  try:
   policy._safe_path(a:=enable_path(root))
   with a.open('rb')as s:c=s.read(MAX_BYTES+1)
-  return len(c)<=MAX_BYTES and json.loads(c.decode('utf-8'),object_pairs_hook=cp._no_dup_pairs)=={_F:ENABLE_SCHEMA,_E:_e(root)}
+  return len(c)<=MAX_BYTES and json.loads(c.decode(),object_pairs_hook=cp._no_dup_pairs)=={_F:ENABLE_SCHEMA,_E:_e(root)}
  except(OSError,ValueError,UnicodeError):return False
 def enable(root,now):_load(ledger_path(root),now);_g(enable_path(root),{_F:ENABLE_SCHEMA,_E:_e(root)})
 disable=lambda root:enable_path(root).unlink(missing_ok=True)

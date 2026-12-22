@@ -2,6 +2,10 @@
 
 Source history lives in Git (`git log`). Acceptance ledger: [STATUS](state/STATUS.md).
 
+## v19.2.0
+
+- **v19.2.0 (2026-12-23, not yet live)**: fixes from six deep audits. Quiesce/install also stop the collector and restore it on rollback; operation lock is `Global\` + `Local\`; KV `capture` refuses over 16 keys. Paired positive/negative tests now guard past incidents, including flushed installs, Nasdaq `AS OF` dates and the TAIFEX 14-day window.
+
 ## v19.1.0
 
 - **v19.1.0 (2026-12-22, not yet live)**: scoring: tiny-base YoY clamp, `OI==GP` quarters dropped, 3% AR/inventory gate, CapEx tag merge, twin SIC adoption, Form 25 ignored if trading goes on; data: stale Nasdaq `asof` rejected, 3 capped close retries, TWSE CSV first, TSX `CCO` back, small ex-rights match on the ex-date only; KV calibration from real keys, NUL System One cache rebuilds. `PF-62..63`.

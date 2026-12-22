@@ -1,4 +1,4 @@
-import sys as _sys_p,pathlib as _pl_p;_sd_p=str(_pl_p.Path(__file__).resolve().parent);_sd_p in _sys_p.path or _sys_p.path.insert(0,_sd_p);import json,os,random,re,time;from contextlib import contextmanager;from datetime import datetime,timezone;from pathlib import Path;import core_primitives as cp;from core_primitives import req as _req,sha256_hex,assert_no_reparse,atomic_write_bytes,parse_utc_iso;_as=timezone.utc;_F=re.compile('[A-Z0-9][A-Z0-9.^=-]{0,15}\\Z');_m=re.compile('^\\d{8}T\\d{6}Z-[0-9a-f]{12}$')
+import sys as _sys_p,pathlib as _pl_p;_sd_p=str(_pl_p.Path(__file__).resolve().parent);_sd_p in _sys_p.path or _sys_p.path.insert(0,_sd_p);import json,os,random,re,time;from contextlib import contextmanager;from datetime import datetime,timezone;from pathlib import Path;import core_primitives as cp;from core_primitives import req as _req,sha256_hex,assert_no_reparse,atomic_write_bytes,parse_utc_iso;_as=timezone.utc;_F=re.compile('[A-Z0-9][A-Z0-9.^=-]{0,15}\\Z');_m=re.compile(r"^\d{8}T\d{6}Z-[0-9a-f]{12}$")
 _7=isinstance
 _c,_i,_j,_k,_n,_u,_v,_y,_B,_E,_G,_I,_J,_K,_L,_N,_O,_P,_R,_S,_T,_V,_W,_aa,_ab,_ac,_ad,_af,_ag,_U5,_U6,_U9='ranking','market','generated_at','core_run_id','objects','ranking_persisted_at','reserved','sha256','manifest','blob:v1:','SEALED_RANKING_MANIFEST','RANKING_BUDGET_INVALID','RANKING_CLOCK_INVALID','pointer.raw.json','schema_version','pointer_sha256','pointer','stopped','PUBLICATION_BUDGET_COUNT_INVALID','RANKING_BUDGET_COUNT_INVALID','v213:bottleneck-top20:v3','PRODUCT_CLOCK_INVALID','RANKING_CLOCK_FUTURE','RANKING_TOP_INVALID','LAST_GOOD_POINTER','objects_sha256','objects.json','seal_sha256','utf8_bytes','run_id','aux_digest','schema'
 _D,_H,_Q='v213:taifex-eod:v1','symbols','trade_date'
@@ -10,8 +10,8 @@ def _x(a):
 def _g(c):b=c.get('top',c.get('records',c.get('ranked')))if _7(c,dict)else None;_req(_7(b,list)and 10<=len(b)<=20,_aa);a=[r.get('symbol',r.get('ticker'))if _7(r,dict)else r for r in b];_req(all(_7(s,str)and _F.fullmatch(s)for s in a)and len(set(a))==len(a),_aa);return sha256_hex(json.dumps(a,separators=(',',':')).encode('ascii'))
 def publication_due(previous,candidate,now):
  now=_C(now);d=_g(candidate);b=_x(candidate);_req(b<=now,_W)
- if previous is None:return 'INITIAL'
- c=_g(previous);a=_x(previous);_req(a<=now and b>=a,_W);return 'CHANGED'if d!=c or _U6 in previous and _U6 in candidate and previous[_U6]!=candidate[_U6]else 'HEARTBEAT'if(now-a).total_seconds()>=21600 else 'NO_CHANGE'
+ if previous is None:return'INITIAL'
+ c=_g(previous);a=_x(previous);_req(a<=now and b>=a,_W);return'CHANGED'if d!=c or _U6 in previous and _U6 in candidate and previous[_U6]!=candidate[_U6]else'HEARTBEAT'if(now-a).total_seconds()>=21600 else'NO_CHANGE'
 _safe_path=lambda path:cp.assert_no_reparse(path,check_file=True,err='RANKING_BUDGET_UNSAFE_PATH')
 def _z(e,d):
  if os.name=='nt':a=__import__('msvcrt');os.lseek(e,0,os.SEEK_SET);a.locking(e,a.LK_NBLCK if d else a.LK_UNLCK,1)
@@ -37,7 +37,7 @@ class DailyWriteBudget:
   try:v=json.loads(cp.read_bounded_bytes(self.path,4096,err=_I),object_pairs_hook=cp._no_dup_pairs)
   except FileNotFoundError:return n
   except ValueError:
-   if cp.nul_file(self.path):return n  # power-loss NUL: the KV-calibrated put ledger still caps the day
+   if cp.corrupt_json(self.path):return n  # power loss: the KV-calibrated put ledger still caps the day
    raise ValueError(_I)from None
   _req(_7(v,dict)and set(v)==set(n)and v[_U9]==n[_U9]and cp.canonical_day(v['day'])and type(v[_v])is int and v[_v]>=0 and type(v[_P])is bool and v['day']<=day,_I);return n if v['day']<day else v
  _save=lambda self,value:cp.atomic_write_json(self.path,value,ensure_ascii=True,fsync_dir=True)

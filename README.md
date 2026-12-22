@@ -1,4 +1,4 @@
-# Investor Intelligence (v19.1.0)
+# Investor Intelligence (v19.2.0)
 
 Public-data market research system (zero paid fallback, read-only Worker, local System One optional (0 to N engines auto-detected), clean-OS Bootstrap via `tools/golive/v342.ps1 -Mode Bootstrap`).
 

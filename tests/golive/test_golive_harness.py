@@ -80,4 +80,26 @@ class T_window_guard(unittest.TestCase):
   a=r"Local\IIHarness_test_window_guard_%d"%os.getpid();s.assertEqual(h.production_mutex_state(a),_n)
   with h.HoldMutex(a)as m:s.assertTrue(m.owned);r=subprocess.run([sys.executable,"-I",_e,"-c","import sys;sys.path.insert(0,%r);import h_common as h;print(h.production_mutex_state(%r))"%(str(Path(__file__).resolve().parent),a)],capture_output=True,text=True);s.assertEqual(r.stdout.strip(),"held")
   s.assertIn(h.production_mutex_state(a),(_n,_b))
+W,I,L=((REPO/p).read_text(_a)for p in("tools/golive/v342.ps1","install-v342-runtime.ps1","scripts/run_production_sealed_refresh.ps1"))
+# caller-scope functions shadow the ScheduledTasks module: no real task is ever touched
+FAKE=r"""$zL=[Collections.ArrayList]@();$zS=@{}
+function Get-ScheduledTask($TaskName){foreach($zk in @($zT.Keys)){if(!$TaskName -or $zk -eq $TaskName){[pscustomobject]@{TaskName=$zk;State=$zT[$zk];Actions=@();Settings=$zS[$zk]}}}}
+function zz($zo,$zn,$zv){if($zv){$zT[$zn]=$zv};[void]$zL.Add("$zo $zn")}
+function Disable-ScheduledTask($TaskName){zz D $TaskName Disabled}
+function Enable-ScheduledTask($TaskName){zz E $TaskName Ready}
+function Set-ScheduledTask($TaskName,$Settings){zz "S$($Settings.StartWhenAvailable)" $TaskName}
+function Export-ScheduledTask($TaskName){"<$TaskName/>"}
+function Register-ScheduledTask($TaskName){zz R $TaskName Ready}
+"""
+@unittest.skipUnless(os.name=="nt","Windows")
+class T_ps_tasks(unittest.TestCase):
+ def ps(s,body):
+  with tempfile.TemporaryDirectory()as d:p=Path(d)/"t.ps1";p.write_text(FAKE+body.replace("~",d),"utf-8-sig");r=subprocess.run([h.PS51,"-NoProfile","-ExecutionPolicy","Bypass","-File",str(p)],capture_output=True,text=True,stdin=subprocess.DEVNULL);return r.stdout.splitlines()or r.stderr
+ def test_start_when_available(s):s.assertEqual(s.ps("$zT=@{a='Ready';b='Ready'};$zS=@{a=@{StartWhenAvailable=$false};b=@{StartWhenAvailable=$true}};$SwapGuardTasks='a','b','gone';function _ol{}\n"+re.search(r"function _gt.*?\}",W)[0]+"\n"+re.search(r"foreach\(\$n in \$SwapGuardTasks\)\{\$x=_gt \$n;if\(\$x -and -not \$x\.Settings.*",W)[0]+"\n$zL"),["STrue a"])
+ def test_quiesce(s):s.assertEqual([l for l in s.ps("$zT=@{IIH='Ready';'IIH-collect'='Ready';old='Disabled'}\nforeach($zm in 'Quiesce','Rollback'){& '%s' -Mode $zm -InstallRoot '~\\r' -BackupDir '~\\b' -TaskName IIH -LegacyTaskNames old -PackageLegacyTaskNames o2 -SwapGuardTaskNames o3;$zL -join ',';$zL.Clear();($zT.Keys|sort|%%{$zT[$_]}) -join ','}"%(REPO/"tools/golive/v342.ps1"))if"V342GOLIVE"not in l],["D old,D IIH,D IIH-collect","Disabled,Disabled,Disabled","R IIH,E IIH,R IIH-collect,E IIH-collect,R old,D old","Ready,Ready,Disabled"])
+ def test_install_rollback(s):s.assertEqual(s.ps("$zT=@{m='Disabled';c='Ready'};$TaskName='m';$CollectorTaskName='c';$parent='~';$RuntimeRoot='~\\r';$enableFile='~\\e';'x'>$enableFile\n"+I.split("\n")[1]+"\nfunction _cvp{$zL -join ',';Test-Path $enableFile;throw 'x'};$manifest=1\ntry{"+I[I.index("$tag=[Guid]"):I.index("# production only")]+"}catch{\"$_\"}\n$zL -join ',';Test-Path $enableFile"),["D c","False","V342_INSTALL_FAILED_WITH_ROLLBACK_ATTEMPT","D c,E c","True"])
+ def test_operation_lock(s):
+  n="IIH%d"%os.getpid();b=re.search("(?m)^function Enter-V213.*",L)[0].replace("InvestorIntelligence_V213_R75_OPERATION",n)+"\nfunction t{try{Enter-V213OperationLock t;\"ok$($Lock.Count)\";Exit-V213OperationLock}catch{\"busy=$($_ -like '*LOCK_BUSY*')\"}}\n";s.assertEqual(s.ps(b+"$zs=New-Object Security.AccessControl.MutexSecurity;$zc=0;t;foreach($zp in 'Global','Local'){$zm=New-Object Threading.Mutex($false,\"$zp\\%s\",[ref]$zc,$zs);t}"%n),["ok2","ok1","busy=False"])
+  for p in"Global","Local":
+   with h.HoldMutex(p+"\\"+n):s.assertEqual(s.ps(b+"t"),["busy=True"])
 if __name__=="__main__":unittest.main()

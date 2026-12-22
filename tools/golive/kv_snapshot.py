@@ -56,7 +56,9 @@ def pointer_run(raw):
 def capture(c,out):
  if out.exists():raise fail("KV_SNAPSHOT_DIR_EXISTS")
  if(g:=c.get(POINTER))is None:raise fail(_E)
- f=pointer_run(g);d={r[_F]:r for r in c.list(_L%f)};out.mkdir(parents=True);e=[]
+ f=pointer_run(g);d={r[_F]:r for r in c.list(_L%f)}
+ if len(d)>=MAX_PUTS:raise fail("KV_SNAPSHOT_PUT_BUDGET")
+ out.mkdir(parents=True);e=[]
  for i,b in enumerate(sorted(d)+[POINTER]):
   if(a:=g if b==POINTER else c.get(b))is None:raise fail("KV_SNAPSHOT_KEY_VANISHED")
   n="k%03d.bin"%i;(out/n).write_bytes(a);r=d.get(b,{});e.append({_F:b,_N:n,"bytes":len(a),_O:sha(a),_G:r.get(_G),_I:r.get(_I)})

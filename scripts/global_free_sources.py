@@ -27,7 +27,7 @@ def fetch_taiwan_full_market(cache_dir=_a,fetch_fn=None):
   for a,w in('gm_pct','_gp'),('om_pct','_op'),('nm_pct','_ni'):
    if(h:=b.pop(w,None))is not None and b[a]is None and n and n>0:b[a]=round(100*h/n,2)
  return l
-_h=lambda a:[date(int(y)+1911,int(m),int(d))for y,m,d in re.findall('(\\d{3})[/.-]?(\\d{2})[/.-]?(\\d{2})',str(a or''))]
+_h=lambda a:[date(int(y)+1911,int(m),int(d))for y,m,d in re.findall(r"(\d{3})[/.-]?(\d{2})[/.-]?(\d{2})",str(a or''))]
 def parse_tw_regulatory_notices(payloads,as_of=None):
  req(bool(payloads),'TW_REGULATORY_SCHEMA');h={};as_of=as_of or datetime.now(timezone(timedelta(hours=8))).date()
  for c,i in payloads.items():
