@@ -22,7 +22,7 @@ def option_priority(report,keys):
   for s in sym,b.get(sym):
    if s:
     gt.setdefault(s,len(f)+i)
- e=set(b.values())|_try(lambda:{str((it or{}).get(_c)or '').upper()for sec in('cashtags',_O)for it in(_rj(SCRATCH/_a3).get(sec)or{}).values()},set,(OSError,ValueError,TypeError,AttributeError))|set(radar_symbols());g=lambda u:(0,f[u])if u in f else(0,gt[u])if u in gt else(1,0)if u in e else(2,0)if u.endswith('.ST')else(3,0)if u in d else(4,0);return sorted(keys,key=lambda k:(g(str(k).upper()),str(k)))
+ e=set(b.values())|_try(lambda:{str((it or{}).get(_c)or '').upper()for sec in('cashtags',_O)for it in(_rj(SCRATCH/_a3).get(sec)or{}).values()},set,(OSError,ValueError,TypeError,AttributeError))|set(radar_symbols());g=lambda u:(0,f[u])if u in f else(0,gt[u])if u in gt else(1,0)if u in e else(2,0)if u in _BNK_SYMS else(3,0)if u.endswith('.ST')else(4,0)if u in d else(5,0);return sorted(keys,key=lambda k:(g(str(k).upper()),str(k)))
 @_safe(dict)
 def option_lazy(report,now):
  doc=_rj(OPTIONS_FILE)
@@ -87,7 +87,7 @@ without_options=lambda lazy:{k:v for k,v in lazy.items()if not k.startswith(_cj)
 def global_price_lazy(now,path=None):
  doc=_rj(path or PRICE_SHARDS_FILE);d=parse_utc_iso(str(doc.get(_k)or ''))
  if doc.get(_G)!=yts.SHARD_SCHEMA or d is None or not timedelta(minutes=-5)<=now-d<=pub.PRICE_SHARD_MAX_AGE:return{}
- return{f'v213:prices:v1:{m}':b for m,s in sorted((doc.get('shards')or{}).items())if m in yts.COMPATIBLE_PRICE_MARKETS and _Q(s,dict)and s.get(_G)==yts.SHARD_SCHEMA and s.get(_al)==m and _Q(s.get(_x),dict)and(sg:=parse_utc_iso(str(s.get(_k)or doc[_k])))is not None and timedelta(minutes=-5)<=now-sg<=pub.PRICE_SHARD_MAX_AGE and len((b:=jd({**s,_x:{k:r for k,r in s[_x].items()if not _Q(r,list)or yts.row_final(m,r,s,doc[_k])}})).encode(_j))<=PRICE_BLOB_MAX_BYTES}
+ return{f'v213:prices:v1:{m}':b for m,s in sorted((doc.get('shards')or{}).items())if m in yts.COMPATIBLE_PRICE_MARKETS and _Q(s,dict)and s.get(_G)==yts.SHARD_SCHEMA and s.get(_al)==m and _Q(s.get(_x),dict)and(sg:=parse_utc_iso(str(s.get(_k)or doc[_k])))is not None and timedelta(minutes=-5)<=now-sg<=pub.PRICE_SHARD_MAX_AGE and len((b:=jd({**{k:v for k,v in s.items()if k!='retry'},_x:{k:r for k,r in s[_x].items()if not _Q(r,list)or yts.row_final(m,r,s,doc[_k])}})).encode(_j))<=PRICE_BLOB_MAX_BYTES}
 @_safe(dict)
 def price_lazy(now,path=None,doc=None,shards_path=None):
  d=global_price_lazy(now,shards_path);doc=doc if doc is not None else price_doc(now,path)
@@ -132,7 +132,7 @@ def taifex_eod_lazy(root,now):
  ct={s:min(x,key=lambda c:(c not in b,c))for s,x in G.items()}
  for s,c in ct.items():
   for r in G[s][c]:by.setdefault(s,{}).setdefault(str(r.get('contract_month_week')),[]).append(r)
- n=lambda v:int(finite_float(v,allow_str=True)or 0);f=lambda r:[r[_bE],r.get('settlement_price'),n(r.get(_a5)),n(r.get(_be))];j=lambda rows,side:[f(r)for r in sorted((r for r in([r for r in rows if n(r.get(_a5))]or rows)if r[_cn]==side),key=lambda r:(-n(r.get(_a5)),-n(r.get(_be)),r[_bE]))[:TAIFEX_STRIKES]];h=next((r[_bj]for r in d if _Q(r.get(_bj),dict)),{});E=lambda ks:jd({_G:'v213-taifex-eod-v1',_bl:i,_k:now.strftime(_aE),'feed_type':'END_OF_DAY','session':'REGULAR','executable_quote':False,_bj:{k:h.get(k)for k in('provider','dataset','dataset_url','license','license_url','notice')},_ak:{sym:{'contract':ct[sym],'expiries':[{'e':mw,'oi':[sum(n(r.get(_a5))for r in exp[mw]if r[_cn]==s)for s in('call','put')],'c':j(exp[mw],'call'),'p':j(exp[mw],'put')}for mw in _tx_exp([k for k,v in exp.items()if any(n(r.get(_a5))for r in v)]or exp)]}for sym,exp in sorted(by.items())if sym in ks}});k=sorted(by,key=lambda s:(s not in('TAIEX',_H,'TAIEX_FIN','GOLD'),-sum(n(r.get(_a5))+n(r.get(_be))for x in by[s].values()for r in x),s))
+ n=lambda v:int(finite_float(v,allow_str=True)or 0);f=lambda r:[r[_bE],r.get('settlement_price'),n(r.get(_a5)),n(r.get(_be))];j=lambda rows,side:[f(r)for r in sorted((r for r in([r for r in rows if n(r.get(_a5))]or rows)if r[_cn]==side),key=lambda r:(-n(r.get(_a5)),-n(r.get(_be)),r[_bE]))[:TAIFEX_STRIKES]];h=next((r[_bj]for r in d if _Q(r.get(_bj),dict)),{});E=lambda ks:jd({_G:'v213-taifex-eod-v1',_bl:i,_k:i+'T08:00:00Z','feed_type':'END_OF_DAY','session':'REGULAR','executable_quote':False,_bj:{k:h.get(k)for k in('provider','dataset','dataset_url','license','license_url','notice')},_ak:{sym:{'contract':ct[sym],'expiries':[{'e':mw,'oi':[sum(n(r.get(_a5))for r in exp[mw]if r[_cn]==s)for s in('call','put')],'c':j(exp[mw],'call'),'p':j(exp[mw],'put')}for mw in _tx_exp([k for k,v in exp.items()if any(n(r.get(_a5))for r in v)]or exp)]}for sym,exp in sorted(by.items())if sym in ks}});k=sorted(by,key=lambda s:(s not in('TAIEX',_H,'TAIEX_FIN','GOLD'),-sum(n(r.get(_a5))+n(r.get(_be))for x in by[s].values()for r in x),s))
  while k and len((e:=E(k)).encode(_j))>TAIFEX_BLOB_MAX_BYTES:k.pop()
  return{TAIFEX_KEY:e}if k else{}
 macro_file=lambda:SCRATCH/'data/v342-macro/industry_rotation_latest.json';_MACRO_ARCH_ZH=_CAT['macro_arch_zh'];_CAPEX_UNMEASURED=_SU['capex_unmeasured'];_CAPEX_SIGN_ZH={1:'擴張',-1:'收縮',0:'持平'}

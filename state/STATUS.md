@@ -1,4 +1,4 @@
-# Live Receipt / 正式線現況帳本 (repo v19.0.0; live v19.0.0)
+# Live Receipt / 正式線現況帳本 (repo v19.1.0; live v19.0.0)
 
 Facts only. Procedures: [RUNBOOK](../RUNBOOK.md). History: [CHANGELOG](../CHANGELOG.md) (history lives in Git; older v3.4.2 status: `git show 38860e7:state/STATUS.md`). A file in Git never proves a deployment.
 

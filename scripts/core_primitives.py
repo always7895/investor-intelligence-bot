@@ -537,7 +537,7 @@ def ensure_system_one_live(role="any",*,root=None,allow_spawn=False,wait_seconds
    if role==_G and det[_G]or role==_z and det[_z]or role=="any"and(det[_G]or det[_z])and all(_probe_s1_base(v[_J])is not None for v in _S1_SPAWNED.values()):break
    time.sleep(.5)
  return detect_system_one(root,force_refresh=True)if spw else det
-def _s1_cache_db(root=None):
+def _s1_cache_db(root,fn,heal=False):
  if os.getenv("II_FAST_CACHE_DISABLE")=="1":return None
  fc,la=os.getenv("II_FAST_CACHE_DIR","").strip(),os.getenv("LOCALAPPDATA","").strip()
  d=Path(fc)if fc else Path(la)/"InvestorIntelligence/Cache"if la else None
@@ -546,10 +546,12 @@ def _s1_cache_db(root=None):
  try:
   assert_no_reparse(d,check_file=False);d.mkdir(parents=True,exist_ok=True);dbp=d/"system_one_cache.sqlite";assert_no_reparse(dbp,check_file=False)
   with _S1_LOCK:
+   if heal:_s1_db_close();[Path(f"{dbp}{x}").unlink(True)for x in("","-wal","-shm")]
    if _S1_DB[0]!=str(dbp):
-    _s1_db_close();c=sqlite3.connect(str(dbp),timeout=5.,check_same_thread=False);c.executescript("PRAGMA journal_mode=WAL;PRAGMA synchronous=NORMAL;PRAGMA busy_timeout=5000;CREATE TABLE IF NOT EXISTS s1_decisions (k TEXT PRIMARY KEY, mode TEXT NOT NULL, val TEXT NOT NULL, ts INTEGER NOT NULL)");_S1_DB[:]=[str(dbp),c]
-   return _S1_DB[1]
- except Exception:return None
+    _s1_db_close();c=sqlite3.connect(str(dbp),timeout=5.,check_same_thread=False);_S1_DB[:]=[str(dbp),c];c.executescript("PRAGMA journal_mode=WAL;PRAGMA synchronous=NORMAL;PRAGMA busy_timeout=5000;CREATE TABLE IF NOT EXISTS s1_decisions (k TEXT PRIMARY KEY, mode TEXT NOT NULL, val TEXT NOT NULL, ts INTEGER NOT NULL)")
+   return fn(_S1_DB[1])
+ # rebuild once if corrupt, not locked
+ except Exception as e:_s1_db_close();return _s1_cache_db(root,fn,True)if type(e)is sqlite3.DatabaseError and not heal else None
 def _s1_db_close():
  with suppress(Exception):_S1_DB[1].close()
  _S1_DB[:]=[None,None]
@@ -623,9 +625,8 @@ def _s1_cache_get(ck,root,mode):
  if not ck or _call_s1_engine is not _ORIG_CALL_S1 or os.getenv("II_FAST_CACHE_DISABLE")=="1":return None
  with _S1_LOCK:hit=_S1_DEC_MEMO.get(ck)
  if hit and(cd:=try_call(lambda:json.loads(hit[1]))):return{_V:"OK",_ao:True,_E:mode,_W:hit[0],_L:cd}
- if(conn:=_s1_cache_db(root))is None:return None
+ row=_s1_cache_db(root,lambda c:c.execute("SELECT mode, val FROM s1_decisions WHERE k = ?",(ck,)).fetchone())
  with _S1_LOCK:
-  row=try_call(lambda:conn.execute("SELECT mode, val FROM s1_decisions WHERE k = ?",(ck,)).fetchone())
   if row and(cd:=try_call(lambda:json.loads(row[1]))):
    if len(_S1_DEC_MEMO)>=512:_S1_DEC_MEMO.clear()
    _S1_DEC_MEMO[ck]=row[0],row[1];return{_V:"OK",_ao:True,_E:mode,_W:row[0],_L:cd}
@@ -635,8 +636,7 @@ def _s1_cache_put(ck,eng,val,root):
  with _S1_LOCK:
   if len(_S1_DEC_MEMO)>=512:_S1_DEC_MEMO.clear()
   _S1_DEC_MEMO[ck]=eng,js
- if(conn:=_s1_cache_db(root))is not None:
-  with _S1_LOCK,suppress(Exception):conn.execute("INSERT OR REPLACE INTO s1_decisions (k, mode, val, ts) VALUES (?, ?, ?, ?)",(ck,eng,js,int(time.time())));conn.commit()
+ _s1_cache_db(root,lambda c:(c.execute("INSERT OR REPLACE INTO s1_decisions (k, mode, val, ts) VALUES (?, ?, ?, ?)",(ck,eng,js,int(time.time()))),c.commit()))
 def combine_system_one_answers(a_pri,a_sec,meta,weight_primary=.6):
  if a_sec is None:return a_pri
  if a_pri is None:return a_sec
@@ -689,7 +689,7 @@ def _fill_vl_complete(res):
  am=res.get(_L)
  if _C(am,dict)and _C(dc:=am.get(_aB),Mapping)and _a5 not in am:
   pr=dc.get(_K)if _C(dc.get(_K),Mapping)else{};p0=round(min(1.,max(0.,float(finite_float(pr.get(_ah))or 0.))),6)
-  am[_a5]={**_nl(p0,abs(2.*p0-1.)),_al:dc.get(_I)==_ah and p0>=.5}
+  am[_a5]={**_nl(p0,abs(2.*p0-1.)),_al:res.get(_V)!="FALLBACK"and dc.get(_I)==_ah and p0>=.5}
  return res
 def system_one_visual_audit(image_source,*,symbol="",expected_summary="",root=None,allow_spawn=False,timeout=None,max_edge=728,_prepped=None,_det=None):
  raw=image_source if _C(image_source,(bytes,bytearray))else try_call(lambda:Path(image_source).read_bytes())

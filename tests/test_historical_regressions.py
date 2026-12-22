@@ -1,4 +1,4 @@
-from __future__ import annotations;_A,_B,_C,_D,_E,_F,_G,_H,_I,_J,_K,_L,_M,_N,_O,_P,_Q,_R,_S,_T,_U,_V,_W,_X,_Y,_Z,_a0,_a1,_a2,_a3,_a4,_a5,_a6,_a7,_a8,_a9,_aA,_aB,_aC,_aD,_aE,_aF,_aG,_aH,_aI,_aJ,_aK,_aL,_aM,_aN,_aO,_aP,_aQ,_aR,_aS,_aT,_aU,_aV,_aW,_aX,_aY,_aZ,_aa,_ab,_ac,_ad,_ae,_af,_ag,_ah,_ai,_aj,_ak,_al,_am,_an,_ao,_ap,_aq,_ar,_as,_at,_au,_av,_aw,_ax,_ay,_az,_b0,_b1,_b2,_b3,_b4,_b5,_b6,_b7,_b8,_b9,_bA,_bB,_bC,_bD,_bE,_bF,_bG,_bH,_bI,_bJ,_bK,_bL,_bM,_bN,_bO,_bP,_bQ,_bR,_bS,_bT,_bU,_bV,_bW,_bX,_bY,_bZ,_ba,_bb,_bc,_bd,_be,_bf,_bg,_bh,_bi,_bj,_bk,_bl,_bm,_bn,_bo,_bp,_bq,_br,_bs,_bt,_bu,_bv,_bw,_bx,_by,_bz,_c0,_c1,_c2,_c3,_c4,_c5,_c6,_c7,_c8,_c9,_cA,_cB,_cC,_cD,_cE,_cF,_cG,_cH,_cI,_cJ,_cK,_cL,_cM,_cN,_cO,_cP,_cQ,_cR,_cS,_cT,_cU,_cV,_cW,_cX,_cY,_cZ,_ca,_cb,_cc,_cd,_ce,_cf,_cg,_ch,_ci,_cj,_ck,_cl,_cm,_cn,_co,_cp,_cq,_cr,_cs,_ct,_cu,_cv,_cw,_cx,_cy,_cz,_d0,_d1,_d2,_d3,_d4,_d5,_d6,_d7,_d8,_d9,_dA,_dB,_dC,_dD,_dE,_dF,_dG,_dH,_dI,_dJ,_dK,_dL,_dM,_dN,_dO,_dP,_dQ,_dR,_dS,_dT,_dU,_dV,_dW,_dX,_dY,_dZ,_da,_db,_dc,_dd,_de,_df,_dg,_dh,_di,_dj,_dk,_dl,_dm,_dn,_do,_dp,_dq,_dr,_ds,_dt,_du,_dv,_dw,_dx,_dy,_dz,_eA,_eB,_eC,_eD,_eE,_eF,_eG,_eH,_eI,_eJ,_eK,_eL,_eM,_eN,_eO,_eP,_eQ,_eR,_eS,_eT,_eU,_eV,_ea,_eb,_ec,_ed,_ee,_ef,_eg,_eh,_ei,_ej,_ek,_el,_em,_en,_eo,_ep,_eq,_er,_es,_et,_eu,_ev,_ew,_ex,_ey,_ez,_v,_w,_x,_y,_z='end','filed','units','flags','revenue_yoy','2025-06-30','facts','2025-09-30','form','2025-01-01','shares_yoy','us-gaap','2026-03-31','start','score','2026-11-01','utf-8','quarterlyTotalRevenue','10-Q','symbol','revenue_yoy_prev','days','exit_reason','2026-01-01','archetype','LATE_FILING_NOTICE','2026-11','fcf_ttm','2026','ILA','GBP','urls','CAD','lse-aim','config','capex_to_revenue','3674','2026-11-20','2026-10-30','rotation','TGT','TSM','Q171240','market','2025-03-31','REVENUE_TTM_BELOW_MIN','scripts','2330','ZAR','7370','VOD','LSE','20-F','cache','FINANCIAL_EXCHANGE_INFRA','revenue_trend_basis','2026-12-04','precision_v5','2026-11-16','2026-03-01','GrossProfit','2026-10-31','dampers','raw','EUR','reportedValue','gross_margin','cfo','Code','revenue_ttm','quarter_end','2024-12-31','asOfDate','order','2026-12-01','currency','HARDWARE_SUPPLY_BOTTLENECK','NT 10-Q','TWD','gross_margin_change','model_version','net_income','Revenues','cik','ILS','GBX','value','data','thesis_type','2026-10-26','2026-07-26','NT 10-K','fpi_overlay','FPI_ANNUAL','fragility','KEYWORD','SMALL.T','enabled','2026-12-10','2026-12-09','archetype_basis','2025-12-30','inventory_yoy','2026-12-02','POOL_CUTOVER','2026-11-10','2025-10-30','global_top20','revenue_ttm_usd','fcf_margin','currencyCode','2026-12-14','2025-11-19','ready','19.0.0','stale','ebit','ticker','rows','BIG.T','HYBRID','ACM.DE','rank','Semiconductors','lse-main-market','DILUTION_BLOCK','operands','ILLIQUID','total_assets','eligible','2026-11-17','name','basis','date','ASML','results','metrics','9905.TW','SAP.DE','exited','ENERGY_COMMODITY_CYCLICAL','FCF_POSITIVE_CONFIRMED','FPI_QUARTERLY_OVERLAY','YOY_NOT_CONFIRMED_2Q','annualTotalRevenue','industry','assets_yoy','2330.TW','COMMON_STOCK','disposition','2025-10-01','2026-12-31','rebaseline','2026-04-01','entered_on','NT 10-Q/A','ifrs-full','SecuritiesCompanyCode','0000000001-26-000001','PREPAYMENT_RPO_CONFIRMED','attention','bindings','BIGIPO.T','DEAD.L','ebit_ttm','rpo_yoy','score_v5','DEFAULT','price_ok','Equity','1234.TA','dilution',':memory:','changes','members','Revenue','name_zh','ACTIVE','twse_attention','revenue_ly_twd','nonus_revenue','APOLLOHOSP.NS','United Kingdom','公司代號','SERIAL_ATM_OVERHANG','2024-06-30','revenue','3450.TW','quality','ACME.TO','discovery_radar','revenue_prior','total_assets_avg','prepayment_yoy','waiting_global','FETCH_FAILED','ytdNetIncome_Q3','QUARTER_FEED_GAP','basis_period','NetCashProvidedByUsedInOperatingActivities','2026-12-11','FUNDING_RUNWAY_CRITICAL','CASHFLOW_FLOAT_ANOMALY','tw_regulatory','DispositionPeriod','revenue_twd','goodwill_delta','ebit_prior','2026-07-01','2026-06-01','2025-07-01','valuation','equity_capture','serenity_audit','2026-08-05','2025-04-22','MA_INORGANIC_DISCOUNT','global_universe','Industrials','offerings_12m','2027-02-15','data/cache','fresh_days','SEMI_TTM_BRIDGE','accessionNumber','load_ledger','owner_fcf_ttm','buyback_ttm','Pharmaceutical','primaryDocument','Vodafone Group','opener_for','2026-11-18','2026-04-30','2026-01-26','2026-02-01','2026-07-31','2025-04-01','2025-11-01','2026-08-27','半導體業','Biotechnology','denominator','observed_at_utc','gp_run_usd','2026-11-30','2026-08-01','PLATFORM_THESIS','BOTTLENECK_THESIS','LIQUIDITY_TIER_B','COLD_START_NO_BARS','Equity Securities (Main Board)','ytdGrossProfit_Q3','ytdOperatingIncome_Q3','dilution_broken_pct','atm_block_pct_of_market_cap','STOCK_SPLIT_ADJUSTED','REVERSE_SPLIT_ADJUSTED','FPI_CROSS_SOURCE_MISMATCH','ORDER_PREPAY_LEADING','CONSUMER_BRAND_PLATFORM','WeightedAverageNumberOfDilutedSharesOutstanding','SOFTWARE_CLOUD_NETWORK','https://openapi.twse.com.tw/v1/x','tpex_attention','exchangeReport','2024-01-01','wait_reason','V5_CONTINUOUS','PRICE_BELOW_MIN','2026-02-15','filingDate','出表日期','營業收入','IDENTITY_WIKIDATA_SCHEMA','GROSS_PROFIT_NONPOSITIVE','nonsec_priority_anchors','dilution_pct_policy_key','ContractWithCustomerLiabilityCurrent','TW_MONTHLY_QTD_BRIDGE','COMMERCIAL_VALIDATION','quarterlyGrossProfit','2026-12-11T00:00:00Z','rt/data/cache/universe_prices/bars','EntityCommonStockSharesOutstanding','load_global_identity_roster_file','data/cache/universe_prices/bars','累計營業收入-當月累計營收','營業收入-去年同月增減(%)','twse_disposition','tpex_disposition','Trading Currency','SLOAN_ROA_SPARED','superseded_order','pool_exit_reason','late_notices_12m','company_ranking','inst_net_shares','last_scores','last_ranks','0000000001','https://x.cn/','UNSPONSORED_SECONDARY_LISTING','本期淨利（淨損）','OperatingIncomeLoss','read_bounded_stream','SMALL_CAP_DISCOVERY','valuation_asymmetry','ACQUISITION_DRIVEN','ytdTotalRevenue_Q3','cum_revenue_ly_twd','spread_10y_2y_bps','https://www.sec.gov/Archives/edgar/data/1/000000000126000001/ex.htm','PaymentsToAcquirePropertyPlantAndEquipment','NON_OPERATING_INTEREST_WINDFALL','日本・Information & Communication','ContractWithCustomerLiability','SHARE_COUNT_PRO_RATA_SUSPECT','OPERATING_LEVERAGE_CONFIRMED','CashAndCashEquivalentsAtCarryingValue','https://evil.example.com/','SHARE_COUNT_DISCONTINUITY','val','2026-06-30','USD','2025-12-31','2026-09-30'
+from __future__ import annotations;_A,_B,_C,_D,_E,_F,_G,_H,_I,_J,_K,_L,_M,_N,_O,_P,_Q,_R,_S,_T,_U,_V,_W,_X,_Y,_Z,_a0,_a1,_a2,_a3,_a4,_a5,_a6,_a7,_a8,_a9,_aA,_aB,_aC,_aD,_aE,_aF,_aG,_aH,_aI,_aJ,_aK,_aL,_aM,_aN,_aO,_aP,_aQ,_aR,_aS,_aT,_aU,_aV,_aW,_aX,_aY,_aZ,_aa,_ab,_ac,_ad,_ae,_af,_ag,_ah,_ai,_aj,_ak,_al,_am,_an,_ao,_ap,_aq,_ar,_as,_at,_au,_av,_aw,_ax,_ay,_az,_b0,_b1,_b2,_b3,_b4,_b5,_b6,_b7,_b8,_b9,_bA,_bB,_bC,_bD,_bE,_bF,_bG,_bH,_bI,_bJ,_bK,_bL,_bM,_bN,_bO,_bP,_bQ,_bR,_bS,_bT,_bU,_bV,_bW,_bX,_bY,_bZ,_ba,_bb,_bc,_bd,_be,_bf,_bg,_bh,_bi,_bj,_bk,_bl,_bm,_bn,_bo,_bp,_bq,_br,_bs,_bt,_bu,_bv,_bw,_bx,_by,_bz,_c0,_c1,_c2,_c3,_c4,_c5,_c6,_c7,_c8,_c9,_cA,_cB,_cC,_cD,_cE,_cF,_cG,_cH,_cI,_cJ,_cK,_cL,_cM,_cN,_cO,_cP,_cQ,_cR,_cS,_cT,_cU,_cV,_cW,_cX,_cY,_cZ,_ca,_cb,_cc,_cd,_ce,_cf,_cg,_ch,_ci,_cj,_ck,_cl,_cm,_cn,_co,_cp,_cq,_cr,_cs,_ct,_cu,_cv,_cw,_cx,_cy,_cz,_d0,_d1,_d2,_d3,_d4,_d5,_d6,_d7,_d8,_d9,_dA,_dB,_dC,_dD,_dE,_dF,_dG,_dH,_dI,_dJ,_dK,_dL,_dM,_dN,_dO,_dP,_dQ,_dR,_dS,_dT,_dU,_dV,_dW,_dX,_dY,_dZ,_da,_db,_dc,_dd,_de,_df,_dg,_dh,_di,_dj,_dk,_dl,_dm,_dn,_do,_dp,_dq,_dr,_ds,_dt,_du,_dv,_dw,_dx,_dy,_dz,_eA,_eB,_eC,_eD,_eE,_eF,_eG,_eH,_eI,_eJ,_eK,_eL,_eM,_eN,_eO,_eP,_eQ,_eR,_eS,_eT,_eU,_eV,_ea,_eb,_ec,_ed,_ee,_ef,_eg,_eh,_ei,_ej,_ek,_el,_em,_en,_eo,_ep,_eq,_er,_es,_et,_eu,_ev,_ew,_ex,_ey,_ez,_v,_w,_x,_y,_z='end','filed','units','flags','revenue_yoy','2025-06-30','facts','2025-09-30','form','2025-01-01','shares_yoy','us-gaap','2026-03-31','start','score','2026-11-01','utf-8','quarterlyTotalRevenue','10-Q','symbol','revenue_yoy_prev','days','exit_reason','2026-01-01','archetype','LATE_FILING_NOTICE','2026-11','fcf_ttm','2026','ILA','GBP','urls','CAD','lse-aim','config','capex_to_revenue','3674','2026-11-20','2026-10-30','rotation','TGT','TSM','Q171240','market','2025-03-31','REVENUE_TTM_BELOW_MIN','scripts','2330','ZAR','7370','VOD','LSE','20-F','cache','FINANCIAL_EXCHANGE_INFRA','revenue_trend_basis','2026-12-04','precision_v5','2026-11-16','2026-03-01','GrossProfit','2026-10-31','dampers','raw','EUR','reportedValue','gross_margin','cfo','Code','revenue_ttm','quarter_end','2024-12-31','asOfDate','order','2026-12-01','currency','HARDWARE_SUPPLY_BOTTLENECK','NT 10-Q','TWD','gross_margin_change','model_version','net_income','Revenues','cik','ILS','GBX','value','data','thesis_type','2026-10-26','2026-07-26','NT 10-K','fpi_overlay','FPI_ANNUAL','fragility','KEYWORD','SMALL.T','enabled','2026-12-10','2026-12-09','archetype_basis','2025-12-30','inventory_yoy','2026-12-02','POOL_CUTOVER','2026-11-10','2025-10-30','global_top20','revenue_ttm_usd','fcf_margin','currencyCode','2026-12-14','2025-11-19','ready','19.1.0','stale','ebit','ticker','rows','BIG.T','HYBRID','ACM.DE','rank','Semiconductors','lse-main-market','DILUTION_BLOCK','operands','ILLIQUID','total_assets','eligible','2026-11-17','name','basis','date','ASML','results','metrics','9905.TW','SAP.DE','exited','ENERGY_COMMODITY_CYCLICAL','FCF_POSITIVE_CONFIRMED','FPI_QUARTERLY_OVERLAY','YOY_NOT_CONFIRMED_2Q','annualTotalRevenue','industry','assets_yoy','2330.TW','COMMON_STOCK','disposition','2025-10-01','2026-12-31','rebaseline','2026-04-01','entered_on','NT 10-Q/A','ifrs-full','SecuritiesCompanyCode','0000000001-26-000001','PREPAYMENT_RPO_CONFIRMED','attention','bindings','BIGIPO.T','DEAD.L','ebit_ttm','rpo_yoy','score_v5','DEFAULT','price_ok','Equity','1234.TA','dilution',':memory:','changes','members','Revenue','name_zh','ACTIVE','twse_attention','revenue_ly_twd','nonus_revenue','APOLLOHOSP.NS','United Kingdom','公司代號','SERIAL_ATM_OVERHANG','2024-06-30','revenue','3450.TW','quality','ACME.TO','discovery_radar','revenue_prior','total_assets_avg','prepayment_yoy','waiting_global','FETCH_FAILED','ytdNetIncome_Q3','QUARTER_FEED_GAP','basis_period','NetCashProvidedByUsedInOperatingActivities','2026-12-11','FUNDING_RUNWAY_CRITICAL','CASHFLOW_FLOAT_ANOMALY','tw_regulatory','DispositionPeriod','revenue_twd','goodwill_delta','ebit_prior','2026-07-01','2026-06-01','2025-07-01','valuation','equity_capture','serenity_audit','2026-08-05','2025-04-22','MA_INORGANIC_DISCOUNT','global_universe','Industrials','offerings_12m','2027-02-15','data/cache','fresh_days','SEMI_TTM_BRIDGE','accessionNumber','load_ledger','owner_fcf_ttm','buyback_ttm','Pharmaceutical','primaryDocument','Vodafone Group','opener_for','2026-11-18','2026-04-30','2026-01-26','2026-02-01','2026-07-31','2025-04-01','2025-11-01','2026-08-27','半導體業','Biotechnology','denominator','observed_at_utc','gp_run_usd','2026-11-30','2026-08-01','PLATFORM_THESIS','BOTTLENECK_THESIS','LIQUIDITY_TIER_B','COLD_START_NO_BARS','Equity Securities (Main Board)','ytdGrossProfit_Q3','ytdOperatingIncome_Q3','dilution_broken_pct','atm_block_pct_of_market_cap','STOCK_SPLIT_ADJUSTED','REVERSE_SPLIT_ADJUSTED','FPI_CROSS_SOURCE_MISMATCH','ORDER_PREPAY_LEADING','CONSUMER_BRAND_PLATFORM','WeightedAverageNumberOfDilutedSharesOutstanding','SOFTWARE_CLOUD_NETWORK','https://openapi.twse.com.tw/v1/x','tpex_attention','exchangeReport','2024-01-01','wait_reason','V5_CONTINUOUS','PRICE_BELOW_MIN','2026-02-15','filingDate','出表日期','營業收入','IDENTITY_WIKIDATA_SCHEMA','GROSS_PROFIT_NONPOSITIVE','nonsec_priority_anchors','dilution_pct_policy_key','ContractWithCustomerLiabilityCurrent','TW_MONTHLY_QTD_BRIDGE','COMMERCIAL_VALIDATION','quarterlyGrossProfit','2026-12-11T00:00:00Z','rt/data/cache/universe_prices/bars','EntityCommonStockSharesOutstanding','load_global_identity_roster_file','data/cache/universe_prices/bars','累計營業收入-當月累計營收','營業收入-去年同月增減(%)','twse_disposition','tpex_disposition','Trading Currency','SLOAN_ROA_SPARED','superseded_order','pool_exit_reason','late_notices_12m','company_ranking','inst_net_shares','last_scores','last_ranks','0000000001','https://x.cn/','UNSPONSORED_SECONDARY_LISTING','本期淨利（淨損）','OperatingIncomeLoss','read_bounded_stream','SMALL_CAP_DISCOVERY','valuation_asymmetry','ACQUISITION_DRIVEN','ytdTotalRevenue_Q3','cum_revenue_ly_twd','spread_10y_2y_bps','https://www.sec.gov/Archives/edgar/data/1/000000000126000001/ex.htm','PaymentsToAcquirePropertyPlantAndEquipment','NON_OPERATING_INTEREST_WINDFALL','日本・Information & Communication','ContractWithCustomerLiability','SHARE_COUNT_PRO_RATA_SUSPECT','OPERATING_LEVERAGE_CONFIRMED','CashAndCashEquivalentsAtCarryingValue','https://evil.example.com/','SHARE_COUNT_DISCONTINUITY','val','2026-06-30','USD','2025-12-31','2026-09-30'
 import sys
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
@@ -139,10 +139,7 @@ def test_p_16(tmp_path):
 _j=_i
 import math
 import random
-import sys
-from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/_aK))
-import serenity_archetypes as sa
 PV5=y4()[_aV]
 PRIOR,TAU,SLOPE,ak=PV5["missing_prior"],PV5[_aa]["wc_tau"],PV5[_aa]["wc_slope"],PV5[_aa]["sloan_tau"]
 HW=_ao
@@ -191,7 +188,6 @@ def test_p_24():
  assert r[_bC]==_cH and r["coverage"]==0.
 import copy
 import importlib
-import json
 from datetime import date,timedelta
 from types import SimpleNamespace
 dp=importlib.import_module("dynamic_pool")
@@ -272,15 +268,11 @@ def test_p_37(tmp_path):
   with patch.dict(os.environ,{"II_FAST_CACHE_DISABLE":"1"}):
    b=dp.evaluate_us(dp.Inputs(rt),[_ee],[AS_OF])[AS_OF]["T1"]
   assert b[_W]==ap and b[_bP]is a and b[_dt]==(None if a else _dc)
-import json
-import sys
-from datetime import date,datetime,timedelta,timezone;y5=timezone.utc
-from pathlib import Path
+from datetime import datetime,timezone;y5=timezone.utc
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/_aK))
 import build_identity_shards as bis
 import build_price_shards as yts
-import v345_collect as vc
 NOW=datetime(2026,12,14,9,0,tzinfo=y5)
 def test_p_38(tmp_path):
  vc.write_stamped_cache(tmp_path,_cU,{"x":1},now=NOW,max_age_hours=1.);assert vc.load_fresh_cache(tmp_path,_cU,NOW+timedelta(seconds=3000))is not None;assert vc.load_fresh_cache(tmp_path,_cU,NOW+timedelta(seconds=3599.5))is None
@@ -301,10 +293,6 @@ def test_p_45():
  e={_cX:_aL,"年度":"115","季別":"3",_dy:"1151110",_dz:"3000","營業毛利（毛損）淨額":"1800","營業利益（損失）":"1400",_eh:"1200"};b=lambda url:x3([e]).encode(_Q)if url==vc.TWSE_IS else b"[]";a,_,f,d=vc.collect_tw_quarterly(b,today=date(2026,12,1));c=a[_bx];assert d["missing_prior_ytd"]==1 and _R not in c;assert{k:c[k][0][_ad][_ab]for k in(_en,_de,_df,_ck)}=={_en:3e6,_de:1.8e6,_df:1.4e6,_ck:1.2e6};assert{r["metric"]for r in f}>={_de,_df,_ck}
 def test_p_46(tmp_path,monkeypatch):
  assert vc.COLLECTOR_SAFE_STOP_SECONDS<vc.TASK_STOP_SECONDS<=38*60<45*60;(tmp_path/_aK).mkdir();(tmp_path/"scripts/v345_collect.py").write_text("",encoding=_Q);b=[];monkeypatch.setattr(vc,"run_all",lambda root,**kw:{_bl:[],"failed":0});monkeypatch.setattr(vc,"heal_stale_caches",lambda*a,**k:b.append("heal"));monkeypatch.setattr(vc,"refresh_revenue_consensus",lambda*a,**k:b.append("consensus"));monkeypatch.setattr(vc,"stale_lines",lambda root,now:[]);monkeypatch.setattr(vc.cadence,"append_run_log",lambda*a:None);monkeypatch.setattr(vc,"TASK_STOP_SECONDS",vc.POST_STEP_MIN_SECONDS);monkeypatch.setattr(vc,"refresh_dynamic_pool",lambda*a,**k:"FAILED:124");assert vc.main(["--runtime-root",str(tmp_path)])==1 and b==[] # A15-02: pool 124 fails the offslot run
-from datetime import date
-from types import SimpleNamespace
-import pytest
-import global_universe as gu
 def _b(**keys):
  return{k:[{_ak:d,_ad:{_ab:v}}for d,v in a]for k,a in keys.items()}
 def test_p_47():
@@ -344,9 +332,6 @@ def test_p_57():
  b={_cZ:190.,_aj:210.,_F:200.};assert gu._semi_cadence(b,"HK",{_aj:400.})and not gu._semi_cadence({**b,_aI:90.},"DE");d,c=_b(quarterlyTotalRevenue=[(_w,1.)]),_b(quarterlyTotalRevenue=[(_y,1.),(_w,1.)]);assert gu.nonsec_needs_repair(d,market="DE")and gu.nonsec_needs_repair(d,market="UK")and gu.nonsec_needs_repair(c,market="JP");assert not gu.nonsec_needs_repair(c,market="HK")
 def test_p_58():
  s=_b(quarterlyGoodwill=[("2021-06-30",100.),("2022-06-30",600.)]);assert gu._gw_pack(s,_aZ,_z,1000.,-.01,(1.,1.,10.,10.),800.,.45)==(None,None,False)
-import sys
-from pathlib import Path
-from types import SimpleNamespace
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from test_options_and_collectors import PQ_CFG,PQ_DAY,pq_doc,q8,r,t11
 def _o(cfo):
@@ -364,11 +349,7 @@ def test_p_62():
  from datetime import date;import global_universe as gu,v342_sec_seal as an;a=gu.connect();b=[(_F,105e6),(_H,146e6),(_y,210e6),(_M,350e6),(_w,620e6),(_z,980e6)];a.executemany("INSERT INTO fundamentals_pit VALUES ('NBISX', 'quarterlyTotalRevenue', ?, ?, '', ?, 'USD', 2, 'yh')",[(e,e,v)for e,v in b]);a.executemany("INSERT INTO fundamentals_pit VALUES ('NBISX', 'quarterlyGrossProfit', ?, ?, '', ?, 'USD', 2, 'yh')",[(e,e,v*.58)for e,v in b]);a.execute("INSERT INTO fundamentals_pit VALUES ('NBISX', 'annualTotalRevenue', '2025-12-31', '2026-03-15', '', 530e6, 'USD', 2, 'yh')");d=SimpleNamespace(cfg=dp.load_config(),limits={_dg:20.,_dh:50.},fx_rates={_x:1.},global_pit=a,bars=lambda s:[[20261201+i,40.,40.,5e5]for i in range(10)]);c={_cm:_b5,_dA:550,_ai:_y,_ah:529.8e6,_E:3.5,_U:None,_bR:False};m,q,fl=dp._fpi_fuse(d,"NBISX",c,date(2026,12,11),_bt,[],None,{},d.cfg,is_fpi=True,u_fx=1.);assert m[_ai]==_z and q is None and _bs in fl and m[_E]>5.
  for k in _di,_dj,_ev,_ez,_bs,_dk,"CURRENCY_MIXED_SERIES","SLOAN_CONTINUING_OPS_BASIS",_eS,_dB,_eF,_dl,"ADR_RATIO_UNVERIFIED","PER_SHARE_COMPOUNDING_RELIEF":
   zh=an._SR_SIG_ZH[k];assert 2<=len(zh)<=40 and all(ord(ch)<=0xFFFF for ch in zh)
-import sys
-from pathlib import Path
-import pytest
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/_aK))
-import serenity_archetypes as sa
 ax=y4()
 av,az="CAPEX_BLOAT_LOW_IROIC",_cq
 def _l(**o):
@@ -392,21 +373,12 @@ def test_ttm_loss_capex_bloat_regardless_of_invested_capital(ic):
  r,a=x0("X",_aN,"",_l(invested_capital=ic)),x0("X",_aN,"",_l());assert av in r[_D]and r[_aa][_b6]==a[_aa][_b6]
 def test_p_67():
  a,b=(x0("X",_aN,"",_l(ebit_ttm=9e8,invested_capital=ic))for ic in(5.0e9,-1.0e8));assert av not in b[_D]and a[_D]==b[_D]and a[_O]==b[_O]
-import io
-import json
 import shutil
 import sqlite3
-import sys
 import zipfile
-from datetime import date,datetime,timezone
-from pathlib import Path
-from unittest.mock import patch
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/_aK))
-import build_identity_shards as bis
 import build_price_shards as bps
-import global_universe as gu
-import v345_collect as vc
 def test_p_68(monkeypatch):
  d=[["x"],["TIDM","Issuer Name","Instrument Name","MiFIR Identifier Code","ICB Super-Sector Name",_eR,"LSE Market"]];d+=[r.split("|")for r in("RPI|RPI PLC|ORD|SHRS|Tech|GBX|MAIN MARKET","RR.|RR PLC|ORD|SHRS|Ind||MAIN MARKET","SMSN|SAMSUNG|GDR|DPRS|Tel|USD|MAIN MARKET","PFX|P|8% PREF|SHRS|Bank|GBP|MAIN MARKET","ISF|I|ETF|ETFS|F|GBX|MAIN MARKET","IQE|IQE PLC|ORD|SHRS|Tech|GBX|AIM")];h=io.BytesIO()
  with zipfile.ZipFile(h,"w")as z:
@@ -425,10 +397,9 @@ def test_p_70(tmp_path):
  with x6(gu,"select_nonsec_batch",lambda*a,**k:([_aF,_bo],1,2)):
   vc.collect_nonsec_fundamentals(tmp_path,h,fetch=lambda u:d.append(u)or(x3({"timeseries":{"result":[c]}}).encode()if "yahoo"in u else b"[]"),force=True,sleep_fn=lambda s:None)
  assert sum(f"period1={int(h.timestamp()) - 8 * 365 * 86400}&"in u for u in d)==2;db=sqlite3.connect(tmp_path/gu.DEFAULT_REL);assert dict(db.execute("SELECT symbol, source_id FROM filings_cursor"))=={_aF:"nonsec-timeseries-fpi",_bo:"issuer-quarterly"};assert db.execute("SELECT filed_date FROM fundamentals_pit WHERE metric='trailingOperatingRevenue' AND symbol='TSM'").fetchall()==[("2026-09-28",)];b,r=gu.connect(tmp_path/"p.sqlite"),{_T:_bx,"metric":"m","period_end":_z,"filed_date":_bH,_dV:"2026-12-01T00:00:00Z",_ay:5.,"tier":1,'source_id':"tw-mops-openapi"};assert vc._new_pit_rows(b,[r,r])==[r]and gu.upsert_fundamentals(b,[r])==1;assert vc._new_pit_rows(b,[{**r,_dV:"2026-12-02T00:00:00Z"}])==[]and len(vc._new_pit_rows(b,[{**r,_ay:6.}]))==1;i={"資料年月":"11511",_dy:"1151210",_cX:"3450","營業收入-當月營收":"1200","營業收入-去年當月營收":"600",_eN:"9000","累計營業收入-去年累計營收":"5000"};m=vc.parse_tw_monthly_feed(x3([i]).encode(),source_id="TWSE",source_url=vc.TWSE_MONTHLY_URL,symbols=[_cb])[_cb]["months"][_a0];assert[m[k]for k in(_ct,_cT,"cum_revenue_twd",_eo)]==[1.2e6,6e5,9e6,5e6];assert vc.merge_monthly_history({_a0:m},{_a0:{_ct:1.,_B:"2027-01-10"}})[_a0][_eo]==5e6
-from datetime import date
 from types import SimpleNamespace as NS
-import pytest,sympy as sp
-import dynamic_pool as dp,global_universe as gu
+import sympy as sp
+import dynamic_pool as dp
 D,A=date(2026,12,14),x4
 S=lambda c=_aq,**k:{m:[{_ak:d,_bM:c,_ad:{_ab:v}}for d,v in r]for m,r in k.items()}
 al=lambda*v:[(f"202{5 + (i > 2)}-{('06-30', '09-30', '12-31', '03-31')[i % 4]}",x)for i,x in enumerate(v)if x]
@@ -441,8 +412,6 @@ def test_p_72():
  mx={_R:S(_x,q=al(1,2))["q"]+S("CLP",q=[(_z,9.)])["q"]};g,c,b=gu._ccy_guard(mx);assert(c,b,len(g[_R]))==("CLP",True,1)and gu._ccy_guard(mx,_y)[1:]==(_x,False);r=lambda inp,ser,sh,sy:gu._split_relief("Y",D,inp,ser,_bN,[],sh,sy);assert r(NS(split_events=lambda s:[[20260401,2,1]]),{},al(0,100.,0,0,0,204.),1.04)==(A(.02),_di);assert r(NS(split_events=lambda s,a:[[20260401,1,10]]),{},al(0,100.,0,0,0,15.),-.85)==(A(.50),_dj);assert r(NS(split_events=lambda s,a:[[20260401,1,10]]),{},al(0,10.,0,0,0,10.1),.01)==(.01,None);eq=lambda x:r(NS(),S(annualIssuanceOfCapitalStock=al(0,0,x),annualStockholdersEquity=al(0,1e3,0,0,0,1050)),al(0,100,0,0,0,120),.2);assert(eq(1e-9),eq(50))==((None,_ev),(.2,None));assert gu._prepay(S(quarterlyCurrentDeferredRevenue=al(10,10,9,9,9,20),quarterlyNonCurrentDeferredRevenue=al(5,5,5,5,5,10)),_bN)==(A(1.),30);w=_dn;d=[{_A:_H,_v:v,_B:f}for v,f in((10,_dQ),(30,_P))];assert[x[_v]for x in gu.compact_facts({_G:{_L:{w:{_C:{"u":d}}}}},D)[_G][_L][w][_C]["u"]]==[10,30];assert _dl in gu.POSITIVE_SIGNAL_FLAGS
 def test_p_73():
  c=gu.connect();a=[(_R,*x)for x in al(100,110,120,130,150,180)]+[(_bu,_y,450)];c.executemany("INSERT INTO fundamentals_pit VALUES ('TSMX', ?, ?, ?, '', ?, 'TWD', 2, 'y')",[(m,e,e,v)for m,e,v in a]);o=lambda rev:gu.fpi_overlay("TSMX",{_ai:_y,_cm:_b5,_ah:rev},D,I(global_pit=c));g=o(13.5);assert(g[_ai],g[_D][0],g[_bm][_E])==(_z,_bs,A(180/110-1));assert o(67.5)=={"mismatch":True,_D:[_dk]}
-import serenity_archetypes as sa
-import sympy as sp
 ON=y4()
 V=ON[_aV][_cz]
 OFF={**ON,_aV:{**ON[_aV],_cz:{**V,_b9:False}}}
@@ -454,9 +423,7 @@ def test_p_75():
  b,lo,hi,sh=ps(),ps(ev_usd=7,gp_run_usd=1),ps(ev_usd=70,gp_run_usd=1),ps(OFF,ev_usd=70,gp_run_usd=1);assert pv(None,.5)==(1.,None)and b==ps(ev_usd=70)==ps(OFF);assert sh[_O]==lo[_O]==b[_O]>hi[_O]and sh[_el]["p_val_raw"]==hi[_el]["p_val"]==.7529;p,a=pv(70,.8,revenue_yoy_prev=-.45);assert a["g_anchored"]==.01 and a["payback_years"]>50 and p==.6
 def test_p_76():
  d=lambda c=ON,**o:ps(c,shares_yoy=-.04,**o)[_aa][_cL];assert d(owner_fcf_ttm=5,buyback_ttm=3)==d(fcf_ttm=6,sbc_ttm=1,buyback_ttm=3)==1.02;assert{d(owner_fcf_ttm=-1,buyback_ttm=3),d(owner_fcf_ttm=5,buyback_ttm=8),d(buyback_ttm=3),d(OFF,owner_fcf_ttm=5,buyback_ttm=3),d(owner_fcf_ttm=5,buyback_ttm=3,has_atm=True)}=={1.};import v342_sec_seal as an;assert{"INFLECTION_BRIDGE_CONFIRMED","TW_MONTHLY_3M_BRIDGE"}<=set(an._SR_SIG_ZH);nv,hi={_E:1.03,_at:226.3,_af:203.7,_be:150},"SLOAN_ACCRUAL_HIGH";r,bl=ps(**nv),ps(**{**nv,_E:.1});assert hi in r["forensic"][_D]and hi in bl[_D]and hi not in r[_D];assert r[_aa]["sloan"]==1.>bl[_aa]["sloan"]and _eS in r[_D]
-from datetime import date
-from types import SimpleNamespace
-import bottleneck_top20_v3 as top,dynamic_pool as dp
+import bottleneck_top20_v3 as top
 ai,ag=dp.load_config(),_z
 U=lambda xs,k:{_C:{"shares":[dict(zip(k,x))for x in xs]}}
 sy=lambda a,b,w=(),ev=():top.split_adjusted_shares({_G:{"dei":{_eK:U([("2025-11-17",a,_bO),(_aW,b,_bg)],(_A,_v,_B))},_L:{_dn:U(w,(_N,_A,_v,_B))}}},ag,ev)
@@ -478,11 +445,8 @@ def test_p_80(tmp_path,monkeypatch):
  with dp.Inputs(rt,cfg=ai,fast_cache_dir=fc)as w,dp.Inputs(rt,cfg=ai)as c:
   rw,rc=dp.evaluate_us(w,[e],[d])[d]["FXF"],dp.evaluate_us(c,[e],[d])[d]["FXF"]
  assert rw[_bf]and rw[_O]==rc[_O]and _cq not in rw[_D]
-import sys
-from datetime import date
-from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/_aK))
-import build_price_shards as bps,public_options_provider_gate as pg,revenue_consensus_quarterly as rq
+import public_options_provider_gate as pg,revenue_consensus_quarterly as rq
 def test_p_81():
  m,b=[{_av:1,"lines":["AA"]}],date(2026,12,14);a={"AA":{"u":_bN,"k":1000,"re":5000}};assert bps.plan(m,a,b)==[]and bps.plan(m,a,b,now_ts=8000)==[];assert bps.plan(m,a,b,now_ts=9200)==["AA"];assert bps.bars_file(Path("."),"ADANIGREEN.NS").name=="ADANIGREEN.NS.json"
 def test_p_82():
@@ -494,9 +458,6 @@ def test_p_83(tmp_path,monkeypatch):
  monkeypatch.setattr(gu,_eC,lambda r:["A.L","B.L"]);monkeypatch.setattr(gu,_eL,lambda p:([],{}));monkeypatch.setattr(cp,"global_symbols",lambda r:[_cV]);a={"A.L":{"u":"2026-12-13"},"B.L":{"u":_am}};assert y0(tmp_path,vc.datetime(2026,12,14),a)==[_cV,"B.L","A.L"]
 def test_p_84(tmp_path,monkeypatch):
  import json,time,v342_cadence as cad,v342_cycle as cyc,sync_sealed_snapshot_kv as sync;(l:=tmp_path/"20261214T170000Z-abcdef012345").mkdir();i='{"ok":1}';e=sync.sha(i);(l/"objects.json").write_text(x3({f"blob:v1:{e}":i}));f=[];monkeypatch.setattr(sync,"LEDGER",tmp_path/"ledger.json");monkeypatch.setattr(cyc.put_ledger,"PutGate",lambda r:object());monkeypatch.setattr(sync,_dD,lambda:{e:time.time()});monkeypatch.setattr(sync,"save_ledger",lambda d:None);monkeypatch.setattr(sync,"client_put",lambda*a:f.append(a)or True);assert cyc.upload_option_blobs(tmp_path,l)is True and f==[];monkeypatch.setattr(sync,_dD,lambda:{e:time.time()+9999});monkeypatch.setattr(sync,"client_get",lambda k:i);monkeypatch.setattr(cyc.write_policy.PublicationWriteReservation,"authorize",lambda self,now:True);assert cyc.upload_option_blobs(tmp_path,l)is True and len(f)==1
-from datetime import date,datetime,timezone
-import pytest
-import global_universe as gu
 def test_p_85():
  assert gu.sticky_rank(["a","b","c"],{"a":10,"b":12,"c":14},top_n=3)[_al]==["c","a","b"];r=lambda v,f:{_A:_w,_v:v,_B:f};b=[r(850,_dY),r(102,_dY),r(870,"2026-09-01"),r(870,"2026-10-01")];e=gu.compact_facts({_G:{_L:{_au:{_C:{_x:b}}}}},date(2026,12,14));assert[x[_v]for x in e[_G][_L][_au][_C][_x]]==[102,850,870];a=lambda*d:[{_ak:x,_ad:{_ab:1.}}for x in d];s={_bu:a(_aj,_y),_R:a(_w)};c=datetime(2026,12,14,tzinfo=y5);assert not gu.nonsec_needs_repair(s,"2026-11-20T00:00:00Z",c)and gu.nonsec_needs_repair(s,"2026-10-01T00:00:00Z",c)
 def test_p_86():
@@ -508,17 +469,11 @@ def test_p_87(tmp_path):
  qs=[(_aI,100.),(_F,100.),(_H,100.),(_y,100.),(_M,180.),(_w,180.),(_z,180.),(_c1,180.)];f={_R:[{_ak:d,_bM:"TRY",_ad:{_ab:v}}for d,v in qs],_eH:[{_ak:d,_bM:"TRY",_ad:{_ab:v}}for d,v in qs],"quarterlyOrdinarySharesNumber":[{_ak:_y,_ad:{_ab:1e7}},{_ak:_c1,_ad:{_ab:1e7}}]};j=gu._read_json(gu.ROOT/"config/dynamic-pool-v1.json");h=SimpleNamespace(cfg=j,global_identity={"AAA.TO":{_bh:"Tech Software",_aH:"CA",_an:"TRY"}},fx_rates={_x:1.,"TRY":.05,_a6:.72},global_pit=c,limits={_dg:20.,_dh:50.},bars=lambda _s:[[20261201+i,200.,200.,1e6]for i in range(25)]);b={};a=gu.evaluate_global_symbol("AAA.TO",f,date(2026,12,31),h,m_out=b);assert "FX_DEVALUATION_DEFLATED"in a[_D]and a["yoy"]<.80;assert a[_ae]is None and "GROSS_MARGIN_COGS_MISSING"in a[_D]and "VALUATION_GP_PROXY_UPPER"in a[_D]and b[_dW]>0;assert a[_bv]=="加拿大・企業軟體與雲端";e,_,_=gu.select_nonsec_batch(tmp_path,batch_size=5,store={"symbols":{}},fpi_symbols=["ZZZZF",_aF,"YYYYY",_bk],fpi_batch_size=2);assert e[:2]==[_bk,_aF];c.close()
 def test_p_88(monkeypatch):
  import bottleneck_top20_v3 as top,dynamic_pool as dp;d=dp.load_config();monkeypatch.setattr(dp.t11,_b4,lambda*a:{_ai:_z,_bm:{_ai:_z,_U:.4},_cc:None});fm=dp._fpi_fuse(None,_aF,{_cm:_b5,_ai:_y,_d7:2,_eV:1,_ae:.59},date(2026,12,14),None,[],None,{},d)[0];assert(fm[_d7],fm[_eV],_ae in fm)==(2,1,False);r=lambda v,f:{_N:_J,_A:_y,_v:v,_B:f};c=gu.compact_facts({_G:{_L:{_aY:{_C:{_x:[r(1200000000,_aX),r(90000000,_aX)]}}}}},date(2026,12,14));assert[x[_v]for x in c[_G][_L][_aY][_C][_x]]==[90000000,1200000000];b={_G:{_L:{_aY:{_C:{_x:[r(9e7,_aX),r(1.2e9,_aX)]}},_au:{_C:{_x:[r(2e9,_aX)]}},"CostOfRevenue":{_C:{_x:[r(8e8,_aX)]}}}}};assert dp._annual_gp(b,_M)==x4(1.2e9);assert gu._wk_norm(.1,[0,91,200,350,500,650,748],6)==.1;assert top._wk_yoy({_N:_X,_A:"2026-04-08",_v:110.},{_N:_J,_A:_dP,_v:100.})==x4(1.1*91/98-1)
-import json,sys
-from datetime import date,datetime,timedelta,timezone
-from pathlib import Path
-from types import SimpleNamespace
-from unittest.mock import patch
-import pytest,sympy as sp
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/_aK))
 sys.path.insert(0,str(ROOT/"tests"))
-import bottleneck_top20_v3 as bt,core_primitives as cp,dynamic_pool as dp,global_universe as gu,serenity_archetypes as sa,v342_sec_seal as an,v345_collect as vc
-from test_options_and_collectors import PQ_CFG,PQ_DAY,pq_doc,q8,r
+import bottleneck_top20_v3 as bt,v342_sec_seal as an
+from test_options_and_collectors import r
 def test_t46_89():
  ni,eb,e,b=sp.symbols("ni eb liq fcf",real=True);iw=sp.Min(sp.Max(ni-sp.Max(eb,0),0),sp.Rational(6,100)*e);j=sp.Min(iw,sp.Max(b,0));assert j.subs({ni:10,eb:12,e:500,b:20})==0;assert j.subs({ni:30,eb:2,e:0,b:20})==0;assert(b-j).subs({ni:40,eb:-5,e:1000,b:25})==0;assert(b-j).subs({ni:40,eb:-5,e:1000,b:-10})==-10;m={**y4()[_aV][_cz],_b9:True};o={**y4(),_aV:{**y4()[_aV],_cz:m}};a={_E:.45,_U:.35,_ae:.62,_ar:.03,_ah:140e6,_a1:28e6,_bL:.20,_dE:22e6,_dF:18e6,_K:-.03,"ni_ttm":35e6,_cE:2e6,"cash":830e6,"short_term_debt":0.,"long_term_debt":0.};i=x0("CRONX","2834",_dG,a,cfg=o);h=x0("CRONX","2834",_dG,{**a,_cE:34e6},cfg=o);assert _es in i[_D]and i[_aa][_b6]==1.;assert i[_aa][_cL]==1. and h[_aa][_cL]>1.;fl=[_br];dp.cyclical_peak_phase(i,a,fl,None);assert _es in fl and _br not in fl;f=pq_doc({_cn:q8(r(.22)),_er:q8(r(.02)),"FinanceLeasePrincipalPayments":q8(r(.25))});k,d=gu.facts_metrics_bundle(f,7,PQ_DAY);l=dp._v5_extra_metrics(f,k,PQ_DAY.isoformat(),d);n,c=dp.check(f,k,None,PQ_DAY,PQ_CFG,rev_series=d);assert l[_a1]<=0 and "FINANCE_LEASE_CAPEX_DEDUCTED"in c and _br not in c and n is None
 def test_t47_90():

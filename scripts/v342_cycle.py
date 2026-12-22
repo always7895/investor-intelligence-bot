@@ -97,8 +97,8 @@ def _kv_calibrate(root,now,g):
  if not(root/_CFG).is_file():return False
  d=now.strftime('%Y%m%d');p=sync._run_with_retry(['kv','key','list','--prefix','snapshot:'+d,'--namespace-id',sync.NS,sync.REMOTE])
  if p.returncode!=0:return False
- r=set(re.findall(rf'snapshot:({d}T\d{{6}}Z-[0-9a-f]{{12}}):',p.stdout));l=put_ledger.ledger_path(root);u=min(len(r)*cadence.PUTS_PER_CYCLE,put_ledger.DAY_CAP)
- g.parent.mkdir(parents=True,exist_ok=True)
+ r=set(re.findall(rf'snapshot:({d}T\d{{6}}Z-[0-9a-f]{{12}}):',p.stdout));l=put_ledger.ledger_path(root);u=min(len(set(re.findall(rf'snapshot:{d}T[^"\s]+',p.stdout)))+len(r)*(1+CYCLE_BLOBS_MAX),put_ledger.DAY_CAP)
+ for f in g,l:f.parent.mkdir(parents=True,exist_ok=True)
  with put_ledger._lock(g):
   s=cadence.empty(now.strftime(_V))if core.nul_file(g)else cadence.read_state(g,now);n=sorted({*s[cadence._C],*(x for t in r for x in cadence.UTC_SLOTS if x<=max(1,int(t[9:11])))})
   if n!=s[cadence._C]or core.nul_file(g):cadence._s(g,{**s,cadence._C:n,cadence._B:(len(n)+s[cadence._E])*cadence.PUTS_PER_CYCLE})
@@ -175,14 +175,16 @@ def _publish(root,now):
  except CycleDenied:
   if(f:=_s(root,run)if _i(run)>15 else None)is None:raise
   run=f;c=_l(run);d=True
- _req(cadence.utc(clock.now()).date()==now.date(),'V342_SLOT_DAY_CHANGED');a=False
+ _req(cadence.utc(clock.now()).date()==now.date(),'V342_SLOT_DAY_CHANGED');a=False;q=lambda u=0:_x(lambda:put_ledger.read(put_ledger.ledger_path(root),now)['used']-u,None,Exception);u=q()
  if _i(run)>15 and not d:
   if would_retain_no_change(run):
    pass
   elif time.monotonic()-e<=_e and upload_option_blobs(root,run):a=True
   else:_req((f:=_s(root,run))is not None,'V342_OPTION_FALLBACK_UNAVAILABLE');run=f;c=_l(run)
  s1=_s1_publish_gate(root,run)
- resp=_step(root,'sync',lambda:actual_sync(root,run));_req(resp.get("status") in ("PUBLISHED_READBACK_CONFIRMED", "RETAINED_LAST_GOOD")and resp.get(_F)==_B,'V342_POINTER_UNCONFIRMED');return{_A:resp[_A],_I:True,'kv_plan_max':c,_F:_B,'source':'SEC_ACC_BOUND','options_published':a,_S:bool(resp.get(_S,False)),'system_one_gate':s1}
+ try:resp=_step(root,'sync',lambda:actual_sync(root,run))
+ finally:n=q(u);cadence.append_run_log(root,'puts','ACTUAL',str(n))
+ _req(resp.get("status") in ("PUBLISHED_READBACK_CONFIRMED", "RETAINED_LAST_GOOD")and resp.get(_F)==_B,'V342_POINTER_UNCONFIRMED');return{_A:resp[_A],_I:True,'kv_plan_max':c,'actual_puts':n,_F:_B,'source':'SEC_ACC_BOUND','options_published':a,_S:bool(resp.get(_S,False)),'system_one_gate':s1}
 def main(argv=None):
  p=argparse.ArgumentParser()
  for a,d in(('--runtime-root',),{'type':Path,'default':ROOT}),(('--mode',),{'choices':[_K,_P],'default':_K}),(('--preflight-only',),{'action':'store_true'}):p.add_argument(*a,**d)

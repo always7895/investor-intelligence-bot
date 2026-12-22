@@ -2,6 +2,10 @@
 
 Source history lives in Git (`git log`). Acceptance ledger: [STATUS](state/STATUS.md).
 
+## v19.1.0
+
+- **v19.1.0 (2026-12-22, not yet live)**: scoring: tiny-base YoY clamp, `OI==GP` quarters dropped, 3% AR/inventory gate, CapEx tag merge, twin SIC adoption, Form 25 ignored if trading goes on; data: stale Nasdaq `asof` rejected, 3 capped close retries, TWSE CSV first, TSX `CCO` back, small ex-rights match on the ex-date only; KV calibration from real keys, NUL System One cache rebuilds. `PF-62..63`.
+
 ## v19.0.0
 
 - **v19.0.0 (2026-12-22)**: (1) fundamentals: Sloan/FCF operands share one fiscal period, H2-filed-as-Q4 and wrong-unit assets isolated, convertible conversion is dilution neutral, known goodwill/intangibles growth <=3% of prior revenue is not M&A; (2) scoring: continuous cyclical-peak penalty, bounded hardware resonance bonus (weight not return-backtested), engine risk flags reach the pool, biotech stays out of the bottleneck list; (3) prices: unfinished-session bars blocked on all three paths, volume-less rows self-correct, warrants trimmed first, Sydney/Auckland session dates, 1.05/1.11 splits accepted; (4) System One: `0/1/2/N` auto-detect, 20 s budget, one-timeout breaker, cache-only publication, disagreement -> `REVIEW_NEEDED`; (5) power loss: flushed installs, all-NUL state self-heals, Contain never undone, logon trigger; (6) KV: 30-day run keys, online calibration, compare-and-set pointer; (7) Bootstrap: 64-bit Python 3.12/Node 20 checks fail with exit 1; (8) LINE list rows, industry buckets, TAIFEX nearest weekly + monthly. `PF-56..61` & SymPy `T96..T101`.

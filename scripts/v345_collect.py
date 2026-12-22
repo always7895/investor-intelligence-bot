@@ -2,7 +2,7 @@
 _7=isinstance
 _i,_k,_u,_aa,_ab,_ad,_ag,_ah,_ai,_aj,_ak,_al,_am,_an,_ao,_ap,_aq,_ar,_at,_au,_av,_aw,_ay,_az,_aA,_aB,_aC,_aD,_aE,_aF,_aG,_aH,_aI,_aJ,_aK,_aL,_aM,_aN,_aO,_aP,_aQ,_aR,_aS,_aT,_aU,_aV,_aW,_aX,_aY,_aZ,_ba,_bb,_bc,_bd,_be,_bf,_bg,_bh,_bi,_bj,_bk,_bl,_bm,_bn,_bo,_bp,_br,_bs,_bt,_bu,_bv,_bw,_bx,_by,_bz,_bB,_bC,_bD,_bE,_bF,_bG,_bH,_bI,_bK,_bL,_bM,_bN,_bO,_bP,_bQ,_bR,_bS,_bT,_bU,_bV,_bW,_bX,_bY,_bZ,_ca,_cb,_cc,_cd,_cf,_ch,_cj,_ck,_cm,_cn,_co,_cp,_cq,_cr,_cs,_cu,_cv,_cw,_cx,_cy,_cz,_cA,_cB,_cC,_cD,_cE,_cF,_cG,_cH,_cI,_cJ,_cK,_cL,_cM,_cN,_cO,_cP,_cQ,_cR,_cS,_cT,_cU,_cV,_cW,_cX,_cY,_cZ,_da,_db,_dc,_dd,_de,_df,_dh,_di,_dj,_dk,_dl,_dm,_dn,_do,_dp,_dq,_dr,_ds,_du,_dv,_dx,_dy,_dA,_dB,_dC,_dD,_dE,_dF,_dG,_dH,_dI,_dJ,_dK,_dL,_dM,_dN,_dO,_dP,_dQ,_dR,_dS,_dT,_dU,_dV,_dW,_dX,_dY,_dZ,_ea,_eb,_ec,_ee,_ef,_eh,_ei,_ej,_ek,_el,_em,_en,_eo,_ep,_eq,_er,_es,_et,_eu,_ev,_ew,_ex,_ey,_ez,_eA,_eB,_eC,_eD,_eE,_eF,_eG,_eI,_eJ,_eK,_eM,_eN,_eO,_eP,_eQ,_eR,_eS,_eT,_eU,_eW,_eY,_eZ,_fa,_fc,_fd,_fe,_ff,_fg,_fh,_fi,_fj,_fk,_fl,_fm,_fn,_fo,_fp,_fq,_fr,_fs,_ft,_fu,_fv,_fw,_fx,_fz,_fA,_fB,_fC,_fD,_fE,_fF,_fG,_fH,_fI,_fJ,_fK,_fL,_fM,_fN,_fO,_fP,_fQ,_fR,_fS,_fT,_fU,_fV,_fW,_fX,_fY,_fZ,_ga,_gb,_gc,_gd,_ge,_gf,_gg,_gh,_gi,_gj,_K14,_K18,_K35,_U36,_U38,_U5,_U6,_U9='status','collector','cik','filed','OK','max_age_hours','requests','form','refresh_hours','end','ticker','cusip','failed','records','name','universe_prices','tickers','shares','timeout_seconds','val','nonsec_fundamentals','payload','sec_companyfacts','SKIPPED_FRESH','event_date','leopold_13f','source_sha256','action','facts','identity_shards','sec_universe','source_url','prices_fx','FAILED','nonus_revenue','filingDate','symbols','sources','issuer','value','SKIPPED_SEC_BUSY','accession','value_usd','subject','PARTIAL','st','sec_filings','news_radar','reason_zh','put_call','asOfDate','schema','ciks','confidential_omitted','generated_at','max_rps','replace','filings','utf-8','start','items','rev','percent_of_class','SKIPPED_DEADLINE','primaryDocument','macro_industry','tw_regulatory','rotation','currency','period','unit','.TWO','type','TWD','atm','reporting_owner_verified','call_notional_usd','put_notional_usd','long_shares','complete','members','seconds','cursor','recent','count','cache','date','obs','quarterlyTotalRevenue','revenue_trend_basis','degraded_feeds','long_value_usd','FETCH_FAILED','www.sec.gov','remaining','sec_pit','receipt','scanned','cusips','fail','code','last','NEW','acceptanceDateTime','RECON_MISMATCH','public_events','collected_at','revenue_twd','entries_ok','positions','ifrs-full','utf-8-sig','zh_names','value_ok','universe','entries','config','factor','shards','filers','stale','title','error','first','feeds','EXIT','\\s+','busy','days','item','company_tickers_exchange.json','issuer_monthly_revenue','--if-older-than-hours','DOCUMENT_UNAVAILABLE','SKIPPED_RIGHTS_GATE','refresh_status','RECON_UNKNOWN','records_since','reportedValue','currencyCode','latest_month','window_days','call_shares','NOT_REACHED','toxic_terms','open_until','UNCHANGED','providers','source_id','ttl_hours','--output','13F-HR/A','results','gate_ok','default','enabled','SKIPPED','waiting','names','fails','retry','score','match','https','TRIM','data','TWSE','pool','data/cache/identity_shards_latest.json','data/cache/active_pool.json','config/dynamic-pool-v1.json','ownership_reconciliation','CONFIDENTIAL_OMITTED','company_tickers.json','V345_OFFSLOT_RUN_V1','annualTotalRevenue','%Y-%m-%dT%H:%M:%SZ','shares_change_pct','quarters_emitted','universe_count','payload_sha256','reconciliation','failed_streak','data.sec.gov','anchor_audit','real_kv_puts','ytd_rejected','fallback_for','quarter_end','owned_after','reportDate','fetched_at','period_end','filed_date','first_seen','candidates','processed','fullindex','tw_months','last_seen','directory','quarterly','RECON_OK','degraded','exchange','mentions','prn_type','fetched','sharded','<[^>]+>','primary','skipped','history','FAILED:','options','billion','breaker','fields','events','ran_at','GLOBAL','metric','NO_CIK','nature','13F-HR','YAHOO_COOLDOWN_CARRY_FORWARD','SEC_FILINGS_BUDGET_EXHAUSTED','SEC_SUBMISSIONS_CIK_MISMATCH','statutory_financial_filings','DELISTING_OR_DEREGISTRATION','exchange_notice_metadata','SEC_RATE_LIMIT_EXCEEDED','quarantined_uncovered','min_filers_for_signal','SEC_PAYLOAD_TOO_LARGE','PARTIAL_UNIVERSE_SCAN','isConfidentialOmitted','industry_rotation.py','dropped_per_document','SEC_REDIRECT_REFUSED','SKIPPED_RIGHTS_GATE:','\\d{4}-\\d{2}-\\d{2}','sec_universe_shards','monthly_revenue_twd','global_nonus_total','LATE_FILING_NOTICE','revenue_consensus','missing_prior_ytd','listing_directory','default_cache_dir','requests_per_run','tableEntryTotal','tableValueTotal','native_relative','SEC_URL_REFUSED','primary_doc.xml','observed_at_utc','discovery_radar','mapping_sha256','schema_version','tickers_source','NO_SUBMISSIONS','fail_threshold','symbol_shards','skipped_fresh','long_book_usd','extras_status','quarter_count','revenue_trend','FAILED_SOURCE','principal_usd','\\d{4}-\\d{2}','tw_quarterly','transactions','token_shards','cached_count','filers_total','tw_ytd_state','price_shards','NEW HOLDINGS','adr_identity','BREAKER_OPEN','nameOfIssuer','name_shards','quarantined','UNAVAILABLE','fpi_symbols','monthly_yoy','amendments','user_agent','issuerName','taifex_eod','store_true','NO_COMPANY','User-Agent','feed_count','trade_date','index.json','出表日期','公司代號','reason','symbol','accessionNumber','summary','data/cache/yahoo_rate_state.json','.TW','panel','lines'
 _f,_o,_p,_t,_0,_1,_2,_3,_4,_5,_6='data/cache/price_shards_latest.json','data/cache/zh_names_latest.json','SecuritiesCompanyCode','bottleneck_watchlist','tpex-daily-close','adj_close','sha256','global_top20','rows','high','volume'
-import argparse,calendar,functools,html,http.client,inspect,json,math,os,re,sqlite3,ssl,subprocess,sys,time,urllib.error,urllib.parse,urllib.request,xml.etree.ElementTree as ET;from collections import Counter;from datetime import date,datetime,timedelta,timezone;from pathlib import Path;from typing import Mapping;from urllib.parse import urlparse;ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'scripts'));import core_primitives as cp,ranking_write_policy as sec_lock,v342_cadence as cadence;_ac,_af,_as,_cg,_cl,_dz,_ed,_eg,_fb,_hn,_ji,_mu,_mv,_qp,_ss,_ur,_vm,_xi=sec_lock.SecLockBusy,re.fullmatch,re.compile,cp.safe_read_json,re.search,math.isfinite,re.sub,timezone.utc,cp.sha256_hex,cp.req,cp.parse_iso_day,cp.read_bounded_stream,cp.pos_float,cp.utc_iso,cp.try_do,cp.finite_float,cp.throw,html.unescape;CIK='0002045724';SUBMISSIONS=f'https://data.sec.gov/submissions/CIK{CIK}.json';TICKERS=ROOT/_dv/_bM/'v21'/_cK;CUSIP_MAP=ROOT/_cw/'leopold-cusip-map-v1.json';_n4=ROOT/_cw/'leopold-regime-events-v1.json';_e1='SC 13D','SC 13D/A','SC 13G','SC 13G/A','SCHEDULE 13D','SCHEDULE 13D/A','SCHEDULE 13G','SCHEDULE 13G/A';_j3=.25;_o2=.5;_t4='3','3/A','4','4/A';_h6=20;_j0='P','S';_k8=.005;STALE_13F_DAYS=200;_n2=24*1024*1024;_s5=_as('\\b(?:inc|incorporated|corp|corporation|co|company|ltd|limited|plc|holdings?|group|sa|nv|ag|se|class [a-z]|cl [a-z]|com|common stock|new|del|adr|ads|sponsored|the)\\b')
+import argparse,calendar,functools,html,http.client,inspect,json,math,os,re,sqlite3,ssl,subprocess,sys,time,urllib.error,urllib.parse,urllib.request,xml.etree.ElementTree as ET;from collections import Counter;from datetime import date,datetime,timedelta,timezone;from pathlib import Path;from typing import Mapping;from urllib.parse import urlparse;ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'scripts'));import core_primitives as cp,ranking_write_policy as sec_lock,v342_cadence as cadence;_ac,_af,_as,_cg,_cl,_dz,_ed,_eg,_fb,_hn,_ji,_mu,_mv,_qp,_ss,_ur,_vm,_xi=sec_lock.SecLockBusy,re.fullmatch,re.compile,cp.safe_read_json,re.search,math.isfinite,re.sub,timezone.utc,cp.sha256_hex,cp.req,cp.parse_iso_day,cp.read_bounded_stream,cp.pos_float,cp.utc_iso,cp.try_do,cp.finite_float,cp.throw,html.unescape;CIK='0002045724';SUBMISSIONS=f'https://data.sec.gov/submissions/CIK{CIK}.json';TICKERS=ROOT/_dv/_bM/'v21'/_cK;CUSIP_MAP=ROOT/_cw/'leopold-cusip-map-v1.json';_n4=ROOT/_cw/'leopold-regime-events-v1.json';_e1='SC 13D','SC 13D/A','SC 13G','SC 13G/A','SCHEDULE 13D','SCHEDULE 13D/A','SCHEDULE 13G','SCHEDULE 13G/A';_j3=.25;_o2=.5;_t4='3','3/A','4','4/A';_h6=20;_j0='P','S';_k8=.005;STALE_13F_DAYS=200;_n2=24*1024*1024;_s5=_as('\\b(?:inc|incorporated|corp|corporation|co|company|ltd|limited|plc|holdings?|group|sa|nv|ag|se|class [a-z]|cl [a-z]|com|common stock|new|del|adr|ads|sponsored|the)\\b');_Tm=time.monotonic;_Ds=lambda d:d.date().isoformat();_Sv=lambda a:sorted(a.values(),key=lambda r:r[_aj]);_OV=OSError,ValueError;_HX=http.client.HTTPException,OSError,ValueError;_DI=date.fromisoformat
 def normalize(name):a=_ed('[^a-z0-9 ]',' ',name.lower().replace('&',' and '));return _ed(_cG,' ',_s5.sub(' ',a)).strip()
 def ticker_index(path=TICKERS):
  a=json.loads(path.read_text(_bi));c=a[_ez];b={}
@@ -65,7 +65,7 @@ _c4=lambda a:a.rsplit('}',1)[-1];_b8=lambda b:cp.try_call(lambda:(a:=float(str(b
 def _a9(a):
  a=(a or '').strip();b=_af('(\\d{2})[/-](\\d{2})[/-](\\d{4})',a)
  if b:a=f'{b.group(3)}-{b.group(1)}-{b.group(2)}'
- return cp.try_call(lambda:date.fromisoformat(a).isoformat()if _af(_fc,a)else None,None,ValueError)
+ return cp.try_call(lambda:_DI(a).isoformat()if _af(_fc,a)else None,None,ValueError)
 def _b9(g,a):b=_ed(_cG,' ',_ed(_er,' ',g));e=_cl('CUSIP(?: No\\.?| Number)?[:\\s]+([0-9A-Z]{9})\\b',b,re.I);a[_al]=e.group(1).upper()if e else None;f=_cl('Date of Event[^0-9]{0,80}(\\d{2}/\\d{2}/\\d{4})',b,re.I);a[_aA]=_a9(f.group(1))if f else None;d=_cl('Aggregate Amount Beneficially Owned[^0-9]{0,80}([\\d,]{4,})',b,re.I);a[_ar]=_b8(d.group(1))if d else None;c=_cl('Percent of Class[^0-9]{0,80}(\\d+(?:\\.\\d+)?)\\s*%?',b,re.I);a[_bm]=_b8(c.group(1))if c else None;return a
 _k5=lambda c,b:next((a.text.strip()if(a.text or '').strip()else next(((d.text or '').strip()for d in a if _c4(d.tag)==_aP),'')for a in c.iter()if _c4(a.tag)==b),'')
 def _c7(g):
@@ -103,12 +103,12 @@ def _y(c,j):
  f={};g={}
  for i,h in enumerate(c[_ah]):
   d=_a9(c[_aL][i]);_hn(not d is None,'LEOPOLD_FILING_DATE_INVALID')
-  if not date.fromisoformat(d)>j and not h not in(_eG,_df):
+  if not _DI(d)>j and not h not in(_eG,_df):
    b=_a9(c[_dW][i]);_hn(not(b is None or b[5:]not in('03-31','06-30','09-30','12-31')or b>d),'LEOPOLD_REPORT_PERIOD_INVALID');a=c[_K35][i];_G(a);e=a,d,b,h
    if a in g:_hn(not g[a]!=e,'LEOPOLD_ACCESSION_CONFLICT')
    else:g[a]=e;f.setdefault(b,[]).append(e)
  return f
-def stale_quarter(period,now):b=(now.date()-date.fromisoformat(period)).days;a=b>STALE_13F_DAYS;return{_bu:period,'age_days':b,'threshold_days':STALE_13F_DAYS,_cx:0. if a else 1.,_i:'STALE_QUARTER'if a else 'LAGGED_QUARTER_END','applied_by':'RANKING_AGE_GATE',_aY:'申報季末超過 200 天，投資線索權重歸零。'if a else '13F 僅代表申報季末部位，並非即時持股。'}
+def stale_quarter(period,now):b=(now.date()-_DI(period)).days;a=b>STALE_13F_DAYS;return{_bu:period,'age_days':b,'threshold_days':STALE_13F_DAYS,_cx:0. if a else 1.,_i:'STALE_QUARTER'if a else 'LAGGED_QUARTER_END','applied_by':'RANKING_AGE_GATE',_aY:'申報季末超過 200 天，投資線索權重歸零。'if a else '13F 僅代表申報季末部位，並非即時持股。'}
 _i8='V345_OFFSLOT_CACHE_V1';_f4=8.;DEFAULT_SEC_RPS=6.5;_s=250;SEC_TICKERS_URL='https://www.sec.gov/files/company_tickers.json';SEC_TICKERS_EXCHANGE_URL='https://www.sec.gov/files/company_tickers_exchange.json';_f6='https://data.sec.gov/api/xbrl/companyfacts/CIK{cik:010d}.json';_q='https://data.sec.gov/submissions/CIK{cik:010d}.json';_e8=32*1024*1024;_a4=4*1024**3;_L=30.;SEC_LOCK_WAIT_SECONDS=60.;_i7=frozenset((_bU,_dP));_b1='Cache';_e9=_bp,_cj,_cr,_aF;_b0=(cadence.COLLECTOR_TASK_LIMIT_MINUTES-5)*60.;DEGRADED_RETRY_HOURS=24.;_n3=2.;_h9=250;_d9=800;_Y=3;_e4=40000;_e6=8;_e5=90;_p9='twse_openapi_public','TW','TWSE_OPENAPI';_p8='tpex_openapi_public','TW','TPEX_OPENAPI';_p2={_bp:(('bls_public_data_ppi','US','BLS_PUBLIC_API','macro_ppi_series'),(*_p9,_cL),(*_p8,_cL)),_cj:((*_p9,_eO),(*_p8,_eO)),_cr:(('wikidata_zh_labels',_eC,'WIKIDATA_SPARQL','issuer_zh_names'),),_aF:((*_p9,_fj),(*_p8,_fj)),_aK:((*_p9,_cL),(*_p8,_cL)),_fI:((*_p9,_eM),(*_p8,_eM)),_fh:(('yahoo_finance_earnings_trend',_eC,'YAHOO_EARNINGS_TREND','analyst_consensus'),),_av:(('yahoo_finance_fundamentals_timeseries',_eC,'YAHOO_FUNDAMENTALS_TIMESERIES','issuer_fundamentals_timeseries'),)};_a={_bp:{_ai:8.,_ad:24.,_at:600},_cj:{_ai:6.,_ad:24.,_at:480},_cr:{_ai:48.,_ad:192.,_at:600},_aF:{_ai:24.,_ad:192.,_at:480},'sec_bulk':{_ai:168.,_ad:336.,_at:1800},_ay:{_ai:1.,_ad:168.,_at:900},_aK:{_ai:8.,_ad:72.,_at:900},_av:{_ai:1.,_ad:96.,_at:600},'asia_filings':{_ai:24.,_ad:96.,_at:600},_br:{_ai:6.,_ad:36.,_at:120},_aI:{_ai:6.,_ad:96.,_at:900},_aB:{_ai:20.,_ad:96.,_at:900},_aW:{_ai:4.,_ad:72.,_at:900},_aG:{_ai:1.,_ad:72.,_at:2700},_ap:{_ai:1.,_ad:72.,_at:900},_aX:{_ai:.75,_ad:12.,_at:600}};COLLECTOR_ORDER=tuple('macro_industry public_events zh_names identity_shards news_radar sec_companyfacts nonus_revenue prices_fx nonsec_fundamentals tw_regulatory leopold_13f sec_filings universe_prices sec_universe'.split());_s8=_as('^[a-z][a-z0-9_]{0,39}$');_o4=_as('^CIK(\\d{10})\\.json$');_j4=3;_o1=200;_h0=3;_g9=7;_a5=6.;_a1=7.;_h1=400;_z=3;_i0='10-K','10-K405','10-KT','10-K/A';_b5=400;_a7=900.;_a0=.6;_M=150;_V=7;_b2=100;_U=1000;_g7=1.;NONSEC_MAX_STORED_SYMBOLS=45000;_a6=200;NONSEC_FUND_BATCH_PER_RUN=150;_e7=300.;COLLECTOR_SAFE_STOP_SECONDS=1650.;_I=25;GLOBAL_PRICES_ROSTER_SEED=200;TASK_STOP_SECONDS=2280.;POST_STEP_MIN_SECONDS=180.;_c9=300.;LEOPOLD_13F_MAX_REQUESTS=400;_g6=4.;_d0=6.;_d2=120.;SEC_FILINGS_MAX_REQUESTS=800;_c1=3;_W=lambda:cp.utc_now(floor_sec=True);_iso=_qp;_n=lambda r:cp.parse_utc_iso(r,strict_z=True);_canon_bytes=cp.canon_bytes;_F=_fb;_b=cp.assert_inside;atomic_write_bytes=cp.atomic_write_bytes;_req=_hn;atomic_write_json=lambda p,v:cp.atomic_write_json(p,v,newline=True);companyfacts_cache_dir=lambda root:Path(root).resolve().parent/_b1/_ay;_rj=cp.rjson;_try=lambda fn,default=None,exc=(OSError,ValueError,KeyError,TypeError):_ss(fn,default,exc);_n5=lambda a,cache_dir:(lambda b:(_req(b!=a and a not in b.parents,'SEC_CACHE_INSIDE_RUNTIME'),b)[1])(Path(cache_dir).resolve()if cache_dir is not None else companyfacts_cache_dir(a))
 class _d(urllib.request.HTTPRedirectHandler):
  def __init__(self,check):self._check=check;return
@@ -152,12 +152,12 @@ def _q3(j,i,k,b,f):
  if s!=_F(_canon_bytes(d[_aw])):return
  if _vstamp(h)==t:_try(lambda:_stamp_ok(h,s,t,True),None,OSError);_VS[str(h)]=t,s
  return d
-load_fresh_cache=lambda root,name,now=None,*,max_age_hours=None,ignore_age=False,merge_shards=True:_j5(root,name,_try(lambda:_q3(root,name,now,max_age_hours,ignore_age),None,(OSError,ValueError,TypeError,KeyError,UnicodeError)),merge_shards);_e2=lambda root,a:cache_path(root,'prices')if a==_aI else _b(root,Path(root)/'data/cache/leopold_13f_t10_latest.json');_l3=lambda c,a=0.,b=15.:(lambda f,e:any(0.<(e+timedelta(days=d,hours=h)-f).total_seconds()<b*60. for d in(0,1)for h in cadence.UTC_SLOTS))(cadence.utc(c)+timedelta(seconds=max(0.,a)),(cadence.utc(c)+timedelta(seconds=max(0.,a))).replace(hour=0,minute=0,second=0,microsecond=0));_w=lambda a,f,d,b=None,*,g=None:(lambda c:(a.__setitem__(0,c)if _7(a,list)and a[0]is None else None,(e:=c-(a[0]if _7(a,list)else a))>=COLLECTOR_SAFE_STOP_SECONDS or b is not None and c>=b or _l3(f,e))[1])(d()if g is None else g);_O=lambda err:_7(err,urllib.error.HTTPError)and err.code==429 or getattr(err,_cb,None)==429 or _7(err,RuntimeError)and '429'in str(err);stall_next=lambda prev,now,failed,records,busy:(lambda p:(lambda a:{_dO:a+1 if failed>0 else a if busy else 0,_an:records,_cR:p.get(_cR)if p.get(_an)==records and _n(p.get(_cR))else _iso(now)})(int(p.get(_dO)or 0)))(prev if _7(prev,dict)else{});fail_reason=lambda err:(f'HTTP_{err.code}',not(400<=err.code<500 and err.code not in(403,429)))if _7(err,urllib.error.HTTPError)else(_q7(err),_7(err,OSError));fail_record=lambda fails,key,reason,retryable,now:(lambda a,b:(fails.__setitem__(key,{_K14:reason,_cD:b.get(_cD,a),_cc:a,_bL:int(b.get(_bL)or 0)+1,_dp:retryable}if _7(b,dict)and str(b.get(_K14)).split(':',1)[0]==reason.split(':',1)[0]else{_K14:reason,_cD:a,_cc:a,_bL:1,_dp:retryable}),[fails.pop(k,None)for k in sorted(fails,key=lambda k:(not fails[k].get(_dp,True),str(fails[k].get(_cc))))[:max(0,len(fails)-_o1)]]))(now.date().isoformat(),fails.get(key))and None;_T=lambda a:_7(a,dict)and int(a.get(_bL)or 0)>=_h0 and not a.get(_dp,True)
+load_fresh_cache=lambda root,name,now=None,*,max_age_hours=None,ignore_age=False,merge_shards=True:_j5(root,name,_try(lambda:_q3(root,name,now,max_age_hours,ignore_age),None,(OSError,ValueError,TypeError,KeyError,UnicodeError)),merge_shards);_e2=lambda root,a:cache_path(root,'prices')if a==_aI else _b(root,Path(root)/'data/cache/leopold_13f_t10_latest.json');_l3=lambda c,a=0.,b=15.:(lambda f,e:any(0.<(e+timedelta(days=d,hours=h)-f).total_seconds()<b*60. for d in(0,1)for h in cadence.UTC_SLOTS))(cadence.utc(c)+timedelta(seconds=max(0.,a)),(cadence.utc(c)+timedelta(seconds=max(0.,a))).replace(hour=0,minute=0,second=0,microsecond=0));_w=lambda a,f,d,b=None,*,g=None:(lambda c:(a.__setitem__(0,c)if _7(a,list)and a[0]is None else None,(e:=c-(a[0]if _7(a,list)else a))>=COLLECTOR_SAFE_STOP_SECONDS or b is not None and c>=b or _l3(f,e))[1])(d()if g is None else g);_O=lambda err:_7(err,urllib.error.HTTPError)and err.code==429 or getattr(err,_cb,None)==429 or _7(err,RuntimeError)and '429'in str(err);stall_next=lambda prev,now,failed,records,busy:(lambda p:(lambda a:{_dO:a+1 if failed>0 else a if busy else 0,_an:records,_cR:p.get(_cR)if p.get(_an)==records and _n(p.get(_cR))else _iso(now)})(int(p.get(_dO)or 0)))(prev if _7(prev,dict)else{});fail_reason=lambda err:(f'HTTP_{err.code}',not(400<=err.code<500 and err.code not in(403,429)))if _7(err,urllib.error.HTTPError)else(_q7(err),_7(err,OSError));fail_record=lambda fails,key,reason,retryable,now:(lambda a,b:(fails.__setitem__(key,{_K14:reason,_cD:b.get(_cD,a),_cc:a,_bL:int(b.get(_bL)or 0)+1,_dp:retryable}if _7(b,dict)and str(b.get(_K14)).split(':',1)[0]==reason.split(':',1)[0]else{_K14:reason,_cD:a,_cc:a,_bL:1,_dp:retryable}),[fails.pop(k,None)for k in sorted(fails,key=lambda k:(not fails[k].get(_dp,True),str(fails[k].get(_cc))))[:max(0,len(fails)-_o1)]]))(_Ds(now),fails.get(key))and None;_T=lambda a:_7(a,dict)and int(a.get(_bL)or 0)>=_h0 and not a.get(_dp,True)
 def stale_lines(root,now):p=Path(root)/_dB;return[*_sl0(root,now),*([f'STALE active_pool: generated {g}']if p.is_file()and(g:=cp.pool_stale(cp.safe_read_json(p),now))else[])]
 def _sl0(root,now):return[]if not _7(b:=(a:=(load_fresh_cache(root,_ay,now,ignore_age=True)or{}).get(_aw)or{}).get('stall'),dict)else[*([f"STALE sec_companyfacts: failed > 0 for {b['failed_streak']} consecutive runs"]if int(b.get(_dO)or 0)>=_j4 else[]),*([f"STALE sec_companyfacts: PIT records unchanged at {b.get('records')} of {a.get('universe_count')} for {_a5:g} h or more"]if(c:=_n(b.get(_cR)))and(now-c).total_seconds()>=_a5*3600. and int(b.get(_an)or 0)+int(a.get(_eQ)or 0)<int(a.get(_dL)or 0)else[])]
-_B,_n8,_e=lambda target,now,hours,allow_future=False:(a:=_try(lambda:_n(_rj(target).get(_be)),None,(OSError,ValueError)))is not None and(-300. if allow_future else 0.)<=(now-a).total_seconds()<hours*3600.,lambda root,name,now:load_fresh_cache(root,name,now,merge_shards=False)is not None if name not in(_aI,_aB)else _B(_e2(root,name),now,_a[name][_ad],allow_future=True),lambda root,name,now,refresh_hours:refresh_hours>0 and load_fresh_cache(root,name,now,max_age_hours=refresh_hours,merge_shards=False)is not None
+_B,_n8,_e=lambda target,now,hours,allow_future=False:(a:=_try(lambda:_n(_rj(target).get(_be)),None,_OV))is not None and(-300. if allow_future else 0.)<=(now-a).total_seconds()<hours*3600.,lambda root,name,now:load_fresh_cache(root,name,now,merge_shards=False)is not None if name not in(_aI,_aB)else _B(_e2(root,name),now,_a[name][_ad],allow_future=True),lambda root,name,now,refresh_hours:refresh_hours>0 and load_fresh_cache(root,name,now,max_age_hours=refresh_hours,merge_shards=False)is not None
 class SecRateLimiter:
- def __init__(self,max_rps=DEFAULT_SEC_RPS,*,clock_fn=time.monotonic,sleep_fn=time.sleep):_req(not _7(max_rps,bool)and _7(max_rps,(int,float))and 0<max_rps<=_f4,_eP);self.max_rps,self.min_interval,self._clock,self._sleep,self._last_at,self.requests=float(max_rps),1./float(max_rps),clock_fn,sleep_fn,None,0
+ def __init__(self,max_rps=DEFAULT_SEC_RPS,*,clock_fn=_Tm,sleep_fn=time.sleep):_req(not _7(max_rps,bool)and _7(max_rps,(int,float))and 0<max_rps<=_f4,_eP);self.max_rps,self.min_interval,self._clock,self._sleep,self._last_at,self.requests=float(max_rps),1./float(max_rps),clock_fn,sleep_fn,None,0
  def acquire(self):
   b=self._clock();a=0.
   if self._last_at is not None and(c:=self.min_interval-(b-self._last_at))>0:self._sleep(c);a=c;b=self._clock()
@@ -207,7 +207,7 @@ def _Q(c,e,b,d,*,a=False):
  if _r1(c,d):return True
  try:atomic_write_bytes(c,b(e));return True
  except _ac:return False
- except(OSError,ValueError):
+ except _OV:
   if a and c.is_file():return True
   raise
 def _fetch_retry(fn,url,sleep_fn=time.sleep):return _ss(lambda:fn(url),lambda:(sleep_fn(1.),fn(url))[-1],(http.client.IncompleteRead,http.client.RemoteDisconnected))
@@ -224,15 +224,15 @@ def _j(j,l,e,k,*,f=None,n='',d=None,c=None,g=False,a=None,h=time.sleep):
     if i:raise
     h(1.)
  return b
-def collect_sec_companyfacts(root,now,*,fetch=None,limiter=None,batch_size=_s,max_rps=DEFAULT_SEC_RPS,item_ttl_hours=168.,cache_dir=None,cache_max_bytes=_a4,cache_max_age_days=_L,lock_wait_seconds=SEC_LOCK_WAIT_SECONDS,deadline=None,clock_fn=time.monotonic,force=None):
+def collect_sec_companyfacts(root,now,*,fetch=None,limiter=None,batch_size=_s,max_rps=DEFAULT_SEC_RPS,item_ttl_hours=168.,cache_dir=None,cache_max_bytes=_a4,cache_max_age_days=_L,lock_wait_seconds=SEC_LOCK_WAIT_SECONDS,deadline=None,clock_fn=_Tm,force=None):
  _req(0<batch_size<=2000,'SEC_BATCH_SIZE_INVALID');D,g,J=_j7(root,limiter,max_rps,cache_dir);w=_b(g,g/_bc);z=_b(g,g/_dF);w.mkdir(parents=True,exist_ok=True);y=_j(D,J,fetch or _r(),lock_wait_seconds)
  if not _Q(z,SEC_TICKERS_URL,y,now):return{_k:_ay,_i:_aQ}
  _req(a:=parse_sec_universe(z.read_bytes()),'SEC_UNIVERSE_EMPTY')
- import core_primitives as active_pool,build_identity_shards as sec_full_index,global_universe as pit_store;H=len(a);b2={it[_u]for it in a};a+=[{_u:c,_aq:[],_ao:h[_ao],_em:''}for c,h in sorted(sec_full_index.load_cached(cache_path(D,_ap).parent/_ee,now.date()).items(),key=lambda kv:kv[1]['lf'],reverse=True)if c not in b2];C=_old_payload(root,_ay,now);d=dict(C[_bc])if _7(C.get(_bc),dict)else{};G=C[_bI]%len(a)if _7(C.get(_bI),int)and C[_bI]>=0 else 0;R=C.get('stall');F=len(a);s=0;a2=_try(lambda:set(active_pool.symbols(D)),set);l=[n for n,e in enumerate(a)if a2.intersection(e[_aq])];a7=frozenset(f"{a[n]['cik']:010d}"for n in l);t=g.parent/_bW;o={};pit_written=0;pit_failed=0;E=now.timestamp()-pit_store.REFRESH_DAYS*86400.;m=set()
- try:o=pit_store.listing(t);T=_try(lambda:{x[_u]for x in pit_store.parse_exchange_lines((g/_cK).read_bytes())if x[_em].lower()in pit_store.US_EXCHANGES},None,(OSError,ValueError));m={c for n in l if(c:=a[n][_u])in o and not(w/f'CIK{c:010d}.json').is_file()and pit_store.read(t,c,min_version=pit_store.VERSION)is None};l=sorted(l,key=lambda n:a[n][_u]not in m)if m else l;V=set(l);l+=sorted((n for n in range(F)if a[n][_u]not in o and n not in V),key=lambda n:(n>=H,T is not None and a[n][_u]not in T,n if n>=H else a[n][_u]));l+=sorted((n for n in range(F)if o.get(a[n][_u],E)<E and n not in V),key=lambda n:o[a[n][_u]]);q=None
+ import core_primitives as active_pool,build_identity_shards as sec_full_index,global_universe as pit_store;H=len(a);b2={it[_u]for it in a};a+=[{_u:c,_aq:[],_ao:h[_ao],_em:''}for c,h in sorted(sec_full_index.load_cached(cache_path(D,_ap).parent/_ee,now.date()).items(),key=lambda kv:kv[1]['lf'],reverse=1)if c not in b2];C=_old_payload(root,_ay,now);d=dict(C[_bc])if _7(C.get(_bc),dict)else{};G=C[_bI]%len(a)if _7(C.get(_bI),int)and C[_bI]>=0 else 0;R=C.get('stall');F=len(a);s=0;a2=_try(lambda:set(active_pool.symbols(D)),set);l=[n for n,e in enumerate(a)if a2.intersection(e[_aq])];a7=frozenset(f"{a[n]['cik']:010d}"for n in l);t=g.parent/_bW;o={};pit_written=0;pit_failed=0;E=now.timestamp()-pit_store.REFRESH_DAYS*86400.;m=set()
+ try:o=pit_store.listing(t);T=_try(lambda:{x[_u]for x in pit_store.parse_exchange_lines((g/_cK).read_bytes())if x[_em].lower()in pit_store.US_EXCHANGES},None,_OV);m={c for n in l if(c:=a[n][_u])in o and not(w/f'CIK{c:010d}.json').is_file()and pit_store.read(t,c,min_version=pit_store.VERSION)is None};l=sorted(l,key=lambda n:a[n][_u]not in m)if m else l;V=set(l);l+=sorted((n for n in range(F)if a[n][_u]not in o and n not in V),key=lambda n:(n>=H,T is not None and a[n][_u]not in T,n if n>=H else a[n][_u]));l+=sorted((n for n in range(F)if o.get(a[n][_u],E)<E and n not in V),key=lambda n:o[a[n][_u]]);q=None
  except Exception as W:q=type(W).__name__
  if force is False and q is None and not m and all(o.get(int(k),0.)>0. for k in a7)and _e(D,_ay,now,_a[_ay][_ai]):return{_k:_ay,_i:_az}
- L={k:v for k,v in(C.get('empty')or{}).items()if v>=(now-timedelta(days=pit_store.REFRESH_DAYS)).date().isoformat()};r={k:v for k,v in(C.get(_do)or{}).items()if _7(v,dict)};p=(now-timedelta(days=_g9)).date().isoformat();O={k for k,v in r.items()if _T(v)and str(v.get(_cc))>p};i=[0,0,0,False,0];f={};P=item_ttl_hours*3600.;a0=[None]
+ L={k:v for k,v in(C.get('empty')or{}).items()if v>=(now-timedelta(pit_store.REFRESH_DAYS)).date().isoformat()};r={k:v for k,v in(C.get(_do)or{}).items()if _7(v,dict)};p=(now-timedelta(_g9)).date().isoformat();O={k for k,v in r.items()if _T(v)and str(v.get(_cc))>p};i=[0,0,0,False,0];f={};P=item_ttl_hours*3600.;a0=[None]
  def I(b9,cik,b5):
   nonlocal pit_written,pit_failed
   try:pit_store.write(t,pit_store.record(b9,cik,now.date(),b5.stat().st_mtime_ns));o[cik]=now.timestamp();pit_written+=1;return True
@@ -247,22 +247,22 @@ def collect_sec_companyfacts(root,now,*,fetch=None,limiter=None,batch_size=_s,ma
     a4=y(_f6.format(cik=aa));N=json.loads(a4.decode());_req(_7(N,dict)and int(N.get(_u,-1))==aa,'SEC_COMPANYFACTS_CIK_MISMATCH');atomic_write_bytes(j,a4);X=I(N,aa,j)
     if Q[_aq]:d[b]={_u:aa,_aq:Q[_aq],_ck:_iso(now),_2:_F(a4),'bytes':len(a4)}
     elif X:j.unlink(missing_ok=True)
-    else:L[b]=now.date().isoformat()
+    else:L[b]=_Ds(now)
     s+=1;r.pop(b,None);f.pop(b,None)
    except _ac:i[3]=True;break
    except urllib.error.HTTPError as W:
     if W.code!=404:f[b]=fail_reason(W)
-    else:r.pop(b,None);f.pop(b,None);i[4]=i[4]+1;L[b]=now.date().isoformat();pit_failed+=int(_try(lambda:(pit_store.write(t,{'v':pit_store.VERSION,_u:aa,'at':now.date().isoformat(),'m':None,'i':[],'r':{},'c':None,_aE:{}}),o.__setitem__(aa,now.timestamp()),False)[2],True,OSError))
-   except(http.client.HTTPException,OSError,ValueError,TypeError,KeyError,UnicodeError)as W:f[b]=fail_reason(W)
+    else:r.pop(b,None);f.pop(b,None);i[4]=i[4]+1;L[b]=_Ds(now);pit_failed+=int(_try(lambda:(pit_store.write(t,{'v':pit_store.VERSION,_u:aa,'at':_Ds(now),'m':None,'i':[],'r':{},'c':None,_aE:{}}),o.__setitem__(aa,now.timestamp()),False)[2],True,OSError))
+   except(*_HX,TypeError,KeyError,UnicodeError)as W:f[b]=fail_reason(W)
   if Y:G=(G+1)%F;i[2]=i[2]+1
- u,B,_,a6,S=i;a1=now.date().isoformat();M=len(f);U=a1 if s+S>0 else str(C.get('ok_day')or '');K=M>=20 or M>=3 and M*10>=J.requests
+ u,B,_,a6,S=i;a1=_Ds(now);M=len(f);U=a1 if s+S>0 else str(C.get('ok_day')or '');K=M>=20 or M>=3 and M*10>=J.requests
  for b1,(a5,b3)in()if K else f.items():fail_record(r,b1,a5,b3 or U<(r.get(b1)or{}).get(_cD,a1),now);i[1]=i[1]+int(not _T(r.get(b1)))
  B=i[1]+(M if K else 0);A=[k for k,v in r.items()if _T(v)and str(v.get(_cc))>p];a3=_c8(w,d,now,g=cache_max_bytes,b=cache_max_age_days,l=a7);Z={_dL:F,_fL:len(d),'cache_pruned':a3,'pit':{'written':pit_written,_am:pit_failed,_an:len(o)},'stall':stall_next(R,now,B,len(o),a6),'empty':L,_do:r,'ok_day':U,_eQ:sum(1 for k in A if int(k)not in o),_fU:len(A),_bI:G,_bf:J.max_rps,'batch_size':batch_size,'last_run':{_ep:s,_fA:u,_am:B,_ag:J.requests},_bc:d};write_stamped_cache(root,_ay,Z,now=now,max_age_hours=_a[_ay][_ad],source_meta={_fv:SEC_TICKERS_URL,_bf:J.max_rps});return{_k:_ay,_i:_aQ if a6 else _ab if B==0 else _aU,_dL:F,_fL:len(d),_ep:s,_fA:u,_am:B,_fU:len(A),'pit_written':pit_written,'pit_failed':pit_failed,**({'pit_error':q}if q else{}),_bf:J.max_rps}
 _g1=lambda g,h,c,f,a,d:(lambda e:(b:=e.summary(c[_an],a),write_stamped_cache(g,_aG,{**c,_U36:b,_bF:d,_ft:e.mapping_sha256(),'gate':e.gate(b,(c.get(_bX)or{}).get(_dQ)or{})},now=h,max_age_hours=_a[_aG][_ad],source_meta={_fv:SEC_TICKERS_URL,_bf:DEFAULT_SEC_RPS}))[1])(__import__('global_universe'))
-def _g2(p,l,*,V=None,L=None,N=DEFAULT_SEC_RPS,B=None,h=SEC_LOCK_WAIT_SECONDS,H=None,G=time.monotonic,W=False,o=None,M=None):
+def _g2(p,l,*,V=None,L=None,N=DEFAULT_SEC_RPS,B=None,h=SEC_LOCK_WAIT_SECONDS,H=None,G=_Tm,W=False,o=None,M=None):
  import global_universe as t11;P,d,O=_j7(p,L,N,B);g=d/_dF;c=_j(P,O,V or _r(),h)
  if not _Q(g,SEC_TICKERS_URL,c,l,a=True):return{_k:_aG,_i:_aQ}
- b=parse_sec_universe(g.read_bytes());C=_old_payload(p,_aG,l);f={_an:dict(C.get(_an,{})),**({_bs:C[_bs]}if C.get(_bs)else{})};a=f[_an];Z=l.date().isoformat();J=(l-timedelta(days=_a1)).date().isoformat()
+ b=parse_sec_universe(g.read_bytes());C=_old_payload(p,_aG,l);f={_an:dict(C.get(_an,{})),**({_bs:C[_bs]}if C.get(_bs)else{})};a=f[_an];Z=l.date().isoformat();J=(l-timedelta(_a1)).date().isoformat()
  if not(U:=sorted((Y for Y in b if W or not a.get(f"{Y['cik']:010d}")or(a[f"{Y['cik']:010d}"].get('u')or '')<J),key=lambda Y:((a.get(f"{Y['cik']:010d}")or{}).get('u')or '',Y[_u]))):return{_k:_aG,_i:_az,_cu:len(b),_an:len(a)}
  x=t11.load_mapping();F=d/_bc;w=0;m=0;R=0;q=False;Q=[None]
  for j in U:
@@ -270,12 +270,12 @@ def _g2(p,l,*,V=None,L=None,N=DEFAULT_SEC_RPS,B=None,h=SEC_LOCK_WAIT_SECONDS,H=N
   s=j[_u];K=f'{s:010d}'
   try:D=json.loads(c(_q.format(cik=s)).decode());_req(int(D.get(_u,-1))==s,_eK)
   except _ac:q=True;break
-  except(http.client.HTTPException,OSError,ValueError,TypeError,KeyError,UnicodeError):X=a.get(K)or{};n=int(X.get('f',0))+1;a[K]={**X,'f':n}if X.get(_aV)not in(None,_bT,_fw)and n<_z else{'c':s,'t':j[_aq][0]if j[_aq]else None,'n':j[_ao][:40],'s':None,'l':None,'b':None,'h':0,'sc':0.,'sb':'NO_REVENUE_BASIS','q':None,'y':None,_cA:False,_aV:_fw if n>=_z else _bT,'f':n,'u':Z if n>=_z else None};m+=1;continue
+  except(*_HX,TypeError,KeyError,UnicodeError):X=a.get(K)or{};n=int(X.get('f',0))+1;a[K]={**X,'f':n}if X.get(_aV)not in(None,_bT,_fw)and n<_z else{'c':s,'t':j[_aq][0]if j[_aq]else None,'n':j[_ao][:40],'s':None,'l':None,'b':None,'h':0,'sc':0.,'sb':'NO_REVENUE_BASIS','q':None,'y':None,_cA:False,_aV:_fw if n>=_z else _bT,'f':n,'u':Z if n>=_z else None};m+=1;continue
   a2=str(D.get('sic')or '')or None;I=_cg(F/f'CIK{K}.json')or({_u:s,_aE:z[_aE]}if(z:=t11.read(d.parent/_bW,s))and _7(z.get(_aE),dict)else None);y=t11.facts_metrics(I if _7(I,dict)else None,s,l.date());E=None
   if t11.needs_text(a2,y,x)and(a1:=next(((T,a3,a0)for T,a3,a0 in zip(*((D.get(_bh)or{}).get(_bK,{}).get(k,[])for k in(_ah,_K35,_bo)))if T in _i0 and a0),None)):
    try:E=t11.item1_text(c(f"https://www.sec.gov/Archives/edgar/data/{s}/{a1[1].replace('-','')}/{a1[2].rsplit('/',1)[-1]}"));R+=1
    except _ac:q=True;break
-   except(http.client.HTTPException,OSError,ValueError,UnicodeError):E=None
+   except(*_HX,UnicodeError):E=None
   a[K]={**t11.build_record(s,j[_aq][0]if j[_aq]else None,str(D.get(_ao)or j[_ao]),a2,y,E,x,Z),**({'fk':S}if E is None and(S:=(a.get(K)or{}).get('fk'))else{})};w+=1
   if w%_h1==0:_g1(p,l,f,d,len(b),False)
  u=sum(1 for i in b if(r:=a.get(f"{i['cik']:010d}"))and(r.get('u')or '')>=J and r.get(_aV)!=_bT);e=not q and u==len(b);A=e or not q and u>=.985*len(b)and load_fresh_cache(p,_fd,l,max_age_hours=24.)is None;f[_bX]={_ft:t11.mapping_sha256(),_dQ:t11.anchor_audit(a,{t:i[_u]for i in b for t in i[_aq]})}
@@ -289,12 +289,12 @@ def _d6(a,c,b,d):
  try:
   if c:b(a,c)
  finally:d.close_safely(a)
-def _c3(root,now,*,fetch=None,sec_fetch=None,limiter=None,max_rps=DEFAULT_SEC_RPS,max_names=_b5,min_interval=_a0,max_seconds=_a7,rebuild_seconds=None,candidate_cap=_U,universe_only=False,cache_dir=None,lines_dir=None,pit_dir=None,lock_wait_seconds=SEC_LOCK_WAIT_SECONDS,deadline=None,clock_fn=time.monotonic,sleep_fn=time.sleep):
+def _c3(root,now,*,fetch=None,sec_fetch=None,limiter=None,max_rps=DEFAULT_SEC_RPS,max_names=_b5,min_interval=_a0,max_seconds=_a7,rebuild_seconds=None,candidate_cap=_U,universe_only=False,cache_dir=None,lines_dir=None,pit_dir=None,lock_wait_seconds=SEC_LOCK_WAIT_SECONDS,deadline=None,clock_fn=_Tm,sleep_fn=time.sleep):
  import build_price_shards as t05;U=t05;a=Path(root).resolve()
  if not universe_only and not t05.price_gate.price_provider_admitted(t05.PROVIDER_ID,a,today=now.date()):return{_k:_ap,_i:_cO,_db:[t05.PROVIDER_ID]}
- a,D,b5=_j7(root,limiter,max_rps,cache_dir);K=[sec_fetch];g=now.date();b1=now.date().isoformat();i=_j(a,b5,lambda u:(K[0]or K.__setitem__(0,_r())or K[0])(u),lock_wait_seconds);F=(Path(lines_dir).resolve()if lines_dir is not None else D)/_cK
+ a,D,b5=_j7(root,limiter,max_rps,cache_dir);K=[sec_fetch];g=now.date();b1=_Ds(now);i=_j(a,b5,lambda u:(K[0]or K.__setitem__(0,_r())or K[0])(u),lock_wait_seconds);F=(Path(lines_dir).resolve()if lines_dir is not None else D)/_cK
  if not _Q(F,SEC_TICKERS_EXCHANGE_URL,i,now,a=True):return{_k:_ap,_i:_aQ}
- q=dict(_old_payload(a,_ap,now));c=q.setdefault(_dn,{});Q=q.setdefault('terms',{});T=q.get(_cu);L=clock_fn();p=universe_only or not T or(g-date.fromisoformat(T['asof'])).days>=_V
+ q=dict(_old_payload(a,_ap,now));c=q.setdefault(_dn,{});Q=q.setdefault('terms',{});T=q.get(_cu);L=clock_fn();p=universe_only or not T or(g-_DI(T['asof'])).days>=_V
  def B():return _w(L,now,clock_fn,deadline,g=(b8:=clock_fn()))or max_seconds is not None and b8-L>=max_seconds
  def a5():q['settle']={k:v for k,v in U.settle(q[_cu][_bG],c,g,Q).items()if k!='eligible_rows'};return write_stamped_cache(a,_ap,q,now=now,max_age_hours=_a[_ap][_ad],source_meta={'provider':t05.PROVIDER_ID,'min_interval':min_interval,'kv':False})
  if p:
@@ -349,12 +349,12 @@ def _c3(root,now,*,fetch=None,sec_fetch=None,limiter=None,max_rps=DEFAULT_SEC_RP
   if A>=_M or B():break
   a9=next((t for t in m[_U9]if t in c),None)
   try:
-   b4=json.loads(i(_q.format(cik=m[_u])).decode());Y=(c.get(a9)or{}).get(_cc)or m.get('lf');y=(b4.get(_bh)or{}).get(_bK)or{};a1=U.terminal_reason(y,date.fromisoformat(Y)if Y else None,g,str(b4.get('sic')or '')or None)
+   b4=json.loads(i(_q.format(cik=m[_u])).decode());Y=(c.get(a9)or{}).get(_cc)or m.get('lf');y=(b4.get(_bh)or{}).get(_bK)or{};a1=U.terminal_reason(y,_DI(Y)if Y else None,g,str(b4.get('sic')or '')or None)
    if m.get('bt'):Q[f"{m['cik']:010d}"]={'term':U.LIVE_OTC if m.get('own')and any(U.is_live(c[t])for t in m[_U9]if t in c)else a1,'xd':U.delisting_day(y),'x301d':U.item_day(y,'3.01'),'x103d':U.item_day(y,'1.03'),'tu':b1}
    else:c[a9].update(term=a1,x301d=U.item_day(y,'3.01'),x103d=U.item_day(y,'1.03'),tu=b1)
    A+=1
   except _ac:a3=True;break
-  except(http.client.HTTPException,OSError,ValueError,TypeError,KeyError,UnicodeError):z+=1;A+=1
+  except(*_HX,TypeError,KeyError,UnicodeError):z+=1;A+=1
  a5();J=q['settle'];N=not a3 and J[_bF]and w>=len(a2)and z==0;return{_k:_ap,_i:_aQ if a3 else _ab if N else _aU,_U9:len(S),_ec:Z,_am:z,_bV:len(a2)-w,'terminal_lookups':A,_bG:J[_bG],'eligible':J['eligible'],_bF:N,'universe_rebuilt':p}
 def _h8(name,fn,*args,catch_busy=False,**kwargs):
  try:return fn(*args,**kwargs)
@@ -371,12 +371,12 @@ def _g0(f,g,j,a,e,h=None):
   if b or len(l)>_e4:break
   b=True;c=[i[_ao]for i in json.loads(e(d+_gh).decode()).get(_ei,{}).get(_cJ,[])if str(i.get(_ao,'')).lower().endswith(('.htm','.html'))and '-index'not in i[_ao]and i[_ao]!=a[_es]][:_Y]
  return[]
-def _f0(q,E,*,R=None,T=False,D=None,C=time.monotonic,F=time.sleep,I=_n3):
+def _f0(q,E,*,R=None,T=False,D=None,C=_Tm,F=time.sleep,I=_n3):
  Q=_a[_aK]
  if not T and _e(q,_aK,E,Q[_ai]):return{_k:_aK,_i:_az}
  import global_universe as pit_store;X=_try(lambda:_rj(cache_path(q,_av).parent/_cy/'US.json')[_aM],{});A=Path(q).resolve().parent/'Cache'
  def G(t,c):return _observed_ccy(X.get(t))or(Y:=_cg(A/_ay/_bc/f'CIK{c:010d}.json')or({_u:c,_aE:M[_aE]}if(A/_bW).is_dir()and(M:=pit_store.read(A/_bW,c))and _7(M.get(_aE),dict)else None))and canonical_fpi_currency(Y,t,default=None)[0]
- e=sys.modules[__name__];w=SecRateLimiter(max_rps=I,sleep_fn=F);a2=R or(lambda u:e.fetch_public_bytes(u)[0]);b={_ag:0,_am:0};k=Path(q).resolve();U=_j(k,w,a2,SEC_LOCK_WAIT_SECONDS,f=_h9,n='NONUS_BUDGET_EXHAUSTED',d=D,c=C,g=True,a=b);B=_old_payload(q,_aK,E);J={t:dict(v)for t,v in(B.get('sec6k')or{}).items()};g={s:dict(v)for s,v in(B.get(_ef)or{}).items()};z={};x={};d={};K=(E.date()-timedelta(days=_d9)).isoformat();P=False
+ e=sys.modules[__name__];w=SecRateLimiter(max_rps=I,sleep_fn=F);a2=R or(lambda u:e.fetch_public_bytes(u)[0]);b={_ag:0,_am:0};k=Path(q).resolve();U=_j(k,w,a2,SEC_LOCK_WAIT_SECONDS,f=_h9,n='NONUS_BUDGET_EXHAUSTED',d=D,c=C,g=True,a=b);B=_old_payload(q,_aK,E);J={t:dict(v)for t,v in(B.get('sec6k')or{}).items()};g={s:dict(v)for s,v in(B.get(_ef)or{}).items()};z={};x={};d={};K=(E.date()-timedelta(_d9)).isoformat();P=False
  for m,L in e.fpi_issuers(k).items():
   j=J.setdefault(m,{});V=G(m,L)
   try:
@@ -385,7 +385,7 @@ def _f0(q,E,*,R=None,T=False,D=None,C=time.monotonic,F=time.sleep,I=_n3):
     if len({o[_aj]for v in j.values()for o in v.get(_bO,[])})>=_e6 or b[_ag]-S>=_e5:break
     try:j[h['acc']]={_aa:h[_aa],_bO:_g0(e,m,L,h,U,V)}
     except(_ac,TimeoutError):raise
-    except(http.client.HTTPException,OSError,ValueError,KeyError,TypeError,e.NonUsSourceError):b[_am]+=1;j[h['acc']]={_aa:h[_aa],_bO:[],_am:j.get(h['acc'],{}).get(_am,0)+1}
+    except(*_HX,KeyError,TypeError,e.NonUsSourceError):b[_am]+=1;j[h['acc']]={_aa:h[_aa],_bO:[],_am:j.get(h['acc'],{}).get(_am,0)+1}
   except _ac:P=True
   except(http.client.HTTPException,TimeoutError,OSError,ValueError,KeyError,TypeError)as a1:b[_am]+=0 if _7(a1,TimeoutError)else 1
   for a0 in[a for a,v in j.items()if v.get(_aa,'')<K]:j.pop(a0,None)
@@ -402,7 +402,7 @@ def _f0(q,E,*,R=None,T=False,D=None,C=time.monotonic,F=time.sleep,I=_n3):
 _b3=lambda d,b,a:_try(lambda:_7(c:=json.loads(a.decode(_cq)),list)and c and atomic_write_bytes(_b(d,Path(d)/'data/cache/tw_monthly_feeds'/('twse.json'if b==_dx else 'tpex.json')),a),exc=(OSError,ValueError,UnicodeError))
 def _price_backoff(st,today):a=_ji(max(str((st or{}).get('a')or ''),str((st or{}).get('u')or '')));return bool(st)and st.get('s')in(_bT,'NO_YAHOO_DATA')and a is not None and(today-a).days<(1,3,7,14)[min(max(int(st.get('f')or 1),1),4)-1]
 def _global_price_targets(root,now,names=None):
- import build_price_shards as yts,global_universe as gu,core_primitives as active_pool;a=cache_path(root,_ap).parent/'bars';c=gu.nonsec_priority_anchors(Path(root));h=gu.interleave_nonsec_markets(_old_payload(root,_av,now).get(_aM)or());n=lambda s:0<len(s)<=15 and set(s)<=yts._TICKER_OK and not s.startswith('.');e=_try(lambda:[str(s).upper()for s in active_pool.global_symbols(Path(root))],[],Exception);f=[s for s in dict.fromkeys([*c,*h,*e])if n(s)];d=[s for s in f if not(a/cp.bar_cache_name(s)).is_file()];j=sorted((s for s in f if(a/cp.bar_cache_name(s)).is_file()),key=lambda s:str(((names or{}).get(s)or{}).get('u')or ''));i=gu.load_global_identity_roster_file(Path(root)/_dA)[0];l=set(f);m=(now.date()-timedelta(days=7)).isoformat();g={};names=names or{}
+ import build_price_shards as yts,global_universe as gu,core_primitives as active_pool;a=cache_path(root,_ap).parent/'bars';c=gu.nonsec_priority_anchors(Path(root));h=gu.interleave_nonsec_markets(_old_payload(root,_av,now).get(_aM)or());n=lambda s:0<len(s)<=15 and set(s)<=yts._TICKER_OK and not s.startswith('.');e=_try(lambda:[str(s).upper()for s in active_pool.global_symbols(Path(root))],[],Exception);f=[s for s in dict.fromkeys([*c,*h,*e])if n(s)];d=[s for s in f if not(a/cp.bar_cache_name(s)).is_file()];j=sorted((s for s in f if(a/cp.bar_cache_name(s)).is_file()),key=lambda s:str(((names or{}).get(s)or{}).get('u')or ''));i=gu.load_global_identity_roster_file(Path(root)/_dA)[0];l=set(f);m=(now.date()-timedelta(7)).isoformat();g={};names=names or{}
  for s in gu.interleave_nonsec_markets(i):
   o=names.get(s)or{}
   if s not in l and n(s)and max(str(o.get('a')or ''),str(o.get('u')or ''))<m and not(a/cp.bar_cache_name(s)).is_file():g.setdefault(s.rpartition('.')[2],[]).append(s)
@@ -411,7 +411,7 @@ def _global_price_targets(root,now,names=None):
 def _append_pit_obs(pit_rows,sym,old_sym,parsed,now_stamp,known=None):
  import global_universe as gps
  for c,e in parsed.items():
-  for a,g in({str(r.get(_ba)):float(r[_cS]['raw'])for r in old_sym.get(c)or()if _7(r,dict)and r.get(_ba)and _7((r.get(_cS)or{}).get('raw'),(int,float))},gps.NONSEC_LAG_DAYS[_ej if c.startswith(_ej)else 'annual']),:pit_rows.extend({_K18:sym,_eD:c,_dY:b,_dZ:d,_fr:now_stamp,_aP:f,'ccy':r.get(_cT),'tier':2,_dc:'nonsec-timeseries-lag'}for r in e for b,f in((r[_ba],float(r[_cS]['raw'])),)if(not(b in a and abs(a[b]-f)<=1e-12)or known is not None and(c,b)not in known)and(d:=min((date.fromisoformat(b)+timedelta(days=g)).isoformat(),now_stamp[:10]))>=b)
+  for a,g in({str(r.get(_ba)):float(r[_cS]['raw'])for r in old_sym.get(c)or()if _7(r,dict)and r.get(_ba)and _7((r.get(_cS)or{}).get('raw'),(int,float))},gps.NONSEC_LAG_DAYS[_ej if c.startswith(_ej)else 'annual']),:pit_rows.extend({_K18:sym,_eD:c,_dY:b,_dZ:d,_fr:now_stamp,_aP:f,'ccy':r.get(_cT),'tier':2,_dc:'nonsec-timeseries-lag'}for r in e for b,f in((r[_ba],float(r[_cS]['raw'])),)if(not(b in a and abs(a[b]-f)<=1e-12)or known is not None and(c,b)not in known)and(d:=min((_DI(b)+timedelta(g)).isoformat(),now_stamp[:10]))>=b)
 _MS={}
 def _j5(d,c,b,a):
  if b is None or c!=_av or not a or b[_aw].get(_eq)is not True:return b
@@ -452,14 +452,14 @@ def _observed_ccy(series):
    if _7(r,dict)and CCY_RE.fullmatch(str(r.get(_cT))):return r[_cT]
  return
 _yc=lambda root:__import__('build_price_shards').yahoo_cooldown(path=Path(root)/_U38)>0
-def collect_nonsec_fundamentals(root,now,*,fetch=None,force=False,deadline=None,clock_fn=time.monotonic,sleep_fn=time.sleep,max_rps=_g7):
+def collect_nonsec_fundamentals(root,now,*,fetch=None,force=False,deadline=None,clock_fn=_Tm,sleep_fn=time.sleep,max_rps=_g7):
  aS=_a[_av]
  if aT:=rights_gate(root,_av,now):return{_k:_av,_i:_cO,_db:aT}
  if not force and _e(root,_av,now,aS[_ai]):return{_k:_av,_i:_az}
  if fetch is None and _yc(root):return{_k:_av,_i:_eI}
- import core_primitives as active_pool,build_price_shards as t05,dynamic_pool as dp,global_universe as gps,global_universe as gu;aM=twq=sys.modules[__name__];yts=t05;ah=Path(root).resolve();raw=lambda u,f=fetch or(lambda u:t05.default_http_fetch(u)[0]):_fetch_retry(f,u,sleep_fn);aB=SecRateLimiter(max_rps=max_rps,sleep_fn=sleep_fn);al=[None];old=_old_payload(root,_av,now);ae=dict(old.get(_aM)or{});af={str(k).upper():str(v)for k,v in(old.get(_dX)or{}).items()}if _7(old.get(_dX),dict)else{};tw=dict(old.get('tw')or{});aA={};ay=0;ab=0;ad=now.strftime(_dI);p2=int(now.timestamp());ax=_try(lambda:dp.load_config(ah/_dC)if(ah/_dC).is_file()else dp.load_config(),{},(OSError,ValueError));aL=int((ax.get(_eb)or{}).get('global_fund_batch_per_run',NONSEC_FUND_BATCH_PER_RUN));aw=int(old.get(_bI)or 0)if _7(old.get(_bI),int)else 0;fpi=_o5(ah,now);aq,ao,av=gu.select_nonsec_batch(ah,cursor=aw,batch_size=aL,cfg=ax,store=old,now=now,**{_fW:fpi}if _fW in inspect.signature(gu.select_nonsec_batch).parameters else{});ag=_try(lambda:gps.connect(ah/gps.DEFAULT_REL),None,(ValueError,OSError,gps.sqlite3.Error));ai=[];ar=0;az=dict(old.get(_fN)or{});au=max(aL+80,330);aj=0;at=False
+ import core_primitives as active_pool,build_price_shards as t05,dynamic_pool as dp,global_universe as gps,global_universe as gu;aM=twq=sys.modules[__name__];yts=t05;ah=Path(root).resolve();raw=lambda u,f=fetch or(lambda u:t05.default_http_fetch(u)[0]):_fetch_retry(f,u,sleep_fn);aB=SecRateLimiter(max_rps=max_rps,sleep_fn=sleep_fn);al=[None];old=_old_payload(root,_av,now);ae=dict(old.get(_aM)or{});af={str(k).upper():str(v)for k,v in(old.get(_dX)or{}).items()}if _7(old.get(_dX),dict)else{};tw=dict(old.get('tw')or{});aA={};ay=0;ab=0;ad=now.strftime(_dI);p2=int(now.timestamp());ax=_try(lambda:dp.load_config(ah/_dC)if(ah/_dC).is_file()else dp.load_config(),{},_OV);aL=int((ax.get(_eb)or{}).get('global_fund_batch_per_run',NONSEC_FUND_BATCH_PER_RUN));aw=int(old.get(_bI)or 0)if _7(old.get(_bI),int)else 0;fpi=_o5(ah,now);aq,ao,av=gu.select_nonsec_batch(ah,cursor=aw,batch_size=aL,cfg=ax,store=old,now=now,**{_fW:fpi}if _fW in inspect.signature(gu.select_nonsec_batch).parameters else{});ag=_try(lambda:gps.connect(ah/gps.DEFAULT_REL),None,(ValueError,OSError,gps.sqlite3.Error));ai=[];ar=0;az=dict(old.get(_fN)or{});au=max(aL+80,330);aj=0;at=False
  def _clean_fresh(sym):return not force and(ts:=af.get(sym))is not None and(dt:=_n(ts))is not None and 0<=(now-dt).total_seconds()<7*86400 and('.'not in sym or not gu.nonsec_needs_repair(ae.get(sym),fetched_at_ts=ts,now=now,market=gu.market_code_of(sym)))or not force and(fa:=ak.get(sym))is not None and(fdt:=_n(fa))is not None and 0<=(now-fdt).total_seconds()<86400
- ac=0;aE={};an=[];aH=(now-timedelta(days=30)).strftime(_dI);aV=int((ax.get(_eb)or{}).get('nonsec_backfill_reserve',40));aP=max(1,au-aV)if any(len((ae.get(s)or{}).get(_bP)or())<6 for s in aq)else au;ak={str(k).upper():str(v)for k,v in(old.get('failed_at')or{}).items()if str(v)>=aH}
+ ac=0;aE={};an=[];aH=(now-timedelta(30)).strftime(_dI);aV=int((ax.get(_eb)or{}).get('nonsec_backfill_reserve',40));aP=max(1,au-aV)if any(len((ae.get(s)or{}).get(_bP)or())<6 for s in aq)else au;ak={str(k).upper():str(v)for k,v in(old.get('failed_at')or{}).items()if str(v)>=aH}
  try:
   for sym in aq:
    if _clean_fresh(sym):continue
@@ -471,9 +471,9 @@ def collect_nonsec_fundamentals(root,now,*,fetch=None,force=False,deadline=None,
    try:
     aG=yts.parse(raw(yts.url_for(sym,p2-4*365*86400,p2)));aJ=ae.get(sym)or{};ae[sym],af[sym],ab,ac=yts.merge_series(aJ,aG),ad,0,0;ak.pop(sym,None)
     if ag is not None:
-     _append_pit_obs(ai,sym,aJ,aG,ad,aE.setdefault(sym,_try(lambda s=sym:{(m_,e_)for m_,e_ in ag.execute('SELECT DISTINCT metric, period_end FROM fundamentals_pit WHERE symbol=?',(s.upper(),))},None,(gps.sqlite3.Error,))));an.append((sym.upper(),'nonsec-timeseries-fpi'if sym in fpi or '.'not in sym else gps.JURISDICTIONS[gps.jurisdiction_of(sym)][0],max((min((date.fromisoformat(str(r[_ba])[:10])+timedelta(days=gps.NONSEC_LAG_DAYS[_ej])).isoformat(),ad[:10])for r in aG.get(_bP)or()if cp.canonical_day(str(r.get(_ba))[:10])),default=None),ad,None));ar=ar+1
+     _append_pit_obs(ai,sym,aJ,aG,ad,aE.setdefault(sym,_try(lambda s=sym:{(m_,e_)for m_,e_ in ag.execute('SELECT DISTINCT metric, period_end FROM fundamentals_pit WHERE symbol=?',(s.upper(),))},None,(gps.sqlite3.Error,))));an.append((sym.upper(),'nonsec-timeseries-fpi'if sym in fpi or '.'not in sym else gps.JURISDICTIONS[gps.jurisdiction_of(sym)][0],max((min((_DI(str(r[_ba])[:10])+timedelta(gps.NONSEC_LAG_DAYS[_ej])).isoformat(),ad[:10])for r in aG.get(_bP)or()if cp.canonical_day(str(r.get(_ba))[:10])),default=None),ad,None));ar=ar+1
      if ar>=_I:gps.upsert_fundamentals(ag,ai,an);ai.clear();an.clear();ar=0
-   except(http.client.HTTPException,OSError,ValueError,KeyError,TypeError)as err:ay+=1;ab=ab+1 if _O(err)else 0;ac=ac+1 if _7(err,(OSError,http.client.HTTPException))and not _O(err)else 0;aA[sym]=fail_reason(err)[0];ak[sym]=ad
+   except(*_HX,KeyError,TypeError)as err:ay+=1;ab=ab+1 if _O(err)else 0;ac=ac+1 if _7(err,(OSError,http.client.HTTPException))and not _O(err)else 0;aA[sym]=fail_reason(err)[0];ak[sym]=ad
   for sym in aq:
    if ab>=3 or ac>=8 or aj>=au or _w(al,now,clock_fn,deadline):break
    if af.get(sym)!=ad or len((aK:=ae.get(sym)or{}).get(_bP)or())>=6:continue
@@ -500,7 +500,7 @@ def collect_nonsec_fundamentals(root,now,*,fetch=None,force=False,deadline=None,
    try:
     aB.acquire();aF=raw(url);_b3(ah,aC,aF)
     for sym,rec in aM.parse_tw_monthly_feed(aF,source_id=aC,source_url=url).items():tw[sym]={k:rec[k]for k in(_cU,_fe,_fX,'ytd_yoy',_bt,_aH)}
-   except(http.client.HTTPException,OSError,ValueError,aM.NonUsSourceError):ay+=1
+   except(*_HX,aM.NonUsSourceError):ay+=1
  fetch is None and not _w(al,now,clock_fn,deadline)and[collect_edinet_filings(root,now),collect_opendart_filings(root,now)];ao=ao if not at or any(ad in(af.get(s),ak.get(s))for s in aq)else aw;_write_nonsec_store(root,{_aM:ae,_dX:af,'failed_at':ak,'tw':tw,_fN:az,'reasons':aA,_bI:ao,_ff:av},old,now=now,max_age_hours=aS[_ad],source_meta={_bf:max_rps});return{_k:_av,_i:_ab if ay==0 else _aU,_aM:len(ae),'tw':len(tw),_am:ay,_ff:av}
 def collect_tw_regulatory(root,now,*,force=False):
  b=_a[_br]
@@ -508,8 +508,8 @@ def collect_tw_regulatory(root,now,*,force=False):
  import global_free_sources as gfs;a=gfs.fetch_tw_regulatory_notices(cache_dir=Path(root)/gfs.CFG[_fk],as_of=(now+timedelta(hours=8)).date())
  if not _7(a,dict):return{_k:_br,_i:'FAILED_OR_EMPTY'}
  write_stamped_cache(root,_br,{'notices':a,_bL:len(a)},now=now,max_age_hours=b[_ad]);return{_k:_br,_i:_ab,_bL:len(a)}
-us_close_boundary=lambda now:(lambda c:c if c<=now else c-timedelta(days=1))(now.replace(hour=21,minute=0,second=0,microsecond=0))
-def collect_prices_fx_job(root,now,*,force=False,deadline=None,clock_fn=time.monotonic,collect=None):
+us_close_boundary=lambda now:(lambda c:c if c<=now else c-timedelta(1))(now.replace(hour=21,minute=0,second=0,microsecond=0))
+def collect_prices_fx_job(root,now,*,force=False,deadline=None,clock_fn=_Tm,collect=None):
  g=_a[_aI];import core_primitives as active_pool,build_price_shards as t05,revenue_consensus_quarterly as ladder_inputs
  rt=Path(root)
  if deadline is not None and deadline-clock_fn()<_e7:return{_k:_aI,_i:_bn}
@@ -547,7 +547,8 @@ def sync_tw_official_daily_prices(root,fetch_fn=None,today=None,now=None):
  import build_price_shards as t05;t=str(today or _W().date())[:10];rows=[]
  for f,sx,ck,ks in('twse-day-all',_U5,'Code','OpeningPrice HighestPrice LowestPrice ClosingPrice TradeVolume'),(_0,_bw,_p,'Open High Low Close TradingShares'):
   try:
-   for r in json.loads((fetch_fn or(lambda u:t05.default_http_fetch(u)[0]))(t05.FEEDS[f][1])):
+   g=fetch_fn or(lambda u:t05.default_http_fetch(u)[0])
+   for r in t05.tw_rows(f!=_0 and t05.twse_csv(g)or g(t05.FEEDS[f][1])):
     o,h,l,c,v=(t05.number(r.get(k))for k in ks.split());d=t05._e1(r.get('Date'));p=lambda x:x if x and x>0 else c
     if re.fullmatch(_TWC,s:=str(r.get(ck)or '').strip())and c and c>0 and cp.canonical_day(d)and d<=t and t05.bar_final('TAIWAN',d,now or _W()):rows.append({_K18:s+sx,_gg:d,'open':p(o),_5:p(h),'low':p(l),'close':c,_1:c,_6:max(v or 0.,0.),'ccy':_by})
   except Exception:pass
@@ -563,7 +564,7 @@ def sync_price_shards_to_pit(root,today=None,now=None,skip=()):
     x,_,e=k.partition('|');y=inv.get((m,k))or(k.replace('.','-')if m=='US'else k+(_bw if r[-1]in tp else _U5)if m=='TAIWAN'else e.replace('.','-').replace(' ','-')+eu.get(x,'?')if m=='EUROPE'else k.rstrip('.').replace('.','-').replace(' ','-')+'.L'if m=='UK'else k.replace(' ','-').rstrip('.')+{'JAPAN':'.T','HK':'.HK'}.get(m,'?'))
     if len(y)<=15 and set(y)<=t05._TICKER_OK and mc(y)[0]==m:rows.append((y,d,None,None,None,p,p,None,str(r[3]or mc(y)[1])))
  return{_i:_ab,_4:rows and _pit_write(root,lambda db:(db.executemany('INSERT INTO prices_daily(symbol,trade_date,open,high,low,close,adj_close,volume,ccy)VALUES(?,?,?,?,?,?,?,?,?) ON CONFLICT(symbol,trade_date) DO UPDATE SET close=excluded.close,adj_close=excluded.adj_close,ccy=excluded.ccy WHERE prices_daily.volume IS NULL AND prices_daily.close IS NOT excluded.close',rows).rowcount,db.commit())[0])or 0,_eb:len(rows)}
-def collect_leopold_13f(root,now,*,fetch=None,force=False,deadline=None,clock_fn=time.monotonic,sleep_fn=time.sleep,max_rps=_g6):
+def collect_leopold_13f(root,now,*,fetch=None,force=False,deadline=None,clock_fn=_Tm,sleep_fn=time.sleep,max_rps=_g6):
  m=_a[_aB];e=_e2(root,_aB);c=e.with_name('leopold_13f_t10_attempt.json')
  if deadline is not None and deadline-clock_fn()<_c9:return{_k:_aB,_i:_bn}
  if not force and _B(e,now,m[_ai]):return{_k:_aB,_i:_az}
@@ -575,27 +576,27 @@ def collect_leopold_13f(root,now,*,fetch=None,force=False,deadline=None,clock_fn
  if a.get(_cP)!='COMPLETE':return h({_k:_aB,_i:'PARTIAL_KEPT_PREVIOUS',_cP:a.get(_cP),_ag:d[_ag]})
  c.unlink(missing_ok=True);atomic_write_bytes(e,json.dumps(a,ensure_ascii=False,allow_nan=False).encode());return{_k:_aB,_i:_ab,_bu:a['filing'][_bu],_ag:d[_ag],'extras':a.get(_fC)}
 _s0=lambda v:[str(r[0])for r in v.get('k8')or()if _7(r,(list,tuple))and r]+[str(r[1])for r in v.get('kl')or()if _7(r,(list,tuple))and len(r)>1]+[str(x[0])for k,x in((v.get(_bz)or{}).items()if _7(v.get(_bz),dict)else())if k!='b5'and _7(x,(list,tuple))and x]+[str(d)for d in((v.get(_bz)or{}).get('b5')or()if _7(v.get(_bz),dict)else())if _7(d,str)]
-def collect_sec_filings(root,now,*,fetch=None,limiter=None,max_rps=DEFAULT_SEC_RPS,lock_wait_seconds=SEC_LOCK_WAIT_SECONDS,deadline=None,clock_fn=time.monotonic,force=False,cache_dir=None):
+def collect_sec_filings(root,now,*,fetch=None,limiter=None,max_rps=DEFAULT_SEC_RPS,lock_wait_seconds=SEC_LOCK_WAIT_SECONDS,deadline=None,clock_fn=_Tm,force=False,cache_dir=None):
  G=_a[_aW]
  if deadline is not None and deadline-clock_fn()<_d2:return{_k:_aW,_i:_bn}
- u=load_fresh_cache(root,_aW,now,max_age_hours=G[_ai])if G[_ai]>0 else None;import core_primitives as active_pool,bottleneck_top20_v3 as actions,global_universe as gu;b=Path(root).resolve();A=active_pool.load(b)or{};C=_cg(b/'data/cache/active_pool_ledger.json')or{};g=(now.date()-timedelta(days=400)).isoformat();l=(now.date()-timedelta(days=365)).isoformat();N=lambda P:{s for s in(str(x or '').upper()for x in P)if '.'not in s and actions.SYMBOL.fullmatch(s)};h=sorted(N(active_pool.symbols(b))|N(r.get(_K18)for r in A.get(_t)or()if _7(r,dict))|N(r.get(_K18)for r in A.get('evicted')or()if _7(r,dict)and str(r.get('evicted_on')or '')>=l)|N(s for d,e in((C.get(_cI)or{}).items()if _7(C,dict)and _7(C.get(_cI),dict)else())if str(d)>=l and _7(e,dict)for s in e.get('exited')or{}))
+ u=load_fresh_cache(root,_aW,now,max_age_hours=G[_ai])if G[_ai]>0 else None;import core_primitives as active_pool,bottleneck_top20_v3 as actions,global_universe as gu;b=Path(root).resolve();A=active_pool.load(b)or{};C=_cg(b/'data/cache/active_pool_ledger.json')or{};g=(now.date()-timedelta(400)).isoformat();l=(now.date()-timedelta(365)).isoformat();N=lambda P:{s for s in(str(x or '').upper()for x in P)if '.'not in s and actions.SYMBOL.fullmatch(s)};h=sorted(N(active_pool.symbols(b))|N(r.get(_K18)for r in A.get(_t)or()if _7(r,dict))|N(r.get(_K18)for r in A.get('evicted')or()if _7(r,dict)and str(r.get('evicted_on')or '')>=l)|N(s for d,e in((C.get(_cI)or{}).items()if _7(C,dict)and _7(C.get(_cI),dict)else())if str(d)>=l and _7(e,dict)for s in e.get('exited')or{}))
  if not force and u is not None and(u.get(_aw)or{}).get(_bF)and _try(lambda:not any(s not in(O:=(u.get(_aw)or{}).get(_an)or{})or not O[s].get('u')and O[s].get(_aV)!=_eE for s in h),True,Exception):return{_k:_aW,_i:_az}
  b,i,B=_j7(root,limiter,max_rps,cache_dir);fetch=fetch or _r();y={_cH:False};c=_j(b,B,fetch,lock_wait_seconds,f=SEC_FILINGS_MAX_REQUESTS,n=_eJ);m=C.get(_cI)if _7(C,dict)and _7(C.get(_cI),dict)else{};n=m[max(m)]if m and _7(m[max(m)],dict)else{};I=[*(A.get(_dm)or()if _7(A.get(_dm),(list,dict))else()),*(n.get(_dm)or{}if _7(n.get(_dm),dict)else()),*(r.get(_K18)for r in A.get(_fs)or()if _7(r,dict))]
  try:J={t:e[_u]for e in parse_sec_universe((i/_dF).read_bytes())for t in e[_aq]};p=list(dict.fromkeys([*h,*sorted(N(I)-set(h)),*sorted(N(r.get('t')for r in _try(lambda:gu.ranked(_old_payload(root,_aG,now).get(_an)or{})[:240],[],Exception))-set(h))]))
- except(http.client.HTTPException,OSError,ValueError,KeyError,TypeError):return{_k:_aW,_i:'FAILED_NO_COHORT'}
- o=dict(_old_payload(root,_aW,now).get(_an,{}));a={k:v for k,v in o.items()if _7(v,dict)and(str(v.get('u')or '')>=g or max(_s0(v),default='')>=g)};L=now.date().isoformat();z=0;K=0;D=set(h)
+ except(*_HX,KeyError,TypeError):return{_k:_aW,_i:'FAILED_NO_COHORT'}
+ o=dict(_old_payload(root,_aW,now).get(_an,{}));a={k:v for k,v in o.items()if _7(v,dict)and(str(v.get('u')or '')>=g or max(_s0(v),default='')>=g)};L=_Ds(now);z=0;K=0;D=set(h)
  for f in sorted(p,key=lambda s:(s not in D,str((o.get(s)or{}).get('u')or ''))):
   if deadline is not None and clock_fn()>=deadline:a[f]=o.get(f)or{_aV:_cX};continue
   if type(E:=J.get(f))is not int:a[f]={_aV:_eE};continue
   try:H=json.loads(c(_q.format(cik=E)).decode());_req(int(H.get(_u,-1))==E,_eK);F=_cg(i/_bc/f'CIK{E:010d}.json');a[f]={'u':L,_u:E,**_m7((H.get(_bh)or{}).get(_bK),E,now.date(),c,F if _7(F,dict)else None,o.get(f),str(H.get(_ao)or ''))};K+=1
   except _ac:y[_cH]=True;a[f]=o.get(f)or{_aV:_cX};break
-  except(http.client.HTTPException,OSError,ValueError,TypeError,KeyError,UnicodeError)as M:
+  except(*_HX,TypeError,KeyError,UnicodeError)as M:
    if _7(M,TimeoutError)and str(M)==_eJ:a[f]=o.get(f)or{_aV:_cX};break
    w=o.get(f)or{};q=int(w.get('f',0))+1;a[f]={**w,'f':q}if w.get('u')and q<_c1 else{_aV:_bT,'f':q};z+=1
  [a.setdefault(f,o.get(f)or{_aV:_cX})for f in h];j=not y[_cH]and all((a[s].get('u')or '')==L for s in h if a[s].get(_aV)!=_eE);write_stamped_cache(root,_aW,{'as_of':L,_an:a,_bF:j,_ag:B.requests},now=now,max_age_hours=G[_ad]);return{_k:_aW,_i:_aQ if y[_cH]else _ab if j else _aU,_dn:len(p),_ec:K,_am:z,_ag:B.requests,_bf:B.max_rps}
 _D=8.;_Z=600;_H=12.;_b4=300
 def heal_stale_caches(root,now,*,runner=_g,tw_bulk=None):
- import build_price_shards as t05;a=_b(root,root/_f);b={};due=_try(lambda:any(t05.close_due(m,_n(j[_be]),now)for j in[_rj(a)]for m in j.get(_cy)or{}),False)
+ import build_price_shards as t05;a=_b(root,root/_f);b={};due=_try(lambda:any(t05.close_due(m,_n(j[_be]),now,s)for j in[_rj(a)]for m,s in(j.get(_cy)or{}).items()),False)
  if _B(a,now,_D)and not due:b[_fO]=_az
  else:d=runner([sys.executable,'-B',str(root/'scripts/build_price_shards.py'),_cM,str(0 if due else _D),_de,str(a)],root,_Z,_N());b[_fO]={0:_ab,2:_aU}.get(d,f'FAILED:{d}')
  c=rights_gate(root,_aK,now)
@@ -645,7 +646,7 @@ def _cycle_done_since(root,mtime):
  with p.open('rb')as f:f.seek(max(0,p.stat().st_size-65536));t=f.read().decode(_bi,_bg)
  return any(x[1]=='cycle'and _try(lambda:datetime.strptime(x[0],_dI).replace(tzinfo=timezone.utc).timestamp()>=int(mtime),False)for x in(l.split('\t')for l in t.splitlines())if len(x)>=2)
 _in_flight=lambda root,a:_try(lambda:-300<=a.timestamp()-(m:=(Path(root)/'data/v342-publication/cadence-state.json').stat().st_mtime)<cadence.SLOT_TASK_LIMIT_MINUTES*60 and not _cycle_done_since(root,m),False)
-def run_all(root,*,collectors=COLLECTOR_ORDER,now=None,sec_batch_size=_s,sec_max_rps=DEFAULT_SEC_RPS,force=False,deadline_seconds=_b0,clock_fn=time.monotonic):
+def run_all(root,*,collectors=COLLECTOR_ORDER,now=None,sec_batch_size=_s,sec_max_rps=DEFAULT_SEC_RPS,force=False,deadline_seconds=_b0,clock_fn=_Tm):
  e=clock_fn();i=[e];a=now or _W();d=[];b=e+min(deadline_seconds,COLLECTOR_SAFE_STOP_SECONDS);collectors=prioritize_offslot_collectors(root,collectors,a)if collectors==COLLECTOR_ORDER else collectors;f=lambda m,n,h,o:_g(m,n,max(1,min(h,int(b-clock_fn()))),o)
  def g(m,n,h,o):
   with sec_lock.sec_fair_access(root,wait_seconds=SEC_LOCK_WAIT_SECONDS):return f(m,n,h,o)
@@ -656,7 +657,7 @@ def run_all(root,*,collectors=COLLECTOR_ORDER,now=None,sec_batch_size=_s,sec_max
   try:
    if c in _e9:p=_ss(lambda:j[c](root,a,force=force,runner=g),lambda:{_k:c,_i:_aQ},_ac)
    else:p=l[c]()
-  except(http.client.HTTPException,OSError,ValueError,TypeError,subprocess.TimeoutExpired)as q:p={_k:c,_i:_aJ,_cC:type(q).__name__}
+  except(*_HX,TypeError,subprocess.TimeoutExpired)as q:p={_k:c,_i:_aJ,_cC:type(q).__name__}
   d.append(p)
  return{_bb:_dG,_eB:_iso(a),_dh:d,_am:sum(1 for r in d if r.get(_i)==_aJ),_dR:0}
 def main(argv=None):
@@ -718,7 +719,7 @@ def _d4(b,c,a):
   except(OSError,KeyError,ValueError):pass
  return None,None
 def _m8(k,a,d,l,b=None):
- h=sorted(((str(a[_aL][i]),a[_K35][i],i)for i,f in enumerate(a[_ah])if f in _t4 and str(a[_aL][i])>d),reverse=True)
+ h=sorted(((str(a[_aL][i]),a[_K35][i],i)for i,f in enumerate(a[_ah])if f in _t4 and str(a[_aL][i])>d),reverse=1)
  if len(h)>_h6 and b is not None:b.append({_i:'FORM4_WINDOW_TRUNCATED',_aY:'公開持股異動超過單次讀取上限，不能宣稱完整更新。'})
  j=set(l.values());g=[]
  for o,p,q in h[:_h6]:
@@ -741,7 +742,7 @@ def _k3(k,c,b,l,f,d=None):
     a[_ar]=None;a[_bm]=None
     if m is not None and d is not None:d.append({_ah:j,_aa:g,_i:'OWNER_IDENTITY_UNVERIFIED',_aY:'未能從原文確認基金申報人身分，不採用其他申報人的持股數。'})
    h.append({_ah:j,_aR:n,_aa:g,_aA:a[_aA],_aT:a[_aT],_al:a[_al],_ak:_m0(a,l,f),_ar:a[_ar],_bm:a[_bm],_aH:m,_bB:a.get(_bB,False)})
- return sorted(h+_m8(k,c,b,l,d),key=lambda e:(e[_aa],e[_aR]),reverse=True)
+ return sorted(h+_m8(k,c,b,l,d),key=lambda e:(e[_aa],e[_aR]),reverse=1)
 def _h(f,h,b):
  a={};d={'long_usd':sum(r[_aS]for r in f if not r[_aZ]),_bD:0.,_bC:0.}
  for j in f:
@@ -754,14 +755,14 @@ def _h(f,h,b):
  return a,d
 qoq_action,_a3=lambda before,after:(_cd if after>0 else _da)if not before else _cF if after<=0 else 'ADD'if(a:=after/before-1)>_f5 else _du if a<-_f5 else _da,lambda prior,current:(lambda exp:[{'key':c,_ak:(a or b)[_ak],_aO:(a or b)[_aO],_aD:qoq_action(d:=exp(b)or None,e:=exp(a)),'shares_before':d,'shares_after':e,_dJ:None if not d else round(e/d-1,4),'value_after_usd':a[_bS]if a else 0.,'value_before_usd':b[_bS]if b else 0.,'put_before_usd':b[_bD]if b else 0.,'put_after_usd':a[_bD]if a else 0.,'call_before_usd':b[_bC]if b else 0.,'call_after_usd':a[_bC]if a else 0.}for c in sorted(set(prior)|set(current))for b,a in((prior.get(c),current.get(c)),)])(lambda it:it[_bE]+it[_cW]if it else 0.)
 def filing_lag(period,filed):
- b=date.fromisoformat(period);c=date.fromisoformat(filed);a=b+timedelta(days=_c2)
- while a.weekday()>=5:a+=timedelta(days=1)
+ b=_DI(period);c=_DI(filed);a=b+timedelta(_c2)
+ while a.weekday()>=5:a+=timedelta(1)
  return{_cI:(c-b).days,'deadline':a.isoformat(),'late_days':max(0,(c-a).days),'usable_from':filed}
 _e3=lambda d,c,b,*,a=None:(_req(_7(b,list)and len(b)<=8,'LEOPOLD_HISTORY_WINDOW_UNVERIFIED'),[(_req(_af('CIK\\d{10}-submissions-\\d+\\.json',g:=f.get(_ao,''))and(not a or g.startswith(f'CIK{a}-')),'LEOPOLD_HISTORY_SOURCE_INVALID'),e:=_C(json.loads(d('https://data.sec.gov/submissions/'+g))),[c[k].extend(e[k])for k in c])for f in b])and None
 def build(fetch,index,now,cusip_map=None,regime_events=None):
- cusip_map=load_cusip_map()if cusip_map is None else cusip_map;regime_events=_i6()if regime_events is None else regime_events;V=json.loads((L:=fetch(SUBMISSIONS)).decode());_req(V.get(_u)is None or int(V[_u])==int(CIK),'LEOPOLD_FUND_IDENTITY_MISMATCH');g=_C(V[_bh][_bK]);h=_y(g,now.date());N=sorted(h,reverse=True)[:2]
+ cusip_map=load_cusip_map()if cusip_map is None else cusip_map;regime_events=_i6()if regime_events is None else regime_events;V=json.loads((L:=fetch(SUBMISSIONS)).decode());_req(V.get(_u)is None or int(V[_u])==int(CIK),'LEOPOLD_FUND_IDENTITY_MISMATCH');g=_C(V[_bh][_bK]);h=_y(g,now.date());N=sorted(h,reverse=1)[:2]
  if len(N)<2 or any(not any(m[3]==_eG for m in h[p])for p in N):_e3(fetch,g,V[_bh].get('files',[]),a=CIK);h=_y(g,now.date())
- Z=[i for i,f in enumerate(g[_aL])if date.fromisoformat(f)<=now.date()];g={k:[v[i]for i in Z]for k,v in g.items()};R=dict(zip(g[_K35],g[_cf]));_req(h,'LEOPOLD_NO_13F');u=sorted(h,reverse=True);Q=[];d=u[0];X,D,M,(W,F)=_a8(fetch,h[d],Q,c=R);b=_l(Q);z=[];y=[];j=None
+ Z=[i for i,f in enumerate(g[_aL])if _DI(f)<=now.date()];g={k:[v[i]for i in Z]for k,v in g.items()};R=dict(zip(g[_K35],g[_cf]));_req(h,'LEOPOLD_NO_13F');u=sorted(h,reverse=1);Q=[];d=u[0];X,D,M,(W,F)=_a8(fetch,h[d],Q,c=R);b=_l(Q);z=[];y=[];j=None
  if len(u)>1:_,y,P,np=_a8(fetch,h[u[1]],z,c=R);j=np[0],np[1],u[1];M+=P
  s={}
  for r in y:
@@ -777,7 +778,7 @@ def load_panel(path=_v4):
  a=_i2(path)
  for f in a[_cz]:_G('0000000000-00-000000',f[_u])
  return a
-_full_recent=lambda fetch,submissions,today:(lambda a:(lambda b:{k:[v[i]for i in b]for k,v in a.items()})([i for i,f in enumerate(a[_aL])if date.fromisoformat(f)<=today]))((lambda r:(_e3(fetch,r,submissions[_bh].get('files',[])),r)[1])(_C(submissions[_bh][_bK])));cusip_coverage=lambda seen,cusip_map:(lambda a:(lambda b:{_bZ:len(seen),'invalid_check_digit':sorted(c for c in seen if c not in a),'in_map':len(a)-len(b),'map_complete':not b,'not_in_map':[{_al:c,_aO:a[c][_aO],'routed_by':a[c][_dr],_ak:a[c][_ak]}for c in b],'map_null_ticker':sorted(c for c in a if c in cusip_map and not cusip_map[c].get(_ak))})(sorted(c for c in a if c not in cusip_map)))({c:r for c,r in seen.items()if _c0(c)})
+_full_recent=lambda fetch,submissions,today:(lambda a:(lambda b:{k:[v[i]for i in b]for k,v in a.items()})([i for i,f in enumerate(a[_aL])if _DI(f)<=today]))((lambda r:(_e3(fetch,r,submissions[_bh].get('files',[])),r)[1])(_C(submissions[_bh][_bK])));cusip_coverage=lambda seen,cusip_map:(lambda a:(lambda b:{_bZ:len(seen),'invalid_check_digit':sorted(c for c in seen if c not in a),'in_map':len(a)-len(b),'map_complete':not b,'not_in_map':[{_al:c,_aO:a[c][_aO],'routed_by':a[c][_dr],_ak:a[c][_ak]}for c in b],'map_null_ticker':sorted(c for c in a if c in cusip_map and not cusip_map[c].get(_ak))})(sorted(c for c in a if c not in cusip_map)))({c:r for c,r in seen.items()if _c0(c)})
 def build_history(fetch,recent,index,cusip_map,now):
  b=_y(recent,now.date());m=dict(zip(recent[_K35],recent[_cf]));a=[];j={};l={};g=None
  for p in sorted(b):
@@ -792,14 +793,14 @@ def _h5(q,c,b,s,f):
   v=c[_K35][i];m=c[_aL][i];a,_=_d4(q,v,(c.get(_bo)or[None]*(i+1))[i]);y={_ah:g,_aR:v,_aa:m,_aT:(a or{}).get(_aT),_aA:(a or{}).get(_aA)}
   if a is None:u.append({**y,_i:_cN})
   else:k=_m0(a,s,f);t=k or(f"CUSIP:{a['cusip']}"if a[_al]else None);w=a[_aA]or m;n=next((p for p in reversed(e)if p<=w),None);l=next((p for p in e if p>=w),None);j={p:b[p][t][_bE]for p in(n,l)if p and t in b[p]};d={p:j[p]+sum(o[_ar]for o in b[p][t][_ew]if o[_bx]=='CALL')for p in j};z=a[_ar]if a[_bB]else None;x=lambda h:h>0 and abs(z/h-1)<=_g8;A='SHARES_UNKNOWN'if z is None else 'NO_13F_HOLDING'if not d else 'PENDING_13F'if l is None else 'CONSISTENT'if any(x(h)for h in(*j.values(),*d.values()))or len(d)==2 and min(d.values())<=z<=max(d.values())else 'DIVERGENT';u.append({**y,_ak:k,_ar:z,_i:A,'thirteen_f_shares':j,'thirteen_f_shares_with_calls':d})
- return sorted(u,key=lambda r:(r[_aa],r[_aR]),reverse=True)
+ return sorted(u,key=lambda r:(r[_aa],r[_aR]),reverse=1)
 def _q6(h,i,n,j,d,o):
  b=[];l={}
  for f in i[_cz]:
   try:
    q=json.loads(h(f"https://data.sec.gov/submissions/CIK{int(f['cik']):010d}.json").decode());_req(int(q.get(_u,-1))==int(f[_u]),'LEOPOLD_PANEL_IDENTITY_MISMATCH');c=_C(q[_bh][_bK])
    if len(_y(c,o.date()))<2:c=_full_recent(h,q,o.date())
-   g=_y(c,o.date());e=sorted(g,reverse=True)[:2];_req(len(e)>=2,'LEOPOLD_PANEL_NEEDS_TWO_PERIODS');s=dict(zip(c[_K35],c[_cf]));a=[(p,_a8(h,g[p],c=s,A=f[_u]))for p in e];y=_a3(_h(a[1][1][1],j,d)[0],u:=_h(a[0][1][1],j,d)[0])
+   g=_y(c,o.date());e=sorted(g,reverse=1)[:2];_req(len(e)>=2,'LEOPOLD_PANEL_NEEDS_TWO_PERIODS');s=dict(zip(c[_K35],c[_cf]));a=[(p,_a8(h,g[p],c=s,A=f[_u]))for p in e];y=_a3(_h(a[1][1][1],j,d)[0],u:=_h(a[0][1][1],j,d)[0])
   except(OSError,KeyError,ValueError,TypeError,ET.ParseError)as m:b.append({_u:f[_u],_ao:f[_ao],_i:_fV,_K14:str(m)[:60]if _7(m,ValueError)else type(m).__name__});continue
   w=a[0][1][3][1];b.append({_u:f[_u],_ao:f[_ao],_i:_ab,_bu:a[0][0],_aa:w,'lag':filing_lag(a[0][0],w),'prior_period':a[1][0],_co:len(u)})
   for k in y:
@@ -819,26 +820,26 @@ EDGAR='https://www.sec.gov/Archives/edgar/data/';_l7=30;_p3=2;_J=1
 def _read(get,url):
  try:return get(url)
  except(_ac,TimeoutError):raise
- except(OSError,ValueError):return
+ except _OV:return
 _X=lambda cik,accession,a:(lambda c,b:f'{int(cik)}/{b}/{c}'if _af('\\d{18}',b)and _af('[A-Za-z0-9_.-]{1,120}',c)else None)(str(a).rsplit('/',1)[-1],str(accession).replace('-',''))
 def _rows(recent):return[]if not _7(recent,dict)or len(b:=[recent.get(k)for k in(_ah,_aL,_K35,_bo)])!=4 or any(not _7(c,list)for c in b)or len({len(c)for c in b})!=1 else[(f,d,a,p,str(i))for f,d,a,p,i in zip(*b,recent.get(_bk)if _7(recent.get(_bk),list)and len(recent.get(_bk))==len(b[0])else['']*len(b[0]))if all(_7(x,str)for x in(f,d,a,p))]
-_q8=ROOT/_cw/'v352-8k-items-v1.json';_n7=lambda:_rj(_q8);_q1=lambda filed,today:_ji(filed)and(today-date.fromisoformat(filed)).days if _af(_fc,str(filed or ''))and _ji(filed)else None;_s2=lambda e,m,h:(lambda d:sorted(sorted(sorted({f:[b,f,k]for j,b,a,c,g in reversed(sorted(_rows(e),key=lambda r:(r[1],r[2]),reverse=True))if j in('8-K','8-K/A')and(l:=_q1(b,h))is not None and 0<=l<=int(d[_cV])and(k:=_X(m,a,c))for f in{i.strip()for i in g.split(',')}&d[_bk].keys()}.values(),key=lambda r:(r[0],r[1]),reverse=True),key=lambda r:d[_bk][r[1]]['tag']!='利空')[:int(d['max_per_name'])],key=lambda r:(r[0],r[1]),reverse=True))(_n7());_r3=lambda c,i,e,f=_l7:[[g,d,h]for g,d,a,b in sorted(__import__('bottleneck_top20_v3').merger_rows(c,e,f),key=lambda r:r[1],reverse=True)if(h:=_X(i,a,b))][:_p3];SHELF_FORMS='S-3','S-3ASR','F-3','F-3ASR';_j2=3*365;_K=365;_R=135;_f7=6000000;_f2=8000;_u7=_as('(?:aggregate\\s+(?:initial\\s+)?offering\\s+price|aggregate\\s+amount)\\s+(?:of\\s+)?(?:up\\s+to\\s+)?(?:approximately\\s+)?\\$\\s?([\\d,]+(?:\\.\\d+)?)\\s*(million|billion)?',re.I);_v6=_as('\\b(?:sold|issued|received|raised|generated|sales\\s+of)\\b',re.I);_u9=_as('\\$\\s?([\\d,]+(?:\\.\\d+)?)\\s*(million|billion)?',re.I);_r9=_as('(?:proceeds\\s+(?:to\\s+(?:us|the\\s+company)\\s+)?(?:of|totall?ing|was|were)\\s+(?:approximately\\s+)?\\$\\s?([\\d,]+(?:\\.\\d+)?)\\s*(million|billion)?|\\$\\s?([\\d,]+(?:\\.\\d+)?)\\s*(million|billion)?\\s+(?:in|of)\\s+(?:aggregate\\s+)?(?:gross\\s+|net\\s+)?proceeds)',re.I);_v8=_as('AtTheMarket|AtMarket|ATMOffering|AtmOffering|ATMProgram|AtmProgram|ATM[A-Z]');plain=lambda raw:_ed(_cG,' ',_xi(_ed(_er,' ',(raw.decode(_bi,_bg)if _7(raw,bytes)else raw)[:_f7*3]))).strip()[:_f7];_usd=lambda amount,unit:float(amount.replace(',',''))*{'million':1000000.,_ex:1000000000.}.get((unit or '').lower(),1.);_s4=lambda a:_usd(m[1],m[2])if(m:=_u7.search(plain(a)[:60000]))else None;_r6=lambda a,b,c,d:max(e,key=lambda r:r[1])if(e:=[r for r in _rows(a)if r[0]in b and(f:=_q1(r[1],c))is not None and 0<=f<=d])else None
+_q8=ROOT/_cw/'v352-8k-items-v1.json';_n7=lambda:_rj(_q8);_q1=lambda filed,today:_ji(filed)and(today-_DI(filed)).days if _af(_fc,str(filed or ''))and _ji(filed)else None;_s2=lambda e,m,h:(lambda d:sorted(sorted(sorted({f:[b,f,k]for j,b,a,c,g in reversed(sorted(_rows(e),key=lambda r:(r[1],r[2]),reverse=1))if j in('8-K','8-K/A')and(l:=_q1(b,h))is not None and 0<=l<=int(d[_cV])and(k:=_X(m,a,c))for f in{i.strip()for i in g.split(',')}&d[_bk].keys()}.values(),key=lambda r:(r[0],r[1]),reverse=1),key=lambda r:d[_bk][r[1]]['tag']!='利空')[:int(d['max_per_name'])],key=lambda r:(r[0],r[1]),reverse=1))(_n7());_r3=lambda c,i,e,f=_l7:[[g,d,h]for g,d,a,b in sorted(__import__('bottleneck_top20_v3').merger_rows(c,e,f),key=lambda r:r[1],reverse=1)if(h:=_X(i,a,b))][:_p3];SHELF_FORMS='S-3','S-3ASR','F-3','F-3ASR';_j2=3*365;_K=365;_R=135;_f7=6000000;_f2=8000;_u7=_as('(?:aggregate\\s+(?:initial\\s+)?offering\\s+price|aggregate\\s+amount)\\s+(?:of\\s+)?(?:up\\s+to\\s+)?(?:approximately\\s+)?\\$\\s?([\\d,]+(?:\\.\\d+)?)\\s*(million|billion)?',re.I);_v6=_as('\\b(?:sold|issued|received|raised|generated|sales\\s+of)\\b',re.I);_u9=_as('\\$\\s?([\\d,]+(?:\\.\\d+)?)\\s*(million|billion)?',re.I);_r9=_as('(?:proceeds\\s+(?:to\\s+(?:us|the\\s+company)\\s+)?(?:of|totall?ing|was|were)\\s+(?:approximately\\s+)?\\$\\s?([\\d,]+(?:\\.\\d+)?)\\s*(million|billion)?|\\$\\s?([\\d,]+(?:\\.\\d+)?)\\s*(million|billion)?\\s+(?:in|of)\\s+(?:aggregate\\s+)?(?:gross\\s+|net\\s+)?proceeds)',re.I);_v8=_as('AtTheMarket|AtMarket|ATMOffering|AtmOffering|ATMProgram|AtmProgram|ATM[A-Z]');plain=lambda raw:_ed(_cG,' ',_xi(_ed(_er,' ',(raw.decode(_bi,_bg)if _7(raw,bytes)else raw)[:_f7*3]))).strip()[:_f7];_usd=lambda amount,unit:float(amount.replace(',',''))*{'million':1000000.,_ex:1000000000.}.get((unit or '').lower(),1.);_s4=lambda a:_usd(m[1],m[2])if(m:=_u7.search(plain(a)[:60000]))else None;_r6=lambda a,b,c,d:max(e,key=lambda r:r[1])if(e:=[r for r in _rows(a)if r[0]in b and(f:=_q1(r[1],c))is not None and 0<=f<=d])else None
 def killers_meta(recent,cik,today,days=None):
  import global_universe as t09a;h=2*(t09a.KILLER_WINDOW_DAYS if days is None else int(days));e={};k=_rows(recent);s=today.isoformat();t=recent.get(_dW)if _7(recent,dict)else None;m={(r[0],r[1],r[2]):str(p or '')for r,p in zip(zip(recent[_ah],recent[_aL],recent[_K35]),t)}if _7(t,list)and len(t)==len(recent.get(_ah)or())else{};n=[(f,d,m.get((f,d,a),''))for f,d,a,u,v in k if d<=s]
- for c,b,o,u,l in sorted(k,key=lambda r:(r[1],r[2]),reverse=True):
+ for c,b,o,u,l in sorted(k,key=lambda r:(r[1],r[2]),reverse=1):
   if(q:=_q1(b,today))is None or not 0<=q<=h:continue
   if c in t09a.TERMINAL_FORMS:e.setdefault((_eN,b,c),[_eN,b,c])
   elif c.startswith('NT '):e.setdefault((_fg,b,c),[_fg,b,c,t09a.nt_cured_on(n,c,b,j:=m.get((c,b,o),'')),*([j]if j else[])])
   elif c in('8-K','8-K/A'):
    for g in(i.strip()for i in l.split(',')):
     if g in t09a.KILLER_ITEMS:e.setdefault((t09a.KILLER_ITEMS[g],b,g),[t09a.KILLER_ITEMS[g],b,g])
- return sorted(e.values(),key=lambda r:(r[1],r[0],r[2]),reverse=True)
+ return sorted(e.values(),key=lambda r:(r[1],r[0],r[2]),reverse=1)
 def shelf_and_prospectus(recent,cik,today,get,prev=None):
  import global_universe as t09a;h={};j=(prev or{}).get(_bz)or{}if(prev or{}).get('pv')==_J else{}
  if(g:=_r6(recent,SHELF_FORMS,today,_j2))and(d:=_X(cik,g[2],g[3])):
   f=j.get('sh');l=_read(get,EDGAR+d)if not(f and f[2]==d)and g[0]in('S-3','F-3')else b''
   if l is not None:h['sh']=f if f and f[2]==d else[g[0],g[1],d,_s4(l)if g[0]in('S-3','F-3')else None]
- a=sorted((r for r in _rows(recent)if r[0]=='424B5'and(o:=_q1(r[1],today))is not None and 0<=o<=_K),key=lambda r:(r[1],r[2]),reverse=True)
+ a=sorted((r for r in _rows(recent)if r[0]=='424B5'and(o:=_q1(r[1],today))is not None and 0<=o<=_K),key=lambda r:(r[1],r[2]),reverse=1)
  if(g:=a[0]if a else None)and(d:=_X(cik,g[2],g[3])):
   h['b5']=[r[1]for r in a[:12]];f=j.get('p');b=j.get('tx');c=_7(b,list)and len(b)==3 and bool(b[2])and(m:=_q1(str(b[0]),today))is not None and 0<=m<=_K
   if f and f[1]==d:
@@ -870,7 +871,7 @@ def _l5(f,a=''):
  return e
 _t1=lambda a:next((n for n in sorted(_try(lambda:[str(i.get(_ao,''))for i in json.loads(a.decode())[_ei][_cJ]],(),(ValueError,KeyError,TypeError,UnicodeError)))if _cl('ex[-_.]?99',n,re.I)and _af('[A-Za-z0-9_.-]{1,120}\\.(?:htm|html|txt)',n)),None)
 def _r5(h,y,o,B,e='',m=None):
- w=(m or{}).get('pv')==_J;t=set((m or{}).get('nx')or[])if w else set();C=[r for r in(m or{}).get('on')or[]if w and _7(r,list)and len(r)==5];v=sorted((r for r in _rows(h)if r[0]in('8-K','8-K/A')and any(i.strip()in _p4 for i in r[4].split(','))and(x:=_q1(r[1],o))is not None and 0<=x<=_d1),key=lambda r:r[1],reverse=True)[:_k0];l=[];n=set()
+ w=(m or{}).get('pv')==_J;t=set((m or{}).get('nx')or[])if w else set();C=[r for r in(m or{}).get('on')or[]if w and _7(r,list)and len(r)==5];v=sorted((r for r in _rows(h)if r[0]in('8-K','8-K/A')and any(i.strip()in _p4 for i in r[4].split(','))and(x:=_q1(r[1],o))is not None and 0<=x<=_d1),key=lambda r:r[1],reverse=1)[:_k0];l=[];n=set()
  for k,f,b,d,_ in v:
   p=b.replace('-','')
   if p in t or not(A:=_X(y,b,d)):continue
@@ -880,7 +881,7 @@ def _r5(h,y,o,B,e='',m=None):
    if(J:=_read(B,EDGAR+u))is None:c=False
    else:l.extend([f,j,q,K,u]for j,q,K in _l5(J,e)[:_h7])
   if not c:n.add(p)
- D=sorted((t|{r[2].replace('-','')for r in v}-n)&{a.replace('-','')for _,_,a,_,_ in _rows(h)});z=[r for r in C+l if(x:=_q1(str(r[0]),o))is not None and 0<=x<=_d1];return sorted({(r[0],r[1]):r for r in z}.values(),key=lambda r:(r[0],r[4]),reverse=True)[:_h7],D
+ D=sorted((t|{r[2].replace('-','')for r in v}-n)&{a.replace('-','')for _,_,a,_,_ in _rows(h)});z=[r for r in C+l if(x:=_q1(str(r[0]),o))is not None and 0<=x<=_d1];return sorted({(r[0],r[1]):r for r in z}.values(),key=lambda r:(r[0],r[4]),reverse=1)[:_h7],D
 def _m7(a,d,b,h,f=None,g=None,c=''):
  i,l=_r5(a,d,b,h,c,g);j={k:v for k,v in(('on',i),('nx',l),('ma',_r3(a,d,b)),('k8',_s2(a,d,b)),('kl',killers_meta(a,d,b)))if v};e=shelf_and_prospectus(a,d,b,h,g)
  if(e.get('p',[0,0,0])[2]or e.get('sh')or _d8(f,a,d,b))and(q:=_h4(a,d,b,f,h,g)):e['q']=q
@@ -923,32 +924,32 @@ def extract_ifrs_companyfacts(facts,source_sha256,*,report_day):
     for d,h in g.items():
      if _7(d,str)and cp.CURRENCY.fullmatch(d)and _7(h,list):
       if d not in a:a.append(d)
-      b.extend({'tag':f'ifrs-full:{i}',_bj:s,_aj:e,_aa:r[_aa],_au:float(r[_au]),_bv:d,_ah:r.get(_ah),_aR:r.get('accn')}for r in rank._latest_facts(h,duration=True)if cp.canonical_day(s:=r.get(_bj))and cp.canonical_day(e:=r.get(_aj))and 330<=(date.fromisoformat(e)-date.fromisoformat(s)).days<=385 and r[_au]>0)
- b.sort(key=lambda r:(r[_aj],r[_aa]),reverse=True);return{'primary_currency':next((c for c in a if c!='USD'),a[0]if a else None),'currencies':a,'annual_rows':b[:6],'direct_quarterly':sec_b33.derive_quarterly_revenue({_u:facts.get(_u),_aE:{_cp:{t:f[t]for _,t in _b6 if t in f}}},source_sha256,report_day=report_day)}
-_l8=('CAD','(?i)canadian\\s+dollars|\\bCAD\\b|C\\$'),(_by,'(?i)NT\\$|New\\s+Taiwan|\\bTWD\\b'),('EUR','(?i)\\bEUR\\b|€|\\beuros?\\b'),('GBP','(?i)\\bGBP\\b|£|pounds?\\s+sterling'),('JPY','(?i)\\bJPY\\b|¥|\\byen\\b'),('ILS','(?i)\\bILS\\b|\\bNIS\\b'),('AUD','(?i)\\bAUD\\b|A\\$'),('USD','(?i)U\\.?S\\.?\\s*dollars|\\bUSD\\b|US\\$');_j6=lambda b:_try(lambda:date(int(m.group(3))+(2000 if len(m.group(3))==2 else 0),a,int(m.group(1))),None,ValueError)if(m:=_af('(\\d{1,2})-([A-Za-z]{3,9})-(\\d{2,4})',d:=b.strip().replace(',','')))and(a:=_i1.get(m.group(2).lower()))else _try(lambda:date(int(c.group(3)),a,int(c.group(2))),None,ValueError)if(c:=_af('([A-Za-z]{3,9})\\.?\\s+(\\d{1,2})\\s+(\\d{4})',d))and(a:=_i1.get(c.group(1).lower()))else None;_P=lambda a:next((f'{a.year:04d}-{s}'for s,e in _a2.values()if a.strftime('%m-%d')==e),(a-timedelta(days=90)).isoformat());_f9=lambda a,d,b,mode='p1':(1000000. if _cl('(?i)in\\s+millions|\\$M\\b'if mode=='p2'else '(?i)millions',a)else 1000. if _cl('(?i)in\\s+thousands'if mode=='p2'else '(?i)thousands',a)else 1.,next((c for e in((a,d[:8000])if mode=='p1'else(a,))for c,f in(_l8 if mode=='p1'else(*_l8[-1:],*_l8[:-1]))if e and _cl(f,e)),b));_c6=lambda d,a:next((b for r in d if r and _af('(?i)(?:total\\s+|net\\s+)?revenues?',r[0].strip())and len(b:=[n for c in r[1:]if(n:=_m(c))is not None])>=a),None)
+      b.extend({'tag':f'ifrs-full:{i}',_bj:s,_aj:e,_aa:r[_aa],_au:float(r[_au]),_bv:d,_ah:r.get(_ah),_aR:r.get('accn')}for r in rank._latest_facts(h,duration=True)if cp.canonical_day(s:=r.get(_bj))and cp.canonical_day(e:=r.get(_aj))and 330<=(_DI(e)-_DI(s)).days<=385 and r[_au]>0)
+ b.sort(key=lambda r:(r[_aj],r[_aa]),reverse=1);return{'primary_currency':next((c for c in a if c!='USD'),a[0]if a else None),'currencies':a,'annual_rows':b[:6],'direct_quarterly':sec_b33.derive_quarterly_revenue({_u:facts.get(_u),_aE:{_cp:{t:f[t]for _,t in _b6 if t in f}}},source_sha256,report_day=report_day)}
+_l8=('CAD','(?i)canadian\\s+dollars|\\bCAD\\b|C\\$'),(_by,'(?i)NT\\$|New\\s+Taiwan|\\bTWD\\b'),('EUR','(?i)\\bEUR\\b|€|\\beuros?\\b'),('GBP','(?i)\\bGBP\\b|£|pounds?\\s+sterling'),('JPY','(?i)\\bJPY\\b|¥|\\byen\\b'),('ILS','(?i)\\bILS\\b|\\bNIS\\b'),('AUD','(?i)\\bAUD\\b|A\\$'),('USD','(?i)U\\.?S\\.?\\s*dollars|\\bUSD\\b|US\\$');_j6=lambda b:_try(lambda:date(int(m.group(3))+(2000 if len(m.group(3))==2 else 0),a,int(m.group(1))),None,ValueError)if(m:=_af('(\\d{1,2})-([A-Za-z]{3,9})-(\\d{2,4})',d:=b.strip().replace(',','')))and(a:=_i1.get(m.group(2).lower()))else _try(lambda:date(int(c.group(3)),a,int(c.group(2))),None,ValueError)if(c:=_af('([A-Za-z]{3,9})\\.?\\s+(\\d{1,2})\\s+(\\d{4})',d))and(a:=_i1.get(c.group(1).lower()))else None;_P=lambda a:next((f'{a.year:04d}-{s}'for s,e in _a2.values()if a.strftime('%m-%d')==e),(a-timedelta(90)).isoformat());_f9=lambda a,d,b,mode='p1':(1000000. if _cl('(?i)in\\s+millions|\\$M\\b'if mode=='p2'else '(?i)millions',a)else 1000. if _cl('(?i)in\\s+thousands'if mode=='p2'else '(?i)thousands',a)else 1.,next((c for e in((a,d[:8000])if mode=='p1'else(a,))for c,f in(_l8 if mode=='p1'else(*_l8[-1:],*_l8[:-1]))if e and _cl(f,e)),b));_c6=lambda d,a:next((b for r in d if r and _af('(?i)(?:total\\s+|net\\s+)?revenues?',r[0].strip())and len(b:=[n for c in r[1:]if(n:=_m(c))is not None])>=a),None)
 def parse_sec_6k_exhibit(raw_bytes,*,filed,source_url,accession='',default_currency=None):
- _x(source_url);_g5(urllib.parse.urlsplit(source_url).hostname==_bU,'SEC_6K_HOST_MUST_BE_WWW_SEC_GOV');H=_sha256(raw_bytes);s=raw_bytes.decode(_bi,errors=_bg);q=_k1(s);k=_f8(s);a={};e=_ed(_cG,' ',q);f=lambda m,o,B,g:a.__setitem__(o,{_bj:m,_aj:o,_aa:filed,_au:float(B),_bv:g,_aR:accession,_aH:source_url,_aC:H})if _mv(B)and cp.CURRENCY.fullmatch(g or '')and all(cp.canonical_day(d)for d in(m,o,filed))and 80<=(date.fromisoformat(o)-date.fromisoformat(m)).days<=100 and filed>=o else None
- if(p:=_cl('(?i)consolidated\\s+revenue\\s+of\\s+NT\\$\\s*([\\d,]+(?:\\.\\d+)?)\\s*(billion|million)',e))and(x:=_m(p.group(1)))and(O:=_cl('(?i)\\b(first|second|third|fourth)\\s+quarter\\b',e[:1500]))and(P:=_cl('\\b(20\\d{2})\\b',e[:1000])):w={_cD:1,'second':2,'third':3,'fourth':4}[O.group(1).lower()];v=int(P.group(1));z=date.fromisoformat(filed);v-=w==4 and v==z.year and z.month<=3;f(*_E(v,w),round(x*(1000000000. if p.group(2).lower()==_ex else 1000000.),2),_by);return sorted(a.values(),key=lambda r:r[_aj])
- if(j:=_cl('(?i)net\\s+revenues\\s+of\\s+NT\\$\\s*([\\d,]+(?:\\.\\d+)?)\\s*(million|billion)\\s+for\\s+([1-4])Q(\\d{2})',e))and(x:=_m(j.group(1))):f(*_E(2000+int(j.group(4)),int(j.group(3))),round(x*(1000000000. if j.group(2).lower()==_ex else 1000000.),2),_by);return sorted(a.values(),key=lambda r:r[_aj])
+ _x(source_url);_g5(urllib.parse.urlsplit(source_url).hostname==_bU,'SEC_6K_HOST_MUST_BE_WWW_SEC_GOV');H=_sha256(raw_bytes);s=raw_bytes.decode(_bi,errors=_bg);q=_k1(s);k=_f8(s);a={};e=_ed(_cG,' ',q);f=lambda m,o,B,g:a.__setitem__(o,{_bj:m,_aj:o,_aa:filed,_au:float(B),_bv:g,_aR:accession,_aH:source_url,_aC:H})if _mv(B)and cp.CURRENCY.fullmatch(g or '')and all(cp.canonical_day(d)for d in(m,o,filed))and 80<=(_DI(o)-_DI(m)).days<=100 and filed>=o else None
+ if(p:=_cl('(?i)consolidated\\s+revenue\\s+of\\s+NT\\$\\s*([\\d,]+(?:\\.\\d+)?)\\s*(billion|million)',e))and(x:=_m(p.group(1)))and(O:=_cl('(?i)\\b(first|second|third|fourth)\\s+quarter\\b',e[:1500]))and(P:=_cl('\\b(20\\d{2})\\b',e[:1000])):w={_cD:1,'second':2,'third':3,'fourth':4}[O.group(1).lower()];v=int(P.group(1));z=_DI(filed);v-=w==4 and v==z.year and z.month<=3;f(*_E(v,w),round(x*(1000000000. if p.group(2).lower()==_ex else 1000000.),2),_by);return _Sv(a)
+ if(j:=_cl('(?i)net\\s+revenues\\s+of\\s+NT\\$\\s*([\\d,]+(?:\\.\\d+)?)\\s*(million|billion)\\s+for\\s+([1-4])Q(\\d{2})',e))and(x:=_m(j.group(1))):f(*_E(2000+int(j.group(4)),int(j.group(3))),round(x*(1000000000. if j.group(2).lower()==_ex else 1000000.),2),_by);return _Sv(a)
  for b in k:
   if 3<=len(b)<=35 and(D:=next((i for i,r in enumerate(b[:4])if len([c for c in r if _af('Q[1-4]',c.strip(),re.I)])>=4),None))is not None and(y:=[int(c)for r in b[:D+1]for c in r if _af('20\\d{2}',c.strip())]):
    u,(A,g),J,h,G=[c.upper()for c in b[D]if _af('Q[1-4]',c.strip(),re.I)],_f9(' '.join(' '.join(r)for r in b[:D+1]),q,default_currency),y[0],[],None
    for I in u:w=int(I[1]);J-=1 if G is not None and w>G else 0;h.append((J,w));G=w
    if l:=_c6(b[D+1:],len(h)):
     for(v,w),n in zip(h,l):f(*_E(v,w),n*A,g)
-   if a:return sorted(a.values(),key=lambda r:r[_aj])
+   if a:return _Sv(a)
  for b in k:
   if 2<=len(b)<=40 and(t:=next(((i,E)for i,r in enumerate(b[:5])if len(E:=[d for c in r if(d:=_j6(c))])>=4),None)):
    A,g=_f9(' '.join(' '.join(r)for r in b[:t[0]+1]),'',default_currency,mode='p2')
    if l:=_c6(b[t[0]+1:],len(t[1])):
     for K,n in zip(t[1],l):f(_P(K),K.isoformat(),n*A,g)
-   if a:return sorted(a.values(),key=lambda r:r[_aj])
+   if a:return _Sv(a)
  for b in k:
   if 3<=len(b)<=40 and(M:=_cl('(?i)three\\s+months\\s+ended\\s+([A-Za-z]{3,9})\\.?\\s+(\\d{1,2})',N:=' '.join(' '.join(r)for r in b[:6])))and(F:=_i1.get(M.group(1).lower())):
    C,(A,g)=next((Q[:2]for r in b[:6]if len(Q:=[int(_ed('\\D','',c))for c in r if _af('20\\d{2}\\*?',c.strip())])>=2),[]),_f9(N,'',default_currency,mode='p3')
    if len(C)>=2 and(l:=_c6(b,2)):
     for v,n in zip(C,l[:2]):_try(lambda v=v,n=n:(L:=date(v,F,int(M.group(2))))and f(_P(L),L.isoformat(),n*A,g),None,ValueError)
-   if a:return sorted(a.values(),key=lambda r:r[_aj])
+   if a:return _Sv(a)
  return[]
 _d7=lambda b,a=None,c=None,count=0,adr=None:{_i:_fV,_K14:b,_dU:a,_bt:c,_fD:count,_bQ:None,_fE:None,**({_fQ:adr}if adr else{})}
 def build_basis_from_quarters(observations,*,report_day,source_label,source_url,adr_identity=None):
@@ -959,7 +960,7 @@ def build_basis_from_quarters(observations,*,report_day,source_label,source_url,
  if not b:return _d7('NO_QUARTERLY_OBSERVATIONS',adr=adr_identity)
  a=max(b);c=b[a][_bv];h={e:r for e,r in b.items()if r[_bv]==c};o=cp.quarters_of({e:r[_au]for e,r in h.items()},a)
  if not o:return _d7('TOO_FEW_QUARTERS'if len(h)<cp.QUARTERS else 'GAP',a,c,len(h),adr_identity)
- k=h[a];i=cp.near_period(h,a,91);l=cp.near_period(h,a,364);j=cp.near_period(h,i[_aj],364)if i else None;m={_dU:a,'yoy':cp.yoy_ratio(k[_au],l[_au])if l else None,'yoy_prev':cp.yoy_ratio(i[_au],j[_au])if i and j else None,'revenue_quarters':o,'operands':[[{_bj:h[q[_aj]][_bj],_aj:q[_aj],_aa:h[q[_aj]][_aa],_au:h[q[_aj]][_au],_bv:c}]for q in o],_aC:k[_aC]};return _d7('BASIS_VALIDATION_FAILED',a,c,len(h),adr_identity)if(g:=cp.validate_basis(m,report_day))is None else _d7('STALE_ANCHOR',a,c,len(h),adr_identity)if not 0<=(report_day-date.fromisoformat(a)).days<=cp.MAX_ANCHOR_DAYS else _d7('TREND_BUILD_FAILED',a,c,len(h),adr_identity)if(t:=cp.build({'source':source_label,_aH:k[_aH],_bQ:g},report_day,basis=g))is None else{_i:_ab,_K14:None,_dU:a,_bt:c,_fD:len(h),_aC:k[_aC],'exhibit_sha256_by_quarter':{q[_aj]:h[q[_aj]][_aC]for q in o},_bQ:g,_fE:t,**({_fQ:adr_identity}if adr_identity else{})}
+ k=h[a];i=cp.near_period(h,a,91);l=cp.near_period(h,a,364);j=cp.near_period(h,i[_aj],364)if i else None;m={_dU:a,'yoy':cp.yoy_ratio(k[_au],l[_au])if l else None,'yoy_prev':cp.yoy_ratio(i[_au],j[_au])if i and j else None,'revenue_quarters':o,'operands':[[{_bj:h[q[_aj]][_bj],_aj:q[_aj],_aa:h[q[_aj]][_aa],_au:h[q[_aj]][_au],_bv:c}]for q in o],_aC:k[_aC]};return _d7('BASIS_VALIDATION_FAILED',a,c,len(h),adr_identity)if(g:=cp.validate_basis(m,report_day))is None else _d7('STALE_ANCHOR',a,c,len(h),adr_identity)if not 0<=(report_day-_DI(a)).days<=cp.MAX_ANCHOR_DAYS else _d7('TREND_BUILD_FAILED',a,c,len(h),adr_identity)if(t:=cp.build({'source':source_label,_aH:k[_aH],_bQ:g},report_day,basis=g))is None else{_i:_ab,_K14:None,_dU:a,_bt:c,_fD:len(h),_aC:k[_aC],'exhibit_sha256_by_quarter':{q[_aj]:h[q[_aj]][_aC]for q in o},_bQ:g,_fE:t,**({_fQ:adr_identity}if adr_identity else{})}
 _m4=lambda a:f'{y:04d}-{m:02d}'if _af('\\d{4,5}',s:=str(a or '').strip())and 1990<=(y:=int(s[:-2])+1911)<=2100 and 1<=(m:=int(s[-2:]))<=12 else None;_l4=lambda a:s.isoformat()if(s:=_q5(a))is not None else None;_o0=lambda c,a:f'{(b:=(int(c[:4])*12+int(c[5:7])-1+a))//12:04d}-{b%12+1:02d}'
 def parse_tw_monthly_feed(raw_bytes,*,source_id,source_url,symbols=None):
  _x(source_url);t=_sha256(raw_bytes);n=json.loads(raw_bytes.decode(_cq));_g5(_7(n,list),'TW_FEED_SHAPE_INVALID');i=None if symbols is None else{s.upper()for s in symbols};q={}
@@ -972,11 +973,11 @@ merge_monthly_history=lambda existing,fresh_months:dict(sorted({**{b:dict(a)for 
 def aggregate_tw_monthly_to_trend_basis(symbol,monthly_rows,*,report_day,source_id,source_url,adr_identity=None):return(lambda a:(lambda b:{**(_d7('MONTHLY_HISTORY_INSUFFICIENT',b[-1][_aj]if b else None,_by,0,adr_identity)if len(b)<cp.QUARTERS else build_basis_from_quarters(b,report_day=report_day,source_label=f'{source_id} OpenAPI monthly revenue',source_url=source_url,adr_identity=adr_identity)),_K18:symbol.upper(),_cU:max(a)if a else None,'months_observed':len(a),'complete_quarters':len(b)})([{_bj:_E(f,g)[0],_aj:i,_aa:c,_au:round(sum(float(a[k][_cm])for k in d),2),_bv:_by,_aC:a[d[-1]][_aC],_aH:a[d[-1]].get(_aH)or source_url}for f in sorted({int(e[:4])for e in a})for g,h in _l0.items()for d in([f'{f:04d}-{m}'for m in h],)if all(k in a for k in d)and(c:=max(str(a[k][_aa])for k in d))>=(i:=_E(f,g)[1])]))({e:dict(r)for e,r in monthly_rows.items()if _af(_fH,e)and _mv(r.get(_cm))and cp.canonical_day(r.get(_aa))and _7(r.get(_aC),str)and cp.SHA256_RE.fullmatch(r[_aC])})
 def summarize_t04a_coverage(results_by_symbol,target_symbols):return(lambda b:(lambda g,a,f:([g.append(e)if _7(c:=results_by_symbol.get(e),Mapping)and c.get(_i)==_ab and c.get(_bQ)is not None else(f.__setitem__(e,str(c.get(_K14)if _7(c,Mapping)and c.get(_K14)else 'NO_DATA')),a.append(e)if _7(c,Mapping)and c.get(_cU)else None)for e in b],n:=len(b),h:=len(g),d:=h+len(a),{'quarterly_covered':h,'monthly_only_covered':len(a),'any_revenue_covered':d,'total':n,'quarterly_ratio':f'{h}/{n}','any_revenue_ratio':f'{d}/{n}','missing_reasons':f})[4])([],[],{}))(sorted(set(target_symbols)))
 TWSE_IS='https://openapi.twse.com.tw/v1/opendata/t187ap06_L_ci';_t7='https://openapi.twse.com.tw/v1/opendata/t187ap07_L_ci';_s6='https://openapi.twse.com.tw/v1/opendata/t187ap14_L';_t6='https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap06_O_ci';_t5='https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap07_O_ci';_u6=_as('^\\s*新台幣\\s*(\\d+(?:\\.\\d+)?)\\s*元\\s*$');_p7=_as('^\\d{6,7}$');_s9={1:'03-31',2:'06-30',3:'09-30',4:'12-31'};_v9=lambda a:None if _7(a,bool)or a is None else(float(a)if _dz(a)else None)if _7(a,(int,float))else None if not(s:=str(a).replace(',','').strip())or s in('-','--','N/A','n/a','—','–')else _try(lambda:v if _dz(v:=float(s))else None,None,ValueError);_h3=lambda a:v if _7(a,str)and(m:=_u6.fullmatch(a))and(v:=_try(lambda:float(m.group(1)),None,ValueError))is not None and _dz(v)and v>0 else None;_q5=lambda raw:_try(lambda:date(int(s[:-4])+1911,int(s[-4:-2]),int(s[-2:])),None,ValueError)if _p7.fullmatch(s:=str(raw or '').strip())else None
-def _r0(raw,period_end,days,today):p=date.fromisoformat(period_end);a=_q5(raw);l=p+timedelta(days=days);return max(p,min(a if a and a>p else l,l,today)).isoformat()
+def _r0(raw,period_end,days,today):p=_DI(period_end);a=_q5(raw);l=p+timedelta(days);return max(p,min(a if a and a>p else l,l,today)).isoformat()
 def _q4(r):
  try:a=int(str(r.get('年度')or r.get('Year')or '').strip());b=int(str(r.get('季別')or r.get('Season')or '').strip());return(c,b)if b in _s9 and 1990<=(c:=a+1911 if a<1900 else a)<=2100 else None
  except(ValueError,TypeError):return
-_m3=lambda r,*a:next((v*1000. for k in a if(v:=_v9(r.get(k)))is not None),None);_rv=lambda r:v if(v:=_m3(r,'營業收入','淨收益','收益','收入'))is not None else i+x if(i:=_m3(r,'利息淨收益'))is not None and(x:=_m3(r,'利息以外淨損益','利息以外淨收益'))is not None else None;_r2=lambda a:[r for r in b if _7(r,dict)]if _7(b:=_try(lambda:json.loads(a.decode(_cq)if _7(a,bytes)else a),None,(ValueError,UnicodeError)),list)else[]
+_m3=lambda r,*a:next((v*1000. for k in a if(v:=_v9(r.get(k)))is not None),None);_rv=lambda r,f:max(v,f and _m3(r,'利息以外淨收益')or v)if(v:=_m3(r,'營業收入','淨收益','收益','收入'))is not None else i+x if(i:=_m3(r,'利息淨收益'))is not None and(x:=_m3(r,'利息以外淨損益','利息以外淨收益'))is not None else None;_r2=lambda a:[r for r in b if _7(r,dict)]if _7(b:=_try(lambda:json.loads(a.decode(_cq)if _7(a,bytes)else a),None,(ValueError,UnicodeError)),list)else[]
 EPS='_ci','14_L','14_O'
 def collect_tw_quarterly(fetch_fn,*,prev_ytd=None,tw_months=None,today=None):
  C=today or datetime.now(_eg).date();B=_qp();c={str(k):dict(v)for k,v in(prev_ytd or{}).items()if _7(v,dict)};g={};f={'issuers':0,_dK:0,_fi:0,_dS:0,'errors':0}
@@ -988,8 +989,8 @@ def collect_tw_quarterly(fetch_fn,*,prev_ytd=None,tw_months=None,today=None):
    if _af('[A-Z0-9]{4,6}',H)and(Q:=_q4(r)):
     j,(D,q)=f'{H}{N}',Q;m=g.setdefault((j,D,q),{_aj:f'{D:04d}-{_s9[q]}'});m[_aa]=max(m.get(_aa,''),_r0(r.get(_gi)or r.get('Date'),m[_aj],90 if q==4 else 45 if O.endswith(EPS)else 60,C))
     if A in('is','eps'):
-     for d,v in(_bl,_rv(r)),('gp',_m3(r,'營業毛利（毛損）淨額','營業毛利（毛損）')),('oi',_m3(r,'營業利益（損失）','營業利益')),('ni',_m3(r,'本期淨利（淨損）','本期稅後淨利（淨損）','淨利（損）歸屬於母公司業主','淨利（淨損）歸屬於母公司業主','稅後淨利')):
-      if v is not None and(A=='is'or d not in m):m[d]=v
+     for d,v in(_bl,_rv(r,F:=O[-3:]=='_fh')),('gp',_m3(r,'營業毛利（毛損）淨額','營業毛利（毛損）')),('oi',_m3(r,'營業利益（損失）','營業利益')),('ni',_m3(r,'本期淨利（淨損）','本期稅後淨利（淨損）','淨利（損）歸屬於母公司業主','淨利（淨損）歸屬於母公司業主','稅後淨利')):
+      if v is not None and(A=='is'and not F or d not in m):m[d]=v # _fh columns are shifted
      if A=='eps'and(n:=str(r.get('普通股每股面額')or '').strip()):
       m['par_raw']=n
       if(M:=_h3(n))is not None:m['par']=M
@@ -1035,7 +1036,7 @@ def _filings(root,now,key,url,name,pick,fetch_fn):
  try:atomic_write_json(Path(root)/f'data/cache/{name}_filings_latest.json',{_be:_iso(now),_an:(r:=pick(json.loads((fetch_fn or _pb)(url))))});return{_i:_ab,_an:len(r)}
  except Exception as e:return{_i:_ev+type(e).__name__,_an:0}
 collect_edinet_filings=lambda root,now,fetch_fn=None:_filings(root,now,k:=os.environ.get('EDINET_API_KEY'),f'https://api.edinet-fsa.go.jp/api/v2/documents.json?date={now:%Y-%m-%d}&type=2&Subscription-Key={k}','edinet',lambda d:[[s[:4]+'.T',r.get('docID'),t,r.get('periodEnd'),r.get('submitDateTime')]for r in d[_dh]or()if(t:=r.get('docTypeCode'))in('120','140','160')and len(s:=str(r.get('secCode')or ''))>=4],fetch_fn)
-collect_opendart_filings=lambda root,now,fetch_fn=None:_filings(root,now,k:=os.environ.get('OPENDART_API_KEY'),f'https://opendart.fss.or.kr/api/list.json?crtfc_key={k}&bgn_de={now-timedelta(days=7):%Y%m%d}&end_de={now:%Y%m%d}&pblntf_ty=A&page_count=100','opendart',lambda d:(_req(d.get(_i)in('000','013'),'OPENDART_STATUS'),[[c+x,r.get('rcept_no'),r.get('report_nm'),r.get('rcept_dt')]for r in d.get('list')or()if(x:={'Y':'.KS','K':'.KQ'}.get(r.get('corp_cls')))and _af('\\d{6}',c:=str(r.get('stock_code')or '').strip())])[1],fetch_fn)
+collect_opendart_filings=lambda root,now,fetch_fn=None:_filings(root,now,k:=os.environ.get('OPENDART_API_KEY'),f'https://opendart.fss.or.kr/api/list.json?crtfc_key={k}&bgn_de={now-timedelta(7):%Y%m%d}&end_de={now:%Y%m%d}&pblntf_ty=A&page_count=100','opendart',lambda d:(_req(d.get(_i)in('000','013'),'OPENDART_STATUS'),[[c+x,r.get('rcept_no'),r.get('report_nm'),r.get('rcept_dt')]for r in d.get('list')or()if(x:={'Y':'.KS','K':'.KQ'}.get(r.get('corp_cls')))and _af('\\d{6}',c:=str(r.get('stock_code')or '').strip())])[1],fetch_fn)
 _i9='config/news-radar-v1.json';_b7='V352_NEWS_RADAR_V1';_f3=2*1024*1024;_o3='https://www.sec.gov/cgi-bin/browse-edgar?action=getcurrent&type={type}&company=&dateb=&owner=include&start={start}&count={count}&output=atom';_A='{http://www.w3.org/2005/Atom}';_v1=_as('^(?P<form>.+?) - (?P<name>.+) \\((?P<cik>\\d{10})\\) \\((?P<role>[^()]+)\\)$');_s7=_as('(?<![\\w$])\\$([A-Za-z][A-Za-z0-9.\\-]{0,7})(?![A-Za-z0-9])');_v5=_as('\\b(?i:NASDAQ|NYSE(?: American| Arca)?|NYSEARCA|NYSEAMERICAN|AMEX|CBOE|OTCMKTS|OTC)\\s*:\\s*([A-Z][A-Z0-9.\\-]{0,7})(?![A-Za-z0-9])');_v2=_as("[A-Za-z0-9&]+(?:'s)?");_t9=frozenset(tuple('inc incorporated corp corporation co company ltd limited plc llc lp holdings holding group sa nv ag'.split()));_DAY=_as('^\\d{4}-\\d{2}-\\d{2}\\.json$');_q0=frozenset('ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~');_Bound=type('_Bound',(Exception,),{});load_config=lambda root:_rj(Path(root)/_i9);_v3=lambda a:_fb(a)[:12];_dt=cp.parse_utc_flex;_k4=lambda a,b:Path(a)/(_fb(b)[:32]+'.json');_m6=lambda b,e,a,d:_try(lambda:c if(f:=_n((c:=_rj(_k4(b,e))).get('at')))is not None and 0<=(d-f).total_seconds()<=a*3600. else None,None,(OSError,ValueError,AttributeError));_k6=lambda b,c,now,a:atomic_write_json(_k4(b,c),{'at':_iso(now),**a})
 def _n6(c,d,a,f,g):
  if(e:=_m6(c,d,a,f))is not None and _7(e.get('body'),str):return e['body']
@@ -1091,14 +1092,14 @@ def parse_feed(text):return[{_cB:_ct(a,_cB),'key':_v3(e or b),'ts':_dt(d)}for a 
 def _o9(i,f,d,g,b,c,a):
  h=[]
  for r in parse_feed(i):
-  if(l:=r['ts'])is None or g-l>timedelta(days=b):c['NO_TIME'if l is None else 'OLD_ITEM']+=1
+  if(l:=r['ts'])is None or g-l>timedelta(b):c['NO_TIME'if l is None else 'OLD_ITEM']+=1
   else:e=d.find(r[_cB].rsplit(' - ',1)[0]if a else r[_cB]);c[_gd]=c[_gd]+(0 if e else 1);h.extend((f,r['key'],j,_iso(min(l,g)))for j in sorted(e))
  return h
 def _r4(f,a,b,n):
- f.mkdir(parents=True,exist_ok=True);l=a-timedelta(days=b-1);d={};j={}
+ f.mkdir(parents=True,exist_ok=True);l=a-timedelta(b-1);d={};j={}
  for e in(m for m in sorted(f.iterdir())if _DAY.fullmatch(m.name)and m.is_file()):
   try:
-   if date.fromisoformat(e.stem)<l:e.unlink();continue
+   if _DI(e.stem)<l:e.unlink();continue
    h=_rj(e)[_bk];d.update(h)
    if e.stem==a.isoformat():j.update(h)
   except(OSError,ValueError,KeyError):pass
@@ -1119,7 +1120,7 @@ _i3=lambda:(lambda a,b:lambda c:a(c)if not(p:=urlparse(c)).query and p.hostname=
 def _j8(a):
  p=Path(a);ap=cp.safe_read_json(p/_dB)or{}
  return list(dict.fromkeys(str(x).strip().upper()for x in[*(r.get(_K18)for k in(_3,_fs)for r in ap.get(k)or()if _7(r,dict)),*__import__('core_primitives').symbols(p),*(r.get(_K18)for r in ap.get('sec_core_reserve')or()if _7(r,dict))]if x))
-def collect(root,now,*,force=False,deadline=None,clock_fn=time.monotonic,sleep_fn=time.sleep,fetch=None,sec_fetch=None,max_rps=DEFAULT_SEC_RPS,limit=None,tickers_file=None,candidates=None,config=None):
+def collect(root,now,*,force=False,deadline=None,clock_fn=_Tm,sleep_fn=time.sleep,fetch=None,sec_fetch=None,max_rps=DEFAULT_SEC_RPS,limit=None,tickers_file=None,candidates=None,config=None):
  g=Path(root).resolve();l=config or load_config(g)
  if not force and 'serenity'not in((load_fresh_cache(g,_aX,now,max_age_hours=l[_ai])or{_aw:{_aN:{'serenity':0}}})[_aw].get(_aN)or{}):return{_k:_aX,_i:_az}
  W=_b(g,g/_dv/_bM/_aX);m=W/'http';j=dict(_old_payload(g,_aX,now).get('breakers')or{});U=clock_fn();B=Counter();a={};V=[];a5=SecRateLimiter(max_rps=max_rps);sec=sec_fetch;a0=lambda n:n if limit is None else min(n,limit);A=lambda:deadline is not None and clock_fn()>=deadline or clock_fn()-U>l['max_seconds']
