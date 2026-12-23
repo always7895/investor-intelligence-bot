@@ -1,9 +1,9 @@
-# Live Receipt / 正式線現況帳本 (repo v19.2.1; live v19.2.0)
+# Live Receipt / 正式線現況帳本 (repo v19.2.1; live v19.2.1)
 
 Facts only. Procedures: [RUNBOOK](../RUNBOOK.md). History: [CHANGELOG](../CHANGELOG.md) (history lives in Git; older v3.4.2 status: `git show 38860e7:state/STATUS.md`). A file in Git never proves a deployment.
 
-- **Live production**: **v19.2.0**, release commit `aaa8da31` (tag `v19.2.0`, `zip_sha256` `a46493d5`, `manifest_sha256` `e7505b22`, prior `v19.0.0` `fe5ecf7f` / Worker `49f58253`), Worker `403f1382`, `/health` `200 OK` (`product_version: "19.2.0"`), `INSTALL PASS` & `VERIFY PASS checks=39 mode=active`, `0` NUL files, SQLite `quick_check` `ok`, `4,524` `2026-12-18` US PIT closes restored + `1,066` unbacked duplicate rows purged, live KV `run_id` `20261222T172806Z-9b0553a89db7` (`33` objects, `actual_puts: 27`, `PUBLISHED_READBACK_CONFIRMED`, `real_sync: true`, `9` shards/markets, `2` option blobs), System One `multi_complementary` (`nemotron-3.5-decision`) `CLEAN`, `tw_name_leaks: 0`, `future_filed_rows: 0`, `tier0_stale_prices: 0`, `pit_unreadable: 0`.
-- **Standby failover**: private repo `always7895/ii-standby` (`184685f`: Node 22, `led.init`+`led.enable`, 15h fail-closed, Worker tag pin, pre-publish `gt20>=15`/`rdr>=5` sanity gate, `s1-seed.tar.gz` `3.04 MB`, `STANDBY_ENABLED=true`, probe run `51123523412` `success`; safe to add `CLOUDFLARE_API_TOKEN` secret).
-- **Verification**: `ce70`/`ce93` and docs gate PASS (`694` pytest / `160` vitest / `tsc` 0); dual-model Round-2 read-only `GO + GO` on `c7b1b122`.
+- **Live production**: **v19.2.1**, release commit `ceb4eb2a` (tag `v19.2.1`, `zip_sha256` `ef53863e`, `manifest_sha256` `7f6be5ed`, prior `v19.2.0` `aaa8da31` / Worker `403f1382`), Worker `5d20fceb`, `/health` `200 OK` (`product_version: "19.2.1"`), `INSTALL PASS` & `VERIFY PASS checks=39 mode=active used=34` (collector enabled, `runtime_files=41990`).
+- **Standby failover**: private repo `always7895/ii-standby` (`6505cc7`: Node 22, `led.init`+`led.enable`, 15h fail-closed, Worker tag pin, pre-publish `gt20>=15`/`rdr>=5` gate, `User-Agent` header, `s1-seed.tar.gz` `3.04 MB`, all 3 Secrets verified `HTTP 200` on run `51238469630`).
+- **Verification**: `ce70`/`ce93` and docs gate PASS (`695` pytest / `161` vitest / `tsc` 0); dual-model Round-2 read-only `GO + GO` on `b610e301`.
 - **Owner decisions (D1-D5)**: D1 `R5_TOP20` research-only; D2 market cap `630`; D3 Yahoo rights-gated; D4/D5 global Serenity Top20 + 10 buffer (`active_pool.json`), non-target-price research only (非目標價公開研究).
 - **Authorization**: GitHub `main`, remote tags, releases, and live mutations require explicit operator authorization.
