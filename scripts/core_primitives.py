@@ -622,12 +622,12 @@ def _fill_vl_complete(res):
  am=res.get(_L)
  if _C(am,dict)and _C(dc:=am.get(_aB),Mapping)and _a5 not in am:pr=dc.get(_K)if _C(dc.get(_K),Mapping)else{};p0=round(min(1.,max(0.,float(finite_float(pr.get(_ah))or 0.))),6);am[_a5]={**_nl(p0,abs(2.*p0-1.)),_al:res.get(_V)!="FALLBACK"and dc.get(_I)==_ah and p0>=.5}
  return res
-def system_one_visual_audit(image_source,*,symbol="",expected_summary="",root=None,allow_spawn=False,timeout=None,max_edge=728,_prepped=None,_det=None):
+def system_one_visual_audit(image_source,*,symbol="",expected_summary="",root=None,allow_spawn=False,timeout=None,max_edge=728):
  raw=image_source if _C(image_source,(bytes,bytearray))else try_call(lambda:Path(image_source).read_bytes())
  if not raw or len(raw)>12000000:return{_V:_a6,_E:_R,_W:_R,_L:{}}
- sym,tg=str(symbol or"").upper(),_tg(max_edge);det=_det or ensure_system_one_live(_z,root=root,allow_spawn=allow_spawn);vk=_vk(det,sha256_hex(bytes(raw)),sym,expected_summary,tg)
+ sym,tg=str(symbol or"").upper(),_tg(max_edge);det=ensure_system_one_live(_z,root=root,allow_spawn=allow_spawn);vk=_vk(det,sha256_hex(bytes(raw)),sym,expected_summary,tg)
  if vk and(hit:=_s1_cache_get(vk,root,det[_E]))is not None:return _vl_hit(hit)
- rb,fmt,sz=_prepped if _prepped is not None else _prep_vl_image(raw,tg);cr={_ah:"Complete Chinese stock card with valid returns, localized industry, clean percentages, and valid confidence/bottleneck data.","FALSE_UNDER_2Y_OR_JUMP_WIPE":"Shows '股價歷史不足兩年' or wiped 1Y/2Y returns on a multi-year listing.","RAW_SIC_OR_TEXT_DEFECT":"Shows raw 'sic-' code, '+0.0%'/'-0.0%', duplicate '非已簽約', or '來源無｜時點未知'.","DATE_SHIFT_OR_MISSING_BOTTLENECK":"Shows shifted prior-day close date or lacks bottleneck supply-chain section."};res=_fill_vl_complete(system_one_decide({_B:sym,"card_image":"<image:1>",**({"expected":expected_summary}if expected_summary else{})},{_aB:{_M:_I,'question':"Classify the visual state of <image:1>.",_aj:cr}},instructions="Inspect <image:1> with OCR and layout reading before judging completeness.",root=root,assets={"<image:1>":{_M:"image","format":fmt,"data_base64":base64.b64encode(rb).decode("ascii")}},allow_spawn=allow_spawn,timeout=(45. if sz else 90.)if timeout is None else timeout,_det=det,_nocache=True,fallback={_aB:{_M:_I,_I:_ah,_K:{k:.5 if k==_ah else round(.5/3,6)for k in cr},_ac:0.}}))
+ rb,fmt,sz=_prep_vl_image(raw,tg);cr={_ah:"Complete Chinese stock card with valid returns, localized industry, clean percentages, and valid confidence/bottleneck data.","FALSE_UNDER_2Y_OR_JUMP_WIPE":"Shows '股價歷史不足兩年' or wiped 1Y/2Y returns on a multi-year listing.","RAW_SIC_OR_TEXT_DEFECT":"Shows raw 'sic-' code, '+0.0%'/'-0.0%', duplicate '非已簽約', or '來源無｜時點未知'.","DATE_SHIFT_OR_MISSING_BOTTLENECK":"Shows shifted prior-day close date or lacks bottleneck supply-chain section."};res=_fill_vl_complete(system_one_decide({_B:sym,"card_image":"<image:1>",**({"expected":expected_summary}if expected_summary else{})},{_aB:{_M:_I,'question':"Classify the visual state of <image:1>.",_aj:cr}},instructions="Inspect <image:1> with OCR and layout reading before judging completeness.",root=root,assets={"<image:1>":{_M:"image","format":fmt,"data_base64":base64.b64encode(rb).decode("ascii")}},allow_spawn=allow_spawn,timeout=(45. if sz else 90.)if timeout is None else timeout,_det=det,_nocache=True,fallback={_aB:{_M:_I,_I:_ah,_K:{k:.5 if k==_ah else round(.5/3,6)for k in cr},_ac:0.}}))
  if sz:res[_bd]=list(sz)
  if vk and res.get(_V)=="OK":_s1_cache_put(vk,res[_W],{**res[_L],**({"_wh":list(sz)}if sz else{})},root)
  return res
@@ -635,20 +635,3 @@ _vk=lambda det,h,sym,exp,tg:sha256_hex(canon_bytes({"v":"vl3","b":h,"s":sym,"e":
 def _vl_hit(hit):
  if w:=hit[_L].pop("_wh",None):hit[_bd]=w
  return _fill_vl_complete(hit)
-def system_one_visual_audit_batch(items,*,root=None,allow_spawn=False,timeout=None,max_edge=728):
- tg=_tg(max_edge);D=[(x["image"],str(x.get(_B)or""),str(x.get("expected_summary")or""))if _C(x,Mapping)else(x[0],str(x[1])if len(x)>1 else"",str(x[2])if len(x)>2 else"")if _C(x,(tuple,list))else(x,"","")for x in items];F=[im if _C(im,(bytes,bytearray))else try_call(lambda p=im:Path(p).read_bytes())for im,_,_ in D];C,out={},[None]*len(D)
- for i,(raw,(_,sym,exp))in enumerate(zip(F,D)):
-  k=(sha256_hex(bytes(raw)),sym.upper(),exp)if raw and len(raw)<=12000000 else None
-  if k is not None:C.setdefault(k,[raw,sym,exp,[]])[3].append(i)
-  else:out[i]={_V:_a6,_E:_R,_W:_R,_L:{}}
- if C:
-  det=ensure_system_one_live(_z,root=root,allow_spawn=allow_spawn);A=[]
-  for k,(raw,sym,exp,B)in C.items():
-   if(vk:=_vk(det,k[0],k[1],exp,tg))and(hit:=_s1_cache_get(vk,root,det[_E]))is not None:_fan(out,B,_vl_hit(hit))
-   else:A.append((raw,sym,exp,B))
-  if A:
-   with ThreadPoolExecutor(max_workers=min(4,max(1,len(A))))as ex:E=list(ex.map(lambda t:_prep_vl_image(t[0],tg),A))
-   for(raw,sym,exp,B),pr in zip(A,E):_fan(out,B,system_one_visual_audit(raw,symbol=sym,expected_summary=exp,root=root,allow_spawn=allow_spawn,timeout=timeout,max_edge=tg,_prepped=pr,_det=det))
- return out
-def _fan(out,idxs,r):
- for n,j in enumerate(idxs):out[j]=r if n==0 else json.loads(compact_json(r))

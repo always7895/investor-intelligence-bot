@@ -1,4 +1,4 @@
-# Live Receipt (repo v19.3.0; live v19.3.0)
+# Live Receipt (repo v19.4.0; live v19.3.0)
 
 Facts only; history lives in Git (older v3.4.2 status: `git show 38860e7:state/STATUS.md`). A file in Git never proves a deployment.
 

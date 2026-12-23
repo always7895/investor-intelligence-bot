@@ -15,7 +15,7 @@ def expiry_day_open(now_utc,venue):return(a:=_b0(now_utc,venue)).hour*60+a.minut
 def us_regular_session_open(now_utc):return(a:=_b0(now_utc,_u)).weekday()<5 and _T<=a.hour*60+a.minute<_close(a.date(),_u)
 @dataclass(frozen=True)
 class WeeklyChoice:expiry:date;week:str
-def select_weekly_expiry(expiries,as_of,*,expiry_day_open_now=True):a=_i6(as_of);b=[d for d in sorted({d for d in expiries if _0(d,date)})if d>as_of or d==as_of and expiry_day_open_now];return next((WeeklyChoice(d,_c7)for d in b if d<=a),next((WeeklyChoice(d,_g5)for d in b if a<d<=a+timedelta(days=7)),None))
+def select_weekly_expiry(expiries,as_of,*,expiry_day_open_now=True):a=_i6(as_of);b=[d for d in sorted({d for d in expiries if _0(d,date)},reverse=True)if d>as_of or d==as_of and expiry_day_open_now];return next((WeeklyChoice(d,w)for e,w in((a,_c7),(a+timedelta(days=7),_g5))for d in b if d<=e),None)
 @dataclass(frozen=True)
 class MonthlyChoice:expiry:date;rule:str
 def select_monthly(expiries,as_of,*,expiry_day_open_now=True,verified_monthly_expiries=(),venue=_u):f={d for d in expiries if _0(d,date)and not _0(d,datetime)};e=set(verified_monthly_expiries);return next((MonthlyChoice(a,_e if c else _l)if(a-as_of).days<=MONTHLY_DTE_BUCKET[1]and a in f else None for g in range(4)for h,i in[divmod(as_of.year*12+as_of.month-1+g,12)]for b in[third_friday(h,i+1)]for c in[[d for d in e if b-timedelta(days=4)<=d<b]or[b-timedelta(1)]*(b not in f and not _close(b,venue))]for a in[max(c)if c else b]if a>=as_of and(a!=as_of or expiry_day_open_now)),None)

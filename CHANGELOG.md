@@ -2,6 +2,10 @@
 
 Source history lives in Git (`git log`). Acceptance ledger: [STATUS](state/STATUS.md).
 
+## v19.4.0
+
+- **v19.4.0 (2026-12-23)**: CE-1 11-cliff ramp smoothing (zero Top20/Top30/Radar drift, flags at weight >= 0.5) & TS 5-ramp sync; 3-place `invested_capital` cash+STI (avoiding double deduction), 2-place FPI `ni_basis`/4x Sloan alignment, and `_xs`/`q[s]` subunit currency self-invalidation; fixes closed-session `parseChart` null-bar 1-day stale quotes, last-in-week weekly options expiry (Py+TS), options card bold heading hierarchy & commas, sealed global card pill/long-ticker button, `global_deep` fallback names & KR English `longName`; macro rotation 70% coverage, `TW_REVENUE_PARTIAL`, `config_sha256` code hash & ASCII `run.log` alerts; CE-5 deletion (`claim 86400s`), dead EDINET/OpenDART retirement, `PF-71` & `ii-standby` API signature contract lock.
+
 ## v19.3.0
 
 - **v19.3.0 (2026-12-23)**: blinded 3x3 doc ablation (Task R 9/9 positive control + Task P 6 runs) prunes dead code-restating prose to Condition B with anti-bloat caps & 4 doc contract tests (F1..F6); retires ~13 KB dead potential/order ranking; world-class LINE Flex typography & `#1D4ED8` tap affordance (`詳情 ›`) with 3-level <=12 KB radar guard; fixes TW monthly revenue (`P0-1`), local `sec_pit` Q4 supplement (`P0-2`), CSP/Collar liquidity + >40% Bid (`P1-2`), 2x IV cache, 2x-3x `global_universe` speedups, CE-2..CE-9, tail-trimmed >100 KB macro seal & global Top20 zh names; `PF-67..70` & real-code SymPy `T102..T107`.

@@ -138,11 +138,11 @@ def macro_body(now_stamp):
  if b:j,u,A=d.load_rotation_candidates(doc=f[_u])
  else:j,u,A=d.load_rotation_candidates(macro_file())
  if A is None:return None
- g,(x,y)={k:v for k,v in A.items()if k!='company_ranking'},d.evaluate_candidates(j);o,u=_try(lambda:macro_serenity(g.get(_bm)or[],u),(None,u));z=update(SCRATCH/'data/v342-macro/top5_history.json',[{'id':c[_W],_aA:c['industry_name']}for c in x[:5]],g.get(_bm)or[],(i+timedelta(hours=8)).strftime('%Y-%m-%d'),{c[_W]for c in x});ty=g.get('treasury_yields');ty={'ty':{'d':str(ty.get('date')or'')[:10],**dict(zip(('y2','y10','y30','sp'),q))}}if _Q(ty,dict)and None not in(q:=[finite_float(ty.get(k))for k in('y2','y10','y30','spread_10y_2y_bps')])else{};k=[c for c in x[:20]if c[_W]in u];p=lambda t,*a:print(t,*(f"#{c['rank']} {c['industry_name']}"for c in a),file=sys.stderr)
- if x[20:]:p('宏觀產業逾 20，截斷',*x[20:])
+ g,(x,y)={k:v for k,v in A.items()if k!='company_ranking'},d.evaluate_candidates(j);o,u=_try(lambda:macro_serenity(g.get(_bm)or[],u),(None,u));z=update(SCRATCH/'data/v342-macro/top5_history.json',[{'id':c[_W],_aA:c['industry_name']}for c in x[:5]],g.get(_bm)or[],(i+timedelta(hours=8)).strftime('%Y-%m-%d'),{c[_W]for c in x});ty=g.get('treasury_yields');ty={'ty':{'d':str(ty.get('date')or'')[:10],**dict(zip(('y2','y10','y30','sp'),q))}}if _Q(ty,dict)and None not in(q:=[finite_float(ty.get(k))for k in('y2','y10','y30','spread_10y_2y_bps')])else{};k=[c for c in x[:20]if c[_W]in u];p=lambda k,t,*a:(print(t,*(f"#{c['rank']} {c['industry_name']}"for c in a),file=sys.stderr),cadence.append_run_log(SCRATCH,'seal',f'MACRO_{k}:{len(a)}',a[0][_W]))
+ if x[20:]:p('TRUNCATED','宏觀產業逾 20，截斷',*x[20:])
  while len((w:=jd({**d.build_macro_overview_output(x,y,deep_analyses=u,rotation=g,generated_at=now_stamp,rotation_history=z),**({'serenity_context':o}if o else{}),**ty})).encode())>MACRO_BODY_MAX_BYTES:
-  if k:c=k.pop();del u[c[_W]];p('宏觀逾 100KB，移除深度分析',c)
-  elif x[5:]:*x,c=x[:20];p('宏觀逾 100KB，移除產業卡',c)
+  if k:c=k.pop();del u[c[_W]];p('TRIMMED','宏觀逾 100KB，移除深度分析',c)
+  elif x[5:]:*x,c=x[:20];p('TRIMMED','宏觀逾 100KB，移除產業卡',c)
   else:return
  return w
 @_safe(lambda:(None,{}))
@@ -282,17 +282,18 @@ def serenity_blocks(report,nonsec=None):
   if i is not None:i.close()
  return an or None
 _nf=lambda b:pub.build_zh_names.names_for(b,SCRATCH/_a0,SCRATCH/'data/cache/zh_names_latest.json',SCRATCH/'config/company-zh-names-v1.json')
+_en=lambda b,l=None:(d:=_nf(b),{k:v for k,v in _try(lambda:vm_builder.english_name_fallback(d,b,_rj(SCRATCH/_a0),pub.build_zh_names.listing_key,l),d).items()if not re.search('[가-힣]',str(v))})[1]
 @_safe()
 def zh_blocks(w):
  g,r=(w.get(k)or{}for k in('gt20','rdr'));q=[(b,x[1])for b in(r,g)for x in b.get(_x,())];z,d=_nf([s for _,s in q]),_deny()
  for b,s in q:
-  if re.search('[一-鿿]',n:=_clean_ind(z.get(s,' ')[0],d)):
+  if not re.search('[가-힣]',n:=_clean_ind((z.get(s)or('',))[0],d))and(re.search('[一-鿿]',n)or n and s.endswith(('.KS','.KQ'))):
    m=b.setdefault(_O,{});o=m.get(s,n);m[s]=n
    # symByName reads rdr too
    if o and o!=n:r.setdefault(_O,{}).setdefault(s,o)
 @_safe(dict)
 def view_model_lazy(report,option_bodies,ladders=None,extras=None,quotes=None,lookup=None,deep=None,badges=None,metrics=None,split=False,u4=None,serenity=None,deep_extra=None):
- def _zh():b=[str(r[_i]).upper()for r in report.get(_l,[])];d=_nf(b);zh=_try(lambda:vm_builder.english_name_fallback(d,b,_rj(SCRATCH/_a0),pub.build_zh_names.listing_key,lookup),d,(OSError,ValueError));return dict(_try(lambda:vm_builder.english_name_fallback(zh,b,None,pub.build_zh_names.listing_key,None,{str(v[_i]).upper():str(v['title'])for v in _rj(offslot.companyfacts_cache_dir(SCRATCH)/_bX).values()}),zh,(OSError,ValueError,KeyError,TypeError,AttributeError)))
+ def _zh():b=[str(r[_i]).upper()for r in report.get(_l,[])];zh=_en(b,lookup);return dict(_try(lambda:vm_builder.english_name_fallback(zh,b,None,pub.build_zh_names.listing_key,None,{str(v[_i]).upper():str(v['title'])for v in _rj(offslot.companyfacts_cache_dir(SCRATCH)/_bX).values()}),zh,(OSError,ValueError,KeyError,TypeError,AttributeError)))
  return vm_builder.build_view_model_lazy(report,report_body=jd(report),option_lazy=option_bodies,zh_names=_try(_zh,dict),ladders=ladders,extras=extras,quotes=quotes,lookup=lookup,deep=deep,badges=badges,metrics=metrics,split=split,u4=u4,evicted=evicted_rows(report),serenity=serenity,deep_extra=deep_extra)
 _wr=lambda p,t:cp.atomic_write_bytes(p,t.encode())
 def write_run(report,source_bytes,now_dt,lazy,salt='',macro=False):now=now_dt.strftime(_aE);pub.GENERATED_AT=pub.PUBLISHED_DATA_AS_OF=pub.PROMOTED_AT=pub.CLAIMED_AT=now;y=sha(source_bytes+salt.encode());j,tx,u,q=f'{now_dt:%Y%m%dT%H%M%SZ}-{y[:12]}',y[:32],_SU['hold_doc'],macro_body(now)if macro is False else macro;o={**{k:'[]'for k in _SU['eager_empty']},'scores:latest':'{}',**{k:jd(u)for k in _SU['eager_hold']},'last_successful_pipeline_timestamp':now,'v212:top20-report:latest':jd({**u,_K18:[]}),'v213:top20-report:latest':jd(report),pub.MACRO_KEY:q if q is not None else jd(u)};assert all(k in o for k in pub.OBJECT_KEYS if k!=_bV);o[_bV]=jd({'schema_version':1,_cb:tx,_bz:j,'payload_digests':{n:pub._sha(o[pub.PAYLOAD_OBJECT[n]])for n in pub.PAYLOAD_NAMES},'claimed_at':now});x={_bz:j,_cb:tx};w,d=pub.build_seal(o,x,lazy or None);g=pub.pointer_text(x,d);i=f'snapshot:{j}:';f={'blob:v1:'+pub._sha(b):b for b in(lazy or{}).values()};f.update({i+k:o[k]for k in[*pub.OBJECT_KEYS,pub.MACRO_KEY]});f[i+pub.SEAL_KEY]=w;e=SCRATCH/'data/v342-snapshots'/j;_req(not e.exists(),'RUN_DIRECTORY_COLLISION',RuntimeError);e.mkdir(parents=True);_wr(e/'objects.json',jd(f));_wr(e/'pointer.raw.json',g);h={_G:'V342_SEC_INSTALLED_SEAL_V1',_bz:j,'object_count':len(f),'eager_object_count':len(pub.OBJECT_KEYS)+1,'option_blob_count':sum(1 for k in lazy or{}if k.startswith(_cj)),'view_model_blob_count':sum(1 for k in lazy or{}if k.startswith('v213:vm:')),'seal_sha256':d,'macro_body_sealed':q is not None,'macro_body_bytes':len(q.encode())if q is not None else 0,'report_sha256':sha(source_bytes),'real_kv_puts':0,'real_cloudflare_calls':0,'publish_authorized':False,'required_runtime_checks':'CADENCE_AND_ORIGINAL_SIGNED_ALLOWANCE'};_wr(e/'summary.json',jd(h)+'\n');return e,len(f)
@@ -315,9 +316,10 @@ def global_deep(report,deep,syms,extras,sr,bars,tickers,prices=None):
  for k,y in('rdr',4),('gt20',3):
   b=extras.get(k)or{}
   for r in b.get(_x)or():e[r[1]]={'mkt':r[2],_B:r[y],'ind':r[7],'nm':b.get(_O,{}).get(r[1]),_bC:b.get(_bC,{}).get(r[1])}
+ z,D=_en(syms),_deny()
  for s in syms:
   b=[r for r in bars.get(s)or()if _Q(r,list)and len(r)>=2];d=str(b[-1][0])if b else'';qc=(ps.get(s)or{}).get(_z)if _Q(ps.get(s),dict)else None;px=[float(f'{v*cf[1]:.6g}'),cf[0],f'{d[:4]}-{d[4:6]}-{d[6:8]}'if d.isdigit()else d[:10]]if b and(v:=pos_float(b[-1][1]))and(cf:=pub.quote_currency(s,qc))else None
-  if g:={k:v for k,v in{**e.get(s,{}),'sr':(sr or{}).get(s),'px':px}.items()if v not in(None,'')}:f[s]={**f.get(s,{}),**g}
+  if g:={k:v for k,v in{**e.get(s,{}),'nm':e.get(s,{}).get('nm')or _clean_ind((z.get(s)or[0])[0],D),'sr':(sr or{}).get(s),'px':px}.items()if v not in(None,'')}:f[s]={**f.get(s,{}),**g}
  return f if pub.build_company_deep(report,f,tickers)else deep
 def main():
  H=OUT/_bO;report=_rj(H);_req(report[_G]=='V342_SEC_GROWTH_TOP20_V2'and report.get('published')is True and len(report[_P])==20 and report.get(_K18)==report[_P],'SEC_REPORT_INVALID');W,T=datetime.now(timezone.utc).replace(microsecond=0),H.read_bytes();opt_lazy,I=option_lazy(report,W),price_doc(W);K,Q=cadence.v346_flag('V347_SEAL_EXTRAS'),cadence.v346_flag('V346_SEAL_PRICES');F,e=blocks347.l13f(SCRATCH,W)if K else(None,_bp);N,i=blocks347.rotation(SCRATCH,W)if K else(None,_bp)

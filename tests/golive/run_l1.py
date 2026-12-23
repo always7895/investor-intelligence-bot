@@ -62,7 +62,6 @@ def cycle(base,clock,extra_env=None,timeout=2700,direct=False):
 def fresh_slot(base):
  for a in "data/v342-publication/cadence-state.json",_bL,"data/cache/ranking-kv-write-budget.json","data/cache/ranking-kv-write-budget.json.lock":p=base/_d/a;p.unlink()if p.exists()else None
 def spend_passed_slots(base,now):
- # v15 any-minute catch-up admits every passed slot missing from today's cadence (hour 0: slot 1 when the snapshot is stale); record them as spent
  s=[x for x in(1,9,17)if x<=max(now.hour,1)];(base/_aC).write_text(json.dumps({_a8:0,_aJ:RESERVED_TRIES_PER_SLOT*len(s),_O:s,_at:_bD,_t:now.strftime("%Y-%m-%d")},sort_keys=True,separators=(_P,":")),encoding=_k);return s
 def reseed():X[_i].start();prune_blob_ledger(X[_f]/"V213Runtime/data/cache/kv-blob-ledger.json",lambda key:X[_i].get(key)is not None);a=X[_f]/"V213Runtime/data/v342-snapshots";[shutil.rmtree(p,ignore_errors=True)if p.is_dir()else p.unlink()for p in a.iterdir()]if a.exists()else None
 def pointer_run(kv:FakeKV):a=kv.get(_Z);return json.loads(a.decode())["run_id"]if a else None

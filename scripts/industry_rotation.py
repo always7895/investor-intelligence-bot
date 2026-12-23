@@ -33,16 +33,18 @@ def _l(allowed_prefixes,url_err,size_err,*,json_post=False):
  return call
 bls_post=lambda:(a:=_l(("https://api.bls.gov/",),"ROTATION_BLS_URL_UNADMITTED","ROTATION_BLS_TOO_LARGE",json_post=True))and(lambda url,body:a(url,body));twse_get,_receipt=lambda:(a:=_l(("https://openapi.twse.com.tw/","https://www.tpex.org.tw/openapi/"),"ROTATION_TWSE_URL_UNADMITTED","ROTATION_TWSE_TOO_LARGE"))and(lambda url:a(url)),lambda source,url,raw,**extra:{_aG:source,"url":url,"sha256":cp.sha256_hex(raw),"bytes":len(raw),_bf:utc_now(),**extra}
 def twse_monthly_revenue(fetch,config,receipts):
- f=[]
- for g in config[_W][_aH][_bL]:_try(lambda u=g:(i:=fetch(u),h:=json.loads(i),receipts.append(_receipt(_aH,u,i)),f.extend(h if _2(h,list)else[])))
- a=[]
- for r in f:
-  try:(y,m),n,p=divmod(int(r["資料年月"]),100),float(r["營業收入-當月營收"]),float(r["營業收入-去年當月營收"]);a+=[(date(y+1911,m,1),r,n,p)]if 0<y<1000 and p>0 and math.isfinite(n)and math.isfinite(p)else[]
-  except(KeyError,TypeError,ValueError):continue
+ a=[];k=0
+ for g in config[_W][_aH][_bL]:
+  q=len(a)
+  if _2(h:=_try(lambda u=g:(i:=fetch(u),h:=json.loads(i),receipts.append(_receipt(_aH,u,i)),h)[3]),list):
+   for r in h:
+    try:(y,m),n,p=divmod(int(r["資料年月"]),100),float(r["營業收入-當月營收"]),float(r["營業收入-去年當月營收"]);a+=[(date(y+1911,m,1),r,n,p)]if 0<y<1000 and p>0 and math.isfinite(n)and math.isfinite(p)else[]
+    except(KeyError,TypeError,ValueError,AttributeError):continue
+  k+=len(a)==q
  _req(a,"ROTATION_TAIWAN_REVENUE_UNAVAILABLE",RotationError);d,e,c=max(t[0]for t in a),{},{}
  for t,r,n,p in a:
   if t==d:b=e.setdefault(str(r.get("產業別","")),{_M:0.,_R:0.,_aj:0});b[_M]+=n;b[_R]+=p;b[_aj]+=1;c[str(r.get(_1,"")).strip()]={_M:n,_R:p,_aj:1}
- return{_U:d,_as:e,_bA:c}
+ return{_U:d,_as:{}if k else e,_bA:c}
 def bls_series(series_ids,post,config,*,start_year,end_year,receipts,cache=None,today=None):
  try:b=_u(series_ids,post,config,start_year=start_year,end_year=end_year,receipts=receipts)
  except Exception:
@@ -90,13 +92,13 @@ def _fill_pure(b,names,periods,today):
      if r:f[c]={_V:m,**r}
  return b
 def latest_quarter(fetch,config,today,receipts,cache,pure=()):
- "Newest populated quarter that also covers 60% of the bellwethers (frame or local facts), else the best covered one."
+ "Newest populated quarter that also covers 70% of the bellwethers (frame or local facts), else the best covered one."
  y,q,b=today.year,(today.month-1)//3+1,None
  for _ in range(6):
   y,q=(y-1,4)if q==1 else(y,q-1);f=frame(config[_af][_F],f"CY{y}Q{q}",fetch,config,receipts,cache)
   if len(f)<int(config[_ab]["min_frame_rows"]):continue
   n=sum(c in f or _F in _pit_quarter(c,y,q,today)for c in pure)
-  if n>=.6*len(pure):return y,q
+  if n>=.7*len(pure):return y,q
   if b is None or n>b[0]:b=n,y,q
  _req(b,"ROTATION_NO_POPULATED_QUARTER",RotationError);return b[1:]
 _r=1.5,2.,3.,4.,5.,10.,20.,.5,.25,.2,.1,1.05,1.1,1.15,1.2,1.25,1.3,2.5,.125,.05
@@ -172,7 +174,7 @@ def _is_broad_sic(sic,em):
  try:n=int(s)
  except ValueError:return False
  return any(len(rg)==2 and int(rg[0])<=n<=int(rg[1])for rg in em.get("excluded_broad_sic_ranges")or())
-config_sha256=lambda cfg:cp.sha256_hex(json.dumps(cfg,sort_keys=True,ensure_ascii=False,separators=(",",":")).encode())
+config_sha256=lambda cfg:cp.sha256_hex(json.dumps(cfg,sort_keys=True,ensure_ascii=False,separators=(",",":")).encode()+Path(__file__).read_bytes())
 def discover_emerging_clusters(frames,sic_map,global_peers=None,prior_state=None,config=None,today=None,tickers=None):
  if(au:=config or load_config(),em:=au.get(_cI)or{_cY:25000000,_bU:8,_bc:6,_c1:150000000,_c0:8,_cX:.625,_cV:.5,"kappa_0":10,"min_z":2.2,_cU:5},(z:=frames.get(_am)or{},ax:=frames.get(_bh)or{}),[(bb:=cy,ba:=cx)for cy,cx in[(frames.get(_c6),frames.get(_c7))]],not z or not ax or not sic_map or not bb or not ba)[-1]:return[]
  if([(ay:=cb,i:=ca,at:=b9,ae:=b8,ck:=cn)for cb,ca,b9,b8,cn in[(float(em[_cY]),float(em["kappa_0"]),float(em["min_z"]),float(em.get("grace_z",1.6)),frozenset(str(x).upper()for x in au.get(_cZ)or()))]],(an:={str(s).zfill(4)for cu in au.get(_au)or()for s in cu.get(_N)or()},bw:=_n(sic_map),a3:=_s(global_peers,ay)),[(ah:=cb,aa:=ca,aw:=b9,u:=b8)for cb,ca,b9,b8 in[({},{},[],[])]],af:=lambda m_now,m_pri,cik:(rv/pv-1.,rv,pv,str(rn.get(_V)or""))if(rn:=_fget(m_now,cik))and(rp:=_fget(m_pri,cik))and(rv:=cp.finite_float(rn.get(_x)))is not None and rv>=ay and(pv:=cp.pos_float(rp.get(_x)))is not None and not _is_broken_issuer(cik,rn,frames)else None,[(l:=c0,al:=cz,(((qm:=[],ap:=[]),[(bj:=af(bb,ba,b6),(qm.append({_z:b6,_V:a7[3],_aw:a7[1],_bg:a7[2],"rev_delta":a7[1]-a7[2],_aq:a7[0],_b6:bj[0]if bj else None}),aw.append(a7[0]))if(a7:=af(z,ax,b6))else None,(ap.append(bj[0]),u.append(bj[0]))if bj else None)for b6 in al],ah.__setitem__(l,qm)if qm else None,aa.__setitem__(l,ap)if ap else None)if not(6000<=int(l)<=6799 or 9900<=int(l)<=9999)else None,None)[-1])[-1]for c0,cz in bw.items()],not aw or not u)[-1]:return[]
@@ -203,7 +205,7 @@ def build_rotation(config,*,fetch_sec,post_bls,today,member_cache=MEMBER_CACHE_D
     if _try(lambda:g.update({int(m[_z]):{_ap:l.get(int(m[_z])),**m}for m in sic_members(s,fetch_sec,config,today=today,cache_dir=member_cache,receipts=a)})or True)is None:f.append(s)
   h.append({**assess_industry(ah,ppi=am,members=list(g.values()),frames=B,quarter=(y,q),config=config,today=today,taiwan=j),_bb:sorted(g),"pure_play":pp})
  if(u:=sic_map)is None:w=cp.safe_read_json(ROOT/_X/_ai/"sec_universe"/"latest.json")or{};ad=(w.get("payload")or w).get("records")if _2(w,dict)else{};u={int(k):str(r["s"])for k,r in(ad.items()if _2(ad,dict)else())if _2(r,dict)and r.get("s")}
- n=discover_emerging_clusters(b,u or{},global_peers=global_peers,prior_state=prior_state,config=config,today=today,tickers=l);h.extend(n);h.sort(key=lambda r:(r[_A][_ah],-r[_K],r[_G]));o=sorted([r for r in h if r[_A][_A]in ADMITTED_PHASES and r[_F][_y]is not None and r[_K]>=int(config[_ab][_cW])],key=lambda r:(-r[_K],r[_A][_ah],r[_G]));ai,an=[{**to_macro_card(r,rk,config),"rotation_rank":rk}for rk,r in enumerate(o,1)],{r[_G]:to_deep_analysis(r,config)for r in o};x=rank_companies(h,B,config,today,tickers,qe,ne)if _bB in config and tickers is not None else[];[r.pop(_bb,None)for r in h];return{_bj:1,"policy_id":config["policy_id"],_cw:config_sha256(config),"generated_at":utc_now(),_D:today.isoformat(),_bB:x,"non_eligible_phases":ne,_ad:f"{y} Q{q}",_aa:"COMPUTED","publication_eligible":False,"method":"BLS PPI + SEC XBRL frames by SIC membership + TWSE/TPEx monthly revenue -> thesis_phase(industry) -> data strength",_au:h,_cH:n,_cR:ai,"deep_analyses":an,"receipts":a,"unavailable_sic":sorted(set(f)),"unavailable_sources":["TW_REVENUE_UNAVAILABLE"]if j is None else[],**({"phase_knowledge_withheld":kw}if(kw:=phase_knowledge_withheld(h))is not None else{})}
+ n=discover_emerging_clusters(b,u or{},global_peers=global_peers,prior_state=prior_state,config=config,today=today,tickers=l);h.extend(n);h.sort(key=lambda r:(r[_A][_ah],-r[_K],r[_G]));o=sorted([r for r in h if r[_A][_A]in ADMITTED_PHASES and r[_F][_y]is not None and r[_K]>=int(config[_ab][_cW])],key=lambda r:(-r[_K],r[_A][_ah],r[_G]));ai,an=[{**to_macro_card(r,rk,config),"rotation_rank":rk}for rk,r in enumerate(o,1)],{r[_G]:to_deep_analysis(r,config)for r in o};x=rank_companies(h,B,config,today,tickers,qe,ne)if _bB in config and tickers is not None else[];[r.pop(_bb,None)for r in h];return{_bj:1,"policy_id":config["policy_id"],_cw:config_sha256(config),"generated_at":utc_now(),_D:today.isoformat(),_bB:x,"non_eligible_phases":ne,_ad:f"{y} Q{q}",_aa:"COMPUTED","publication_eligible":False,"method":"BLS PPI + SEC XBRL frames by SIC membership + TWSE/TPEx monthly revenue -> thesis_phase(industry) -> data strength",_au:h,_cH:n,_cR:ai,"deep_analyses":an,"receipts":a,"unavailable_sic":sorted(set(f)),"unavailable_sources":["TW_REVENUE_UNAVAILABLE"]if j is None else[]if j[_as]else["TW_REVENUE_PARTIAL"],**({"phase_knowledge_withheld":kw}if(kw:=phase_knowledge_withheld(h))is not None else{})}
 atomic_write,load_rotation=lambda path,value:cp.atomic_write_bytes(path,json.dumps(value,ensure_ascii=False,indent=2).encode(),fsync_dir=False),lambda path=OUTPUT_PATH,*,max_age_days=None,today=None:None if(a:=_try(lambda:(b:=json.loads(path.read_text(_O)),date.fromisoformat(b[_D])),None,(OSError,ValueError,KeyError,TypeError)))is None or a[0].get(_bj)!=1 or(today or date.today())-a[1]>timedelta(days=max_age_days if max_age_days is not None else int(load_config()[_ab]["rotation_max_age_days"]))else a[0]
 import csv,io,urllib.request
 TREASURY_CSV_URL="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/{year}/all?type=daily_treasury_yield_curve&field_tdr_date_value={year}&page&_format=csv"

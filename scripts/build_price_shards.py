@@ -418,7 +418,7 @@ def parse_bars_with_meta(raw,now=None):
   if type(u)is not int or(q:=D(u))==x:continue
   w=q==y and _l(g[i])is None;c=_l(z['regularMarketPrice']if w else g[i])
   if c and c>0:d=_Z(q);a=_l(j[i])if i<len(j)else None;v=_l(z.get('regularMarketVolume')if w else p[i]if i<len(p)else None);o,h,r=(_l(l[i])if i<len(l)else None for l in(t,m,s));e[d]=[d,c,a if a and a>0 else c,int(v)if v and v>0 else 0,*([o,h,r]if o is not None and h is not None and r is not None and 0<r<=min(o,c)and max(o,c)<=h else())]
- s=_e3(b,D);return _sane([e[k]for k in sorted(e)],s),normalize_quote_currency(z.get(_as),'')or None,s,_b3(b)
+ s=_e3(b,D);return _sane([e[k]for k in sorted(e)],s),normalize_quote_currency(z.get(_as),'')or None,s,_b3(b),[v for k in('longName','shortName')if _fl('(?!\\d{4})[ -~]+',v:=str(z.get(k)or'').strip()[:40])]
 _c7=lambda e,d,today:(lambda c,a:[a[k]for k in sorted(a)if k>=c])(_Z(request_start(today,HISTORY_YEARS)-timedelta(10)),{b[0]:b for b in e}|{b[0]:b for b in d})
 def bars_file(bars_dir,ticker):_req(ticker and len(ticker)<=15 and set(ticker)<=_TICKER_OK and not ticker.startswith('.'),'UNIVERSE_TICKER_INVALID');return bars_dir/cp.bar_cache_name(ticker)
 def prune_bars(bars_dir,live,now_ts,days=30.):return[]if(a:=_try(lambda:list(os.scandir(bars_dir)),exc=OSError))is None else sorted([cp.bar_cache_sym(e.name)for e in a if e.is_file()and e.name.endswith('.json')and cp.bar_cache_sym(e.name)not in live and now_ts-e.stat().st_mtime>days*864e2 and not Path(e.path).unlink(missing_ok=True)])
@@ -473,10 +473,11 @@ def refresh(ticker,state,bars_dir,fetch_fn,limiter,today,sleep_fn,repair=None,no
   e=g[0]if g else None;c=_c7(d,a,today);f['f']=0;q0=True
   if o:={s[0]:s for s in[*(f.get('sp')or[]),*o]}:f['sp']=sorted(o.values())[-8:]
   if a and(m or not l):f['sp_ok']=1
+  if _fl(r'.*\.K[SQ]',ticker)and g[1:]:f.update(zip('n',g[1]))
  except(ValueError,OSError)as p:
   c=i;x=not _c5(f,p,(_bD,))
   if x and now_ts:f['ak']=int(now_ts)
- if c:write_cache_atomic(bars_file(bars_dir,ticker),c);f.update(s='OK',first=_b5(c[0][0]).isoformat(),n=len(c),**{k:v for k,v in(liquidity(c,today)or{}).items()if k in('last','px',_aE,'n60')},**{'c':h}if h else{});f.setdefault('u',f.get('last'))
+ if c:write_cache_atomic(bars_file(bars_dir,ticker),c);f.update(s='OK',first=_b5(c[0][0]).isoformat(),**{k:v for k,v in(liquidity(c,today)or{}).items()if k in('last','px',_aE,'n60')},**{'c':h}if h else{});f.setdefault('u',f.get('last'))
  else:f['s']=_bK if f.get('f',0)>=_N else _aR
  # u: last success, a: last attempt
  f['a'if f['s']==_aR or c and x else'u']=today.isoformat()
