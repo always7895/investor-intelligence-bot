@@ -2,9 +2,13 @@
 
 Source history lives in Git (`git log`). Acceptance ledger: [STATUS](state/STATUS.md).
 
+## v19.2.1
+
+- **v19.2.1 (2026-12-23)**: US options honour holidays and 13:00 ET early closes.
+
 ## v19.2.0
 
-- **v19.2.0 (2026-12-23, not yet live)**: fixes from six deep audits. Quiesce/install also stop the collector and restore it on rollback; operation lock is `Global\` + `Local\`; KV `capture` refuses over 16 keys. Paired positive/negative tests now guard past incidents, including flushed installs, Nasdaq `AS OF` dates and the TAIFEX 14-day window.
+- **v19.2.0 (2026-12-23)**: fixes from six deep audits. Quiesce/install also stop the collector and restore it on rollback; operation lock is `Global\` + `Local\`; KV `capture` refuses over 16 keys. Paired positive/negative tests now guard past incidents, including flushed installs, Nasdaq `AS OF` dates and the TAIFEX 14-day window.
 
 ## v19.1.0
 
