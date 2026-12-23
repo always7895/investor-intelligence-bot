@@ -91,6 +91,7 @@ DAMAGE = {
     "cut": lambda raw: raw[: len(raw) // 2],
     "header": lambda raw: bytes(4096) + raw[4096:],
     "nul": lambda raw: bytes(len(raw)),
+    "no text": lambda raw: raw[: (i := raw.index(b"CREATE TABLE") + 8)] + b"\xff\xfe" * 8 + raw[i + 16:],
 }
 
 
@@ -112,6 +113,19 @@ def test_a_damaged_database_comes_back_whole(live, how):
     path.write_bytes(bad)
     assert not sb.repair(live, "test", 900, NOW + timedelta(hours=3)) and log(live)[-1] == ["REFUSED", "DONE_TODAY"]
     assert sb.repair(live, "test", 900, NOW + timedelta(days=1)) and rows(path) == want
+
+
+@WINDOWS
+@pytest.mark.parametrize("how", [*DAMAGE, "other file"])
+def test_a_damaged_full_copy_gives_way_to_the_daily_backup(live, how):
+    """No database and a copy that cannot even be opened: the collectors would start an empty database, and nothing would repair it later."""
+    week(live)
+    full, path = live.parents[1] / "second" / sb.FULL, live / sb.DB
+    raw, want = full.read_bytes(), rows(path)["fundamentals_pit"]
+    full.write_bytes(DAMAGE[how](raw) if how in DAMAGE else b"this is no database. " * 999)
+    path.unlink()
+    assert sb.repair(live, "MISSING", 900, NOW), log(live)
+    assert rows(path)["fundamentals_pit"] == want and not full.exists() and sb.probe(live) == ""
 
 
 def test_the_damaged_file_stays_for_seven_days(live):
@@ -178,7 +192,40 @@ def test_a_missing_database_comes_back_in_the_hour_of_a_slot_once_the_publicatio
     assert sb.repair(live, "MISSING", 1500, at) and rows(live / sb.DB) == want
 
 
-def test_one_disk_error_does_not_give_up_the_full_copy(live, monkeypatch):
+@pytest.mark.parametrize("where", ["database", "full copy"])
+def test_an_index_that_no_longer_fits_its_table_is_built_again(live, where):
+    week(live)
+    path = live / sb.DB if where == "database" else live.parents[1] / "second" / sb.FULL
+    want, age = rows(live / sb.DB), path.stat().st_mtime_ns
+    def edit(*statements):
+        con = sqlite3.connect(path)
+        con.execute("PRAGMA writable_schema=ON")
+        for sql, values in statements:
+            con.execute(sql, values)
+        con.commit()
+        con.close()
+    con = sqlite3.connect(path)
+    saved = con.execute("SELECT * FROM sqlite_master WHERE name='ix_fund_filed'").fetchone()
+    con.close()
+    edit(("DELETE FROM sqlite_master WHERE name='ix_fund_filed'", ()))
+    edit(("UPDATE fundamentals_pit SET filed_date='2026-01-02' WHERE symbol='000003.KS'", ()))
+    edit(("INSERT INTO sqlite_master VALUES(?,?,?,?,?)", saved))
+    os.utime(path, ns=(age, age))
+    sound = lambda check: sqlite3.connect(path).execute(f"PRAGMA {check}").fetchone()[0] == "ok"
+    assert sound("quick_check") and not sound("integrity_check") and sb.probe(live) == ""
+    if where == "full copy":  # it was made before anybody knew of the damage, and is needed now
+        path = live / sb.DB
+        path.unlink()
+        assert sb.repair(live, "MISSING", 900, NOW) and not [x for x in log(live) if x[0] == "COPY_FAILED"]
+    else:
+        for old in live.parents[1].glob("second/*"):
+            old.unlink()  # this repair needs no copy
+        assert not sb.repair(live, "step", 900, NOW) and log(live)[-1] == ["REFUSED", "REINDEXED"]
+    assert sound("integrity_check") and {k: v for k, v in rows(path).items() if k != "fundamentals_pit"} == {k: v for k, v in want.items() if k != "fundamentals_pit"}
+
+
+@pytest.mark.parametrize("error", [sb.Refused("BUILD_OperationalError"), PermissionError("another program holds the copy"), OSError("bad sector")])
+def test_one_disk_error_does_not_give_up_the_full_copy(live, monkeypatch, error):
     week(live)
     full, path = live.parents[1] / "second" / sb.FULL, live / sb.DB
     path.write_bytes(bad := DAMAGE["nul"](path.read_bytes()))
@@ -186,14 +233,22 @@ def test_one_disk_error_does_not_give_up_the_full_copy(live, monkeypatch):
 
     def flaky(path, doc, archive, base=None, **k):
         if base:
-            raise sb.Refused("BUILD_OperationalError")
+            raise error
         return build(path, doc, archive, base, **k)
 
     monkeypatch.setattr(sb, "build_database", flaky)
     assert not sb.repair(live, "test", 900, NOW) and log(live)[-1] == ["REFUSED", "COPY_NOT_READ"]
     assert path.read_bytes() == bad and full.read_bytes() == good
-    monkeypatch.setattr(sb, "build_database", build)
-    assert sb.repair(live, "test", 900, NOW)
+    # a second hour with the same error, or no database at all: the daily backup is better than nothing
+    assert sb.repair(live, "test", 900, NOW + timedelta(hours=1)) and full.read_bytes() == good
+    (live / "data/v342-publication/run.log").unlink()
+    path.unlink()
+    assert sb.repair(live, "MISSING", 900, NOW + timedelta(days=1))
+    # one passing error: the second try in the same run uses the full copy
+    calls = []
+    monkeypatch.setattr(sb, "build_database", lambda *a, **k: [calls.append(1), flaky if len(calls) == 1 else build][1](*a, **k))
+    path.unlink()
+    assert sb.repair(live, "MISSING", 900, NOW + timedelta(days=2)) and len(calls) == 2
 
 
 @WINDOWS

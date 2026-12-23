@@ -1,6 +1,9 @@
 """Date limits that no audit owner had taken over (found by the time-travel test of owner TB)."""
 import json
 import random
+import threading
+import types
+import urllib.error
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
@@ -381,8 +384,12 @@ def test_newer_quarters_replace_scattered_old_sec_quarters(tmp_path):
     fund = {"quarterlyTotalRevenue": [{"asOfDate": d, "currencyCode": "USD", "reportedValue": {"raw": 13e9}} for d in ends]}
     (tmp_path / "facts.json").write_text(json.dumps(facts))
     now = datetime(2026, 12, 23, tzinfo=timezone.utc)
-    got = li.build_inputs({"universe": [{"ticker": "NVS"}], "rows": []}, tmp_path, now, {}, {"NVS": fund}, index={"NVS": ("0001114448", tmp_path / "facts.json")}, tw={}, parents={})["NVS"]
+    # the growth of the old quarter goes with it
+    growth = {"NVS": {"revenue_quarters": [{"end": "2025-06-30", "revenue": 14e9}], "operands": [[{"filed": "2025-08-01", "unit": "USD"}]], "yoy": 0.9, "yoy_prev": 0.8}}
+    inputs = lambda fund: li.build_inputs({"universe": [{"ticker": "NVS"}], "rows": [], "revenue_trend_basis": growth}, tmp_path, now, {}, fund, index={"NVS": ("0001114448", tmp_path / "facts.json")}, tw={}, parents={})["NVS"]
+    got = inputs({"NVS": fund})
     assert [q["end"] for q in got["quarters"]] == ends and sum(li._base(got, now.date())[0]) == 52e9
+    assert inputs({})["yoy"] == 0.9 and "yoy" not in got and "yoy_prev" not in got
 
 
 def test_older_stored_totals_move_to_the_basis_of_the_new_ones():
@@ -420,3 +427,351 @@ def test_a_missing_input_file_stops_the_run_once_a_pool_exists(tmp_path):
         (tmp_path / "data/cache/active_pool.json").write_text("{}")  # a restore brings the pool back, not the SEC files
         with pytest.raises(Exception, match="POOL_INPUT_DAMAGED:sec_universe"):
             dp._seal_job(tmp_path, now, None)
+
+
+def test_a_margin_divides_figures_of_the_same_period():
+    """JBS files one quarter of cost beside a full year of revenue for the same last day: 3.3% instead of about 12.4%."""
+    import bottleneck_top20_v3 as top
+
+    ends = ["2025-03-31", "2025-06-30", "2025-09-30", "2025-12-31", "2026-03-31", "2026-06-30", "2026-09-30"]
+    starts = ["2025-01-01", "2025-04-01", "2025-07-01", "2025-10-01", "2026-01-01", "2026-04-01", "2026-07-01"]
+    row = lambda s, e, v: {"start": s, "end": e, "val": v, "form": "10-Q", "filed": "2026-11-12"}
+    usd = lambda rows: {"units": {"USD": rows}}
+    revenue = [row(s, e, 100e6 + i * 1e6) for i, (s, e) in enumerate(zip(starts, ends))]
+    margin = lambda profit: top.sec_fundamentals("JBS", 1, {"facts": {"us-gaap": {"Revenues": usd(revenue), "GrossProfit": usd(profit)}}})["gross_margin"]
+    quarter = [row(starts[-1], ends[-1], 12.4e6), row(starts[2], ends[2], 12e6)]
+    assert abs(margin(quarter) - 12.4 / 106) < 1e-3
+    # a year of revenue for the same last day, as in a report that has no single quarter
+    rows = lambda start: {ends[-1]: {"start": start, "end": ends[-1], "val": 400e6, "filed": "2026-11-12", "unit": "USD"}, ends[2]: {"start": starts[2], "end": ends[2], "val": 102e6, "filed": "2025-11-12", "unit": "USD"}}
+    facts = {"facts": {"us-gaap": {"GrossProfit": usd(quarter)}}}
+    got = {start: top.sec_fundamentals("JBS", 1, facts, revenue_series=("us-gaap:Revenues", rows(start)))["gross_margin"] for start in ("2025-10-01", starts[-1])}
+    assert got["2025-10-01"] is None and abs(got[starts[-1]] - 12.4 / 400) < 1e-3
+
+
+# ---- the first live run of v19.5.0: two jobs did not fit into their ten minutes and lost everything they had done
+
+def price_job(tmp_path, monkeypatch, symbols, speed, session="2026-12-23", feeds=lambda stamp: {}):
+    """build_price_shards.main with a fake clock and a fake Yahoo that needs `speed` seconds for 20 listings. Returns (run, document, limits)."""
+    import build_price_shards as shards
+
+    out, clock, asked, limits, at = tmp_path / "shards.json", [0.0], [], [], [None]
+    sleep, lock = lambda s: clock.__setitem__(0, clock[0] + s), threading.Lock()
+    monkeypatch.setattr(shards, "time", types.SimpleNamespace(monotonic=lambda: clock[0], time=lambda: clock[0], sleep=sleep))
+    monkeypatch.setattr(shards, "YAHOO_STATE", tmp_path / "rate.json")
+    monkeypatch.setattr(shards, "build", lambda **k: {"schema": shards.SCHEMA, "generated_at": k["now"].strftime("%Y-%m-%dT%H:%M:%SZ"), "failed": [], "skipped_optional_feeds": [], "shards": feeds(k["now"].strftime("%Y-%m-%dT%H:%M:%SZ"))})
+    monkeypatch.setattr(shards, "yahoo_symbols", lambda *a: symbols)
+    monkeypatch.setattr(shards, "last_session", lambda mins, at, m=None: date.fromisoformat(session if at >= datetime(2026, 12, 23, 22, tzinfo=timezone.utc) else "2026-12-22"))
+    monkeypatch.setattr(shards, "_a5", {m: 5 for m in symbols})
+
+    def fetch(batch, attempt):
+        with lock:
+            clock[0] += speed
+            if limits and limits.pop(0):
+                raise urllib.error.HTTPError("https://query1.finance.yahoo.com/", 429, "Too Many Requests", {}, None)
+            asked.extend(batch)
+        return {s: ([("2026-12-22", 10.0), (session, 11.0)], None) for s in batch}
+    monkeypatch.setattr(shards, "_spark", fetch)
+
+    class Now(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return at[0]
+    monkeypatch.setattr(shards, "datetime", Now)
+
+    def run(hour, seconds):
+        at[0], clock[0] = datetime(2026, 12, 23, hour, 20, tzinfo=timezone.utc), 0.0
+        asked.clear()
+        (tmp_path / "rate.json").unlink(missing_ok=True)
+        return shards.main(["--output", str(out), "--seconds", str(seconds)]), list(asked)
+    return run, lambda: json.loads(out.read_text())["shards"], limits
+
+
+THREE = {m: {f"{i}.{m[0]}": (f"{i}", "X") for i in range(200)} for m in ("JAPAN", "KOREA", "HK")}
+
+
+def test_a_price_run_that_is_cut_off_keeps_its_work_and_the_next_one_goes_on(tmp_path, monkeypatch):
+    run, document, _ = price_job(tmp_path, monkeypatch, THREE, speed=10.0)
+    assert run(2, 9999)[0] == 0 and all(len(s["rows"]) == 200 for s in document().values())
+    assert {r[2] for s in document().values() for r in s["rows"].values()} == {"2026-12-22"}
+    # after the close all three are due: 30 requests of 10 s do not fit into 130 s
+    done, runs = [], 0
+    while True:
+        code, asked = run(22, 130)
+        if runs == 1:
+            assert {y[-1] for y in asked[:80]} == {"J", "K", "H"} - {y[-1] for y in done}  # the market that got nothing comes first
+        done += asked
+        runs += 1
+        assert all(len(s["rows"]) == 200 for s in document().values()), "a market lost rows"
+        if not code:
+            break
+        assert runs < 6
+    assert runs == 3 and len(done) == len(set(done)) == 600  # nothing is asked twice
+    assert all(r[2] == "2026-12-23" for s in document().values() for r in s["rows"].values())
+    assert run(22, 130) == (0, []) and not any("more" in s for s in document().values())
+    # a mark without a late row goes away by itself; an entry that is null is read again
+    doc = json.loads((tmp_path / "shards.json").read_text())
+    doc["shards"]["HK"]["more"], doc["shards"]["JAPAN"] = True, None
+    (tmp_path / "shards.json").write_text(json.dumps(doc))
+    code, asked = run(22, 999)
+    assert code == 0 and {y[-1] for y in asked} == {"J"} and len(asked) == 200 and not any("more" in s for s in document().values())
+
+
+def test_a_file_from_the_future_is_renewed(tmp_path, monkeypatch):
+    run, document, _ = price_job(tmp_path, monkeypatch, THREE, speed=1.0)
+    run(23, 9999)
+    code, asked = run(2, 9999)
+    assert code == 0 and asked == [] and {s["generated_at"][:13] for s in document().values()} == {"2026-12-23T23"}  # every row has the last session
+    doc = json.loads((tmp_path / "shards.json").read_text())
+    for s in doc["shards"].values():
+        for r in s["rows"].values():
+            r[2] = "2026-12-21"
+    (tmp_path / "shards.json").write_text(json.dumps(doc))
+    code, asked = run(2, 9999)
+    assert code == 0 and len(asked) == 600 and {s["generated_at"][:13] for s in document().values()} == {"2026-12-23T02"}
+
+
+def test_a_killed_run_leaves_its_mark_on_the_markets_it_did_not_reach(tmp_path, monkeypatch):
+    import build_price_shards as shards
+
+    run, document, _ = price_job(tmp_path, monkeypatch, THREE, speed=1.0)
+    run(2, 9999)
+    ask, order = shards.yahoo_shard, []
+
+    def killed(market, *a, **k):
+        order.append(market)
+        return ask(market, *a, **k) if len(order) == 1 else 1 / 0
+    monkeypatch.setattr(shards, "yahoo_shard", killed)
+    with pytest.raises(ZeroDivisionError):
+        run(22, 9999)
+    assert {m for m, s in document().items() if s.get("more")} == THREE.keys() - {order[0]}
+
+
+def test_a_rate_limit_costs_a_pause_and_no_rows(tmp_path, monkeypatch):
+    run, document, limits = price_job(tmp_path, monkeypatch, THREE, speed=1.0)
+    run(2, 9999)
+    limits += [0, 0, 1, 0, 0, 0, 0, 1, 1]
+    code, asked = run(22, 580)
+    assert code == 0 and len(asked) == len(set(asked)) == 600 and {r[2] for s in document().values() for r in s["rows"].values()} == {"2026-12-23"}
+
+
+def test_a_rate_limit_that_does_not_end_keeps_the_rows_that_came(tmp_path, monkeypatch):
+    run, document, limits = price_job(tmp_path, monkeypatch, THREE, speed=1.0)
+    run(2, 9999)
+    limits += [0] * 7 + [1] * 99
+    code, first = run(22, 580)
+    assert len(limits) > 80  # Yahoo is left alone after three refusals in a row
+    rows = [r for s in document().values() for r in s["rows"].values()]
+    assert code == 2 and len(first) == 140 and len(rows) == 600 and sum(r[2] == "2026-12-23" for r in rows) == 140
+    assert all("more" in s for s in document().values())
+    limits.clear()
+    code, rest = run(23, 580)  # one hour later, not after the two hours of a late market
+    assert code == 0 and sorted(first + rest) == sorted(y for m in THREE.values() for y in m)
+
+
+def test_the_answer_for_many_listings_is_read_by_the_day_of_the_exchange(monkeypatch):
+    """Answers of 2026-12-23 23:15 UTC: for hours after the close the daily bar is empty, and Toronto lacked a whole day."""
+    import build_price_shards as shards
+
+    stamp = lambda *a: int(datetime(2026, 12, *a, tzinfo=timezone.utc).timestamp())
+    listing = lambda name, times, closes, **meta: {"symbol": name, "response": [{"meta": meta, "timestamp": times, "indicators": {"quote": [{"close": closes}]}}]}
+    answer = {"spark": {"error": None, "result": [
+        listing("0700.HK", [stamp(22, 1, 30), stamp(23, 8, 8)], [344.6, 360.6], gmtoffset=28800, regularMarketTime=stamp(23, 8, 8), regularMarketPrice=360.6, regularMarketChangePercent=4.643),
+        listing("SAP.DE", [stamp(21, 8), stamp(22, 8), stamp(23, 8)], [190.16, 187.48, None], gmtoffset=3600, regularMarketTime=stamp(23, 16, 35), regularMarketPrice=189.72, regularMarketChangePercent=1.195),
+        listing("RY.TO", [stamp(21, 14, 30), stamp(22, 14, 30), stamp(23, 14, 30)], [259.02, None, 262.02], gmtoffset=-18000, regularMarketTime=stamp(23, 21), regularMarketPrice=262.02, regularMarketChangePercent=0.4),
+        listing("GONE.V", [], [], gmtoffset=-18000, regularMarketTime=stamp(1, 21), regularMarketPrice=0.01, regularMarketChangePercent=0.0),
+        listing("HALT.V", [stamp(21, 14, 30), stamp(22, 14, 30)], [1.5, 1.5], gmtoffset=-18000, regularMarketTime=stamp(1, 21), regularMarketPrice=9.0, regularMarketChangePercent=3.0),
+        {"symbol": "NONE.V", "response": [{"meta": {}, "indicators": {"quote": [{}]}}]},
+        {"symbol": "VOID.V", "response": []}]}}
+    urls = []
+    monkeypatch.setattr(shards, "default_http_fetch", lambda url: (urls.append(url), (json.dumps(answer).encode(), "application/json"))[1])
+    assert shards._spark(["0700.HK", "SAP.DE"], 1) == {
+        "0700.HK": ([("2026-12-22", 344.6), ("2026-12-23", 360.6)], 4.643),
+        "SAP.DE": ([("2026-12-21", 190.16), ("2026-12-22", 187.48), ("2026-12-23", 189.72)], 1.195),
+        "RY.TO": ([("2026-12-21", 259.02), ("2026-12-23", 262.02)], 0.4),
+        "GONE.V": ([], None), "HALT.V": ([("2026-12-21", 1.5), ("2026-12-22", 1.5)], None), "NONE.V": ([], None)}
+    assert urls[0].startswith("https://query2.finance.yahoo.com/v7/finance/spark?") and "0700.HK%2CSAP.DE" in urls[0]
+    def unknown(url):
+        raise urllib.error.HTTPError(url, 404, "Not Found", {}, None)
+    answered = shards.default_http_fetch
+    monkeypatch.setattr(shards, "default_http_fetch", unknown)
+    assert shards._spark(["ZZZQ1.HK"]) == {}  # the answer when Yahoo knows none of them; an error would be asked again every hour
+    monkeypatch.setattr(shards, "default_http_fetch", answered)
+    monkeypatch.setattr(shards, "yahoo_mark", lambda hit: None)
+    rows = lambda market, listing, *at: shards.yahoo_shard(market, {listing: ("K", "X")}, datetime(2026, 12, *at, tzinfo=timezone.utc))["rows"].get("K")
+    assert rows("EUROPE", "SAP.DE", 23, 23) == [189.72, 1.195, "2026-12-23", "X", 0]
+    assert rows("EUROPE", "SAP.DE", 23, 16) == [187.48, round((187.48 / 190.16 - 1) * 100, 3), "2026-12-22", "X", 0]  # the session is not over
+
+
+def test_europe_keeps_its_official_rows_while_its_yahoo_part_takes_two_runs(tmp_path, monkeypatch):
+    import build_price_shards as shards
+
+    symbols = {"EUROPE": {f"{i}.PA": (f"EURONEXT|{i}", "EUR") for i in range(200)}}
+    feed = lambda stamp: {"EUROPE": {"schema": shards.SCHEMA, "market": "EUROPE", "generated_at": stamp, "sources": [{"id": "official", "retrieved_at": stamp, "fetched_at": stamp}],
+                                     "rows": {"EURONEXT|0": [9.0, 0.0, stamp[:10], "EUR", 0], "NGM|X": [5.0, 0.0, stamp[:10], "SEK", 0]}}}
+    run, document, _ = price_job(tmp_path, monkeypatch, symbols, speed=20.0, feeds=feed)
+    assert run(2, 9999)[0] == 0 and len(document()["EUROPE"]["rows"]) == 201
+    code, first = run(22, 130)
+    europe = document()["EUROPE"]
+    assert code == 2 and europe["more"] and 0 < len(first) < 199 and len(europe["rows"]) == 201 and europe["rows"]["NGM|X"][0] == 5.0
+    code, rest = run(23, 9999)
+    europe = document()["EUROPE"]
+    assert code == 0 and "more" not in europe and len(set(first) & set(rest)) == 0
+    assert {r[2] for r in europe["rows"].values()} == {"2026-12-23"} and all(europe["sources"][r[4]]["id"] for r in europe["rows"].values())
+    # killed while it reads another market: the rows from Yahoo are in every file it saved before
+    symbols["JAPAN"], shards._a5["JAPAN"] = {f"{i}.T": (f"{i}", "JPY") for i in range(200)}, 5
+    ask = shards.yahoo_shard
+
+    def killed(market, *a, **k):
+        return ask(market, *a, **k) if market == "JAPAN" else 1 / 0
+    monkeypatch.setattr(shards, "yahoo_shard", killed)
+    monkeypatch.setattr(shards, "last_session", lambda *a: date(2026, 12, 24))
+    (tmp_path / "shards.json").write_text(json.dumps({"generated_at": europe["generated_at"], "shards": {"EUROPE": {**europe, "more": True}}}))
+    with pytest.raises(ZeroDivisionError):
+        run(23, 9999)
+    assert document()["JAPAN"]["generated_at"].startswith("2026-12-23T23") and document()["EUROPE"]["rows"].keys() == europe["rows"].keys()
+    monkeypatch.setattr(shards, "yahoo_shard", ask)
+    # without the identity file nobody knows what to ask for; what is there stays, and the run says so
+    monkeypatch.setattr(shards, "yahoo_symbols", lambda *a: 1 / 0)
+    assert run(23, 9999)[0] == 2 and document()["EUROPE"]["rows"].keys() == europe["rows"].keys()
+
+
+def test_europe_counts_as_read_when_only_yahoo_answers(tmp_path, monkeypatch):
+    """With the official list out, the old time of that list made every hour start the job for nothing."""
+    symbols = {"EUROPE": {f"{i}.PA": (f"EURONEXT|{i}", "EUR") for i in range(40)}}
+    run, document, _ = price_job(tmp_path, monkeypatch, symbols, speed=1.0)
+    run(2, 9999)
+    doc = json.loads((tmp_path / "shards.json").read_text())
+    old = {"id": "official", "retrieved_at": "2026-12-23T01:00:00Z", "fetched_at": "2026-12-23T01:00:00Z"}
+    doc["shards"]["EUROPE"] |= {"generated_at": old["retrieved_at"], "sources": [*doc["shards"]["EUROPE"]["sources"], old]}
+    doc["shards"]["EUROPE"]["rows"]["NGM|X"] = [5.0, 0.0, "2026-12-22", "SEK", len(doc["shards"]["EUROPE"]["sources"]) - 1]
+    (tmp_path / "shards.json").write_text(json.dumps(doc))
+    code, asked = run(22, 9999)
+    europe = document()["EUROPE"]
+    assert code == 0 and len(asked) == 40 and europe["generated_at"] == "2026-12-23T22:20:00Z" and len(europe["rows"]) == 41
+
+
+def test_late_rows_are_asked_again_without_the_whole_market(monkeypatch):
+    import build_price_shards as shards
+
+    symbols = {f"{i}.T": (f"{i}", "JPY") for i in range(100)}
+    close = datetime(2026, 12, 23, 20, tzinfo=timezone.utc)
+    monkeypatch.setattr(shards, "last_session", lambda mins, at, m=None: date(2026, 12, 23 if at >= close else 22))
+    row = lambda current: [1.0, 0.0, "2026-12-23" if current else "2026-12-22", "JPY", 0]
+    rows = {f"{i}": row(i % 10) for i in range(99)}
+    old = {"generated_at": "2026-12-23T19:00:00Z", "rows": rows, "sources": [{"id": "yahoo-daily-close"}]}
+    ask = lambda read, now=26, **more: shards.wanted("JAPAN", symbols, {**old, **more}, (close + timedelta(hours=read)).isoformat(), close + timedelta(hours=now), 20)
+    late = {f"{i}.T" for i in range(0, 99, 10)} | {"99.T"}
+    assert set(ask(-1)) == late  # a new session
+    assert ask(7) == {} and set(ask(7, more=True)) == late  # the last run was cut off
+    # nothing new until the next close: a weekend needs no second read, a long holiday does, or the rows would expire after 7 days
+    full = dict(rows={f"{i}": row(True) for i in range(100)})
+    assert ask(1, 72, **full) == {} and ask(1, 81, **full) == symbols
+    assert set(ask(1, 72)) == late  # a few late ones do not wait for the next session
+    # Yahoo had most closes too late for the three retries: once more after 20 hours, only for those
+    behind = dict(rows={f"{i}": row(i < 9) for i in range(99)}, retry=["2026-12-23", 3, close.isoformat()])
+    assert ask(7, **behind) == {} and set(ask(5, **behind)) == {f"{i}.T" for i in range(9, 100)}
+
+
+def test_the_name_job_stops_in_time_and_keeps_what_it_has(monkeypatch):
+    import build_identity_shards as identity
+
+    clock = [0.0]
+    monkeypatch.setattr(identity.time, "monotonic", lambda: clock[0])
+    monkeypatch.setattr(identity.time, "sleep", lambda s: None)
+
+    def fetch(url):
+        clock[0] += 0.8
+        return json.dumps({"parse": {"displaytitle": "名"}}).encode()
+    kept = {}
+    assert identity._a1([f"T{i}" for i in range(800)], kept, fetch, 1e9, 800) == len(kept) and 500 < len(kept) < 540
+
+
+def test_the_london_exchange_list_gives_every_share_once_with_the_day_of_its_price(monkeypatch):
+    """The exchange rebuilt its site on 2026-12-12; until then every UK close came from Yahoo, 73 of them 100 times too small."""
+    import io
+
+    import build_price_shards as shards
+
+    docs = [{"type": "instrument", "tidm": f"A{i:03d}", "typology": "Equity", "marketCode": "MAIN", "currency": "GBX", "price": "1,494.4", "changePercentage": "+1.16%", "tradesUpdatedAt": "2026-12-23T16:37:53"} for i in range(700)]
+    docs[0] |= {"tidm": "BP.", "price": "564.1", "changePercentage": "-0.41%"}
+    docs[1] |= {"price": None}
+    docs[2] |= {"currency": "USD", "tradesUpdatedAt": None, "changePercentage": "-"}
+    docs += [{**d, "type": "issuer"} for d in docs]
+    asked = []
+
+    def answer(request, timeout):
+        asked.append(json.loads(request.data))
+        return io.BytesIO(json.dumps({"Data": docs[asked[-1]["startRow"]:asked[-1]["endRow"]]}).encode())
+    monkeypatch.setattr(cp, "_SAFE_OPENER", types.SimpleNamespace(open=answer))
+    rows = shards.parse_feed("lse-main-market", shards.http_get(shards.FEEDS["lse-main-market"][1]), "2026-12-23T18:00:00Z")
+    assert [b["startRow"] for b in asked] == [0, 500] and all(b["filterModel"]["marketCode"]["values"] == ["MAIN"] for b in asked)
+    assert len(rows) == 699 and rows["BP."] == [564.1, -0.41, "2026-12-23", "GBX"] and rows["A003"] == [1494.4, 1.16, "2026-12-23", "GBX"] and rows["A002"] == [1494.4, None, None, "USD"]
+    # during the session its price is not a close
+    assert not shards.row_final("UK", [*rows["BP."], 0], {"sources": [{"retrieved_at": "2026-12-23T15:00:00Z", "fetched_at": "2026-12-23T15:00:00Z"}]})
+
+
+def test_a_london_price_in_pounds_is_turned_into_pence(tmp_path, monkeypatch):
+    import build_price_shards as shards
+
+    symbols = {"UK": {f"{i}.L": (f"{i}", "GBX") for i in range(40)}}
+    official = lambda stamp: {"UK": {"schema": shards.SCHEMA, "market": "UK", "generated_at": stamp, "sources": [{"id": "official", "retrieved_at": stamp, "fetched_at": stamp}],
+                                     "rows": {f"{i}": [1050.0 if i % 2 else 10.5, 0.0, "2026-12-22", "GBX", 0] for i in range(40)}}} if stamp < "2026-12-23T12" else {}
+    run, document, _ = price_job(tmp_path, monkeypatch, symbols, speed=1.0, feeds=official)
+    run(2, 9999)
+    assert run(22, 9999)[0] == 0
+    assert {k: r[0] for k, r in document()["UK"]["rows"].items()} == {f"{i}": 1100.0 if i % 2 else 11.0 for i in range(40)}  # Yahoo said 11.0 for all
+    # a run that was cut off left its mark; the exchange answers again, and the mark goes, also when a wrong clock had dated the file 19 hours ahead
+    doc = json.loads((tmp_path / "shards.json").read_text())
+    doc["shards"]["UK"]["more"] = True
+    (tmp_path / "shards.json").write_text(json.dumps(doc))
+    assert run(3, 9999) == (0, []) and "more" not in document()["UK"]
+
+
+def test_a_london_price_in_pounds_is_stored_in_the_unit_of_its_own_history(tmp_path):
+    import v345_collect as collect
+
+    db = gu.connect(tmp_path / "pit.sqlite")
+    db.execute("INSERT INTO prices_daily(symbol,trade_date,close,adj_close,volume,ccy)VALUES('LTI.L','2026-12-22',690,690,5,'GBX')")
+    collect._pit_shard_rows(db, [("LTI.L", "2026-12-23", 6.94, "GBP"), ("NBS.L", "2026-12-23", 1.5, "GBP")], "2026-12-13")
+    assert db.execute("SELECT symbol,close,ccy FROM prices_daily WHERE trade_date='2026-12-23' ORDER BY symbol").fetchall() == [("LTI.L", 694.0, "GBX"), ("NBS.L", 1.5, "GBP")]
+    db.close()
+
+
+def test_an_official_list_that_stays_silent_is_named_in_the_log(tmp_path, monkeypatch):
+    import build_price_shards as shards
+    import v345_collect as collect
+
+    run, _, _ = price_job(tmp_path, monkeypatch, {"JAPAN": {f"{i}.T": (f"{i}", "JPY") for i in range(9)}}, speed=1.0)
+    built = shards.build
+    skipped = ["lse-aim:URLError"]
+    monkeypatch.setattr(shards, "build", lambda **k: {**built(**k), "skipped_optional_feeds": list(skipped)})
+    run(2, 99), run(3, 99)
+    path = tmp_path / "rt/data/cache/price_shards_latest.json"
+    path.parent.mkdir(parents=True)
+    path.write_bytes((tmp_path / "shards.json").read_bytes())
+    lines = lambda day: [x for x in collect.stale_lines(tmp_path / "rt", datetime(2026, 12, day, 12, tzinfo=timezone.utc)) if "lse" in x]
+    assert lines(25) == [] and lines(26) == ["STALE lse-aim: no answer since 2026-12-23"]
+    skipped.clear()
+    run(4, 99)
+    assert json.loads((tmp_path / "shards.json").read_text())["out"] == {}
+
+
+def test_a_market_that_got_nothing_is_due_again_although_the_file_is_new(tmp_path, monkeypatch):
+    """2026-12-23 23:35 UTC: Hong Kong had got nothing since the day before, and the hour skipped it because the file was 57 minutes old."""
+    import v345_collect as collect
+
+    monkeypatch.setattr(collect, "sync_price_shards_to_pit", lambda *a, **k: {})
+    monkeypatch.setattr(collect, "sync_tw_official_daily_prices", lambda *a, **k: {"status": "OK"})
+    path = tmp_path / "data/cache/price_shards_latest.json"
+    path.parent.mkdir(parents=True)
+    shard = lambda stamp, day: {"generated_at": stamp, "sources": [{"id": "x"}], "rows": {"1": [1.0, 0.0, day, "X", 0]}}
+
+    def price_step(hong_kong):
+        path.write_text(json.dumps({"generated_at": "2026-12-23T22:38:20Z", "shards": {"JAPAN": shard("2026-12-23T22:38:20Z", "2026-12-23"), "HK": hong_kong}}))
+        calls = []
+        collect.heal_stale_caches(tmp_path, datetime(2026, 12, 23, 23, 35, tzinfo=timezone.utc), runner=lambda argv, *a: calls.append(argv) or 0, tw_bulk=lambda p: {"1": 1}, seconds=300)
+        return [argv[3:] for argv in calls if argv[2].endswith("build_price_shards.py")]
+    assert price_step(shard("2026-12-23T22:38:20Z", "2026-12-23")) == []
+    assert price_step(shard("2026-12-22T10:49:16Z", "2026-12-22")) == [["--if-older-than-hours", "0", "--seconds", "280", "--output", str(path)]]
+    assert len(price_step({**shard("2026-12-23T22:38:20Z", "2026-12-23"), "more": True})) == 1
+    assert price_step(None) == []  # an empty entry must not stop the whole step

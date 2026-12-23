@@ -146,7 +146,7 @@ def build_inputs(report,root,now,price_doc=None,fund=None,*,index=None,tw=None,l
    if d and not a.get(_T)and len(_contiguous_quarters(a.get(_E)))<4 and(aa:=v358_u4.sec_annual(d))and re.fullmatch(r"[A-Z]{3}",aa[_O]):a.update(annual={k:aa[k]for k in(_l,_A,_az)},rev_ccy=aa[_O]);a.pop(_R,None)
    e=(fund or{}).get(f)or g.get(f);qs,ai=(nsf.quarters(e),nsf.currency(e))if e else([],None)
    # a 20-F filer reports to the SEC once a year: its newer quarters are the base, or "the next 12 months" would be less than the last ones
-   if ai and len(_contiguous_quarters(qs))>=4 and len(_contiguous_quarters(a.get(_E)))<4 and(known:=a.get(_T)or(a.get(_E)or[None])[-1])and str(known.get(_l)or"")<qs[-1][_l]:a.pop(_T,None);a.pop(_E,None);ai!=a.get(_P)and a.pop(_br,None)
+   if ai and len(_contiguous_quarters(qs))>=4 and len(_contiguous_quarters(a.get(_E)))<4 and(known:=a.get(_T)or(a.get(_E)or[None])[-1])and str(known.get(_l)or"")<qs[-1][_l]:[a.pop(k,None)for k in(_T,_E,"yoy","yoy_prev")];ai!=a.get(_P)and a.pop(_br,None)
    if not a.get(_E)and not a.get(_T)and e:
     ac=nsf.annual(e,False)
     if ai and(len(qs)>=4 or ac):a.update(rev_ccy=ai,**{_E:qs,_aI:_an}if len(qs)>=4 else{},**{_T:ac}if ac else{});a.pop(_R,None)

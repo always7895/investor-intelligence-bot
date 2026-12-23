@@ -1,12 +1,12 @@
 """v19.5.0 owner D1: prices, collection order, scheduling and the collector's own time limit."""
 import json
-import logging
 import os
 import random
 import subprocess
 import sys
 import time
 import types
+import urllib.error
 from datetime import date, datetime, timedelta, timezone
 
 import pytest
@@ -444,27 +444,23 @@ def test_pit_history_is_rewritten_after_a_split(tmp_path):
 
 
 def test_bulk_download_stops_at_the_first_429(monkeypatch):
-    pd = pytest.importorskip("pandas")
-    batches, marks, wait = [], [], [0.0]
+    asked, marks, wait = [], [], [0.0]
 
-    def download(symbols, **kw):
-        batches.append(symbols)
-        if len(batches) == 2:
-            logging.getLogger("yfinance").error("YFRateLimitError 429 Too Many Requests")
-            return pd.DataFrame()
-        index = pd.to_datetime(["2026-12-17", "2026-12-18"])
-        return pd.DataFrame({("Close", s): [1.0, 1.0] for s in symbols}, index=index)
+    def fetch(symbols, attempt):
+        asked.append(symbols)
+        if len(asked) > 4:
+            raise urllib.error.HTTPError("https://query1.finance.yahoo.com/", 429, "Too Many Requests", {}, None)
+        return {s: ([("2026-12-17", 1.0), ("2026-12-18", 1.0)], 0.0) for s in symbols}
 
     def mark(hit, **kw):
         marks.append(bool(hit))
         wait[0] = 900.0 if hit else 0.0
 
-    monkeypatch.setitem(sys.modules, "yfinance", types.SimpleNamespace(download=download))
     monkeypatch.setattr(bp, "yahoo_mark", mark)
     monkeypatch.setattr(bp, "yahoo_cooldown", lambda *a, **k: wait[0])
     symbols = {f"{i}.T": (str(i), "JPY") for i in range(200)}
-    assert bp.yahoo_shard("JAPAN", symbols, datetime(2026, 12, 20, tzinfo=UTC)) is None
-    assert len(batches) == 2 and marks == [False, True]
+    shard = bp.yahoo_shard("JAPAN", symbols, datetime(2026, 12, 20, tzinfo=UTC), fetch)
+    assert len(asked) == 8 and marks == [False, True] and shard["more"] and len(shard["rows"]) == 80
 
 
 def test_fallback_ages(tmp_path):

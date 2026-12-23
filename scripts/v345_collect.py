@@ -178,7 +178,7 @@ def expiry_lines(root,today,days=60):
   except(OSError,ValueError,TypeError,KeyError,AttributeError):lines.append(f'EXPIRES unreadable {name}');continue
   lines+=[f'EXPIRES {end}:d={(end-today).days}:n={ends.count(end)} {label}'for end in sorted(set(ends))if(end-today).days<=days]
  return lines
-def stale_lines(root,now):p=Path(root)/_dB;return[*_sl0(root,now),*expiry_lines(root,now.date()),*([f'STALE active_pool: generated {g}']if p.is_file()and(g:=cp.pool_stale(cp.safe_read_json(p),now))else[])]
+def stale_lines(root,now):p=Path(root)/_dB;return[*_sl0(root,now),*expiry_lines(root,now.date()),*([f'STALE active_pool: generated {g}']if p.is_file()and(g:=cp.pool_stale(cp.safe_read_json(p),now))else[]),*(f'STALE {k}: no answer since {d}'for k,d in((_cg(Path(root)/_f)or{}).get('out')or{}).items()if d<str(now.date()-timedelta(2)))]
 def _sl0(root,now):return[]if not _7(b:=(a:=(load_fresh_cache(root,_ay,now,ignore_age=True)or{}).get(_aw)or{}).get('stall'),dict)else[*([f"STALE sec_companyfacts: failed > 0 for {b['failed_streak']} consecutive runs"]if int(b.get(_dO)or 0)>=_j4 else[]),*([f"STALE sec_companyfacts: PIT records unchanged at {b.get('records')} of {a.get('universe_count')} for {_a5:g} h or more"]if(c:=_n(b.get(_cR)))and(now-c).total_seconds()>=_a5*36e2 and int(b.get(_an)or 0)+int(a.get(_eQ)or 0)<int(a.get(_dL)or 0)else[])]
 _B,_n8,_e=lambda target,now,hours,allow_future=False:(a:=_try(lambda:_n(_rj(target).get(_be)),None,_OV))is not None and(-3e2 if allow_future else 0.)<=(now-a).total_seconds()<hours*36e2,lambda root,name,now:load_fresh_cache(root,name,now,merge_shards=False)is not None if name not in(_aI,_aB)else _B(_e2(root,name),now,_a[name][_ad],allow_future=True),lambda root,name,now,refresh_hours:refresh_hours>0 and load_fresh_cache(root,name,now,max_age_hours=refresh_hours,merge_shards=False)is not None
 class SecRateLimiter:
@@ -602,7 +602,7 @@ def sync_tw_official_daily_prices(root,fetch_fn=None,today=None,now=None):
 def _pit_shard_rows(db,rows,since):
  # a shard only knows the exchange directory's currency: the symbol's own newest bar decides
  own={y:c[0]for y,*_ in rows if(c:=db.execute('SELECT ccy FROM prices_daily WHERE symbol=? AND volume IS NOT NULL ORDER BY trade_date DESC LIMIT 1',(y,)).fetchone())and c[0]}
- n=db.executemany('INSERT INTO prices_daily(symbol,trade_date,close,adj_close,ccy)VALUES(?,?,?,?,?) ON CONFLICT(symbol,trade_date) DO UPDATE SET close=excluded.close,adj_close=excluded.adj_close,ccy=excluded.ccy WHERE prices_daily.volume IS NULL AND (prices_daily.close,prices_daily.ccy)IS NOT(excluded.close,excluded.ccy)',[(y,d,p,p,own.get(y)or c)for y,d,p,c in rows]).rowcount
+ n=db.executemany('INSERT INTO prices_daily(symbol,trade_date,close,adj_close,ccy)VALUES(?,?,?,?,?) ON CONFLICT(symbol,trade_date) DO UPDATE SET close=excluded.close,adj_close=excluded.adj_close,ccy=excluded.ccy WHERE prices_daily.volume IS NULL AND (prices_daily.close,prices_daily.ccy)IS NOT(excluded.close,excluded.ccy)',[(y,d,p*u,p*u,own.get(y)or c)for y,d,p,c in rows for u in[{('GBP','GBX'):100,('GBX','GBP'):.01}.get((c,own.get(y)),1)]]).rowcount
  # heal volume-less closes: a session where over 80% of a market repeats the day before carried the old prices, and no close moves 250x
  import build_price_shards as t05;days={};bad=[]
  for y in dict.fromkeys(r[0]for r in rows):
@@ -655,10 +655,10 @@ def collect_sec_filings(root,now,*,fetch=None,limiter=None,max_rps=DEFAULT_SEC_R
    w=o.get(f)or{};q=int(w.get('f',0))+1;a[f]={**w,'f':q}if w.get('u')and q<_c1 else{_aV:_bT,'f':q};z+=1
  [a.setdefault(f,o.get(f)or{_aV:_cX})for f in h];j=not y[_cH]and all((a[s].get('u')or'')==L for s in h if a[s].get(_aV)!=_eE);write_stamped_cache(root,_aW,{'as_of':L,_an:a,_bF:j,_ag:B.requests},now=now,max_age_hours=G[_ad]);return{_k:_aW,_i:_aQ if y[_cH]else _ab if j else _aU,_dn:len(p),_ec:K,_am:z,_ag:B.requests,_bf:B.max_rps}
 _D=8.;_Z=600;_H=12.;_b4=300
-def heal_stale_caches(root,now,*,runner=_g,tw_bulk=None):
- import build_price_shards as t05;a=_b(root,root/_f);b={};due=_try(lambda:any(t05.close_due(m,_n(j[_be]),now,s)for j in[_rj(a)]for m,s in(j.get(_cy)or{}).items()),False)
+def heal_stale_caches(root,now,*,runner=_g,tw_bulk=None,seconds=_Z):
+ import build_price_shards as t05;a=_b(root,root/_f);b={};due=_try(lambda:any(t05.close_due(m,_n((s or{}).get(_be)or j[_be]),now,s)for j in[_rj(a)]for m,s in(j.get(_cy)or{}).items()),False) # by the time of the market: one that got nothing is due again although the file is new
  if _B(a,now,_D)and not due:b[_fO]=_az
- else:d=runner([sys.executable,'-B',str(root/'scripts/build_price_shards.py'),_cM,str(0 if due else _D),_de,str(a)],root,_Z,_N());b[_fO]={0:_ab,2:_aU}.get(d,f'FAILED:{d}')
+ else:d=runner([sys.executable,'-B',str(root/'scripts/build_price_shards.py'),_cM,str(0 if due else _D),'--seconds',str(int(seconds)-20),_de,str(a)],root,seconds,_N());b[_fO]={0:_ab,2:_aU}.get(d,f'FAILED:{d}')
  c=rights_gate(root,_aK,now)
  sr={}
  if lost:=_pit_lost(lambda:sr.update(sync_price_shards_to_pit(root,now=now,skip=('TAIWAN',)if c else())),Exception):b['shards_to_pit']=_ev+lost
@@ -673,7 +673,7 @@ def heal_stale_caches(root,now,*,runner=_g,tw_bulk=None):
  if not(root/'config/taifex-stock-option-underlyings-v1.json').is_file():pass
  elif any(now.timestamp()-q.stat().st_mtime<10800 or _try(lambda:str(_rj(q)[_bk][0][_gg])>=n,False,Exception)for q in(t,Path(root).parent/'local-observations/taifex/taifex-options-eod-latest.json')if q.is_file()):b[_gb]=_az
  else:d=runner([sys.executable,'-B',str(root/'scripts/fetch_public_source_observations.py'),'--fetch','--source','taifex_options_eod',_de,str(t)],root,_Z,_N());b[_gb]=_ab if d==0 else f'FAILED:{d}';b['taifex_underlyings']=_try(lambda:collect_taifex_underlyings(root,now=now),_aJ,Exception)
- if(root/'scripts/build_market_quotes_options.py').is_file():import build_market_quotes_options as mq;u=_b(root,root/'data/cache/options_universe.json');b['options_universe']=_ab if _try(lambda:mq.collect(['u'],lambda _:mq._h9(now,u,max_age_hours=24.),time.monotonic()+3e2)['u']['us'],None,Exception)else _aJ
+ if(root/'scripts/build_market_quotes_options.py').is_file():import build_market_quotes_options as mq;u=_b(root,root/'data/cache/options_universe.json');b['options_universe']=_ab if _try(lambda:mq.collect(['u'],lambda _:mq._h9(now,u,max_age_hours=24.),time.monotonic()+180)['u']['us'],None,Exception)else _aJ
  return b
 def refresh_revenue_consensus(root,now,*,runner=_g):
  if b:=rights_gate(root,_fh,now):return _fa+','.join(b)
@@ -762,7 +762,7 @@ def main(argv=None):
  # a slow early pool run shortens the collectors, or the 42-minute guard would cut off the last steps
  try:
   a=run_all(c,collectors=b,sec_batch_size=d.sec_batch_size,sec_max_rps=d.sec_max_rps,force=d.force,deadline_seconds=max(60.,g()-POST_STEP_MIN_SECONDS))
-  if not a.get(_et):a[_dy]=ps=pre if pre==_ab else pool_step(c,f,mend)if g()>120. else _bn;cadence.append_run_log(c,_dy,_ab if ps==_ab else _dl if ps.startswith(_dl)else _aJ,ps.split(':',1)[1]if':'in ps else ps);a['nonus_events']=_try(lambda:__import__('nonus_events').run(c,_W()),_aJ,Exception)if g()>POST_STEP_MIN_SECONDS+300 else _bn;a['self_heal']=_try(lambda:heal_stale_caches(c,_W(),runner=f),_aJ,Exception)if g()>POST_STEP_MIN_SECONDS else _bn
+  if not a.get(_et):a[_dy]=ps=pre if pre==_ab else pool_step(c,f,mend)if g()>120. else _bn;cadence.append_run_log(c,_dy,_ab if ps==_ab else _dl if ps.startswith(_dl)else _aJ,ps.split(':',1)[1]if':'in ps else ps);a['nonus_events']=_try(lambda:__import__('nonus_events').run(c,_W()),_aJ,Exception)if g()>POST_STEP_MIN_SECONDS+300 else _bn;a['self_heal']=_try(lambda:heal_stale_caches(c,_W(),runner=f,seconds=min(_Z,g()-60)),_aJ,Exception)if g()>POST_STEP_MIN_SECONDS else _bn
   if not a.get(_et):
    for name,seconds,job in last_steps(c,f,g):a[name]=_try(job,'FAILED',Exception)if g()>seconds else _bn
   # a collector or a backup can meet damage that the pool step did not need to read

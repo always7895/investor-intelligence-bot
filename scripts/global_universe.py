@@ -14,12 +14,18 @@ def fx_usd(raw_ccy,fx_rates):
  if a[0]=="USD":return 1.
  b=_PF((fx_rates or{}).get(a[0]));return b*a[1]if b is not None else None
 def connect(path=_ch,*,readonly=False):
- if((a:=sqlite3.connect(_ch))if str(path)==_ch else(p:=Path(path),[cp.assert_no_reparse(s,err="GLOBAL_PIT_UNSAFE_PATH")for s in(p,p.with_name(p.name+_bH),p.with_name(p.name+"-shm"))],a:=sqlite3.connect("file://"+(""if(b:=p.resolve().as_posix()).startswith("/")else"/")+quote(b,safe="/:")+"?mode=ro",uri=True)if readonly else(p.parent.mkdir(parents=True,exist_ok=True),c:=sqlite3.connect(str(p)),c.execute(_cD),c.execute(_cy))[1]),a.execute("PRAGMA busy_timeout=5000"),not readonly)[-1]:
-  if(e:={r[1]for r in a.execute("PRAGMA table_info(fundamentals_pit)")})and _cW not in e:
-   with a:a.execute("ALTER TABLE fundamentals_pit RENAME TO _fundamentals_pit_old");a.executescript(SCHEMA);a.execute("INSERT INTO fundamentals_pit SELECT symbol, metric, period_end, filed_date, '', value, ccy, tier, source_id FROM _fundamentals_pit_old");a.execute("DROP TABLE _fundamentals_pit_old")
-  else:a.executescript(SCHEMA)
-  d={r[1]for r in a.execute("PRAGMA table_info(prices_daily)")};[a.execute(f"ALTER TABLE prices_daily ADD COLUMN {f} REAL")for f in("open","high","low")if f not in d]
- return a
+ a=c=None
+ try:
+  if((a:=sqlite3.connect(_ch))if str(path)==_ch else(p:=Path(path),[cp.assert_no_reparse(s,err="GLOBAL_PIT_UNSAFE_PATH")for s in(p,p.with_name(p.name+_bH),p.with_name(p.name+"-shm"))],a:=sqlite3.connect("file://"+(""if(b:=p.resolve().as_posix()).startswith("/")else"/")+quote(b,safe="/:")+"?mode=ro",uri=True)if readonly else(p.parent.mkdir(parents=True,exist_ok=True),c:=sqlite3.connect(str(p)),c.execute(_cD),c.execute(_cy))[1]),a.execute("PRAGMA busy_timeout=5000"),not readonly)[-1]:
+   if(e:={r[1]for r in a.execute("PRAGMA table_info(fundamentals_pit)")})and _cW not in e:
+    with a:a.execute("ALTER TABLE fundamentals_pit RENAME TO _fundamentals_pit_old");a.executescript(SCHEMA);a.execute("INSERT INTO fundamentals_pit SELECT symbol, metric, period_end, filed_date, '', value, ccy, tier, source_id FROM _fundamentals_pit_old");a.execute("DROP TABLE _fundamentals_pit_old")
+   else:a.executescript(SCHEMA)
+   d={r[1]for r in a.execute("PRAGMA table_info(prices_daily)")};[a.execute(f"ALTER TABLE prices_daily ADD COLUMN {f} REAL")for f in("open","high","low")if f not in d]
+  return a
+ except Exception:
+  # Windows keeps a file locked while a connection is open: a damaged copy could not be replaced
+  for x in(a,c):x and x.close()
+  raise
 def _a(conn,max_wal_bytes=WAL_CHECKPOINT_BYTES):
  try:
   if(a:=next((r[2]for r in conn.execute(_cN).fetchall()if r[1]=="main"and r[2]),""),a and(b:=Path(a+_bH)).is_file()and b.stat().st_size>max_wal_bytes and not conn.in_transaction)[-1]:conn.execute("PRAGMA wal_checkpoint(TRUNCATE)");return True

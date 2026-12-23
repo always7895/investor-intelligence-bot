@@ -113,8 +113,11 @@ def test_shipped_registry_withholds_every_verified_target_and_names_open_questio
     assert notes["MOD"]["kind"] == "CASH" and notes["THRM"]["kind"] == "DISTRIBUTION"
     letters = {"QQQ": {"ma": [["425", "2026-12-10", "p"]]}, "ZS": {"ma": [["425", "2026-12-10", "p"]]}}
     assert dp.deal_review(letters, doc) == "QQQ"
-    late = top.load_actions(today=date(2027, 1, 9))
-    assert dp.deal_review({}, late) == "LITE"
+    # the day after the first review date in the file, whatever it is today
+    first = min(e["review_by"] for e in doc["entries"] if e["review_by"])
+    due = [e["target_symbol"] for e in doc["entries"] if e["review_by"] == first]
+    late = lambda days: top.load_actions(today=date.fromisoformat(first) + timedelta(days=days))
+    assert dp.deal_review({}, late(0)) == "" and dp.deal_review({}, late(1)) == "~".join(due)
 
 
 # --- prices ------------------------------------------------------------------------------------------------------

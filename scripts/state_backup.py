@@ -209,8 +209,9 @@ def tables(con):
 
 
 def is_damage(error):
-    """'malformed' or 'not a database'. A lock, a full disk or a read error says nothing about the content."""
-    return (getattr(error,'sqlite_errorcode',None) or 0)&0xff in(sqlite3.SQLITE_CORRUPT,sqlite3.SQLITE_NOTADB)
+    """'malformed' or 'not a database'. A lock, a full disk or a read error says nothing about the content.
+    A damaged schema page can put bytes into the message that are no text: Python then raises UnicodeDecodeError instead."""
+    return isinstance(error,UnicodeDecodeError) or (getattr(error,'sqlite_errorcode',None) or 0)&0xff in(sqlite3.SQLITE_CORRUPT,sqlite3.SQLITE_NOTADB)
 
 
 def count(con,table):
@@ -493,10 +494,16 @@ def database_state(path,stop=lambda:False):
         con=store.connect(path,readonly=True)
         con.set_progress_handler(stop,100000)
         return 'PRESENT' if con.execute('PRAGMA quick_check(1)').fetchone()==('ok',) and tables(con) else 'DAMAGED'
-    except sqlite3.Error as e:
+    except(sqlite3.Error,UnicodeDecodeError) as e:
         return 'DAMAGED' if is_damage(e) else 'UNREADABLE'
     finally:
         con and con.close()
+
+
+def rebuild_indexes(con):
+    """An index that no longer fits its table passes quick_check, and every read through it fails."""
+    for name, in con.execute("SELECT name FROM sqlite_master WHERE type='index' AND sql IS NOT NULL").fetchall():
+        con.execute(f'REINDEX "{name}"')
 
 
 def build_database(path,doc,archive,base=None,*,more=None,stop=lambda:False):
@@ -517,6 +524,7 @@ def build_database(path,doc,archive,base=None,*,more=None,stop=lambda:False):
         con.execute('PRAGMA journal_mode=MEMORY')
         con.execute('PRAGMA synchronous=OFF')
         con.execute('PRAGMA cache_size=-524288')
+        rebuild_indexes(con) # the copy may be older than the discovery of the damage
         with con:
             newer=base and names and cp.parse_utc_iso(doc['created_utc']).timestamp()>base.stat().st_mtime
             for name in names:
@@ -528,7 +536,7 @@ def build_database(path,doc,archive,base=None,*,more=None,stop=lambda:False):
             con.execute('UPDATE pit_rev SET n=n+?',(int(time.time()),))
         need(con.execute('PRAGMA quick_check(1)').fetchone()==('ok',),'COPY_DAMAGED')
         con.execute('PRAGMA journal_mode=WAL')
-    except sqlite3.Error as e:
+    except(sqlite3.Error,UnicodeDecodeError) as e:
         raise Refused('COPY_DAMAGED' if is_damage(e) else 'BUILD_'+type(e).__name__) from e
     finally:
         con and con.close()
@@ -636,7 +644,7 @@ def probe(runtime):
         for name in names:
             con.execute(f'SELECT * FROM {name} LIMIT 1').fetchone()
         return '' if names else 'NO_TABLES'
-    except sqlite3.Error as e:
+    except(sqlite3.Error,UnicodeDecodeError) as e:
         return str(e) if is_damage(e) else ''
     finally:
         con and con.close()
@@ -661,13 +669,25 @@ def repair(runtime,why,seconds,now=None):
     try:
         target=Path(load_config(runtime)['target'])
         full=target/FULL
-        need(full.is_file() or archives(target,now),'NO_BACKUP')
-        need(not any((runtime/DAMAGED).glob(now.strftime('%Y%m%dT*'))),'DONE_TODAY')
+        def usable():
+            need(full.is_file() or archives(target,now),'NO_BACKUP')
+            need(not any((runtime/DAMAGED).glob(now.strftime('%Y%m%dT*'))),'DONE_TODAY')
+        if why not in('step','pool'): # those may need no more than new indexes
+            usable()
         need(seconds>=REPAIR_SECONDS,'NO_TIME')
         need(not publication_near(runtime,now,seconds),'PUBLICATION')
         cp.assert_no_reparse(path)
         before=stamp()
         state=database_state(path,stop)
+        if state=='PRESENT' and why in('step','pool'): # a real read failed
+            con=store.connect(path)
+            try:
+                con.set_progress_handler(stop,100000)
+                rebuild_indexes(con)
+            finally:
+                con.close()
+            raise Refused('REINDEXED')
+        usable()
         need(state in('MISSING','DAMAGED'),'HEALTHY' if state=='PRESENT' else state)
         log('CONFIRMED',state)
         try:
@@ -682,8 +702,12 @@ def repair(runtime,why,seconds,now=None):
                 doc=verify(source,stop)
                 break
         import v345_collect
-        tmp=None
-        for base in([full] if full.is_file() else [])+([None] if doc else []):
+        tmp,tail=None,b''
+        with contextlib.suppress(OSError):
+            tail=(runtime/'data/v342-publication/run.log').read_bytes()[-65536:]
+        for n,base in enumerate(([full]*2 if full.is_file() else [])+([None] if doc else [])): # a passing disk error gets a second try
+            if base and not base.is_file():
+                continue
             age=f'age_h={(now.timestamp()-base.stat().st_mtime)/3600:.0f}' if base else 'NONE'
             since=str((datetime.fromtimestamp(base.stat().st_mtime,timezone.utc)-timedelta(days=1)).date()) if base else ''
             log('COPY',f'full={age}.backup={source.stem[6:] if doc else "NONE"}')
@@ -691,12 +715,13 @@ def repair(runtime,why,seconds,now=None):
                 with zipfile.ZipFile(source) if doc else contextlib.nullcontext() as archive:
                     tmp=build_database(path,doc,archive,base,more=lambda con:log('BARS',f'symbols={v345_collect.refill_prices(runtime,con,since,stop)}'),stop=stop)
                 break
-            except Refused as e:
-                log('COPY_FAILED',e)
+            except(Refused,OSError) as e: # the copy is read as a plain file: a bad sector or a lock is an OSError
+                log('COPY_FAILED',e if isinstance(e,Refused) else type(e).__name__)
                 need(not stop(),'DEADLINE')
-                if base: # only a damaged copy is given up; after a passing disk error the next hour tries again
-                    need(database_state(base,stop)=='DAMAGED','COPY_NOT_READ')
+                if base and database_state(base,stop)=='DAMAGED':
                     base.unlink() # makes room for a new one within the hour
+                elif base and n: # the next hour tries again, but not for good, and never while there is no database at all
+                    need(state=='MISSING' or b'\tCOPY_NOT_READ' in tail,'COPY_NOT_READ')
         need(tmp,'NO_USABLE_COPY')
         with hold(OPERATION_MUTEXES):
             need(stamp()==before,'CHANGED_MEANWHILE')

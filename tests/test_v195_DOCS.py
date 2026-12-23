@@ -85,13 +85,15 @@ def test_the_version_is_the_same_in_every_file_that_holds_it():
     version = json.loads((ROOT / "config/v342-publication-cadence.json").read_text(encoding="utf-8"))["version"]
     places = {
         "config/bottleneck-search-catalog-v1.json": r'"version":"([\d.]+)"',
-        "config/dynamic-pool-v1.json": r'"model_version":"([\d.]+)"',
         "cloud/wrangler.v342.production.template.toml": r"\A# v([\d.]+)",
         "cloud/src/v213/v342-production-worker.ts": r'product_version:"([\d.]+)"',
         "cloud/src/v213/v342-line.ts": r"Investor Intelligence v([\d.]+)",
         "cloud/src/v213/v342-sec-growth.ts": r'version:"([\d.]+)"',
     }
     assert {name: re.search(pattern, (ROOT / name).read_text(encoding="utf-8"))[1] for name, pattern in places.items()} == dict.fromkeys(places, version)
+    # a new model version rebuilds the pool from nothing, so a release without a change of the selection keeps the old one
+    model = json.loads((ROOT / "config/dynamic-pool-v1.json").read_text(encoding="utf-8"))["rotation"]["model_version"]
+    assert [int(n) for n in model.split(".")] <= [int(n) for n in version.split(".")]
 
 
 # ---------------------------------------------------------------- release_notes.py
