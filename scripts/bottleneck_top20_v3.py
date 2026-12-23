@@ -10,7 +10,7 @@ ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/"scripts"))
 import core_primitives as cp
 LAYERS=ROOT/_af
 _leopold_path=lambda:_lp if(_lp:=ROOT/"data/cache/leopold_13f_t10_latest.json").exists()else ROOT/"data/cache/leopold_positions_latest.json"
-SERENITY,LEOPOLD,TICKERS=ROOT/"data/cache/serenity_signals_latest.json",_leopold_path(),ROOT/"data/cache/v21/company_tickers_exchange.json"
+SERENITY,TICKERS=ROOT/"data/cache/serenity_signals_latest.json",ROOT/"data/cache/v21/company_tickers_exchange.json"
 COMPANYFACTS="https://data.sec.gov/api/xbrl/companyfacts/CIK{cik:010d}.json"
 REVENUE_TAGS=cp.REVENUE_TAGS
 GROSS_TAGS,COST_TAGS,RPO_TAGS,SHARES_TAGS,DILUTED_SHARES_TAG=cp.GROSS_TAGS,cp.COST_TAGS,cp.RPO_TAGS,cp.SHARES_TAGS,cp.DILUTED_SHARES_TAG
@@ -41,9 +41,10 @@ def _quarter_series(facts,tags):
      z,q2=_near(a,m,91),o.get(date.fromordinal(i(m)+1).isoformat());w=[v for v in(z[_a]if z else None,q2[_a]if q2 else None)if v is not None and v>0]
      if not w or any(lo*nb<=ac<=hi*nb for nb in w):a[m]=p
   a.update(cp.derive_ytd_gap_candidates(a,l,j,n,d,f))
-  if len(a)>=5:g.append((f"{c}:{x}",f,a))
+  # five quarters prove a growth rate; a margin needs only the newest quarter and the one a year ago (a young company's first 10-Q holds both)
+  if len(a)>=(2 if tags in(GROSS_TAGS,COST_TAGS)else 5):g.append((f"{c}:{x}",f,a))
  if len(g)<=1:return(g[0][0],g[0][2])if g else(None,{})
- ab=date.fromordinal(max(i(max(s))for _,_,s in g)-100).isoformat();t=[(nm,u,s)for nm,u,s in g if max(s)>=ab];y=lambda s,u:bool(cp.quarters_of({e:r[_a]for e,r in s.items()if r.get(_p)==u},max(s)));nm,_,ae=t[0]if len(t)==1 else max(t,key=lambda it:(it[1]=="USD",y(it[2],it[1]),cp.ttm_sum(it[2])or 0.,-g.index(it)));return nm,ae
+ ab=date.fromordinal(max(i(max(s))for _,_,s in g)-100).isoformat();t=[(nm,u,s)for nm,u,s in g if max(s)>=ab];y=lambda s,u:bool(cp.quarters_of({e:r[_a]for e,r in s.items()if r.get(_p)==u},max(s)));newest=max((max(s)for n,_,s in t if"Including"not in n),default="");nm,_,ae=t[0]if len(t)==1 else max(t,key=lambda it:(it[1]=="USD",y(it[2],it[1]),(cp.ttm_sum(it[2])or 0.)*(.5 if"Including"in it[0]and newest>=max(it[2])else 1.),-g.index(it)));return nm,ae
 def _instant_series(facts,tags):
  for h,i in tags:
   for f,d in facts.get(_H,{}).get(h,{}).get(i,{}).get(_Z,{}).items():
@@ -80,6 +81,9 @@ def _wk_yoy(cur,ago):d=[cp._day_ord(r[_b])-cp._day_ord(r[_w])+1 if cp.canonical_
 def sec_fundamentals(ticker,cik,facts,*,revenue_series=None,split_events=()):
  af,a=revenue_series if revenue_series is not None else _quarter_series(facts,REVENUE_TAGS)
  if not a or not(w:=_near(a,c:=max(a),364))or not w[_a]:return None
+ # A total-revenue tag too new to form a series, but larger for this quarter, proves the chosen tag is one revenue line (APLD).
+ total=cp.scan_unit_quarter_buckets(facts.get("facts",{}).get("us-gaap",{}).get("Revenues",{}).get("units",{}).get(a[c].get("unit"),[]),"")[0]
+ if len(total)<5 and c in total and total[c]["val"]>1.02*a[c]["val"]:return None
  p,h,o=cp._day_ord,a[c],_near(a,c,91);n=_near(a,o[_b],364)if o else None;ae,v=_wk_yoy(h,w),_wk_yoy(o,n)if o and n and n[_a]else None;l,u,f=_quarter_series(facts,GROSS_TAGS)[1],_quarter_series(facts,COST_TAGS)[1],_instant_series(facts,RPO_TAGS)[1];s=lambda end:None if not end or end not in a or end in l and cp.is_synthetic_full_gm(l[end][_a],a[end][_a],end in u and cp.pos_float(u[end][_a])is not None)else cp.gross_margin_from(a[end][_a],l[end][_a]if end in l else None,u[end][_a]if end in u else None);gm,k=s(c),s(w.get(_b));x,b=(f[-1][_a]/ad[-1][_a]-1,ad[-1])if len(f)>=2 and(ad:=[r for r in f if abs(p(f[-1][_b])-p(r[_b])-365)<=45])and ad[-1][_a]else(None,None);x=x if x is None or f[-1][_a]>=.03*(cp.ttm_sum(a,c,125)or 4*h[_a])else None;m,j,i=split_adjusted_shares(facts,c,split_events);ac=cp.quarters_of({e:r[_a]for e,r in a.items()if r.get(_p)==h[_p]},c);y,d=facts.get(_H)or{},{}
  if any(q in y and tg in y[q]for q,tg in cp.FL_TAGS):
   g=sum(q["revenue"]for q in ac)if ac else cp.ttm_sum(a,c,125);aa,ab,z=(cp.ttm_sum(_quarter_series(facts,tg)[1],c,125)for tg in(cp.CFO_TAGS,cp.CAPEX_TAGS,cp.FL_TAGS));t=max(0.,abs(z)-.05*g)if z is not None and g and g>0 else 0.
@@ -123,7 +127,7 @@ def build(fetch,now,with_news=False,*,ciks=None,fundamentals=None,leopold=None):
 DEFAULT_CONFIG,REGISTRY_FIELDS=ROOT/"config"/"corporate-actions-v1.json",frozenset({_J,_k})
 ENTRY_FIELDS=frozenset({_L,_g,"acquirer_market",_z,_f,_G,_Q,_A,_P,_B,_h,"status_on",_j,_v,_n})
 DISTRIBUTION_FIELDS=frozenset({_L,_g,_f,_h,_q,_ak,_r,_K,_j,_v,_n})
-SYMBOL,CLOSE,MAX_FILE=re.compile(r"[A-Z0-9][A-Z0-9.-]{0,14}\Z"),re.compile(r"(?:20\d{2}-(?:H[12]|Q[1-4])|(?:first|second) half of calendar year 20\d{2})\Z"),256*1024
+SYMBOL,CLOSE,MAX_FILE=re.compile(r"[A-Z0-9][A-Z0-9.-]{0,14}\Z"),re.compile(r"(?:20\d{2}-(?:H[12]|Q[1-4])|(?:(?:first|second) half of|mid) calendar year 20\d{2})\Z"),256*1024
 _pairs=lambda items:(a:={},[(_req(k not in a,"CORPORATE_ACTION_DUPLICATE_JSON_KEY"),a.__setitem__(k,v))for k,v in items],a)[-1]
 _json,_ca_day,_finite_positive=lambda raw,bound:(_req(len(raw)<=bound,"CORPORATE_ACTION_INPUT_TOO_LARGE"),json.loads(raw.decode(),object_pairs_hook=_pairs,parse_constant=lambda _:(_ for _ in()).throw(ValueError("NONFINITE_JSON"))))[-1],lambda value:d if(d:=cp.parse_iso_day(value))is not None else(_ for _ in()).throw(ValueError("CORPORATE_ACTION_BAD_DATE")),lambda v:cp.pos_float(v)is not None
 _filing_url,load_actions=lambda value:isinstance(value,str)and len(value)<=400 and all(ord(c)>=33 for c in value)and bool((p:=_try(lambda:urlparse(value)))and p.scheme=="https"and p.hostname=="www.sec.gov"and not p.username and not p.password and p.port is None and not p.query and not p.fragment and re.fullmatch(r"/Archives/edgar/data/\d{1,10}/\d{18}/[A-Za-z0-9_.-]+\.html?",p.path)),lambda path=None,*,today=None:load_actions_bytes(Path(DEFAULT_CONFIG if path is None else path).read_bytes(),today=today)
@@ -138,8 +142,13 @@ def load_actions_bytes(raw,*,today=None):
  return{_J:1,_k:b}
 FORMS=frozenset({"425","DEFM14A","PREM14A","S-4","SC TO-T","SC 14D9"})
 pending_targets=lambda doc:{e[_g]:e for e in doc[_k]if e[_h]==_y}
-_s=lambda notes,syms,note:([(_req(s not in notes or notes[s]==note,"CORPORATE_ACTION_NOTE_CONFLICT"),notes.__setitem__(s,note))for s in syms],None)[-1]
-public_notes=lambda doc,*,asof:(a:={},[_s(a,(e[_g],e[_z]),{k:e[k]for k in(_g,_z,_f,_h,_G,_Q,_A,_B,_j)})for e in doc[_k]if e[_h]==_y and _ca_day(e[_P])<=asof],[_s(a,(e[_g],e[_r]),distribution_note(e))for b in completed_distributions(doc,asof=asof).values()for e in b],a)[-1]
+def public_notes(doc,*,asof):
+ """One note per symbol: its own pending sale, else a pending purchase, else a completed distribution (MOD is both sold and a past parent)."""
+ pending=[(e,{k:e[k]for k in(_g,_z,_f,_h,_G,_Q,_A,_B,_j)})for e in doc[_k]if e[_h]==_y and _ca_day(e[_P])<=asof]
+ closed=[(e,distribution_note(e))for b in completed_distributions(doc,asof=asof).values()for e in b];notes={}
+ for side,rows in(_g,pending),(_z,pending),(_g,closed),(_r,closed):
+  for e,note in rows:notes.setdefault(e[side],note)
+ return notes
 completed_distributions=lambda doc,*,asof=None:(a:={},[a.setdefault(e[_g],[]).append(e)for e in doc[_k]if e[_f]==_ac and e[_h]==_O and(asof is None or _ca_day(e[_q])<=asof)],{k:sorted(v,key=lambda x:(x[_q],x[_r]))for k,v in a.items()})[-1]
 distribution_note=lambda entry:{k:entry[k]for k in(_L,_g,_f,_h,_q,_ak,_r,_K,_j,_v,_n)}
 merger_rows=lambda recent,today,days=30:(_req(isinstance(recent,dict),"CORPORATE_ACTION_SEC_RECENT"),b:=[recent.get(k)for k in(_U,"filingDate","accessionNumber","primaryDocument")],_req(not any(not isinstance(x,list)for x in b)and len({len(x)for x in b})==1,"CORPORATE_ACTION_SEC_COLUMNS"),(c:=today-timedelta(days=days),d:=[]),[(_req(all(isinstance(v,str)and len(v)<=120 for v in(g,f)),"CORPORATE_ACTION_SEC_ROW"),d.append((e,a,g,f)))for e,a,g,f in zip(*b)if e in FORMS and c<=_ca_day(a)<=today],d)[-1]

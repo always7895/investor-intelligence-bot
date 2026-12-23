@@ -1,6 +1,6 @@
 import sys as _sys_p,pathlib as _pl_p;_sd_p=str(_pl_p.Path(__file__).resolve().parent);_sd_p in _sys_p.path or _sys_p.path.insert(0,_sd_p);import json,os,random,re,time;from contextlib import contextmanager;from datetime import datetime,timezone;from pathlib import Path;import core_primitives as cp;from core_primitives import req as _req,sha256_hex,assert_no_reparse,atomic_write_bytes,parse_utc_iso;_as=timezone.utc;_F=re.compile('[A-Z0-9][A-Z0-9.^=-]{0,15}\\Z');_m=re.compile(r"^\d{8}T\d{6}Z-[0-9a-f]{12}$")
 _7=isinstance
-_c,_i,_j,_k,_n,_u,_v,_y,_B,_E,_G,_I,_J,_K,_L,_N,_O,_P,_R,_S,_T,_V,_W,_aa,_ab,_ac,_ad,_af,_ag,_U5,_U6,_U9='ranking','market','generated_at','core_run_id','objects','ranking_persisted_at','reserved','sha256','manifest','blob:v1:','SEALED_RANKING_MANIFEST','RANKING_BUDGET_INVALID','RANKING_CLOCK_INVALID','pointer.raw.json','schema_version','pointer_sha256','pointer','stopped','PUBLICATION_BUDGET_COUNT_INVALID','RANKING_BUDGET_COUNT_INVALID','v213:bottleneck-top20:v3','PRODUCT_CLOCK_INVALID','RANKING_CLOCK_FUTURE','RANKING_TOP_INVALID','LAST_GOOD_POINTER','objects_sha256','objects.json','seal_sha256','utf8_bytes','run_id','aux_digest','schema'
+_c,_i,_j,_k,_n,_v,_y,_B,_E,_G,_I,_J,_K,_L,_N,_O,_P,_R,_S,_V,_W,_aa,_ab,_ac,_ad,_af,_ag,_U5,_U6,_U9='ranking','market','generated_at','core_run_id','objects','reserved','sha256','manifest','blob:v1:','SEALED_RANKING_MANIFEST','RANKING_BUDGET_INVALID','RANKING_CLOCK_INVALID','pointer.raw.json','schema_version','pointer_sha256','pointer','stopped','PUBLICATION_BUDGET_COUNT_INVALID','RANKING_BUDGET_COUNT_INVALID','PRODUCT_CLOCK_INVALID','RANKING_CLOCK_FUTURE','RANKING_TOP_INVALID','LAST_GOOD_POINTER','objects_sha256','objects.json','seal_sha256','utf8_bytes','run_id','aux_digest','schema'
 _D,_H,_Q='v213:taifex-eod:v1','symbols','trade_date'
 def _C(a):_req(_7(a,datetime)and a.utcoffset()is not None,_J);return a.astimezone(_as)
 def _x(a):
@@ -81,38 +81,35 @@ def sec_fair_access(root,*,wait_seconds=None,clock_fn=time.monotonic,sleep_fn=ti
    sleep_fn(.05)
  try:yield
  finally:a.__exit__(None,None,None)
-digest=lambda raw:sha256_hex(raw.encode()if _7(raw,str)else raw);SEAL_KEY=SEALED_MANIFEST_KEY='v213:snapshot-seal:v1';PIPELINE_KEY='last_successful_pipeline_timestamp';RANKING_KEYS=frozenset({_T,'v213:revenue-guidance-binding:v1'});_w={_i,'prices','identity'};stamp=lambda now:now.astimezone(_as).strftime('%Y-%m-%dT%H:%M:%SZ')
+digest=lambda raw:sha256_hex(raw.encode()if _7(raw,str)else raw);SEAL_KEY=SEALED_MANIFEST_KEY='v213:snapshot-seal:v1';PIPELINE_KEY='last_successful_pipeline_timestamp';stamp=lambda now:now.astimezone(_as).strftime('%Y-%m-%dT%H:%M:%SZ')
 def instant(raw):_req(_7(raw,str)and(a:=cp.parse_utc_iso(raw)).tzinfo is not None and a.utcoffset().total_seconds()==0,_V);return a.astimezone(_as)
-_M={'v213:quotes:v1','v213:options:v1','v213:options-coverage:v1',_D,*('v213:options:v2'+s for s in('',':s1',':s2',':s3',':s4'))};product=lambda logical:'identity'if logical.startswith('v213:identity:v2:')else'prices'if logical.startswith('v213:prices:v1:')else _i if logical in _M else None;_h=lambda a:product(a)is not None or a.startswith(('v213:vm:','v213:13f:','v213:scorecard:','v213:estimates:'))
+_M={'v213:options-coverage:v1',_D,*('v213:options:v2'+s for s in('',':s1',':s2',':s3',':s4'))};_h=lambda a:a in _M or a.startswith('v213:vm:')
 def _A():from publish_sealed_snapshot import MACRO_KEY,OBJECT_KEYS;return*OBJECT_KEYS,MACRO_KEY
 def parts(objects,pointer):
- _req(_7(h:=pointer.get(_U5),str)and _m.fullmatch(h),'PRODUCT_RUN_INVALID');n=objects[f'snapshot:{h}:{SEAL_KEY}'];_req(digest(n)==pointer.get(_af),'PRODUCT_SEAL_DIGEST');_req((d:=json.loads(n)).get(_U5)==h and _7(d.get(_n),dict),'PRODUCT_SEAL_INVALID');_req((b:=_k in d)==(_u in d)and _7(c:=d.get(_k,h),str)and _m.fullmatch(c),'PRODUCT_CORE_METADATA');l=instant(d[_j]);o=_A();e=d.get('product_persisted_at',{});_req(instant(d.get(_u,d[_j]))<=l and _7(e,dict)and set(e)<=_w and not any(instant(v)>l for v in e.values()),_V);f={};k={};j={}
- for a,g in d[_n].items():_req(_7(g,dict),'PRODUCT_OBJECT_INVALID');m=f'snapshot:{h if b and a==PIPELINE_KEY else c}:{a}'if a in o else _E+g[_y];i=objects[m];_req(digest(i)==g.get(_y)and len(i.encode())==g.get(_ag),'PRODUCT_OBJECT_DIGEST');(f if a in o else k)[a]=i;j[m]=a
- if b:_req(set(objects)==set(j)|{f'snapshot:{h}:{SEAL_KEY}'}and set(f)==set(o),'PRODUCT_OBJECT_NAMESPACE');_req(instant(f[PIPELINE_KEY])==l,'PRODUCT_PIPELINE_CLOCK')
- return{'core':f,'lazy':k,_B:d,_O:pointer,_k:c,'physical':j}
+ _req(_7(h:=pointer.get(_U5),str)and _m.fullmatch(h),'PRODUCT_RUN_INVALID');n=objects[f'snapshot:{h}:{SEAL_KEY}'];_req(digest(n)==pointer.get(_af),'PRODUCT_SEAL_DIGEST');_req((d:=json.loads(n)).get(_U5)==h and _7(d.get(_n),dict),'PRODUCT_SEAL_INVALID');o=_A();instant(d[_j]);f={};k={};j={}
+ for a,g in d[_n].items():_req(_7(g,dict),'PRODUCT_OBJECT_INVALID');m=f'snapshot:{h}:{a}'if a in o else _E+g[_y];i=objects[m];_req(digest(i)==g.get(_y)and len(i.encode())==g.get(_ag),'PRODUCT_OBJECT_DIGEST');(f if a in o else k)[a]=i;j[m]=a
+ return{'core':f,'lazy':k,_B:d,_O:pointer,_k:h,'physical':j}
 _r=lambda a:any(str(k).startswith('v213:options')for k in a or())
 def options_restored(candidate,previous):return _7(candidate,dict)and _r(candidate.get('lazy'))and _7(previous,dict)and cp.try_call(lambda:not _r(parts(previous[_n],previous[_O]).get('lazy')),False,(KeyError,TypeError,ValueError))
 def write_plan(objects,pointer,ledger,now,attempts=3,reuse_seconds=20*86400):
- j=_A();i=pointer[_U5];f=f'snapshot:{i}:{SEAL_KEY}';a=parts(objects,pointer)if f in objects else None;h=_c if not a or instant(a[_B].get(_u,a[_B][_j]))==instant(a[_B][_j])else _i;e=set();d={}
+ j=_A();i=pointer[_U5];f=f'snapshot:{i}:{SEAL_KEY}';a=parts(objects,pointer)if f in objects else None;h=_c;e=set();d={}
  for k in objects:
   c=a['physical'].get(k)if a else None;d[k]=h if k==f or c==PIPELINE_KEY else _i if c and _h(c)else _c
-  if c in j and c!=PIPELINE_KEY and a and a[_k]!=i or k.startswith(_E)and 0<=now.timestamp()-ledger.get(k[8:],0.)<reuse_seconds:e.add(k)
+  if k.startswith(_E)and 0<=now.timestamp()-ledger.get(k[8:],0.)<reuse_seconds:e.add(k)
  d['snapshot:current']=h;g={_c:0,_i:0}
  for k,b in d.items():
   if k not in e:g[b]+=attempts
  return{'counts':g,'reused':e,'assignment':d}
-CONFIRMED_NAME='.ranking-last-good.json';AMBIGUOUS_NAME='.ranking-pointer-pending.json';_a=_T
+CONFIRMED_NAME='.ranking-last-good.json';AMBIGUOUS_NAME='.ranking-pointer-pending.json'
 def plain_path(path):assert_no_reparse(p:=Path(os.path.abspath(path)),check_file=False,err='UNSAFE_RANKING_PATH');return p
 def ranking_from_objects(objects,pointer):
  _req(_7(h:=pointer.get(_U5),str)and _m.fullmatch(h),'SEALED_RANKING_RUN')
  if(b:=objects.get(f'snapshot:{h}:{SEAL_KEY}'))is None:return
- _req(sha256_hex(b)==pointer.get(_af),'SEALED_RANKING_DIGEST');a=json.loads(b);_req(a.get(_U5)==h and _7(a.get(_n),dict)and(_k in a)==(_u in a),_G)
- if _k in a:_req(_7(a[_k],str)and _m.fullmatch(a[_k]),_G);j=parse_utc_iso(a[_u]);i=parse_utc_iso(a[_j]);_req(j is not None and i is not None and j<=i,_G)
- f=_a if _a in a[_n]else'v213:top20-report:latest'
+ _req(sha256_hex(b)==pointer.get(_af),'SEALED_RANKING_DIGEST');a=json.loads(b);_req(a.get(_U5)==h and _7(a.get(_n),dict),_G);f='v213:top20-report:latest'
  if not _7(c:=a[_n].get(f),dict):return
- d=objects.get(_E+str(c.get(_y))if f==_a else f"snapshot:{a.get('core_run_id',h)}:{f}");_req(_7(d,str)and sha256_hex(d)==c.get(_y)and len(d.encode())==c.get(_ag),'SEALED_RANKING_BODY');_req(_7(e:=json.loads(d),dict),'SEALED_RANKING_DOCUMENT');k=e.get('top',e.get('records'))
- if e.get(_U9)!='v213-bottleneck-top20-v3-sealed'and(not _7(k,list)or not 10<=len(k)<=20):return
- g=a.get(_u,a[_j]);publication_due(None,e,parse_utc_iso(g));return{**e,_j:g,**_aux_digest(a,objects)}
+ d=objects.get(f'snapshot:{h}:{f}');_req(_7(d,str)and sha256_hex(d)==c.get(_y)and len(d.encode())==c.get(_ag),'SEALED_RANKING_BODY');_req(_7(e:=json.loads(d),dict),'SEALED_RANKING_DOCUMENT');k=e.get('top',e.get('records'))
+ if not _7(k,list)or not 10<=len(k)<=20:return
+ g=a[_j];publication_due(None,e,parse_utc_iso(g));return{**e,_j:g,**_aux_digest(a,objects)}
 def mark_pointer_pending(run_dir):run_dir=plain_path(run_dir);b=plain_path(run_dir/_K).read_bytes();a=json.loads(b);_req(_7(a,dict)and _m.fullmatch(str(a.get(_U5,''))),_ab);_l(run_dir.parent/AMBIGUOUS_NAME,json.dumps({_L:1,_U5:a[_U5],_N:sha256_hex(b)},separators=(',',':')).encode())
 def confirmed_snapshot(snapshot_root):
  e=plain_path(snapshot_root)

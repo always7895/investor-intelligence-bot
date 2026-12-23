@@ -1,0 +1,8 @@
+{
+  "schema": "II_STATE_BACKUP_CONFIG_V1",
+  "target": "E:\\InvestorIntelligence-Backup",
+  "keep_newest": 3,
+  "keep_months": 12,
+  "max_total_mb": 2048,
+  "min_free_mb": 5120
+}

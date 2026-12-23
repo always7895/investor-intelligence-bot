@@ -1,0 +1,205 @@
+{
+ "schema": "system-one-v1",
+ "rule": "Fixed questions for the local System One engines. A kind is switched on only when the recorded answers in tests/fixtures/system-one-v1.json hold at least 40 labelled cases, 97% precision and no harmful label answered as another one. 'threshold' is the lowest probability both engines must give the same label; 'alone' lists engines whose measured precision allows them to decide without the other. UNCLEAR is never an answer. A changed question needs a new 'version'.",
+ "kinds": {
+  "filing_301": {
+   "enabled": true,
+   "version": 1,
+   "max_chars": 700,
+   "threshold": 0.9,
+   "alone": {
+    "reasoner": 0.9
+   },
+   "harmful": [
+    "DEFICIENCY"
+   ],
+   "instructions": "Item 3.01 of a company's SEC Form 8-K. What is the situation of its stock listing after the latest event in the text?",
+   "criteria": {
+    "DEFICIENCY": "Fails or still fails an exchange rule on price, equity, market value, late reports or shareholder votes, or faces delisting. An extension of time is still a deficiency.",
+    "TRANSFER": "The company chooses to move its listing to another exchange. No rule is failed.",
+    "REGAINED": "The exchange confirms compliance is regained.",
+    "GOVERNANCE": "The only gap is an empty board or audit committee seat after a death, resignation or expired term.",
+    "DEAL": "A completed merger or a new ticker symbol ends or changes the listing.",
+    "UNCLEAR": "The text does not say."
+   }
+  },
+  "filing_204": {
+   "enabled": true,
+   "version": 1,
+   "max_chars": 660,
+   "threshold": 0.9,
+   "alone": {
+    "reasoner": 0.9
+   },
+   "harmful": [
+    "DEFAULT"
+   ],
+   "instructions": "Item 2.04 of a company's SEC Form 8-K: a debt comes due earlier or grows. Why?",
+   "criteria": {
+    "DEFAULT": "Distress: a default is claimed, a payment was missed, a covenant or price floor was breached, forbearance is needed, or bankruptcy accelerated the debt.",
+    "REDEMPTION": "The company redeems, repurchases or prepays debt or preferred stock by choice, with new financing, or after an asset sale or merger. No default.",
+    "DEAL": "A completed merger lets note holders convert or sell back their notes. No default.",
+    "UNCLEAR": "The text does not say."
+   }
+  },
+  "filing_103": {
+   "enabled": false,
+   "version": 1,
+   "max_chars": 760,
+   "threshold": 0.9,
+   "alone": {},
+   "harmful": [
+    "BANKRUPTCY"
+   ],
+   "instructions": "A company filed this text with the SEC under item code 1.03, bankruptcy or receivership. The code is sometimes a typing error. What does the text report?",
+   "criteria": {
+    "BANKRUPTCY": "The company or a subsidiary files for, is in, or leaves bankruptcy, receivership, liquidation or another court insolvency case.",
+    "OTHER_EVENT": "Something else, such as a financing, a note exchange, a listing notice or a contract, with no insolvency case.",
+    "UNCLEAR": "The text does not say."
+   },
+   "note": "Off: one of 40 cases, a real chapter 11 filing, was called OTHER_EVENT with probability 0.997. The text rule in v345_collect.false_killer decides this code exactly."
+  },
+  "offering_type": {
+   "enabled": true,
+   "version": 1,
+   "max_chars": 560,
+   "threshold": 0.9,
+   "alone": {
+    "reasoner": 0.9
+   },
+   "harmful": [
+    "ATM",
+    "EQUITY"
+   ],
+   "instructions": "The start of a prospectus supplement (SEC Form 424B5). What is sold, and by whom?",
+   "criteria": {
+    "ATM": "The company sells its shares from time to time through a sales agent under a sales or equity distribution agreement (at the market).",
+    "EQUITY": "The company sells a fixed number or amount of new shares, ADSs, units or warrants in one offering.",
+    "DEBT": "The company or a subsidiary sells notes, bonds or debentures, also convertible ones.",
+    "RESALE": "Only existing holders sell. The company sells none.",
+    "OTHER": "Preferred stock, or the text does not show what is sold."
+   }
+  },
+  "atm_sentence": {
+   "enabled": true,
+   "version": 1,
+   "max_chars": 600,
+   "threshold": 0.9,
+   "alone": {
+    "reasoner": 0.9
+   },
+   "harmful": [
+    "SOLD_THIS_YEAR"
+   ],
+   "instructions": "A sentence from a quarterly report for the period that ended on period_end. Does it state sales of the company's own shares under an at-the-market (ATM) or equity distribution program, and when?",
+   "criteria": {
+    "SOLD_THIS_YEAR": "States such sales made in the year of period_end, up to period_end.",
+    "SOLD_OTHER_TIME": "States such sales, but only from an earlier year, from after period_end, or as a total since the program began.",
+    "NOT_SALES": "States no sales: only the program size, the amount still available, agreement terms, that nothing was sold, or another kind of financing."
+   }
+  },
+  "order_sentence": {
+   "enabled": true,
+   "version": 1,
+   "max_chars": 500,
+   "threshold": 0.95,
+   "alone": {
+    "reasoner": 0.95
+   },
+   "harmful": [],
+   "instructions": "A sentence from a company's press release. Is the money amount the value of the company's own orders?",
+   "criteria": {
+    "ORDER": "The value of a customer order or contract the company has won.",
+    "BACKLOG": "The company's total backlog or signed orders not yet delivered.",
+    "NOT_ORDER": "Something else: revenue, cost, profit, a grant, a sales pipeline, a possible future amount, a market size, or a purchase from a supplier."
+   }
+  },
+  "archetype": {
+   "enabled": true,
+   "version": 1,
+   "max_chars": 200,
+   "threshold": 0.9,
+   "alone": {
+    "reasoner": 0.9
+   },
+   "harmful": [],
+   "instructions": "What is the main business of this listed company?",
+   "criteria": {
+    "HARDWARE_SUPPLY_BOTTLENECK": "Makes chips, electronics, machines, vehicles or their parts, or builds engineering projects.",
+    "SOFTWARE_CLOUD_NETWORK": "Software, an internet platform, IT services or a telecom network.",
+    "BIOTECH_PHARMA_MEDTECH": "Drugs, medical devices, clinical research or health care.",
+    "ENERGY_COMMODITY_CYCLICAL": "Energy, power or water supply, mining, metals, chemicals, farming or shipping.",
+    "FINANCIAL_EXCHANGE_INFRA": "Bank, insurance, fund, broker, exchange, investment holding or real estate.",
+    "CONSUMER_BRAND_PLATFORM": "Consumer goods, food, retail, media, travel, leisure or other consumer services.",
+    "UNCLEAR": "Not known from the name and industry."
+   }
+  },
+  "name_pair": {
+   "enabled": false,
+   "version": 1,
+   "max_chars": 120,
+   "threshold": 0.9,
+   "alone": {},
+   "harmful": [
+    "DIFFERENT"
+   ],
+   "instructions": "Are the Chinese name and the English name two names of the same company?",
+   "criteria": {
+    "SAME": "Both name the same company or corporate group parent.",
+    "DIFFERENT": "They name different companies, also when one is a former parent, a subsidiary or a similar name.",
+    "UNCLEAR": "Not known."
+   },
+   "note": "Off: three wrong names were accepted with probability 0.98 or more (44 cases), and Piccolo also accepts old holders of a reused ticker."
+  },
+  "listing_pair": {
+   "enabled": true,
+   "version": 1,
+   "max_chars": 160,
+   "threshold": 0.9,
+   "alone": {},
+   "harmful": [
+    "DIFFERENT"
+   ],
+   "instructions": "Are these two stock listings shares of the same company?",
+   "criteria": {
+    "SAME": "Both are shares or depositary receipts of one company.",
+    "DIFFERENT": "They belong to different companies, also when the names are similar or one owns part of the other.",
+    "UNCLEAR": "Not known."
+   },
+   "note": "Both engines must agree: in the pool nearly every such pair is one company under two names (17 of 17 on 2026-12-22), and the reasoner alone leaned to DIFFERENT for two of them (0.76, 0.63)."
+  },
+  "card_consistency": {
+   "enabled": false,
+   "version": 1,
+   "max_chars": 400,
+   "threshold": 0.9,
+   "alone": {},
+   "harmful": [
+    "CONTRADICTION"
+   ],
+   "instructions": "Does the Chinese card text agree with the numbers?",
+   "criteria": {
+    "CONSISTENT": "Every number in the text equals the matching number.",
+    "CONTRADICTION": "At least one number or direction in the text differs from the numbers."
+   },
+   "note": "Off: right on 42 cases, but all are built from one sentence form, and code compares numbers exactly."
+  },
+  "news_about": {
+   "enabled": false,
+   "version": 1,
+   "max_chars": 300,
+   "threshold": 0.9,
+   "alone": {},
+   "harmful": [
+    "OTHER"
+   ],
+   "instructions": "Is this headline about the listed company?",
+   "criteria": {
+    "ABOUT": "The headline reports on this company, its products, shares or managers.",
+    "OTHER": "The word has its ordinary meaning, or another organisation is meant.",
+    "UNCLEAR": "The headline does not show it."
+   },
+   "note": "Off: too few real headlines to measure."
+  }
+ }
+}

@@ -1,0 +1,155 @@
+"""v19.5.0 documents: README is the only prose, what it promises exists, and release notes never carry private data."""
+import importlib.util
+import json
+import random
+import re
+import subprocess
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+README = (ROOT / "README.md").read_text(encoding="utf-8")
+DELETED = ("CHANGELOG.md", "RUNBOOK", "SECURITY.md", "STATUS.md", "TSEM-20260909")
+
+
+def load(path):
+    spec = importlib.util.spec_from_file_location(path.stem + "_under_test", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+NOTES = load(ROOT / "tools/golive/release_notes.py")
+
+
+# ---------------------------------------------------------------- README and scripts
+
+
+def test_no_file_points_to_a_deleted_document():
+    tracked = subprocess.run(["git", "-C", str(ROOT), "ls-files"], capture_output=True, encoding="utf-8").stdout.split("\n")
+    found = [(name, word) for name in filter(None, tracked) if "test_" not in name and (ROOT / name).suffix in {".py", ".ps1", ".ts", ".json", ".md", ".toml"} and (ROOT / name).is_file()
+             for word in DELETED if word in (ROOT / name).read_text(encoding="utf-8", errors="replace")]
+    assert found == []
+
+
+def test_every_command_in_the_readme_is_in_the_menu_or_help_text_and_no_menu_row_is_missing():
+    ui = json.loads((ROOT / "config/bottleneck-search-catalog-v1.json").read_text(encoding="utf-8"))["ts_ui"]
+    menu = [row["text"] for row in ui["menu_actions"]]
+    known = " ".join([*menu, *(row["note"] for row in ui["menu_actions"]), ui["help_tail"], (ROOT / "cloud/src/v213/v342-menu.ts").read_text(encoding="utf-8")])
+    rows = [line for line in README.splitlines() if line.startswith("| `")]
+    commands = [command for row in rows for command in re.findall(r"`([^`]+)`", row.split("|")[1])]
+    assert len(rows) >= 8 and [c for c in commands if c not in known] == []
+    assert [m for m in menu if m not in commands and m != "公司查詢"] == []  # the company card is reached by sending a code
+
+
+def test_every_path_mode_and_variable_in_the_readme_exists():
+    code = "\n".join(re.findall(r"`([^`\n]+)`", README)).replace("\\", "/").replace("./", "")
+    names = {name for name in re.findall(r"[\w./-]+\.(?:ps1|py|toml|example)\b", code)}
+    files = [p.relative_to(ROOT).as_posix() for folder in ("tools", "scripts", "cloud") for p in (ROOT / folder).glob("**/*" if folder != "cloud" else "*")] + [".env.example"]
+    assert len(names) >= 9 and [n for n in names if not any(f == n or f.endswith("/" + n) for f in files)] == []
+    wrapper = (ROOT / "tools/golive/v342.ps1").read_text(encoding="utf-8")
+    modes = re.search(r"ValidateSet\(([^)]*)\)\]\[string\]\$Mode", wrapper)[1]
+    assert set(re.findall(r"-Mode (\w+)", README)) == {"Bootstrap", "Install"} and all(f"'{m}'" in modes for m in ("Bootstrap", "Install"))
+    # the README tells another operator in which files the KV namespace id stands
+    namespace = re.search(r"NS='([0-9a-f]{32})'", (ROOT / "scripts/sync_sealed_snapshot_kv.py").read_text(encoding="utf-8"))[1]
+    holders = [f for f in files if f.endswith((".py", ".ps1", ".ts", ".toml", ".json")) and namespace in (ROOT / f).read_text(encoding="utf-8")]
+    assert sorted(holders) == ["scripts/sync_sealed_snapshot_kv.py", "tools/golive/kv_snapshot.py", "tools/golive/v342.ps1"] and all(h.replace("/", "\\") in README for h in holders)
+
+
+def test_the_readme_carries_every_attribution_a_source_demands():
+    providers = json.loads((ROOT / "config/public-data-provider-rights-v1.json").read_text(encoding="utf-8"))["providers"]
+    ui = json.loads((ROOT / "config/bottleneck-search-catalog-v1.json").read_text(encoding="utf-8"))["ts_ui"]
+    assert all(text in ui["help_tail"] for text in ("政府資料開放授權條款", "https://data.gov.tw/license", "BLS.gov 不對擷取後的資料及其分析負責", "CC BY-SA"))
+    duty = {"https://data.gov.tw/license": "此開放資料依政府資料開放授權條款 (Open Government Data License) 進行公眾釋出，使用者於遵守本條款各項規定之前提下，得利用之。<https://data.gov.tw/license>"}
+    name = {"twse_openapi_public": "臺灣證券交易所", "tpex_openapi_public": "證券櫃檯買賣中心", "taifex_openapi_eod": "臺灣期貨交易所", "bls_public_data_ppi": "Bureau of Labor Statistics", "frankfurter_ecb_fx": "European Central Bank", "wikidata_zh_labels": "Wikipedia (CC BY-SA 4.0"}
+    open_data = [p["id"] for p in providers if p.get("rights_evidence_url") in duty]
+    assert open_data and all(p in name for p in open_data)
+    assert all(text in README for text in (*duty.values(), *name.values()))
+    assert "BLS.gov cannot vouch for the data or analyses derived from these data after the data have been retrieved from BLS.gov." in README
+
+
+def test_the_security_check_works_in_an_unpacked_zip_without_git(tmp_path, monkeypatch):
+    check = load(ROOT / "scripts/security_check.py")
+    root = tmp_path / "data" / "unpacked"  # a parent folder with a skipped name must not hide everything
+    leak = "x = r'C:" + "\\Users\\somebody\\a.txt'\n"
+    for name in ("cloud/node_modules/lib/a.js", "scripts/a.py"):
+        (root / name).parent.mkdir(parents=True)
+        (root / name).write_text(leak, encoding="utf-8")
+    monkeypatch.setattr(check, "ROOT", root)
+    monkeypatch.setenv("GIT_CEILING_DIRECTORIES", str(tmp_path.parent))
+    assert [f.replace("\\", "/").split(":")[0] for f in check.scan_repository()] == ["scripts/a.py"]
+
+
+def test_the_version_is_the_same_in_every_file_that_holds_it():
+    version = json.loads((ROOT / "config/v342-publication-cadence.json").read_text(encoding="utf-8"))["version"]
+    places = {
+        "config/bottleneck-search-catalog-v1.json": r'"version":"([\d.]+)"',
+        "config/dynamic-pool-v1.json": r'"model_version":"([\d.]+)"',
+        "cloud/wrangler.v342.production.template.toml": r"\A# v([\d.]+)",
+        "cloud/src/v213/v342-production-worker.ts": r'product_version:"([\d.]+)"',
+        "cloud/src/v213/v342-line.ts": r"Investor Intelligence v([\d.]+)",
+        "cloud/src/v213/v342-sec-growth.ts": r'version:"([\d.]+)"',
+    }
+    assert {name: re.search(pattern, (ROOT / name).read_text(encoding="utf-8"))[1] for name, pattern in places.items()} == dict.fromkeys(places, version)
+
+
+# ---------------------------------------------------------------- release_notes.py
+
+
+def git(folder, *args):
+    subprocess.run(["git", "-C", str(folder), "-c", "user.name=t", "-c", "user.email=t@example.test", *args], check=True, capture_output=True)
+
+
+@pytest.fixture(scope="module")
+def repo(tmp_path_factory):
+    folder = tmp_path_factory.mktemp("repo")
+    git(folder, "init", "-q")
+    for tag, subject in (("v1.0.0", "feat: old"), ("", "fix(cards): right price"), ("", "Options: fewer calls"), ("", "test: more"), ("", "wip2"), ("v1.1.0", "feat(cards)!: earnings date")):
+        git(folder, "commit", "-q", "--allow-empty", "-m", subject)
+        if tag:
+            git(folder, "tag", tag)
+    return folder
+
+
+GOOD = "本版更準。\n\nThis release is more exact than before.\n"
+
+
+def run(repo, tmp_path, summary, capsys):
+    (tmp_path / "s.md").write_text(summary, encoding="utf-8")
+    code = NOTES.main([str(tmp_path / "s.md"), "--out", str(tmp_path / "n.md"), "--repo", str(repo)])
+    return code, capsys.readouterr().err, (tmp_path / "n.md").read_text(encoding="utf-8") if (tmp_path / "n.md").exists() else None
+
+
+def test_notes_hold_the_summary_and_the_commits_since_the_tag_before(repo, tmp_path, capsys):
+    code, _, text = run(repo, tmp_path, GOOD, capsys)
+    assert code == 0 and text.startswith(GOOD.strip())
+    body = text[len(GOOD):]
+    assert re.findall(r"(?m)^- (.+)$", body) == ["earnings date", "right price", "Options: fewer calls"]
+    assert "v1.0.0" in body and "old" not in body and "2 more commits" in body
+
+
+def test_private_data_in_any_place_stops_the_notes(repo, tmp_path, capsys):
+    rng = random.Random(195)
+    word = lambda: "".join(rng.choice("abcdefghijkmnpqrstuvwxyz") for _ in range(rng.randint(3, 9)))
+    bad = [lambda: f"{rng.choice('CDEz')}:{rng.choice(chr(92) + '/')}{word()}", lambda: "\\\\" + word() + "\\" + word(), lambda: f"/{rng.choice(['home', 'Users'])}/{word()}",
+           lambda: f"{word()}.{word()}@{word()}.{rng.choice(['com', 'com.tw'])}", lambda: f"https://{word()}.{word()}.workers.dev/x", lambda: f"{word()}.workers.dev", lambda: "sk-" + "ant-" + "Zq7Rt9Lm2X" * 3]
+    for make in bad * 5:
+        secret, lines = make(), GOOD.splitlines()
+        place = rng.randrange(len(lines))
+        lines[place] = f"{lines[place]} {rng.choice(['', '(', '`'])}{secret}"
+        code, err, text = run(repo, tmp_path, "\n".join(lines), capsys)
+        assert code == 1 and text is None and f"summary line {place + 1}:" in err and secret not in err, secret
+    git(repo, "commit", "-q", "--allow-empty", "-m", "fix: read " + "D:" + "/x/y")
+    code, err, text = run(repo, tmp_path, GOOD, capsys)
+    git(repo, "reset", "-q", "--soft", "v1.1.0")
+    assert code == 1 and text is None and re.search(r"commit [0-9a-f]{7,}: private path", err)
+
+
+def test_harmless_text_passes_and_one_language_does_not(repo, tmp_path, capsys):
+    harmless = "見 https://github.com/x/y 與 `tools/golive/v342.ps1`，比率 3:1，@vitest/mocker 4.1.12，%LOCALAPPDATA% 不變。\n"
+    assert run(repo, tmp_path, GOOD + harmless, capsys)[0] == 0
+    (tmp_path / "n.md").unlink()
+    for summary in ("只有中文 OK。\n", "Only English words here.\n", ""):
+        code, err, text = run(repo, tmp_path, summary, capsys)
+        assert code == 1 and text is None and "one in English" in err

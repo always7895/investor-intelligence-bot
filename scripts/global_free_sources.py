@@ -8,7 +8,7 @@ def _http_get(url):
 def _i(src,fetch,cache_dir,key):
  b=SRC[src][_D][key];_assert_allowed_host(b);a=cache_dir and Path(cache_dir)/(hashlib.sha256(b.encode()).hexdigest()[:32]+'.bin')
  if a and a.is_file()and time.time()-a.stat().st_mtime<SRC[src]['ttl_seconds']:return a.read_bytes()
- c=fetch(b);a and atomic_write_bytes(a,c);return c
+ c=fetch(b);a and _rows(c)and atomic_write_bytes(a,c);return c # never keep an error page or an empty list for 6 hours
 def _rows(raw):a=json.loads(raw.decode('utf-8-sig'));return[dict(zip(a['fields'],r))for r in a.get('data')or[]]if isinstance(a,dict)else a
 _b=lambda a:finite_float(a.replace(',','').strip()if isinstance(a,str)else a,allow_str=True)
 def fetch_taiwan_full_market(cache_dir=_a,fetch_fn=None):

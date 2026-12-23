@@ -1,0 +1,8 @@
+{
+  "schema": "option-ideas-v1",
+  "about": "The only place with the selection numbers of the two buy strategies (monthly contract). Read by scripts/option_ideas.py and cloud/src/v213/option-ideas.ts.",
+  "checked": "2026-12-23, 27 US chains expiring 2027-01-15 (23 days): the 0.25 put costs 2.1% of the share price (median; highest 3.6%); the 0.50/0.25 call pair costs 33% of its width (median; highest 36%).",
+  "min_days": 7,
+  "protective_put": {"delta": [0.2, 0.3], "target": 0.25, "max_cost_of_price": 0.04},
+  "bull_call_spread": {"buy_delta": [0.4, 0.6], "buy_target": 0.5, "sell_delta": [0.2, 0.3], "sell_target": 0.25, "max_cost_of_width": 0.4}
+}

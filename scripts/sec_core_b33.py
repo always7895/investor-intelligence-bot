@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"SEC core B33: the 12-step SEC refresh in one process (`run-all`), plus `step <name>` and `verify`."
+"SEC core B33: the SEC refresh in one process (`run-all`), plus `step <name>` and `verify`."
 _7=isinstance
-_c,_i,_j,_k,_l,_n,_u,_v,_x,_y,_z,_A,_B,_E,_G,_I,_J,_K,_L,_M,_N,_O,_P,_R,_S,_T,_V,_W,_aa,_ab,_ac,_ad,_ag,_ah,_ai,_aj,_ak,_al,_am,_an,_ao,_ap,_aq,_ar,_as,_at,_au,_av,_aw,_ay,_az,_aA,_aB,_aC,_aD,_aE,_aF,_aG,_aH,_aI,_aJ,_aK,_aL,_aM,_aN,_aO,_aP,_aQ,_aR,_aS,_aT,_aU,_aV,_aW,_aX,_aY,_aZ,_a0,_a2,_a3,_a4,_a5,_a6,_a7,_a8,_a9,_ba,_bb,_bc,_bd,_be,_bf,_bg,_bh,_bi,_bj,_bk,_bl,_K14,_K18,_K35='cik','reason','filed','ticker','period_end','accession','status','form','val','end','OK','sha256','revenue_trend_basis','source_sha256','revenue','count','quarterly_coverage','retrieved_at','exchange','name','DEGRADED_OPTIONAL','period_start','ifrs-full','unit','rights','facts','ranks','revenue_yoy','quarter_end','fetch_mode','selected','us-gaap','units','both_revenue_operands_sec_bound','revenue_unit','source_url','operands','NO_QUOTE','filings','recent','schema','layer','start','data','INVALID_SAMPLE_CONFIG','ranking_order_sha256','original_score_parts','top20-sec-core.json','source_acquired_at','fundamentals.json','SEC_HISTORY_PAGE','revenue_yoy_prev','Market Category','refresh_status','quarter_count','q4_rejections','identity.json','eligible.json','status_code','revenue_tag','reportDate','filingFrom','quarterly','positions','filingTo','fields','symbol','B34_SEC_ONLY_EXPLICIT_NO_QUOTE_V1','NASDAQTRADER_DIRECTORY_INVALID','SEC_SUBMISSIONS_VALUE_INVALID','PUBLIC_RESPONSE_TOO_LARGE','[A-Za-z0-9._-]{1,32}','revenue_variants','price_valuation','price_liquidity','NO_COMPANYFACTS','FAILED_REQUIRED','no_quote_method','price_momentum','VERIFIED_CACHE','NO_SERIES_IFRS','profit_margin','revenue_scale','Security Name','OFFSLOT_CACHE','factor_scores','long_book_usd','data.sec.gov','fundamentals','www.sec.gov','FULL_RECENT','UNAVAILABLE','revenue_usd','price_state','Test Issue','PUBLIC_GET','last_price','quote_date','items','concept','accession_crosschecked'
+_c,_i,_j,_k,_l,_n,_u,_v,_x,_y,_z,_A,_B,_E,_G,_I,_K,_L,_M,_N,_O,_P,_R,_S,_T,_V,_W,_aa,_ab,_ac,_ad,_ag,_ah,_ai,_aj,_ak,_al,_am,_an,_ao,_ap,_aq,_ar,_as,_at,_au,_av,_aw,_ay,_az,_aA,_aB,_aC,_aD,_aE,_aF,_aG,_aH,_aI,_aJ,_aK,_aL,_aM,_aN,_aO,_aP,_aQ,_aR,_aS,_aT,_aU,_aV,_aW,_aX,_aY,_aZ,_a0,_a2,_a3,_a4,_a5,_a6,_a7,_a8,_a9,_ba,_bb,_bc,_bd,_be,_bf,_bg,_bh,_bi,_bj,_bk,_bl,_K14,_K18,_K35='cik','reason','filed','ticker','period_end','accession','status','form','val','end','OK','sha256','revenue_trend_basis','source_sha256','revenue','count','retrieved_at','exchange','name','DEGRADED_OPTIONAL','period_start','ifrs-full','unit','rights','facts','ranks','revenue_yoy','quarter_end','fetch_mode','selected','us-gaap','units','both_revenue_operands_sec_bound','revenue_unit','source_url','operands','NO_QUOTE','filings','recent','schema','layer','start','data','INVALID_SAMPLE_CONFIG','ranking_order_sha256','original_score_parts','top20-sec-core.json','source_acquired_at','fundamentals.json','SEC_HISTORY_PAGE','revenue_yoy_prev','Market Category','refresh_status','quarter_count','q4_rejections','identity.json','eligible.json','status_code','revenue_tag','reportDate','filingFrom','quarterly','positions','filingTo','fields','symbol','B34_SEC_ONLY_EXPLICIT_NO_QUOTE_V1','NASDAQTRADER_DIRECTORY_INVALID','SEC_SUBMISSIONS_VALUE_INVALID','PUBLIC_RESPONSE_TOO_LARGE','[A-Za-z0-9._-]{1,32}','revenue_variants','price_valuation','price_liquidity','NO_COMPANYFACTS','FAILED_REQUIRED','no_quote_method','price_momentum','VERIFIED_CACHE','NO_SERIES_IFRS','profit_margin','revenue_scale','Security Name','OFFSLOT_CACHE','factor_scores','long_book_usd','data.sec.gov','fundamentals','www.sec.gov','FULL_RECENT','UNAVAILABLE','revenue_usd','price_state','Test Issue','PUBLIC_GET','last_price','quote_date','items','concept','accession_crosschecked'
 import sys as _sys_p,pathlib as _pl_p;_sd_p=str(_pl_p.Path(__file__).resolve().parent);_sd_p in _sys_p.path or _sys_p.path.insert(0,_sd_p)
 import argparse,http.client,json,math,os,re,ssl,sys,time,urllib.error,urllib.parse,urllib.request,zlib
 from concurrent.futures import ThreadPoolExecutor
@@ -16,7 +16,7 @@ CACHE=RUN/('source-cache-'+CACHE_NAMESPACE if CACHE_NAMESPACE else'source-cache'
 # off-slot collector caches reused when fresh (companyfacts <=12 h, Leopold 13F <=24 h)
 OFFSLOT_FACTS,OFFSLOT_13F,OFFSLOT_FACTS_HOURS,OFFSLOT_13F_HOURS=SCRATCH.parent/'Cache'/'sec_companyfacts'/'ciks',SCRATCH/_ar/'cache'/'leopold_13f_t10_latest.json',12.,24.
 ALLOWED_HOSTS=frozenset((_bb,_bd,'www.nasdaqtrader.com'));SEC_MAPPING='https://www.sec.gov/files/company_tickers_exchange.json';NASDAQ_DIRECTORY='https://www.nasdaqtrader.com/dynamic/symdir/nasdaqlisted.txt'
-STEPS_IN_ORDER=tuple('zh_names identity_shards serenity_signals revenue_consensus industry_rotation company_reports leopold_13f public_events guidance_release_check bottleneck_v3 price_shards market_observations'.split());OPTIONAL=frozenset('zh_names revenue_consensus guidance_release_check price_shards market_observations'.split())
+STEPS_IN_ORDER=tuple('zh_names identity_shards serenity_signals revenue_consensus industry_rotation company_reports leopold_13f public_events bottleneck_v3 price_shards market_observations'.split());OPTIONAL=frozenset('zh_names revenue_consensus leopold_13f price_shards market_observations'.split())
 MIN_SOURCE_LISTINGS,MAX_SOURCE_BYTES,CACHE_TTL_HOURS,SOURCE_ATTEMPTS,SOURCE_BACKOFF_SECONDS,FETCH_WORKERS=3000,12000000,6.,3,2.,6
 # SEC fair access: <=10 req/s; 6 workers share one 6.5 req/s pace
 LIMITER=cp.PaceLimiter(max_rps=6.5)
@@ -121,13 +121,6 @@ def derive_quarterly_revenue(facts,source_sha256,*,report_day=None):
  if not(f:=cp.quarters_of({e:r[_x]for e,r in b.items()if r.get(_R)==g},a)):n=[r for r in c if 0<=(l-date.fromisoformat(r[_y])).days<=310];return d(max(n,key=lambda r:r[_y])[_i]if n else(_a4 if _is_ifrs_or_fpi(facts)else'TOO_FEW_QUARTERS')if len(b)<cp.QUARTERS else'GAP',a)
  if any(not _eo(q[_G])for q in f):return d('NON_POSITIVE_QUARTER',a)
  A=b[a];k=rank._near(b,a,364);j=rank._near(b,a,91);i=rank._near(b,j[_y],364)if j else None;y=A[_x]/k[_x]-1 if k and k.get(_R)==g and k[_x]else None;h=j[_x]/i[_x]-1 if j and i and j.get(_R)==g and i.get(_R)==g and i[_x]else None;o={_aa:a,'yoy':float(y)if _af(y)is not None else None,'yoy_prev':float(h)if _af(h)is not None else None,'revenue_quarters':f,_ak:[b[q[_y]].get(_ak)or[rank._fact_operand(b[q[_y]],g)]for q in f],_E:source_sha256};return d('BASIS_VALIDATION_FAILED',a)if(p:=cp.validate_basis(o,m))is None else d('STALE_ANCHOR',a)if not 0<=(m-l).days<=cp.MAX_ANCHOR_DAYS else{_u:_z,_i:None,_aI:x,_aa:a,_ai:g,_aD:len(b),_aE:c,_B:p}
-def summarize_quarterly_coverage(e,a,c):
- f=sorted(set(e));d=set(a);i=[];h={};g={}
- for t in f:
-  if t in d and _7(b:=c.get(t),dict)and b.get(_u)==_z and b.get(_B)is not None:i.append(t)
-  else:h[t]='NO_SEC_IDENTITY'if t not in d else b.get(_i)if _7(b,dict)and b.get(_i)else _aY
- for r in h.values():g[r]=g.get(r,0)+1
- j=len(i);k=len(d);l=len(f);return{'covered':j,'sec_identified':k,'total':l,'ratio':f'{j}/{k}','total_ratio':f'{j}/{l}','missing_reasons':h,'sec_missing_reasons':{t:r for t,r in h.items()if t in d},'reason_counts':dict(sorted(g.items()))}
 def submissions_rows(a):c='accessionNumber',_v,'filingDate',_aJ;_req(_7(a,dict)and all(_7(a.get(k),list)for k in c),'SEC_SUBMISSIONS_SHAPE_INVALID'if not _7(a,dict)else'SEC_SUBMISSIONS_COLUMNS_INVALID');_req(len({len(a[k])for k in c})==1,'SEC_SUBMISSIONS_COLUMN_LENGTH_MISMATCH');return[(_req(all(_7(v,str)for v in b),_aS),{_n:b[0],_v:b[1],_j:b[2],_aJ:b[3]})[1]for b in zip(*(a[k]for k in c))if _req(all(_7(v,str)for v in b),_aS)or b[1]in ANNUAL_FORMS]
 def history_descriptors(d,c):
  b=[]
@@ -167,6 +160,9 @@ def choose_bound_pair(d,h,g):
  for b in(q:=sorted(a,key=n,reverse=True)):
   if e is not None and b[_l]<=e[0][_l]:break
   if(l-parse_date(b[_j])).days<=540 and(m:=[p for p in q if 340<=(parse_date(b[_l])-parse_date(p[_l])).days<=390 and p[_j]<=b[_j]]):e=b,sorted(m,key=lambda p:p[_K18]!=b[_K18])[0];break
+ if e:
+  # the comparative inside the same report replaces the prior year's own filing, so a restated, divested or partial old total never sets the growth
+  now,old=e;e=now,next((r for r in d.get(now[_K18],())if r[_n]==now[_n]and r[_l]==old[_l]),old)
  return e,c
 def _cf_shares_yoy(g,b,m):
  if(c:=_try(lambda:rank.split_adjusted_shares(g,b[_l])))and _7(c,(tuple,list))and _af(c[0])is not None:return float(c[0])
@@ -207,7 +203,7 @@ def step_serenity_signals(r):
   _req(_7(b,dict)and int(b.get(_c,-1))==j,'SEC_FACTS_CIK_MISMATCH');k[t]=q=derive_quarterly_revenue(b,f[_A])
   if not(g:=annual_variants(b)):e[t]=q
   else:a.append({_c:j,_k:t,_L:m[_L],_E:f[_A],_aw:f[_K],_aV:g,_aL:q});d[f[_ab]]=d.get(f[_ab],0)+1
- _req(len(a)>=20,'SEC_ANNUAL_CANDIDATES_BELOW_20');n=summarize_quarterly_coverage(h,[m[_k]for m in i[_ac]],k);r.mem[_bc]=o={_ao:'B33_SEC_ANNUAL_UNBOUND_V1','generated_at':iso(),'real_SEC_candidates':len(a),'fetch_modes':d,_J:n,'sec_only_quarterly':e,_K14:a};store_json(RUN/_ay,o);return{_u:_z,_i:'SEC_FACTS_ZERO_SERENITY_LEAD',_I:len(a),_J:n['ratio']}
+ _req(len(a)>=20,'SEC_ANNUAL_CANDIDATES_BELOW_20');r.mem[_bc]=o={_ao:'B33_SEC_ANNUAL_UNBOUND_V1','generated_at':iso(),'real_SEC_candidates':len(a),'fetch_modes':d,'sec_only_quarterly':e,_K14:a};store_json(RUN/_ay,o);return{_u:_z,_i:'SEC_FACTS_ZERO_SERENITY_LEAD',_I:len(a)}
 def step_revenue_consensus(r):return{_u:_N,_i:'PAUSED_UNLICENSED_CONSENSUS',_S:'NO_UNLICENSED_YAHOO_OR_ANALYST_SOURCE'}
 def _filing(d):b,c=from_sec_json(f"https://data.sec.gov/submissions/CIK{d['cik']:010d}.json");_req(_7(b,dict)and int(b.get(_c,-1))==d[_c],'SEC_SUBMISSIONS_CIK_MISMATCH');return{_c:d[_c],_k:d[_k],_E:c[_A],_K:c[_K],'sic_description':str(b.get('sicDescription')or'UNKNOWN')[:120],_an:submissions_rows(b.get(_am,{}).get(_an)),'history':history_descriptors(b,d[_c])}
 def _filings(r):a=_pmap(_filing,r.fundamentals[_K14]);_req(len(a)>=20,'SEC_SUBMISSIONS_REQUIRED_COVERAGE_LOW');return{x[_k]:x for x in a}
@@ -220,8 +216,12 @@ def step_company_reports(r):
   o,q=choose_bound_pair(c[_aV],n,e);g+=q[_az]
   if o is None:b+=1;continue
   d,p=o;v,fm=F[c[_c]];_req(_7(v,dict)and int(v.get(_c,-1))==c[_c]and fm.get(_A)==c[_E],'SEC_COMPANYFACTS_CHANGED_MID_RUN');f=strict_net_margin(v,d);s,i,t,m=financial_factors(d[_G],p[_G],f,_cf_shares_yoy(v,d,p)if l else None);u=c.get(_aL)if _7(c.get(_aL),dict)else None;h=u.get(_B)if u and u.get(_u)==_z else None;a.append({_k:c[_k],_c:c[_c],_L:c[_L],'revenue_concept':d[_K18],_bg:d[_G],'prior_revenue_usd':p[_G],_W:round(m,8),_aA:None,'net_income_margin':round(f,8)if f is not None else None,_O:d[_O],_l:d[_l],'prior_period_start':p[_O],'prior_period_end':p[_l],_j:d[_j],'prior_filed':p[_j],_n:d[_n],'prior_accession':p[_n],_v:d[_v],'prior_form':p[_v],'submissions_sha256':n[_E],_E:c[_E],_aw:c[_aw],_K35:True,_ah:True,'score':s,_a9:i,'excluded_factors':t,'scoring_version':'B33_ANNUAL_ACC_BOUND_ORIGINAL_LAYER_SCORE_NEXT',**({_B:h}if h is not None else{}),**({'quarterly_reason':u.get(_i)}if u and u.get(_i)else{})})
- _req(len(a)>=20,'B33_STRICT_ANNUAL_ACC_QUALIFIED_BELOW_20');r.mem['eligible']=x={_ao:'B33_EXACT_2YEAR_SUBMISSIONS_BIND_V1',_K:iso(),'verified_count':len(a),'rejected_unbound_count':b,'verified_history_page_facts':g,'SEC_submissions_history_pages_checked':len(e),**({_J:k[_J]}if _J in k else{}),_K14:a};store_json(RUN/_aG,x);return{_u:_z,_i:'TWO_ANNUAL_FACTS_EXACT_SEC_ACCESSION_BOUND',_I:len(a),'history_hits':g,'history_pages':len(e)}
+ _req(len(a)>=20,'B33_STRICT_ANNUAL_ACC_QUALIFIED_BELOW_20');r.mem['eligible']=x={_ao:'B33_EXACT_2YEAR_SUBMISSIONS_BIND_V1',_K:iso(),'verified_count':len(a),'rejected_unbound_count':b,'verified_history_page_facts':g,'SEC_submissions_history_pages_checked':len(e),_K14:a};store_json(RUN/_aG,x);return{_u:_z,_i:'TWO_ANNUAL_FACTS_EXACT_SEC_ACCESSION_BOUND',_I:len(a),'history_hits':g,'history_pages':len(e)}
 def _leopold(r):
+ """The 13F book as optional display data: a missing, stale or unverified one is an empty book with its reason, never a stop. The Top20 follows the pool order, so it is the same without the book."""
+ try:return _leopold_book(r)
+ except Exception as e:return{_aM:[],'filing':None,_aC:'UNAVAILABLE',_i:e.reason if _7(e,SourceFailure)else'UNEXPECTED_EXCEPTION'}
+def _leopold_book(r):
  """Latest verified 13F book: the off-slot collector copy when <=24 h old, else the original 13F builder over paced SEC reads.""";import v345_collect as lp;f=r.now;c=None
  if(m:=_try(lambda:OFFSLOT_13F.stat().st_mtime,None,OSError))is not None and 0<=time.time()-m<=OFFSLOT_13F_HOURS*3600:c=_try(lambda:load_json(OFFSLOT_13F),None,SourceFailure)
  if not _7(c,dict)or c.get(_aC)!='COMPLETE':
@@ -231,13 +231,15 @@ def _leopold(r):
   def fetch(h):p=u(h);_req(p.scheme=='https'and not p.username and not p.password and p.port in(None,443)and not p.query and not p.fragment and(p.hostname==_bd and p.path.startswith(k)or p.hostname==_bb and(p.path==f'/submissions/CIK{lp.CIK}.json'or p.path.startswith(f'/submissions/CIK{lp.CIK}-submissions-')and p.path.endswith('.json'))),'SEC_13F_SOURCE_PATH_REFUSED');return source_get(h)[0]
   c=lp.LP_build(fetch,e,f)
  a=c.get('filing')or{};_req(c.get('schema_version')==2 and _7(c.get(_aM),list)and c[_aM]and _7(c.get(_ba),(int,float))and c[_ba]>0 and a.get(_n)and a.get('period')and a.get(_j)and(a.get('reconciliation')or{}).get(_u)=='RECON_OK'and c.get('prior_filing'),'ORIGINAL_13F_REQUIRED_HOLDINGS_UNVERIFIED');_req((f.date()-parse_date(a['period'])).days<=lp.STALE_13F_DAYS,'ORIGINAL_13F_LATEST_QUARTER_STALE');return c
-def step_leopold_13f(r):c=r.get('leopold',lambda:_leopold(r));return{_u:_z,_i:'REAL_ORIGINAL_SEC_13F_TABLES_VERIFIED',_I:len(c[_aM]),'source_status':c.get(_aC)}
+def step_leopold_13f(r):
+ c=r.get('leopold',lambda:_leopold(r))
+ if c.get('filing')is None:return{_u:_N,_i:c[_i]}
+ return{_u:_z,_i:'REAL_ORIGINAL_SEC_13F_TABLES_VERIFIED',_I:len(c[_aM]),'source_status':c.get(_aC)}
 def step_public_events(r):_req((a:=sum(bool(x.get(_K35)and x.get(_ah))for x in r.eligible[_K14]))>=20,'SEC_DATED_FILINGS_BELOW_20');return{_u:_z,_i:'SEC_PUBLIC_FILING_METADATA_NO_WIRE',_I:a}
-def step_guidance_release_check(r):return{_u:_N,_i:'GUIDANCE_NOT_VERIFIED',_S:'SEC_ONLY_NO_IR_REPUBLICATION'}
 def step_bottleneck_v3(r):
  h=r.eligible;e=r.get('leopold',lambda:_leopold(r));n={x[_k]:x for x in h[_K14]};a=rank.build(None,r.now,ciks={t:x[_c]for t,x in n.items()},fundamentals=lambda t,j:strict_ranked_fund(t,j,n),leopold=e);k=a['top'];_req(len(k)>=20,'ORIGINAL_LAYER_SCREEN_QUALIFIED_BELOW_20');c={};d=[];pool=cp.load(CANDIDATE)
  for i,b in enumerate(k[:20],1):_req((t:=b[_aP])in n,'UNBOUND_ORIGINAL_RANKER_TOP_ISSUER');c[b[_ap]]=c.get(b[_ap],0)+1;_req(c[b[_ap]]<=rank.MAX_PER_LAYER or pool,'ORIGINAL_PER_LAYER_CAP_VIOLATED');l=b['score_parts'];_req(l.get(_a0)==_aQ and l.get('confirmation')is None and l.get('size')is None and b.get('long_term_return')is None,'ORIGINAL_NO_QUOTE_BRANCH_NOT_APPLIED');d.append({**n[t],'rank':i,'score':b['score'],'original_layer':b[_ap],'original_archetype':b['archetype'],_au:l,'original_lead_direction':b.get('direction_reason'),_bk:None,_bl:None,_bh:_al,'no_quote_branch_v1':True})
- _req(len({x[_k]for x in d})==20,'B33_RANKING_DUPLICATE');f={_ao:'B33_ORIGINAL_LAYER_SEC_CORE_TOP20_V1','computed_at':iso(),'published':False,'price_status':_al,'leopold_refresh_status':e.get(_aC),'scored_count':len(a['all_scores']),'excluded_count':len(a['excluded']),_at:sha(canon([x[_k]for x in d])),**({_J:h[_J]}if _J in h else{}),_V:d};store_json(RUN/_av,f);_iu(lambda:cp.atomic_write_json(RUN.parents[1]/'cache/bottleneck_top20_v3.json',f));r.mem['top20']=f;return{_u:_z,_i:'ORIGINAL_LEOPOLD_LAYER_SCREEN_NO_QUOTE',_I:20,'ranking_digest':f[_at]}
+ _req(len({x[_k]for x in d})==20,'B33_RANKING_DUPLICATE');f={_ao:'B33_ORIGINAL_LAYER_SEC_CORE_TOP20_V1','computed_at':iso(),'published':False,'price_status':_al,'leopold_refresh_status':e.get(_aC),'scored_count':len(a['all_scores']),'excluded_count':len(a['excluded']),_at:sha(canon([x[_k]for x in d])),_V:d};store_json(RUN/_av,f);_iu(lambda:cp.atomic_write_json(RUN.parents[1]/'cache/bottleneck_top20_v3.json',f));r.mem['top20']=f;return{_u:_z,_i:'ORIGINAL_LEOPOLD_LAYER_SCREEN_NO_QUOTE',_I:20,'ranking_digest':f[_at]}
 def step_price_shards(r):_req(len(r.get('top20',lambda:load_json(RUN/_av))[_V])==20,'TOP20_PRESENTATION_MISSING');return{_u:_N,_i:_al,_I:20,_S:'NO_APPROVED_MARKET_FEED'}
 def step_market_observations(r):step_price_shards(r);return{_u:_N,_i:'NO_QUOTE_SWEDISH_PAUSED',_I:20,_S:'ALLOWED_ONLY'}
 HANDLERS={n:globals()[f'step_{n}']for n in STEPS_IN_ORDER}
@@ -251,12 +253,12 @@ def run_step(a,r=None):
 def verify_run():
  """Offline proof over the four run-data artifacts v342_sec_seal reads.""";w,u,b=(load_json(RUN/f)for f in(_aF,_aG,_av));load_json(RUN/_ay);q={x[_k]for x in w[_ac]};A={x[_k]:x for x in u[_K14]};_req(20<=len(q)and 20<=len(A)and set(A)<=q,'B33_COHORT_INTEGRITY_MISMATCH');_req(len(b[_V])==20 and sorted(x['rank']for x in b[_V])==list(range(1,21)),'TOP20_RANK_INTEGRITY_MISMATCH')
  for x in b[_V]:_req(x[_bk]is None and x[_bl]is None and x[_bh]==_al,'STALE_QUOTE_PRESENT');_req(x[_E]and parse_date(x[_j])and x[_k]in A,'SOURCE_PROVENANCE_UNQUALIFIED');_req(not any(k in x[_a9]for k in PRICE_FACTORS),'PRICE_FACTOR_NOT_OMITTED');_req(x.get(_ah)and x.get(_K35)and x[_au].get(_a0)==_aQ and x[_au].get('renorm_denominator')==75,'B33_UNBOUND_RANKED_FACT')
- _req(b[_at]==sha(canon([x[_k]for x in b[_V]])),'TOP20_DIGEST_MISMATCH');log('verification=OK top20=20 remote_mutation=0');print('B32_VERIFY OK steps=12 top20=20 optional_disclosed=yes');print('B33_VERIFY OK original_leopold=1 original_ranker=1 accession_bound=20');return 0
+ _req(b[_at]==sha(canon([x[_k]for x in b[_V]])),'TOP20_DIGEST_MISMATCH');log('verification=OK top20=20 remote_mutation=0');print('B32_VERIFY OK top20=20 optional_disclosed=yes');print('B33_VERIFY OK original_ranker=1 accession_bound=20');return 0
 def verify():
  try:return verify_run()
  except SourceFailure as e:log('verification=FAILED reason='+e.reason);print('B32_VERIFY FAILED '+e.reason);return 1
 def run_all():
- """All 12 steps in one process, sharing parsed SEC inputs in memory, then the offline verification.""";t=time.monotonic();r=Run();f=[n for n in STEPS_IN_ORDER if run_step(n,r)]
+ """All steps in one process, sharing parsed SEC inputs in memory, then the offline verification.""";t=time.monotonic();r=Run();f=[n for n in STEPS_IN_ORDER if run_step(n,r)]
  if f:print('V342_SEC_12STEP FAILED required='+','.join(f));return 1
  if verify():print('V342_SEC_12STEP FAILED VERIFICATION');return 1
  print(f'V342_SEC_12STEP OK seconds={int(time.monotonic()-t)}');return 0

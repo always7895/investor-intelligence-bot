@@ -1,0 +1,64 @@
+// Plain reading of the live quick screen: grades instead of points, 利多／利空 lines, and the return of a young listing.
+import { bnkCatalog, isFiniteNum } from "./shared-kit";
+import { BOLD, LINE_THEME as T, footnote, rowBox, uiBox, uiText } from "../line-messages";
+
+/** Wording of the sealed company card for the same facts; live_forensic_zh adds the ones only the live card has. */
+export const SCREEN_LABEL_ZH: Record<string, string> = bnkCatalog.sr_sig_zh;
+
+/** Same marks as the sealed cards: 70 and 50 of 100. */
+export const grade = (share: number) => (share >= 0.7 ? "高" : share >= 0.5 ? "中" : "低");
+
+export const dilutionCheck = (pillar: number | null, flags: string[]) =>
+  flags.includes("DILUTION_VETO") ? "稀釋否決"
+    : pillar === null ? "稀釋檢查缺股數"
+      : flags.includes("DILUTION_WARN") ? "稀釋警示" : "稀釋檢查通過";
+
+const GOOD = ["TWO_Q_CONFIRMED", "BUYBACK_TAILWIND"];
+const BAD = ["DILUTION_VETO", "DILUTION_WARN", "ACUTE_DRAWDOWN_THESIS_BREAK", "SBC_MASKED_FCF", "SLOAN_ACCRUAL_HIGH",
+  "RECEIVABLES_OUTPACING_REVENUE", "INVENTORY_OUTPACING_REVENUE"];
+
+/** Sorts the screen's flags and adds the facts the sealed card also reads from the statements, with its limits
+ *  (global_universe.py: sales growth 20%, operating margin +1 point, gross margin +2 or -3 points). */
+export function liveSignals(fin: any, metrics: any, flags: string[]) {
+  const bank = fin?.omBasis === "PTX";
+  const facts: [string, boolean][] = [
+    ["REVENUE_GROWTH", fin?.revYoy >= 0.2 && !flags.includes("TWO_Q_CONFIRMED")],
+    ["OPERATING_LEVERAGE_CONFIRMED", !bank && fin?.revYoy >= 0.2 && metrics?.opMargin > 0 && metrics.marginDelta >= 0.01],
+    ["GROSS_MARGIN_EXPANDING", fin?.gmc >= 0.02],
+    ["FCF_POSITIVE_CONFIRMED", !bank && fin?.fcfm > 0 && !flags.includes("SBC_MASKED_FCF")],
+  ];
+  const troubles: [string, boolean][] = [
+    ["REVENUE_DECLINE", isFiniteNum(fin?.revYoy) && fin.revYoy <= -0.005],
+    ["NET_LOSS", (fin?.ni ?? fin?.nm ?? 0) < 0],
+    ["GROSS_MARGIN_CONTRACTING", isFiniteNum(fin?.gmc) && fin.gmc <= -0.03],
+    ["NEGATIVE_FCF", !bank && (fin?.fcfm ?? fin?.fcfAmt ?? 0) < 0],
+  ];
+  const on = (rows: [string, boolean][]) => rows.filter(([, yes]) => yes).map(([code]) => code);
+  return {
+    good: [...flags.filter((code) => GOOD.includes(code)), ...on(facts)],
+    bad: [...on(troubles), ...BAD.filter((code) => flags.includes(code))],
+    notes: flags.filter((code) => !GOOD.includes(code) && !BAD.includes(code)),
+  };
+}
+
+const pill = (label: string, color: string) =>
+  uiBox([uiText(label, "xxs", T.onInk, { ...BOLD, align: "center" })],
+    { backgroundColor: color, cornerRadius: "xxl", paddingAll: "xs", width: "36px", height: "20px", flex: 0 });
+
+/** Same rows as on the sealed company card; none when there is no statement to read. */
+export function signalLines(signals: { good: string[]; bad: string[] } | null | undefined): any[] {
+  if (!signals) return [];
+  const rows = ([["利多", T.up, signals.good], ["利空", T.down, signals.bad]] as const).filter(([, , list]) => list.length);
+  return rows.length
+    ? rows.map(([label, color, list]) => rowBox([pill(label, color), uiText(list.join("、"), "xs", T.ink, { flex: 1, gravity: "center" })],
+      { spacing: "md", alignItems: "center" }))
+    : [footnote("財報數字沒有明確的利多或利空")];
+}
+
+/** Return tile of a name without two years of prices: [label, return, note]. `growth` = last / first adjusted close. */
+export function sinceFirstBar([growth, years]: [number, number], listed: string | null): [string, number, string] {
+  const from = listed ? "自上市" : "自最早報價";
+  if (years >= 1) return [`${from}年化`, growth ** (1 / years) - 1, `${years.toFixed(1)} 年`];
+  const months = Math.round(years * 12);
+  return [`${from}累計`, growth - 1, `${months ? `${months} 個月` : "不到 1 個月"}，未滿一年不年化`];
+}

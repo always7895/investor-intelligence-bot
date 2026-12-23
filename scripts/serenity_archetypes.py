@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 from __future__ import annotations
-_n,_u,_v,_x,_y,_z,_A,_B,_E,_G,_I,_J,_K,_L,_M,_N,_O,_P,_R,_S,_T,_V,_W,_aa,_ab,_ac,_ad,_af,_ag,_ah,_ai,_aj,_ak,_al,_am,_an,_ao,_ap,_aq,_ar,_as,_at,_au,_av,_aw,_ay,_az,_aA,_aB,_aC,_aD,_aE,_aF,_aG,_aH,_aI,_aJ,_aK,_aL,_aM,_aN,_aO,_aP,_aQ,_aR,_aS,_aT,_aU,_aV,_aW,_aX,_aY,_aZ,_a0,_a2,_a3,_a4,_a5,_a6,_a7,_a8,_a9,_ba,_bb,_bc,_bd,_be,_bf,_bg,_bh,_bi,_bj,_bk,_bl,_bm,_bn,_bo,_bp,_br,_bs,_bt,_bu,_bv,_bw,_bx,_by,_bz,_bB,_bC,_bD,_bE,_bF,_bG,_bH,_bI,_bK,_K14,_K18,_K35='>=','archetype','revenue_yoy','fcf_margin','downstream','upstream','symbol','basis','gross_margin','weight','FINANCIAL_EXCHANGE_INFRA','revenue_ttm','lead_days','rpo_yoy','inventory_yoy','archetypes','evidence','fcf_ttm','MEDIUM','flags','LOW','ENERGY_COMMODITY_CYCLICAL','sloan_accrual','shares_yoy','_gm_pct','DEFAULT','passed','HIGH','SLOAN_ACCRUAL_HIGH','lead_confidence','revenue','metrics','cfo_ttm','phase','cash','SOFTWARE_CLOUD_NETWORK','operating_leverage','capex_to_revenue','prepayment_yoy','precision_v5','_runway','missing','enabled','UNKNOWN','choice','failed','NONE','BIOTECH_PHARMA_MEDTECH','BASE_EFFECT_2Y_STACK','gross_margin_change','ARCHETYPE_ECONOMICS','contract_liability','disclosure_regime','sbc_to_revenue','serenity_audit','revenue_prior','owner_fcf_ttm','total_assets','gross_profit','deep_report','net_income','thresholds','gm_history','SUPPORTED','coverage','forensic','ebit_ttm','ni_basis','sbc_ttm','ar_yoy','ACTIVE','US_SEC','ni_ttm','oi_ttm','INCREMENTAL_MARGIN_INFLECTION','incremental_operating_margin','CYCLICAL_INFLECTION_BOTTOM','ACQUISITION_UNQUANTIFIED','CONSUMER_BRAND_PLATFORM','working_capital_gap_max','toxic_dilution_yoy_max','short_term_investments','LEAD_BULLWHIP_BLOCKED','TOXIC_DILUTION_BLOCK','INVENTORY_DIVERGENCE','min_runway_quarters','NONUS_IFRS_OR_LOCAL','SERIAL_ATM_OVERHANG','CYCLICAL_PEAK_TRAP','peak_gm_percentile','ATM_SALES_OVERHANG','net_buyback_yield','default_archetype','revenue_ttm_prior','gross_margin_min','revenue_qoq_step','RUNWAY_BELOW_MIN','total_assets_avg','invested_capital','short_term_debt','operating_phase','goodwill_delta','PHASE_EVIDENCE','long_term_debt','next_review_at','MARGIN_ANOMALY','equity_capture','AR_DIVERGENCE','missing_prior','METRIC_SHAPE','UNSUPPORTED','rpo_yoy_min','source_view','assets_yoy','dimensions','confidence','blocks','HARDWARE_SUPPLY_BOTTLENECK','revenue_yoy_prev'
+_u,_v,_x,_y,_z,_A,_B,_E,_G,_I,_J,_K,_L,_M,_N,_O,_P,_R,_S,_T,_V,_W,_aa,_ab,_ac,_af,_ag,_ah,_ai,_aj,_ak,_al,_am,_an,_ao,_ap,_aq,_ar,_as,_at,_au,_av,_az,_aA,_aB,_aC,_aE,_aF,_aG,_aH,_aI,_aJ,_aK,_aL,_aN,_aO,_aP,_aQ,_aR,_aS,_aT,_aU,_aV,_aW,_aX,_aY,_aZ,_a0,_a2,_a3,_a4,_a5,_a6,_a9,_ba,_bc,_be,_bf,_bh,_bi,_bj,_bk,_bl,_bn,_bp,_br,_bs,_bt,_bu,_bw,_bx,_by,_bz,_bB,_bC,_bD,_bE,_bG,_bH,_K18,_K35='archetype','revenue_yoy','fcf_margin','downstream','upstream','symbol','basis','gross_margin','weight','FINANCIAL_EXCHANGE_INFRA','revenue_ttm','lead_days','rpo_yoy','inventory_yoy','archetypes','evidence','fcf_ttm','MEDIUM','flags','LOW','ENERGY_COMMODITY_CYCLICAL','sloan_accrual','shares_yoy','_gm_pct','DEFAULT','HIGH','SLOAN_ACCRUAL_HIGH','lead_confidence','revenue','metrics','cfo_ttm','phase','cash','SOFTWARE_CLOUD_NETWORK','operating_leverage','capex_to_revenue','prepayment_yoy','precision_v5','_runway','missing','enabled','UNKNOWN','NONE','BIOTECH_PHARMA_MEDTECH','BASE_EFFECT_2Y_STACK','gross_margin_change','contract_liability','disclosure_regime','sbc_to_revenue','serenity_audit','revenue_prior','owner_fcf_ttm','total_assets','gross_profit','net_income','thresholds','gm_history','SUPPORTED','coverage','forensic','ebit_ttm','ni_basis','sbc_ttm','ar_yoy','ACTIVE','US_SEC','ni_ttm','oi_ttm','INCREMENTAL_MARGIN_INFLECTION','incremental_operating_margin','CYCLICAL_INFLECTION_BOTTOM','ACQUISITION_UNQUANTIFIED','CONSUMER_BRAND_PLATFORM','short_term_investments','LEAD_BULLWHIP_BLOCKED','INVENTORY_DIVERGENCE','NONUS_IFRS_OR_LOCAL','SERIAL_ATM_OVERHANG','peak_gm_percentile','ATM_SALES_OVERHANG','net_buyback_yield','default_archetype','revenue_ttm_prior','revenue_qoq_step','total_assets_avg','invested_capital','short_term_debt','operating_phase','goodwill_delta','long_term_debt','next_review_at','MARGIN_ANOMALY','equity_capture','AR_DIVERGENCE','missing_prior','METRIC_SHAPE','UNSUPPORTED','source_view','assets_yoy','HARDWARE_SUPPLY_BOTTLENECK','revenue_yoy_prev'
 import sys as _sys_p,pathlib as _pl_p;_sd_p=str(_pl_p.Path(__file__).resolve().parent);_sd_p in _sys_p.path or _sys_p.path.insert(0,_sd_p);import json,math,re
 from datetime import date
 from functools import lru_cache
@@ -10,8 +10,7 @@ import core_primitives as cp
 _FF=cp.finite_float
 CONFIG=Path(__file__).resolve().parent.parent/"config"/"serenity-industry-archetypes-v1.json"
 ARCHETYPES=_K18,_an,_aA,_V,_I,_a6
-RULES:dict[str,tuple[tuple[str,Any,str,str|None],...]]={_K18:(("GM_EXPANDING",_aC,_n,"gm_expand_min"),("RPO_PREPAYMENT_RISING",(_L,_aq),_n,_bF),("INVENTORY_ALIGNED","_inv_gap","<=",_a7),("RECEIVABLES_ALIGNED","_ar_gap","<=",_a7),("CAPEX_EXPANSION",_ap,_n,"capex_to_revenue_min")),_an:(("RULE_OF_40","_rule40",_n,"rule_of_40_min"),("GM_SOFTWARE_GRADE",_E,_n,_bm),("RPO_GROWTH",(_L,"crpo_yoy"),_n,_bF),("SBC_CONTROLLED",_aG,"<=","sbc_to_revenue_max")),_aA:(("CASH_RUNWAY_OK",_as,_n,_bd),("COMMERCIAL_RAMP",(_bn,_v),_n,"commercial_step_change_min"),("REGULATORY_CATALYST","catalyst","true",None),("DILUTION_CONTROLLED",_aa,"<",_a8)),_V:(("SUPPLY_CAPEX_DISCIPLINE","capex_yoy","<=","capex_growth_max"),("GM_BELOW_PEAK_PERCENTILE",_ab,"<",_bh)),_I:(("ROE_ROTCE_STRONG","_roe",_n,"roe_min"),("NET_REVENUE_GROWTH",("net_revenue_yoy",_v),_n,"net_revenue_yoy_min"),("OPERATING_LEVERAGE",_ao,_n,"operating_leverage_min"),("CAPITAL_RATIO_OK","capital_ratio",_n,"capital_ratio_min")),_a6:(("GM_PRICING_POWER",_E,_n,"gm_pricing_min"),("INVENTORY_TURNS_OK","inventory_turns",_n,"inventory_turns_min"),("CASH_CONVERSION","_cfo_ni",_n,"cfo_to_ni_min"),("ROIC_STRONG","roic",_n,"roic_min"),("NET_BUYBACK",_bj,_n,"net_buyback_yield_min"))}
-_OPS,_RISK_RELS,_PV5_CACHE,_MA_TOKENS,_FQ_KEYS={_n:lambda v,t:v>=t,"<=":lambda v,t:v<=t,"<":lambda v,t:v<t},("depend on","reliance on","sole source"),{},frozenset({_a5,"S4","S-4","8K_201","2.01"}),(_aN,"cfo",_aK,_v,_aW,_M,_aC,"ebit","ebit_prior",_ai,_aI)
+_RISK_RELS,_PV5_CACHE,_MA_TOKENS,_FQ_KEYS=("depend on","reliance on","sole source"),{},frozenset({_a5,"S4","S-4","8K_201","2.01"}),(_aN,"cfo",_aK,_v,_aW,_M,_aC,"ebit","ebit_prior",_ai,_aI)
 _MAT={_aW:"accounts_receivable",_M:"inventory"}
 _b=lambda x,lo,hi:min(1.,max(0.,(x-lo)/(hi-lo)))
 @lru_cache(maxsize=4)
@@ -23,12 +22,12 @@ _e=lru_cache(maxsize=1<<16)(lambda text,kws:(lambda t:tuple(k for k,a in _compil
 _kw_hits=lambda text,keywords:list(_e(text,tuple(keywords)))
 _i=lambda sic:""if isinstance(sic,bool)or not isinstance(sic,(int,str))else(f"{sic:04d}"if sic>0 else"")if isinstance(sic,int)else s if(s:=sic.strip()).isascii()and s.isdigit()else""
 def _fin_shape(m,cfg):
- """CE-V14-34: no gross-profit/cost line plus a valid pre-tax or operating margin, on a financial sector tag or a zero inventory/COGS chart."""
+ """CE-V14-34: no gross-profit/cost line plus a valid pre-tax or operating margin, on a financial sector tag. The shape alone also fits utilities, web portals and nursing homes."""
  if _f(m,_E)is not None or m.get("has_cost")is True:return False
  r=_f(m,_J)or _f(m,_ai);g=next((v for k in("pretax_margin","operating_margin")if(v:=_f(m,k))is not None),None)
  if g is None and r and r>0:g=next((v/r for k in("pretax_ttm",_a0,_aT)if(v:=_f(m,k))is not None),None)
  if g is None or not-1.<=g<=1.:return False
- return bool(_kw_hits(" ".join(str(m.get(k)or"")for k in("sector","industry","sic_description")),cfg[_N][_I]["keywords"]))or not _f(m,"inventory")and m.get(_M)is None and not _f(m,"cost_of_revenue")
+ return bool(_kw_hits(" ".join(str(m.get(k)or"")for k in("sector","industry","sic_description")),cfg[_N][_I]["keywords"]))
 def classify_archetype(symbol,sic=None,industry_text="",metrics=None,cfg=None):
  cfg,e,b=cfg or load_config(),str(symbol or"").upper(),_i(sic)
  for n in 4,3,2:
@@ -37,15 +36,14 @@ def classify_archetype(symbol,sic=None,industry_text="",metrics=None,cfg=None):
   c={a:_kw_hits(str(industry_text),cfg[_N][a]["keywords"])for a in ARCHETYPES};d=max(ARCHETYPES,key=lambda a:(len(c[a]),-ARCHETYPES.index(a)))
   if c[d]:return{_A:e,_u:d,_B:"KEYWORD",_O:c[d][:3]}
  m=metrics or{}
- if(gm:=_f(m,_E))is not None and cfg[_N][_an][_aO][_bm]<=gm<.985 and(_f(m,_ap)or 0.)<.08 and m.get(_M)is None:return{_A:e,_u:_an,_B:_bD,_O:["GROSS_MARGIN_SOFTWARE_GRADE"]}
  if _fin_shape(m,cfg):return{_A:e,_u:_I,_B:_bD,_O:["NO_COST_LINE_FINANCIAL_SHAPE"]}
  return{_A:e,_u:cfg[_bk],_B:_ac,_O:["ARCHETYPE_DEFAULT_NO_EVIDENCE"]}
-def disambiguate_archetype(symbol,sic=None,industry_text="",metrics=None,*,root=None,cfg=None):
+def disambiguate_archetype(symbol,sic=None,industry_text="",metrics=None,*,name=None,root=None,cfg=None):
+ """The rule result; without any evidence the local model may name the business from the company name and its industry text (display only)."""
  cfg=cfg or load_config();cls=classify_archetype(symbol,sic,industry_text,metrics,cfg)
- if cls[_B]!=_ac or not str(industry_text or"").strip()and not metrics:return cls
- m=metrics or{};st={_A:cls[_A],"sic":sic,"industry_text":str(industry_text or"")[:160],_aj:{k:_f(m,k)for k in(_E,_ap,_v,_x,_M,_L)if _f(m,k)is not None}};cr={a:str((cfg[_N].get(a)or{}).get("label_zh")or a)for a in ARCHETYPES};r=cp.system_one_decide(st,{_u:{"type":_aw,"question":"Select the most accurate Serenity economic archetype for this issuer.","criteria":cr}},root=root,fallback={_u:{"type":_aw,_aw:cls[_u],"probabilities":{a:1. if a==cls[_u]else 0. for a in ARCHETYPES},_bK:0.}});ans=(r.get("answers")or{}).get(_u)or{};ch=ans.get(_aw)
- if r.get("status")=="OK"and ch in ARCHETYPES and(_FF(ans.get(_bK))or 0.)>=.6:return{_A:cls[_A],_u:ch,_B:"SYSTEM_ONE",_O:[f"S1_{r.get('engine','LOCAL')}"]}
- return cls
+ if cls[_B]!=_ac or not name:return cls
+ answer=cp.s1_ask(_u,{"company":str(name),"industry":str(industry_text or"")[:160]},priority=1,root=root)
+ return{**cls,_u:answer,_B:"SYSTEM_ONE",_O:["S1"]}if answer in ARCHETYPES else cls
 _wcr=lambda x,r:None if x is None or r is None else(1.+x)/(1.+r)-1. if r>0 else x-r
 def g_backed(m,g):
  """Theorem 62: demand growth backed by contract liabilities, prepayments or RPO (5-7% of TTM revenue or aligned RPO, times CFO 0-2% of revenue); equals g when unbacked.""";r,cl=_f(m,_J),next((v for k in("contract_liabilities","customer_prepayments",_aE,"prepayments")if(v:=_f(m,k))is not None),None)
@@ -59,30 +57,15 @@ _k=lambda m,a,b,sg:None if(x:=_f(m,a))is None or(y:=_f(m,b))is None else x+sg*y
 _l=lambda m,th=None:v if(v:=_f(m,_aG))is not None else next((s/r for a,b in((_aV,_J),("sbc",_ai))if(s:=_f(m,a))is not None and(r:=_f(m,b))and r>0),None)
 _shares_yoy=lambda m:sy if(sy:=_f(m,_aa))is not None else None if(a:=_f(m,"net_share_change_yoy_pct"))is None else a/1e2
 _h=lambda m:{str(x).upper()for x in fl}if(fl:=m.get(_S))and isinstance(fl,(list,tuple,set,frozenset))else set()
-_DERIVED:dict[str,Any]={"_inv_gap":lambda m,th:inv_gap(m,_mat_f(m,_M),_f(m,_v)),"_ar_gap":lambda m,th:_wcr(_mat_f(m,_aW),_f(m,_v)),"_rule40":lambda m,th:_k(m,_v,_x,1.),_as:lambda m,th:None if(q:=r if(r:=_f(m,"runway_quarters"))is not None or(a:=_f(m,_ak))is None else 99. if a>=0 else (c+(_f(m,_a9)or 0.))/(abs(a)/4.)if(c:=_f(m,_am))is not None and c>=0 else None)is None else min(99.,q),_ab:lambda m,th:(.5 if max(*a,gm)-min(*a,gm)<.03-1e-9 else sum((h<gm)+.5*(h==gm)for h in a)/len(a))if(gm:=_f(m,_E))is not None and len(a:=[x for x in(_FF(v)for v in(m.get(_aP)if isinstance(m.get(_aP),(list,tuple))else()))if x is not None])>=int(th.get("min_gm_history",3))else None,"_roe":lambda m,th:v if(v:=_c(m,"roe","rotce"))is not None else None if(n:=v if(v:=_f(m,_aZ))is not None else None if(v:=_f(m,_aN))is None else v*(4. if m.get(_aU)=="1Q"else 1.))is None else n/e if(ic:=_f(m,_br))is not None and(e:=ic+(_liq(m)or 0.)-(_f(m,_bs)or 0.)-(_f(m,_bw)or 0.))>0 else 2.5*n/ta if(ta:=_f(m,_aK))else None,"_cfo_ni":lambda m,th:v if(v:=_f(m,"cfo_to_ni"))is not None else next((c/n for a,b in((_ak,_aZ),("cfo",_aN))if(c:=_f(m,a))is not None and(n:=_f(m,b))is not None and n>0),None)}
+_DERIVED:dict[str,Any]={"_inv_gap":lambda m,th:inv_gap(m,_mat_f(m,_M),_f(m,_v)),_as:lambda m,th:None if(q:=r if(r:=_f(m,"runway_quarters"))is not None or(a:=_f(m,_ak))is None else 99. if a>=0 else (c+(_f(m,_a9)or 0.))/(abs(a)/4.)if(c:=_f(m,_am))is not None and c>=0 else None)is None else min(99.,q),_ab:lambda m,th:.5+(sum(_b(gm-h,-.005,.005)for h in a)/len(a)-.5)*_b(max(*a,gm)-min(*a,gm),.02,.04)if(gm:=_f(m,_E))is not None and len(a:=[x for x in(_FF(v)for v in(m.get(_aP)if isinstance(m.get(_aP),(list,tuple))else()))if x is not None])>=int(th.get("min_gm_history",3))else None,"_roe":lambda m,th:v if(v:=_c(m,"roe","rotce"))is not None else None if(n:=v if(v:=_f(m,_aZ))is not None else None if(v:=_f(m,_aN))is None else v*(4. if m.get(_aU)=="1Q"else 1.))is None else n/e if(ic:=_f(m,_br))is not None and(e:=ic+(_liq(m)or 0.)-(_f(m,_bs)or 0.)-(_f(m,_bw)or 0.))>0 else 2.5*n/ta if(ta:=_f(m,_aK))else None,"_cfo_ni":lambda m,th:v if(v:=_f(m,"cfo_to_ni"))is not None else next((c/n for a,b in((_ak,_aZ),("cfo",_aN))if(c:=_f(m,a))is not None and(n:=_f(m,b))is not None and n>0),None)}
 _V5_GET:dict[str,Any]={**_DERIVED,"rpo_or_prepayment_yoy":lambda m,th:_c(m,_L,_aq),"rpo_or_crpo_yoy":lambda m,th:v if(v:=_c(m,_L,"crpo_yoy"))is not None else _f(m,_aq),"ramp_growth":lambda m,th:_c(m,_bn,_v),_aa:lambda m,th:_shares_yoy(m),_aG:_l,"_net_buyback_spread":lambda m,th:(lambda by,sy:None if by is None and sy is None else(by or 0.)-(sy or 0.))(_f(m,_bj),_shares_yoy(m)),"_rule40_sbc":lambda m,th:None if(a:=_k(m,_v,_x,1.))is None else a-(s if(s:=_l(m))is not None else float(th.get("sbc_prior",.15)))}
 _mat_f=lambda m,k:v if(v:=_f(m,k))is None or(b:=_MAT.get(k))is None or(a:=_f(m,b))is None or(r:=_f(m,_J)or 0.)<=0 else None if a<.02*r else(w:=_b(a/r,.02,.05))*v+(1.-w)*(_f(m,_v)or 0.)
 _fqv=lambda m:tuple(_mat_f(m,k)for k in _FQ_KEYS)
-_j=lambda m,th:{k:g(m,th)for k,g in _DERIVED.items()}
-def archetype_checks(archetype,metrics,cfg=None):
- cfg=cfg or load_config();m=dict(metrics or{});th=cfg[_N][archetype][_aO];d=_j(m,th);a:dict[str,list[str]]={_ad:[],_ay:[],_at:[],_K14:[],"bypassed":[]}
- for c,e,op,g in RULES[archetype]:
-  b=e if isinstance(e,tuple)else(e,)
-  if op=="true":
-   if m.get(b[0])is None:a[_at].append(f"MISSING_{b[0].upper()}")
-   else:ok=m.get(b[0])is True;a[_ad if ok else _ay].append(c if ok else f"NOT_{c}")
-  else:
-   f=next((v for k in b if(v:=d[k]if k.startswith("_")else _f(m,k))is not None),None)
-   if f is None:a[_at].append(f"MISSING_{b[0].strip('_').upper()}")
-   else:ok=_OPS[op](f,float(th[g]));a[_ad if ok else _ay].append(c if ok else f"NOT_{c}")
- if archetype==_aA:
-  if d[_as]is not None and d[_as]<float(th[_bd]):a[_K14].append(_bo)
-  if m.get("toxic_financing")is True or(sy:=_f(m,_aa))is not None and sy>=float(th[_a8]):a[_K14].append(_bb)
- elif archetype==_V and d[_ab]is not None:
-  if d[_ab]>float(th[_bh]):a[_K14].append(_bg)
-  elif d[_ab]<=float(th["trough_gm_percentile"])and(_f(m,_aC)or 0.)>0:a[_ad].append(_a4)
- elif archetype==_I:a["bypassed"].append("GROSS_MARGIN_NOT_APPLICABLE")
- return a
+def cyclical_peak_trap(metrics, cfg=None):
+ """True when a commodity name's gross margin sits above the peak percentile of its own history."""
+ th = (cfg or load_config())[_N][_V][_aO]
+ pct = _DERIVED[_ab](metrics, th)
+ return pct is not None and pct > float(th[_bh])
 class ForensicQualityEngine:
  def __init__(self,cfg=None):self.th=(cfg or load_config())[_aS];self._t=tuple(float(self.th[k])for k in("sloan_accrual_max","divergence_gap","margin_anomaly_gm_jump","incremental_margin_lift"))
  def evaluate(self,m,fv=None):
@@ -101,10 +84,12 @@ class ForensicQualityEngine:
 class SupplyChainLeadGraph:
  def __init__(self,links,cfg=None):
   g=(cfg or load_config())["lead_graph"];self.max_boost,self.knee,self.links,self.rejected=float(g["max_confidence_boost"]),float(g["saturation_knee"]),[],[];c,e,i={},{},{}
-  for ln in links:d,w=_FF(ln.get(_K)),_FF(ln.get(_G,1.));f=str(ln.get("source_section")or"").upper()in{"ITEM_1A","RISK_FACTORS"}or any(m in" ".join(str(ln.get(k)or"")for k in("relation","text",_O,"notes","reason")).lower()for m in _RISK_RELS);ok=not f and d is not None and g["lead_days_min"]<=d<=g["lead_days_max"]and w is not None and 0<w<=1 and ln.get(_z)and ln.get(_y)and str(ln[_z]).upper()!=str(ln[_y]).upper();(self.links if ok else self.rejected).append({_z:str(ln.get(_z)).upper(),_y:str(ln.get(_y)).upper(),_K:d,_G:w})
-  for ln in self.links:up=ln[_z];c[up]=c.get(up,0)+1;e.setdefault(up,[]).append(ln)
-  for ln in self.links:ln[_G]/=max(1.,c[ln[_z]]/3.)
-  j=lambda x:(x[_y],x[_z],x[_K]);self.links.sort(key=j);h={(x[_z],x[_y])for x in self.links};l=float(g["hop_attenuation"])
+  for ln in links:d,w=_FF(ln.get(_K)),_FF(ln.get(_G,1.));f=str(ln.get("source_section")or"").upper()in{"ITEM_1A","RISK_FACTORS"}or any(m in" ".join(str(ln.get(k)or"")for k in("relation","text",_O,"notes","reason")).lower()for m in _RISK_RELS);ok=not f and d is not None and g["lead_days_min"]<=d<=g["lead_days_max"]and w is not None and 0<w<=1 and ln.get(_z)and ln.get(_y)and str(ln[_z]).upper()!=str(ln[_y]).upper();(self.links if ok else self.rejected).append({_z:str(ln.get(_z)).upper(),_y:str(ln.get(_y)).upper(),_K:d,_G:w,"live":ln.get("live",1.)})
+  for ln in self.links:c[ln[_z]]=c.get(ln[_z],0)+1
+  # a link that is off keeps its share of the customer and blocks its own detour: no other weight may rise because of it
+  h={(x[_z],x[_y])for x in self.links};self.links=[ln for ln in self.links if ln["live"]>0]
+  for ln in self.links:ln[_G]*=ln.pop("live")/max(1.,c[ln[_z]]/3.);e.setdefault(ln[_z],[]).append(ln)
+  j=lambda x:(x[_y],x[_z],x[_K]);self.links.sort(key=j);l=float(g["hop_attenuation"])
   for a in self.links:
    for b in e.get(a[_y],()):
     k=a[_z],b[_y]
@@ -125,30 +110,6 @@ class SupplyChainLeadGraph:
     a["bullwhip_blocked"]=True;a.setdefault(_S,[]).append(_ba)
    a[_ah]=round(lc,6)
   return g
-def evidence_scorecard(metrics,checks,forensic,lead_confidence=None):
- m,c,a=dict(metrics or{}),{},[];h,g=_f(m,_v),_f(m,_K35);c["GROWTH"]=None if h is None else round(max(0.,min(1.,h/.5))*14+(6 if g is not None and h>g else 0),3)
- if h is None:a.append("DIM_GROWTH_MISSING_REVENUE_YOY")
- elif g is None:a.append("DIM_GROWTH_PARTIAL_NO_PRIOR_YOY")
- e=len(checks.get(_ad,()))+len(checks.get(_ay,()))
- if checks.get(_K14):c[_aD]=0.;a.extend(f"DIM_ECONOMICS_BLOCK_{b}"for b in checks[_K14])
- elif e==0:c[_aD]=None;a.append("DIM_ECONOMICS_NO_INPUTS")
- else:c[_aD]=round(20.*len(checks[_ad])/e,3)
- i=[f for f in forensic.get(_S,())if f!=_a2];c["CASH_QUALITY"]=None if forensic.get(_W)is None else float(max(0,20-6*len(i)-(2 if _ag in i else 0)))
- if forensic.get(_W)is None:a.append("DIM_CASH_QUALITY_MISSING_SLOAN")
- sy=_f(m,_aa);c["CAPITAL_DISCIPLINE"]=None if sy is None else 20. if sy<=.02 else 12. if sy<=.05 else 4. if sy<.2 else 0.
- if sy is None:a.append("DIM_CAPITAL_MISSING_SHARES_YOY")
- lc=_FF(lead_confidence);c["LEAD_EVIDENCE"]=None if lc is None else round(max(0.,min(1.,lc))*20,3)
- if lc is None:a.append("DIM_LEAD_NO_SIGNAL")
- elif lc<0:a.append("DIM_LEAD_NEGATIVE_WARNING")
- d=[v for v in c.values()if v is not None];return{_bI:c,"points":round(sum(d),3),"max_available":20*len(d),"pct":round(sum(d)/(20*len(d)),6)if d else None,_aR:len(d)/5,"reasons":a}
-def map_phase(card,checks,cfg=None):
- p=(cfg or load_config())[_al];a=set(checks.get(_K14,()))
- if a&{_bo,_bb}:return"BROKEN","PHASE_HARD_BLOCK"
- if _bg in a:return"CONSENSUS","PHASE_CYCLICAL_PEAK"
- if card[_aR]<float(p["min_coverage"])or card["pct"]is None:return None,"PHASE_INSUFFICIENT_EVIDENCE"
- if card["pct"]>=float(p["commercial_pct"])and(card[_bI].get("GROWTH")or 0)>=float(p["growth_dim_commercial_min"]):return"COMMERCIAL_VALIDATION",_bv
- return"EARLY_VALIDATION"if card["pct"]>=float(p["early_pct"])else"DISCOVERY",_bv
-def assess(symbol,sic=None,industry_text="",metrics=None,*,lead_confidence=None,cfg=None):c=cfg or load_config();a=classify_archetype(symbol,sic,industry_text,metrics,c);ck=archetype_checks(a[_u],metrics,c);fq=ForensicQualityEngine(c).evaluate(metrics or{});cd=evidence_scorecard(metrics,ck,fq,lead_confidence);ph,wh=map_phase(cd,ck,c);return{**a,"checks":ck,_aS:fq,"scorecard":cd,_al:ph,"phase_reason":wh}
 def organic_growth_haircut(metrics,pre=None,floor=.65):
  m=metrics or{};c,e,n,q=pre or(_f(m,_v),_f(m,_K35),_f(m,_aI),_shares_yoy(m))
  if c is None:return None,1.,[]
@@ -170,11 +131,11 @@ def organic_growth_haircut(metrics,pre=None,floor=.65):
    if ad<aj and k2>=.5 and _aB not in j:j.append(_aB)
  if e is not None and(al:=min(1.,max(0.,(c-2.)/1.5))*min(1.,max(0.,(.05-e)/.15)))>0. and(t:=math.sqrt(max(0.,(1.+c)*(1.+max(-.9,e))))-1.)<f-1e-12:f=(1.-al)*f+al*t;j.append("MILESTONE_MIRAGE_CLAMP")
  return f,ab,j
-_PRIOR_KEYS=_bH,_bu,_aa,"ma_flag"
-def _prior_organic(m,rev_prev,floor):
- """Prior-period growth through the same organic haircut when prior M&A fields exist (keys suffixed _prior), else the reported prior growth."""
- if rev_prev is None or not any(m.get(k+"_prior")is not None for k in _PRIOR_KEYS):return rev_prev
- return organic_growth_haircut({_v:rev_prev,**{k:m.get(k+"_prior")for k in _PRIOR_KEYS}},None,floor)[0]
+def _prior_organic(m, growth, prev, revenue_prior, shares):
+ """Prior-quarter growth deflated by this quarter's M&A factor, so acceleration compares one basis."""
+ # prev>=5% and no two-year base switch the base-effect clamps off: only the M&A part of the haircut is shared.
+ organic = organic_growth_haircut({**m, "revenue_ttm_2y_ago": None}, (growth, max(prev, .05), revenue_prior, shares))[0]
+ return (1. + prev) * (1. + organic) / (1. + growth) - 1.
 def _g(cfg):
  if(i:=_PV5_CACHE.get(id(cfg)))is not None and i[0]is cfg:return i
  a=cfg.get(_ar)or load_config()[_ar];cw,gk,e,eb,ue,cy=a["core_weights"],a["growth_kernel"],a["dampers"],a["evidence_eb"],a["unit_econ"],a["cyclical_guard"];j=tuple((float(gk[k]["w"]),float(gk[k]["mu"]),float(gk[k]["tau"]))for k in("rev_yoy","rev_accel","margin_lift"));fl=lambda d,ks:tuple(float(d[k])for k in ks.split());b={f:(tuple((d,_V5_GET.get(d),float(mu),float(g),float(w),float(k))for d,mu,g,w,k in c),sum(float(r[3])for r in c),cfg[_N][f][_aO])for f,c in a["kernels"].items()};h=cfg,float(a[_bC]),fl(cw,"growth unit_econ lead"),j,sum(g[0]for g in j)or 1.,(float(e.get("organic_haircut_mult",.65)),*fl(e,"dil_missing atm_slope dil_slope dil_tau sloan_missing sloan_slope sloan_tau wc_slope wc_tau margin_anomaly_slope_mult")),(float(eb["prior_strength"]),float(eb.get("full_tag_cap",a[_bC])),float(eb["structural_cap"]),frozenset(str(x).upper()for x in eb["full_tag_regimes"])),fl(ue,"passthrough_gm_max passthrough_tol passthrough_igm_ratio passthrough_slope coverage_min coverage_slope coverage_floor capex_heavy iroic_hurdle bloat_slope"),fl(cy,"peak_pct trough_pct inv_ref slope inv_gap_min"),b,ForensicQualityEngine(cfg),{}
@@ -200,9 +161,9 @@ def precision_score_v5(symbol,sic=None,industry_text="",metrics=None,*,lead_conf
  if not hit:
   cls=classify_archetype(symbol,sic,industry_text,m,cfg);hit=cls[_u],cls[_B]
   if ck is not None and len(aL)<65536:aL[ck]=hit if cls[_B]in("SIC","KEYWORD")else False
- G,D=hit;fv=_,_,_,M,ar_y,aB,gmc,P,e0,r1,r0=_fqv(m);aE,sy,gm,gp1,gp0=_f(m,_K35),_shares_yoy(m),_f(m,_E),_f(m,_aL),_f(m,"gross_profit_prior");F,(K,aC,bg)=az.evaluate(m,fv),organic_growth_haircut(m,(M,aE,r0,sy),ae);aW,bo,igm=(gp1/r1,gp0/r0,(gp1-gp0)/(r1-r0)if r1>r0 else None)if gp1 is not None and gp0 is not None and r1 is not None and r0 is not None and r1>0 and r0>0 else(gm,None if gm is None or gmc is None else gm-gmc,None);iom,acc=F[_a3],None if K is None or(gpo:=_prior_organic(m,aE,ae))is None else K-max(gpo,-.25);bc,aw,aN,exp=iom-P/r1 if iom is not None and P is not None and r1 is not None and r1>0 else igm-aW if igm is not None else gmc,math.asinh,math.sqrt,math.exp
+ G,D=hit;fv=_,_,_,M,ar_y,aB,gmc,P,e0,r1,r0=_fqv(m);aE,sy,gm,gp1,gp0=_f(m,_K35),_shares_yoy(m),_f(m,_E),_f(m,_aL),_f(m,"gross_profit_prior");F,(K,aC,bg)=az.evaluate(m,fv),organic_growth_haircut(m,(M,aE,r0,sy),ae);aW,bo,igm=(gp1/r1,gp0/r0,(gp1-gp0)/(r1-r0)if r1>r0 else None)if gp1 is not None and gp0 is not None and r1 is not None and r0 is not None and r1>0 and r0>0 else(gm,None if gm is None or gmc is None else gm-gmc,None);iom,acc=F[_a3],None if K is None or aE is None else K-max(aE if aC==1. or M<=-1. else _prior_organic(m,M,aE,r0,sy),-.25);bc,aw,aN,exp=iom-P/r1 if iom is not None and P is not None and r1 is not None and r1>0 else igm-aW if igm is not None else None,math.asinh,math.sqrt,math.exp
  ow=1.;q4=4. if m.get(_aU)=="1Q"else 1. # .0194: margin_lift kernel equals missing_prior
- if None not in(bc,r1,r0)and r0>0:gz=.0194 if gmc is None else gmc;bc=gz+(bc-gz)*_b(r1/r0,1.,1.05)**2
+ if None not in(bc,r1,r0)and r0>0:bc=.0194+(bc-.0194)*_b(r1/r0,1.,1.05)**2
  if _f(m,_ao)is None and iom is not None and r1>0:ow=_b(r1/r0,1.,1.05)if r0>0 else 1.;m={**m,_ao:bc};C={**C,_ao:bc}
  aF=(w1*(N if K is None else.5*(1.+(z:=aw((K-mu1)/t1))/aN(1.+z*z)))+w2*(N if acc is None else.5*(1.+(z:=aw((acc-mu2)/t2))/aN(1.+z*z)))+w3*(N if bc is None else.5*(1.+(z:=aw((bc-mu3)/t3))/aN(1.+z*z))))/bv;(rows,S,th),num,wp=bu[G],0.,0.
  ew={"_cfo_ni":1. if(n:=_c(m,_aZ,_aN))is None or not O or O<0 else _b(n/O,0.,.02),_ao:ow}
@@ -216,7 +177,7 @@ def precision_score_v5(symbol,sic=None,industry_text="",metrics=None,*,lead_conf
  if(bj:=_f(C,_x))is not None and(bj>0. or(_f(m,_x)or 0.)>0.)and(sbc:=_l(C))is not None and sbc>0. and bj<=sbc:B.append("SBC_MASKED_FCF")
  aM,aO,bf=_f(m,"total_debt"),_f(m,_bs),_f(m,_bw);td,A=aM if aM is not None else(aO or 0.)+(bf or 0.),aM is not None or aO is not None or bf is not None;ie,aZ,U,at,liq=abs(_f(m,"interest_expense")or 0.),_f(m,"interest_coverage"),_f(m,_ak),_f(m,"ebitda_ttm"),_liq(m);E=v if(v:=_c(m,_aT,_a0))is not None else None if P is None else 4.*P
  if E is not None and(G!=_I or td>0. and ie>0. and not(A and liq is not None and liq>=td))and(ie>0. or td>0. or aZ is not None):
-  L=max(at or 0.,U or 0.,0.);Y=A and liq is not None and liq>=td;bx=(liq is None or not A and liq<2.*ie or A and td-liq>1.5*L)and(U is None or ie<=0. or U<2.*ie);cov=max((x for x in(aZ if aZ is not None else E/ie if ie>0. else None,*(v/ie for v in(at,U)if v is not None and ie>0.))if x is not None),default=None);cg=1. if Y or not bx else max(I,exp(-Q*max(0.,aU-max(0.,cov))))if cov is not None else max(I,exp(-Q*aU))if min(E,E if P is None else P)<=0. and(U or 0.)<=0. and(at or 0.)<=0. and not(liq is not None and liq>(aO or 0.)and liq>=-2.*(U or 0.))else 1.
+  L=max(at or E,U or 0.,0.);Y=A and liq is not None and liq>=td;bx=(liq is None or not A and liq<2.*ie or A and td-liq>1.5*L)and(U is None or ie<=0. or U<2.*ie);cov=max((x for x in(aZ if aZ is not None else E/ie if ie>0. else None,*(v/ie for v in(at,U)if v is not None and ie>0.))if x is not None),default=None);cg=1. if Y or not bx else max(I,exp(-Q*max(0.,aU-max(0.,cov))))if cov is not None else max(I,exp(-Q*aU))if min(E,E if P is None else P)<=0. and(U or 0.)<=0. and(at or 0.)<=0. and not(liq is not None and liq>(aO or 0.)and liq>=-2.*(U or 0.))else 1.
   if A and not Y and liq is not None and td-liq>3.5*L:cg=min(cg,I if L<=0. else max(I,exp(-Q*((td-liq)/L-3.5))))
   av=cg
   if cg<1.:B.append("INTEREST_COVERAGE_DISTRESS")
@@ -247,8 +208,7 @@ def confidence6(row):
  elif not c and"."in i and(row.get("market")or row.get("exchange")or row.get(_aH)or row.get(_u)):c=_be
  s=str(row.get(_B)or"").upper();st=_a(row,"stale")is True;n=_T if st or"PROXY"in s else _af if c==_aY else _R if c or isinstance(row.get(_aH),Mapping)and bool(row.get(_aH))else _T;e,q=str(row.get("layer_evidence")or"").upper(),_FF(row.get(_ah));h=(_af if q is not None and q>0 else _R)if e=="SUBINDUSTRY_MAPPED"else _T if e else _av;o,gm=str(row.get(_bz)or _az).upper(),_f(row,_E)
  if gm is None and isinstance(row.get(_aj),Mapping):gm=_f(row[_aj],_E)
- if gm is None and isinstance(dr:=row.get(_aM),Mapping)and isinstance(r:=dr.get(_aj),Mapping)and(gp:=cp.pos_float(r.get(_aL)))and(rv:=cp.pos_float(r.get(_ai)))and 0<gp/rv<.985:gm=gp/rv
- b=_T if o!=_az else _R if _h(row)&{"EQUITY_CAPTURE_OVERHANG",_bi,_bf}or gm is None or gm<.4 else _af;d=str(row.get(_bG)or row.get("lifecycle")or"").upper();t=cp.parse_iso_day(str(row.get("as_of")or row.get("asof")or"")[:10])or date.today();qd=cp.parse_iso_day(str(_a(row,"quarter")or _a(row,"quarter_end")or _a(row,"period_end")or _a(row,"filed")or"")[:10]);ra=(t-qd).days if qd is not None else None;age=0 if ra is not None and-7<=ra<0 else ra;g=d if d in SOURCE_VIEW_STATES else"STALE"if st else(_aX if 0<=age<=135 else"AGING"if 0<=age<=270 else"STALE"if age>270 else _az)if age is not None else _aX if c and _a(row,"stale")is False else"AGING"if c else _az;j=row[_aM].get(_al)if isinstance(row.get(_aM),Mapping)else None;a=j if isinstance(j,Mapping)else{};m=str(row.get(_al)or row.get(_bt)or a.get(_bt)or a.get(_al)or"").upper();p=row.get(_bx)or a.get(_bx)
+ b=_T if o!=_az else _R if _h(row)&{"EQUITY_CAPTURE_OVERHANG",_bi,_bf}or gm is None or gm<.4 else _af;d=str(row.get(_bG)or row.get("lifecycle")or"").upper();t=cp.parse_iso_day(str(row.get("as_of")or row.get("asof")or"")[:10])or date.today();qd=cp.parse_iso_day(str(_a(row,"quarter")or _a(row,"quarter_end")or _a(row,"period_end")or _a(row,"filed")or"")[:10]);ra=(t-qd).days if qd is not None else None;age=0 if ra is not None and-7<=ra<0 else ra;g=d if d in SOURCE_VIEW_STATES else"STALE"if st else(_aX if 0<=age<=135 else"AGING"if 0<=age<=270 else"STALE"if age>270 else _az)if age is not None else _aX if c and _a(row,"stale")is False else"AGING"if c else _az;m=str(row.get(_al)or row.get(_bt)or"").upper();p=row.get(_bx)
  if not m:f=_av if st else(_af if 0<=age<=135 else _R if 0<=age<=270 else _T if age>270 else _av)if age is not None else _R if c else _av
  elif"BROKEN"in m:f=_T
  else:rd=cp.parse_iso_day(str(p or"")[:10]);f=_af if rd is not None and rd>=t else _R

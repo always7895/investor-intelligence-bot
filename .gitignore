@@ -14,10 +14,8 @@ cloud/.wrangler/
 cloud/.dev.vars
 cloud/dist/
 data/cache/
-data/sources/**/*.pdf
 data/history/
-reports/*
-!reports/V400-FORMAL-INVARIANTS-PROOF.md
+reports/
 data/private/
 data/tenants/
 data/conversations/

@@ -2,6 +2,9 @@ aa,_c,_i,_j,_k,_l,_n,_u,_v,_x,_y,_z,_A,_B,_E,_G,_I,_J,_K,_L,_M,_N,_O,_P,_R,_C,_D
 def within(cm,fn):
  with cm as v:return fn(v)if fn.__code__.co_argcount else fn()
 import json,os,subprocess,sys,tempfile,time,unittest,urllib.request;HERE=Path(__file__).resolve().parent;sys.path.insert(0,str(HERE));from h_common import free_port;TOOL=HERE.parent.parent/_Q;import importlib.util;REPO=Path(__file__).resolve().parents[2];spec=importlib.util.spec_from_file_location("kv_snapshot",REPO/_Q);kv=importlib.util.module_from_spec(spec);spec.loader.exec_module(kv);import datetime as dt;import re,tomllib;TOOL_render_worker_config,ENTRY,TEMPLATE,LIVE=REPO/"tools/golive/render_worker_config.py",REPO/"cloud/src/v213/v342-production-worker.ts",REPO/"tests/golive/fixtures/worker.template.toml",REPO/"tests/golive/fixtures/live-dummy.toml";SECRETS=[_E,_x,_y,"DUMMYCARRY","DUMMYLIVEONLY","96142af4"];run=lambda template=TEMPLATE,live=LIVE,out=None,entry=ENTRY:(lambda p:(p.returncode,p.stdout,p.stderr))(subprocess.run([sys.executable,"-I",_e,str(TOOL_render_worker_config),"--template",str(template),"--live",str(live),"--out",str(out),"--entry",str(entry)],capture_output=True,text=True,stdin=subprocess.DEVNULL));VERIFY_CODE="import sys;sys.dont_write_bytecode=True;from pathlib import Path;sys.path.insert(0,sys.argv[1]);import v342_cycle as c;c.verify_worker_binding(Path(sys.argv[2]))";from unittest import mock;import h_common as h;hourly=lambda m:m>=50 or m<=5;oracle_old=lambda m,hold_s:hourly(m)or 12-(hold_s/60+3)<=m<=27;oracle_v342=lambda m,hold_s:hourly(m%60)or any(s-30-hold_s/60<=m<=s+30 for s in(60,540,1020))
+def setUpModule():
+ global _td,_tdir;_tdir=tempfile.tempdir;_td=tempfile.TemporaryDirectory(prefix="sk-",ignore_cleanup_errors=True);tempfile.tempdir=_td.name
+def tearDownModule():tempfile.tempdir=_tdir;_td.cleanup()
 class T(unittest.TestCase):
  def test_0(s):a=next(inspect.getsource(f)for f in m.CASES if"Contain"in inspect.getsource(f)and"ExpectContained"in inspect.getsource(f));s.assertIn("-collect' -ErrorAction SilentlyContinue){ Enable-ScheduledTask",a)
 class T_kv_livecheck(unittest.TestCase):
@@ -80,6 +83,7 @@ class T_window_guard(unittest.TestCase):
   a=r"Local\IIHarness_test_window_guard_%d"%os.getpid();s.assertEqual(h.production_mutex_state(a),_n)
   with h.HoldMutex(a)as m:s.assertTrue(m.owned);r=subprocess.run([sys.executable,"-I",_e,"-c","import sys;sys.path.insert(0,%r);import h_common as h;print(h.production_mutex_state(%r))"%(str(Path(__file__).resolve().parent),a)],capture_output=True,text=True);s.assertEqual(r.stdout.strip(),"held")
   s.assertIn(h.production_mutex_state(a),(_n,_b))
+_td=_tdir=None # set by setUpModule
 W,I,L=((REPO/p).read_text(_a)for p in(aa,"install-v342-runtime.ps1","scripts/run_production_sealed_refresh.ps1"))
 # caller-scope functions shadow the ScheduledTasks module: no real task is ever touched
 FAKE=r"""$zL=[Collections.ArrayList]@();$zS=@{}

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-from __future__ import annotations;import argparse,hashlib,json,re,shutil,subprocess,sys;from pathlib import Path;from zipfile import ZIP_DEFLATED,ZipFile,ZipInfo;SCHEMA,VERSION_FILE,EXCLUDE_PREFIXES,EXCLUDE_FILES,VENDORED_PREFIXES,VENDORED_FILES,MEMBER_RANGE,TRACKED_MIN,ZIP_DATE="B37_V342_WIRED_PACKAGE_V1","config/v342-publication-cadence.json",("tests/golive/","cloud/test/golive/","tools/"),("RUNBOOK.md","RUNBOOK-V342.md"),("cloud/node_modules/",),("InvestorIntelligence.exe",),(2500,4200),100,(2026,11,30,0,0,0);sha256,is_vendored,is_excluded=lambda data:hashlib.sha256(data).hexdigest(),lambda path:path in VENDORED_FILES or path.startswith(VENDORED_PREFIXES),lambda path:path in EXCLUDE_FILES or path.startswith(EXCLUDE_PREFIXES)
+from __future__ import annotations;import argparse,hashlib,json,re,shutil,subprocess,sys;from pathlib import Path;from zipfile import ZIP_DEFLATED,ZipFile,ZipInfo;SCHEMA,VERSION_FILE,EXCLUDE_PREFIXES,VENDORED_PREFIXES,VENDORED_FILES,MEMBER_RANGE,TRACKED_MIN,ZIP_DATE="B37_V342_WIRED_PACKAGE_V1","config/v342-publication-cadence.json",("tests/golive/","cloud/test/golive/","tools/workflows/"),("cloud/node_modules/",),("InvestorIntelligence.exe",),(2500,4200),100,(2026,11,30,0,0,0);sha256,is_vendored,is_excluded=lambda data:hashlib.sha256(data).hexdigest(),lambda path:path in VENDORED_FILES or path.startswith(VENDORED_PREFIXES),lambda path:path.startswith(EXCLUDE_PREFIXES)
 _A,_B,_C,_D,_E,_F='manifest_sha256','product_version','sha256','zip_sha256','utf-8','.manifest.json'
 class BuildError(Exception):pass
 def sha256_file(path):
@@ -43,6 +43,10 @@ def build(repo,rev,vendor_zip,vendor_sha,out,tag=None):
  with ZipFile(vendor_zip)as vz:
   if set(j)!={n for n in vz.namelist()if is_vendored(n)}:raise BuildError("VENDOR_FILE_SET_MISMATCH")
   for p in j:g[p]=R(p,f[p]["bytes"],f[p][_C])
+  # an old vendor zip would ship the versions that the lock file replaced; optional packages belong to other systems
+  for p,e in json.loads(d["cloud/package-lock.json"])["packages"].items():
+   m=f"cloud/{p}/package.json"
+   if p and(json.loads(vz.read(m)).get("version")!=e["version"]if m in g else not e.get("optional")):raise BuildError("VENDOR_IS_NOT_THE_LOCK_FILE:"+p)
   c=[g[p]for p in sorted(g)]
   if not MEMBER_RANGE[0]<=len(c)<=MEMBER_RANGE[1]:raise BuildError("MEMBER_COUNT_OUT_OF_RANGE:%d"%len(c))
   if len(d)<min(TRACKED_MIN,MEMBER_RANGE[0]):raise BuildError("TRACKED_COUNT_TOO_LOW:%d"%len(d))
@@ -52,7 +56,7 @@ def build(repo,rev,vendor_zip,vendor_sha,out,tag=None):
  W=lambda n,t:(out/n).write_text(t,encoding=_E,newline="\n");pv,nv,h="V"+k[_B].replace(".",""),"V"+a.replace(".",""),out/(r+_F);W(h.name,json.dumps({**k,"files":c,"file_count":len(c),_B:a,"build_kind":f"REPO_BUILD_{nv}_REVIEW_REQUIRED",f"{nv}_base_{pv}_sha256":vendor_sha,f"{nv}_modified_vs_{pv}":o,f"{nv}_added_vs_{pv}":q,f"{nv}_removed_vs_{pv}":m,f"{nv}_source_commit":l},sort_keys=True,ensure_ascii=False,indent=2)+"\n");S=lambda p,s:f"- {p}  {s[p]['sha256'][:12]}"
  W("FILE-DIFF.md","\n".join([f"# FILE-DIFF vs {pv} ({vendor_sha[:8]})","",f"members {len(f)} -> {len(c)} (modified {len(o)}, added {len(q)}, removed {len(m)})","","## Modified",*[S(p,f)+f" -> {g[p]['sha256'][:12]}"for p in o],"","## Added",*[S(p,g)for p in q],"","## Removed",*[S(p,f)for p in m]])+"\n");i={_D:sha256_file(e),"members":len(c),"modified":len(o),"added":len(q),"removed":len(m),_A:sha256_file(h)};W("build.json",json.dumps(i));W("SHA256SUMS",f"{i['zip_sha256']} *{e.name}\n{i['manifest_sha256']} *{h.name}\n");return{**i,"version":a,"commit":l,"zip":str(e)}
 def main(argv=None):
- ap=argparse.ArgumentParser();A=ap.add_argument;A("--repo",type=Path,required=True);A("--rev",default="HEAD");A("--vendor-zip",type=Path,required=True);A("--vendor-zip-sha256",required=True);A("--out",type=Path,required=True);A("--expect-version");A("--twice",action="store_true");a=ap.parse_args(argv);B=lambda o:build(a.repo.resolve(),a.rev,a.vendor_zip.resolve(),a.vendor_zip_sha256,o,a.expect_version)
+ ap=argparse.ArgumentParser(description="Builds the release zip and its .manifest.json from one commit. cloud/node_modules and the exe come from the vendor zip, an earlier release.");A=ap.add_argument;A("--repo",type=Path,required=True);A("--rev",default="HEAD");A("--vendor-zip",type=Path,required=True);A("--vendor-zip-sha256",required=True);A("--out",type=Path,required=True);A("--expect-version");A("--twice",action="store_true");a=ap.parse_args(argv);B=lambda o:build(a.repo.resolve(),a.rev,a.vendor_zip.resolve(),a.vendor_zip_sha256,o,a.expect_version)
  try:
   b=B(a.out.resolve())
   if a.twice:
