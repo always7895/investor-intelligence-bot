@@ -240,3 +240,20 @@ REG=[x.split("|")for x in"""act|-|evil/x@main act|+|./local env|-|CF_API_TO~KEN=
 def test_reg(TP,f,s,x):(w:=TP/bo).mkdir(parents=True);(w/"a.yml").write_text("- uses: "+x);assert(any("unpinned"in i for i in av.audit_workflow_supply_chain(TP))if f=="act"else av.scan_text(w,x.replace("~","").replace("*","Zq7Rt9Lm2X"*3))!=[])==(s=="-")
 def test_reg_pairs():assert all({s for g,s,_ in REG if g==f}=={*"+-"}for f,*_ in REG)
 def test_tree_gates():assert av.scan_repository()==[]==((ROOT/_5).exists()and gate.audit()[0]or[])
+def test_doc_contracts():
+ rd=lambda p:(ROOT/p).read_text(A)
+ def dec(o):
+  if isinstance(o,dict):
+   if isinstance(d:=o.get("operator_decision"),dict):yield d["decision_id"],d["record"]
+   for v in o.values():yield from dec(v)
+  elif isinstance(o,list):
+   for v in o:yield from dec(v)
+ assert not[(i,r)for f in(ROOT/"config").glob("*.json")for i,r in dec(R(f.read_text(A)))if not(ROOT/r).is_file()or i not in rd(r)]
+ t,ps=rd("RUNBOOK.md"),rd("tools/golive/v342.ps1");hd=re.findall(r"(?m)^#+ (\S+)",t)
+ assert not[m for p in(ROOT/"tools").rglob("*.ps1")for m in re.findall(r"\(RUNBOOK ([^)]+)\)",p.read_text(A))if m not in hd]
+ v=re.search(r"\*\*Live[^*]*\*\*:\s*\**v?(\d+\.\d+\.\d+)",rd(cQ))
+ assert not(v and re.search(re.escape("v"+v[1])+r" \([^)]*not yet live",rd("CHANGELOG.md")))
+ modes=set(re.findall(r"'(\w+)'",re.search(r"ValidateSet\(([^)]*)\)\]\[string\]\$Mode",ps)[1]))
+ kv=set(re.findall(r'"(\w+)"',re.search(r'"command",choices=\[([^\]]*)\]',rd("tools/golive/kv_snapshot.py"))[1]))|{"pointer"}
+ assert set(re.findall(r"-Mode (\w+)",t))<=modes and set(re.findall(r"kv_snapshot\.py (\w+)",t))<=kv and all(n in ps for n in re.findall(r"-TaskName (\w+)",t))
+ assert set(re.findall(r"\b(\w+\.py)\b",t))<={p.name for d in("tools","scripts")for p in(ROOT/d).rglob("*.py")}

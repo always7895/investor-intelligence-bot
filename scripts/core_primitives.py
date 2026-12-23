@@ -8,7 +8,7 @@ from datetime import date,datetime,timedelta,timezone
 from pathlib import Path
 from typing import Mapping
 from urllib.parse import urlsplit
-_UTC_Z_RE,_DAY_RE,_DTD_RE=re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$"),re.compile(r"^\d{4}-\d{2}-\d{2}$"),re.compile(r"<!\s*(?:DOCTYPE|ENTITY)",re.I)
+_UTC_Z_RE,_DTD_RE=re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$"),re.compile(r"<!\s*(?:DOCTYPE|ENTITY)",re.I)
 _MISSING,_DAY_CACHE,_ORD_CACHE,_MAX_DAY_CACHE,NASDAQ_MAX_BYTES=object(),{},{},65536,16*1024*1024
 CONTACT_RE,CONTROL_CHARS_RE,_PRINTABLE_ASCII_RE=re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$"),re.compile(r"[\x00-\x1f\x7f-\x9f]"),re.compile(r"^[\x20-\x7e]+$")
 DEFAULT_PRODUCT="Investor Intelligence/2.1"
@@ -71,6 +71,10 @@ def _k(val):
  _ORD_CACHE[val]=o;return o
 parse_iso_day=lambda val,_get=_DAY_CACHE.get:None if not _C(val,str)else _cache_day(val)if(dt:=_get(val,_MISSING))is _MISSING else dt
 _day_ord=lambda val,_get=_ORD_CACHE.get:o if(o:=_get(val))is not None else _k(val)
+def _us_holidays(y):
+ # NYSE/Nasdaq full-day closures; Saturday Jan 1 has no observed closure (nyse.com calendar 2028)
+ a=y%19;b,c=divmod(y,100);h=(19*a+b-b//4-(b-(b+8)//25+1)//3+15)%30;l=(32+2*(b%4)+2*(c//4)-h-c%4)%7;q=h+l-7*((a+11*h+22*l)//451)+114
+ return{date(y,q//31,q%31+1)-timedelta(2),*(d+timedelta((d.weekday()==6)-(d.weekday()==5 and m>1))for m,n in((1,1),(6,19),(7,4),(12,25))if m!=6 or y>2021 for d in[date(y,m,n)]),*(d+timedelta((w-d.weekday())%7)for m,n,w in((1,15,0),(2,15,0),(5,25,0),(9,1,0),(11,22,3))for d in[date(y,m,n)])}
 canonical_day=lambda val:parse_iso_day(val)is not None
 def finite_float(val,*,allow_str=False):
  tv=type(val)

@@ -2,6 +2,10 @@
 
 Source history lives in Git (`git log`). Acceptance ledger: [STATUS](state/STATUS.md).
 
+## v19.3.0
+
+- **v19.3.0 (2026-12-23)**: blinded 3x3 doc ablation (Task R 9/9 positive control + Task P 6 runs) prunes dead code-restating prose to Condition B with anti-bloat caps & 4 doc contract tests (F1..F6); retires ~13 KB dead potential/order ranking; world-class LINE Flex typography & `#1D4ED8` tap affordance (`詳情 ›`) with 3-level <=12 KB radar guard; fixes TW monthly revenue (`P0-1`), local `sec_pit` Q4 supplement (`P0-2`), CSP/Collar liquidity + >40% Bid (`P1-2`), 2x IV cache, 2x-3x `global_universe` speedups, CE-2..CE-9, tail-trimmed >100 KB macro seal & global Top20 zh names; `PF-67..70` & real-code SymPy `T102..T107`.
+
 ## v19.2.1
 
 - **v19.2.1 (2026-12-23)**: US options honour holidays and 13:00 ET early closes.

@@ -1,6 +1,6 @@
 # Security Policy
 
-Only live versions recorded in [STATUS](state/STATUS.md) carry operational status. Report vulnerabilities via GitHub Private Vulnerability Reporting; never post secrets, KV IDs, or private positions publicly. All boundaries below are enforced by `scripts/security_check.py` and `config/runtime-policy.json`:
+Report vulnerabilities via GitHub Private Vulnerability Reporting; never post secrets, KV IDs, or private positions publicly.
 
 ```text
 LINE_DATA_SCOPE=PUBLIC_ONLY

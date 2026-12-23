@@ -137,10 +137,14 @@ def sync_run(c,a):
   if A.startswith(BLOB_PREFIX):_4(_l.fullmatch(d:=A[len(BLOB_PREFIX):])and sha(r)==d,'')
   elif q is not None and _U5 in f[_U6]and A not in q or(q is None or _U5 not in f[_U6])and(not A.startswith(n)or A==n):cp_mod.throw(ValueError())
  _RB_SPENT[0]=0.;_recover_pending(c.parent);x,a[_z]=sorted(e.items()),'PREFLIGHT';i=carry.ranking_from_objects(e,h);b=_try(lambda:carry.confirmed_snapshot(c.parent),None,(OSError,ValueError,KeyError,TypeError));B=ACTIVE_WRITE_BUDGET=write_policy.PublicationWriteBudget(LEDGER.with_name('ranking-kv-write-budget.json'));m=False;s=datetime.now(_H)
- # the online pointer outranks the local last-good, and a newer online run is never overwritten
- V=_ptr(client_get(_x))if f is not None else None
+ # the pointer never moves back: a newer local or online run is kept, and only a real 404 counts as no pointer
+ if b and b[_u]>h[_u]:return _i(a,b,_P)
+ V=None
+ if f is not None:
+  if(r:=client_get(_x))is None and LAST_CALL_DETAIL[_A]!=404:return _j(a,_x)
+  V=_ptr(r)
  if f is not None and(b is None or V and V!=b[_u]):W,m=_discover_last_good(c.parent);b=W or b
- if V and V>h[_u]:return _i(a,{_u:V},_P)
+ if(r:=max(V or'',b[_u]if b else''))>h[_u]:return _i(a,{_u:r},_P)
  if f is not None and i is None and(b is not None or not m):return _i(a,b,_V)
  if f is not None and f[_U5]!=h[_u]:
   if b is None:return _i(a,None,_V)
@@ -164,7 +168,8 @@ def sync_run(c,a):
  print(f"READBACK_VERIFIED {a['objects_verified']}");a[_z]='POINTER_PUT'
  if f is not None:
   # compare-and-set: another publisher moved the pointer since preflight -> leave it alone
-  if(W:=_ptr(client_get(_x)))is None and V:return _j(a,_x)
+  W=_ptr(r:=client_get(_x))
+  if W is None and(V or r is None and LAST_CALL_DETAIL[_A]!=404):return _j(a,_x)
   if W not in(None,V,b and b[_u],h[_u]):return _i(a,{_u:W},_P)
  try:carry.mark_pointer_pending(c)
  except(OSError,ValueError):return _j(a,b=_ah)
