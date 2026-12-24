@@ -24,7 +24,7 @@
 
 需要：64 位元 Windows（不支援其他系統）、Cloudflare 帳號、LINE Messaging API 頻道。`.ps1` 一律這樣執行：`powershell -NoProfile -ExecutionPolicy Bypass -File <腳本> <參數>`。
 
-1. 從 [Releases](https://github.com/always7895/investor-intelligence/releases/latest) 下載最新的 zip（含全部程式與腳本）與同名 `.manifest.json`，放在同一個資料夾；把 zip 解壓縮到旁邊的新資料夾，在裡面執行以下指令。
+1. 從 [Releases](https://github.com/always7895/investor-intelligence-bot/releases/latest) 下載最新的 zip（含全部程式與腳本）與同名 `.manifest.json`，放在同一個資料夾；把 zip 解壓縮到旁邊的新資料夾，在裡面執行以下指令。
 2. 設定使用者環境變數 `SEC_CONTACT_EMAIL`（SEC 要求聯絡信箱；其他變數見 `.env.example`）。
 3. `tools\golive\v342.ps1 -Mode Bootstrap`：檢查並安裝 Python 3.12、Node.js 與套件；先加 `-DryRun` 只檢查。
 4. 把 `cloud\wrangler.v342.production.template.toml` 複製到別處並填入三個 KV id；在 `cloud` 內執行 `npx wrangler login`，再用 `npx wrangler secret put <名稱> -c <設定檔>` 設定 `.dev.vars.example` 列出的密鑰。
@@ -51,7 +51,7 @@ Private LINE research bot on free public data. A Windows PC collects hourly and 
 
 ## 安全回報 / Security
 
-[私下回報漏洞 / Report a vulnerability privately](https://github.com/always7895/investor-intelligence/security/advisories/new). 請勿在公開 issue 貼出密鑰、LINE ID 或持倉。Never post secrets, LINE ids or positions in an issue.
+[私下回報漏洞 / Report a vulnerability privately](https://github.com/always7895/investor-intelligence-bot/security/advisories/new). 請勿在公開 issue 貼出密鑰、LINE ID 或持倉。Never post secrets, LINE ids or positions in an issue.
 
 ## 資料來源 / Data sources
 
