@@ -46,8 +46,9 @@ def stamped(root, name, when, payload=None):
 def shards(root, when, day, **changed):
     rows = {market: (when, day) for market in health.MARKET_ZH}
     rows.update(changed)
+    lists = lambda market: [feed for feed, (place, _) in health.prices.FEEDS.items() if place == market] or ["yahoo-daily-close"]
     write(root, "data/cache/price_shards_latest.json", {"shards": {
-        market: json.dumps({"generated_at": iso(at), "rows": {"A": [1.0, None, close and str(close), 0]}})
+        market: json.dumps({"generated_at": iso(at), "sources": [{"id": feed, "retrieved_at": iso(at)} for feed in lists(market)], "rows": {"A": [1.0, None, close and str(close), 0]}})
         for market, (at, close) in rows.items()}})
 
 
@@ -65,6 +66,8 @@ def runtime(root, now=NOW, ago=1.0):
     write(root, "data/cache/leopold_13f_t10_latest.json", {"generated_at": iso(when), "refresh_status": "COMPLETE"})
     write(root, "data/cache/active_pool.json", {"generated_at": iso(when)})
     write(root, "data/cache/nonus_events_latest.json", {"generated_at": iso(now), "sources": {"TWSE": {"status": "OK", "at": iso(when)}}})
+    for name in ("earnings_dates", "company_profile"):
+        write(root, f"data/cache/{name}_latest.json", {"generated_at": iso(when)})
     for path in (write(root, "data/cache/taifex-options-eod-latest.json", {"items": [{"trade_date": str(day)}]}),
                  write(root, "data/cache/revenue_consensus_quarterly.json", {})):
         os.utime(path, (when.timestamp(), when.timestamp()))
@@ -83,7 +86,7 @@ def row(root, source, now=NOW):
 
 def test_all_sources_ok(tmp_path):
     rows = health.hs(runtime(tmp_path), NOW)
-    assert [r[1:] for r in rows] == [["ok", "2026-12-23T08:06Z"]] * len(rows) and len(rows) <= 14
+    assert [r[1:] for r in rows] == [["ok", "2026-12-23T08:06Z"]] * len(rows) and len(rows) <= 15
 
 
 def test_empty_runtime_every_source_never_ran(tmp_path):
@@ -190,6 +193,65 @@ def test_bad_content_is_a_failure(tmp_path):
     assert row(tmp_path, "SEC 申報")[0] == "ok"
 
 
+def test_the_option_file_of_a_friday_may_come_on_monday(tmp_path):
+    """Nobody has seen yet whether the exchange renews its file on Saturday. A day of "停在" goes to the owner's phone, so the weekend must not say it."""
+    thursday, friday = date(2026, 12, 17), date(2026, 12, 18)
+    for when, day, status in (("2026-12-19T01:06", thursday, "ok"), ("2026-12-20T17:06", thursday, "ok"), ("2026-12-21T01:06", thursday, "stale"),
+                              ("2026-12-21T01:06", friday, "ok"), ("2026-12-19T01:06", date(2026, 12, 16), "stale")):
+        now = datetime.fromisoformat(when).replace(tzinfo=timezone.utc)
+        runtime(tmp_path, now)
+        shards(tmp_path, now - timedelta(hours=1), max(day, thursday) if status == "stale" and day < thursday else friday)  # the closes tell on which days Taiwan traded
+        write(tmp_path, "data/cache/taifex-options-eod-latest.json", {"items": [{"trade_date": str(day)}]})
+        os.utime(tmp_path / "data/cache/taifex-options-eod-latest.json", (now.timestamp() - 3600,) * 2)
+        assert row(tmp_path, "期權", now)[0] == status, (when, day)
+
+
+def test_the_option_file_before_a_holiday_is_not_missing_yet(tmp_path, monkeypatch):
+    """12-25 is closed in Taiwan. If the exchange renews its file only on days of trading, the one of Thursday comes on Monday."""
+    days = [date(2026, 12, n) for n in (21, 22, 23, 24)]
+    monkeypatch.setattr(health, "_taiwan_days", lambda root: days)
+    for when, newest, status in (("2026-12-25T01:06", 24, "ok"), ("2026-12-26T01:06", 24, "ok"), ("2026-12-28T01:06", 24, "ok"), ("2026-12-28T09:06", 28, "stale")):
+        now = datetime.fromisoformat(when).replace(tzinfo=timezone.utc)
+        days += [date(2026, 12, newest)]
+        runtime(tmp_path, now)
+        write(tmp_path, "data/cache/taifex-options-eod-latest.json", {"items": [{"trade_date": "2026-12-23"}]})
+        os.utime(tmp_path / "data/cache/taifex-options-eod-latest.json", (now.timestamp() - 3600,) * 2)
+        assert row(tmp_path, "期權", now)[0] == status, when
+
+
+def test_a_changed_adr_ratio_is_noticed_and_a_premium_is_not(tmp_path):
+    """TSM stands for five shares. When the company makes it ten, the ADR doubles overnight and the config still says five."""
+    runtime(tmp_path)
+    (tmp_path / "config").mkdir()
+    (tmp_path / "config/option-adr-map-v1.json").write_bytes((REPO / "config/option-adr-map-v1.json").read_bytes())
+    conn = health.store.connect(tmp_path / health.store.DEFAULT_REL)
+
+    def trade(day, share, ccy, home, adr, price):
+        conn.executemany("INSERT OR REPLACE INTO prices_daily(symbol,trade_date,close,ccy) VALUES(?,?,?,?)", ((home, day, share, ccy), (adr, day, price, "USD")))
+        conn.commit()
+
+    conn.executemany("INSERT INTO fx_daily VALUES(?,?,?,'x')", (("TWD", "2026-12-01", 9.0), ("TWD", "2026-12-22", 0.03), ("KRW", "2026-12-22", 0.0007), ("GBP", "2026-12-22", 1.3)))
+    for n in range(10, 17):
+        trade(f"2026-12-{n}", 1000.0, "TWD", "2330.TW", "TSM", 175.0)        # 5 shares are 150 USD, a premium of 17 %
+        trade(f"2026-12-{n}", 500000.0, "KRW", "000660.KS", "SKHY", 51.0)     # a tenth of a share is 35 USD: 45 % above, as today
+        trade(f"2026-12-{n}", 15000.0, "GBX", "AZN.L", "AZN", 97.5 * json.loads((tmp_path / "config/option-adr-map-v1.json").read_text("utf-8"))["listings"]["AZN.L"]["ratio"] * 2)  # pence
+    assert row(tmp_path, "人工資料")[0] == "ok"
+    trade("2026-12-17", 1000.0, "TWD", "2330.TW", "TSM", 300.0)
+    trade("2026-12-18", 1000.0, "TWD", "2330.TW", "TSM", 302.0)
+    assert row(tmp_path, "人工資料")[0] == "ok", "one side may split a day before the other"
+    trade("2026-12-21", 1000.0, "TWD", "2330.TW", "TSM", 304.0)
+    assert row(tmp_path, "人工資料")[::2] == ["fail", "ADR：TSM 換股比例可能已改：設定 5，市價看約 10"]
+    conn.close()
+
+
+def test_a_check_of_the_supply_links_is_not_called_a_merger(tmp_path):
+    (tmp_path / "config").mkdir()
+    for name in ("supply-chain-lead-graph-v1.json", "bottleneck-search-catalog-v1.json"):
+        (tmp_path / "config" / name).write_bytes((REPO / "config" / name).read_bytes())
+    status, reason = health.expiries(tmp_path, date(2028, 1, 20))["人工資料"]
+    assert status == "soon" and re.fullmatch(r"(供應鏈連結|瓶頸主題名單)複查將於 2028-01-\d\d 到期", reason)
+
+
 def test_expiry_dates_reach_their_source(tmp_path):
     runtime(tmp_path)
     (tmp_path / "config").mkdir()
@@ -197,7 +259,9 @@ def test_expiry_dates_reach_their_source(tmp_path):
         (tmp_path / "config" / name).write_bytes((REPO / "config" / name).read_bytes())
     actions = tmp_path / "config/corporate-actions-v1.json"
     actions.write_text('{"entries": [{"target_symbol": "LITE", "review_by": "2027-01-08"}]}', "utf-8")
-    assert row(tmp_path, "選股計算")[::2] == ["soon", "LITE 併購資料將於 2027-01-08 到期"]
+    assert row(tmp_path, "人工資料")[::2] == ["soon", "LITE 併購資料將於 2027-01-08 到期"]
+    write(tmp_path, "data/cache/active_pool.json", {"generated_at": iso(NOW - timedelta(hours=9))})
+    assert row(tmp_path, "選股計算")[::2] == ["stale", "逾 8 小時沒更新"], "a review that ends must not hide a pool that stands still"
     assert health.expiries(tmp_path, date(2026, 12, 8)) == {}
     ended = health.expiries(tmp_path, date(2099, 1, 1))
     assert set(ended) == {s for names in health.RIGHTS.values() for s in names} and {v[0] for v in ended.values()} == {"fail"}
@@ -216,7 +280,7 @@ def test_every_dated_right_has_a_source():
 
 
 def test_log_names_exist_in_the_collector():
-    known = set(collect.COLLECTOR_ORDER) | {"price_shards", "taifex_eod", "consensus", "pool", "options", "nonus_events"}
+    known = set(collect.COLLECTOR_ORDER) | {"price_shards", "taifex_eod", "consensus", "pool", "options", "nonus_events", "earnings", "company_profile"}
     assert {n for c in health.CHECKS for n in c.logs} == known
 
 

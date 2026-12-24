@@ -36,7 +36,17 @@ def option_lazy(report,now):
  if _bf not in lazy:return{}
  lazy.update(pub.lazy_options_coverage_body(lazy[_bf],now,tuple(lazy[k]for k in OPTION_SHARD_KEYS[1:]if k in lazy),prevalidated=True));w=lazy.get('v213:options-coverage:v1');return{}if w is None or len(w.encode())>OPTION_COVERAGE_MAX_BYTES or any(len(b.encode())>OPTION_BLOB_MAX_BYTES for b in lazy.values())else lazy
 @_safe(dict)
-def hv_blocks(report,prices,bars_cache=None,tickers=None):return pub.hv_blocks(SCRATCH,prices,list(dict.fromkeys([*(str(r[_i])for r in report[_l]),*(str(t).upper()for t in tickers or())])),bars_cache=bars_cache)
+def hv_blocks(report,prices,bars_cache=None,tickers=None):
+ own=[str(r[_i]).upper()for r in report[_l]];o=pub.hv_blocks(SCRATCH,prices,list(dict.fromkeys([*own,*(str(t).upper()for t in tickers or())])),bars_cache=bars_cache)
+ for s,p in newest_closes([s for s in o if s not in own],bars_cache or{},_ev_day(report)).items():o[s].update(p=p[0],c=p[1])
+ return o
+@_safe(dict)
+def newest_closes(syms,bars,day):
+ # {symbol:[close,currency,day]} where the daily closes are newer than the bar file: those files take turns, foreign ones are up to weeks old
+ import global_universe as gu;c=gu.open_runtime_store(SCRATCH)
+ if c is None:return{}
+ try:return{s:[float(f'{v*f[1]:.6g}'),f[0],r[0][0]]for s in syms if(r:=gu.prices_asof(c,s,str(day),limit=1))and r[0][0].replace('-','')>str((bars.get(s)or[[0]])[-1][0]).replace('-','')and(v:=pos_float(r[0][1]))and(f:=pub.quote_currency(s,r[0][4]))}
+ finally:gu.close_safely(c)
 @_safe()
 def price_doc(now,path=None):
  import public_options_provider_gate as pg;td,b=now.astimezone(timezone.utc).date(),Path(path)if path is not None else PRICE_CACHE_FILE if SCRATCH==_REPO else SCRATCH/_bL
@@ -125,10 +135,10 @@ def macro_body(now_stamp):
   else:return
  return w
 @_safe(lambda:(None,{}))
-def _nonsec_payload(now):doc=offslot.load_fresh_cache(SCRATCH,_a8,now,max_age_hours=96.);p=doc[_u]if doc else{};return{str(s).upper():v for s,v in(p.get(_ak)or{}).items()}if doc else None,{str(s).upper():v for s,v in(p.get('tw')or{}).items()}
+def _nonsec_payload(now):doc=offslot.load_fresh_cache(SCRATCH,_a8,now,max_age_hours=336.);p=doc[_u]if doc else{};return{str(s).upper():v for s,v in(p.get(_ak)or{}).items()}if doc else None,{str(s).upper():v for s,v in(p.get('tw')or{}).items()}
 @_safe(lambda:(None,{},{}))
 def _nonsec_subset(now,syms,*,ignore_age=False):
- import global_universe as gu;doc=offslot.load_fresh_cache(SCRATCH,_a8,now,max_age_hours=96.,ignore_age=ignore_age,merge_shards=False)
+ import global_universe as gu;doc=offslot.load_fresh_cache(SCRATCH,_a8,now,max_age_hours=336.,ignore_age=ignore_age,merge_shards=False)
  if not doc:return None,{},{}
  p,want=doc[_u],{s for x in syms if(s:=str(x or'').strip().upper())};tw={str(s).upper():v for s,v in(p.get('tw')or{}).items()}
  if not want:return{},tw,{}
@@ -243,6 +253,9 @@ def zh_blocks(w):
    m=b.setdefault(_O,{});o=m.get(s,n);m[s]=n
    # symByName reads rdr too
    if o and o!=n:r.setdefault(_O,{}).setdefault(s,o)
+ k=[s for s in(w.get('bnk')or{}).get(_aw,())if s not in _BNK_SYMS and not any(s in(b.get(_O)or{})for b in(g,r))];e=_en(k)
+ for s in k:
+  if s in e:r.setdefault(_O,{})[s]=_clean_ind(re.sub('[ -]+Common Stock.*','',e[s][0]),d)
 @_safe(dict)
 def view_model_lazy(report,option_bodies,ladders=None,extras=None,quotes=None,lookup=None,deep=None,badges=None,metrics=None,split=False,u4=None,serenity=None,deep_extra=None):
  def _zh():b=[str(r[_i]).upper()for r in report.get(_l,[])];zh=_en(b,lookup);return dict(_try(lambda:vm_builder.english_name_fallback(zh,b,None,pub.build_zh_names.listing_key,None,{str(v[_i]).upper():str(v['title'])for v in _rj(offslot.companyfacts_cache_dir(SCRATCH)/_bX).values()}),zh,(OSError,ValueError,KeyError,TypeError,AttributeError)))
@@ -268,11 +281,11 @@ def global_deep(report,deep,syms,extras,sr,bars,tickers,prices=None):
  for k,y in('rdr',4),('gt20',3):
   b=extras.get(k)or{}
   for r in b.get(_x)or():e[r[1]]={'mkt':r[2],_B:r[y],'ind':r[7],'nm':b.get(_O,{}).get(r[1]),_bC:b.get(_bC,{}).get(r[1])}
- z,D=_en(syms),_deny();ad=cp.load(SCRATCH)or{}
+ z,D=_en(syms),_deny();ad=cp.load(SCRATCH)or{};nw=newest_closes(syms,bars,_ev_day(report))
  # latest quarter against the same quarter last year: SEC facts, then the newer pool rows
  qy={**{t:v.get(_B)for t,v in(report.get(_T)or{}).items()if _Q(v,dict)},**{str(m.get(_c)).upper():m.get(_B)for k in(_a7,_av)for m in ad.get(k)or()if _Q(m,dict)and m.get(_B)is not None}}
  for s in syms:
-  b=[r for r in bars.get(s)or()if _Q(r,list)and len(r)>=2];d=str(b[-1][0])if b else'';qc=(ps.get(s)or{}).get(_z)if _Q(ps.get(s),dict)else None;px=[float(f'{v*cf[1]:.6g}'),cf[0],f'{d[:4]}-{d[4:6]}-{d[6:8]}'if d.isdigit()else d[:10]]if b and(v:=pos_float(b[-1][1]))and(cf:=pub.quote_currency(s,qc))else None
+  b=[r for r in bars.get(s)or()if _Q(r,list)and len(r)>=2];d=str(b[-1][0])if b else'';qc=(ps.get(s)or{}).get(_z)if _Q(ps.get(s),dict)else None;px=[float(f'{v*cf[1]:.6g}'),cf[0],f'{d[:4]}-{d[4:6]}-{d[6:8]}'if d.isdigit()else d[:10]]if b and(v:=pos_float(b[-1][1]))and(cf:=pub.quote_currency(s,qc))else None;px=nw.get(s)or px
   if g:={k:v for k,v in{**e.get(s,{}),'nm':e.get(s,{}).get('nm')or _clean_ind((z.get(s)or[0])[0],D),'sr':(sr or{}).get(s),'px':px}.items()if v not in(None,'')}:f[s]={**f.get(s,{}),**g}
  for s in tickers:
   if(v:=finite_float(qy.get(s)))is not None and abs(v)<10000:f[s]={_B:round(v,4),**f.get(s,{})}
@@ -285,7 +298,7 @@ def main():
  E=E and{t:{**v,'q':{k:x+0. if type(x)is float else x for k,x in v['q'].items()}}if _Q(v.get('q'),dict)else v for t,v in E.items()};mr=_try(lambda:_ma(I),dict)
  for b in(w.get(k)for k in('gt20','rdr','bnk')):
   if _Q(b,dict)and(x:=_ma_txt(mr,str(b.get(_A)))):b['ma']=x
- U={t:v['q']['mc']for t,v in(E or{}).items()if'mc'in v.get('q',{})};J=evicted_rows(report);y=[r for r in(L or{}).get(_x,[])if str(r.get('s','')).upper().endswith(yts.NON_SEC_SUFFIXES)];g=[str(r[1]).upper()for r in V.get(_x)or()if _Q(r,list)and len(r)>=2 and'.'in str(r[1])]if _Q(V,dict)else[];f=g+[s for s in radar_symbols()if'.'in s]+[s for s in sorted(J or{})if'.'in s]+[str(r['s']).upper()for r in y if r.get(_J)in('REVIEWED',_b4,_bu,'ID_SHARD')];x=list(dict.fromkeys([*f,*_interleave_by_suffix(str(r['s']).upper()for r in y)]))[:40];d=list(dict.fromkeys([str(r[_i]).upper()for r in report[_l]]+x));R=blocks349.deep_cards(SCRATCH,W,d,U,opt_lazy,hv_blocks(report,I,bars_cache=j,tickers=d))if K else None;D=serenity_blocks(report,nonsec=(u,_nft)if u is not None else None)if K else None;R=_try(lambda:global_deep(report,R,x,w,D,j,d,I),R)if K else None;X={t:b for t,dc in(R or{}).items()if(b:=blocks349.badges(dc))};B,P=metric_blocks(report,W,I,index=n,fund=u,load=h),cadence.v346_flag('V351_SPLIT_COMPANY');ca=_try(lambda:audit_sealed_cards(SCRATCH,report,E,B,D,W),None);_try(lambda:_r2_copy(B,I),None);A=view_model_lazy(report,opt_lazy,ladder_blocks(report,W,I,fund=u,index=n,tw=G,load=h,bars_cache=j),w,E,L,R,X,B,P,u4_blocks(report,W,B,I,index=n,fund=u,tw=G,load=h),serenity=D,deep_extra=set(d));A=card_extras.attach(A,report,SCRATCH,W,I,u,index=n,tw=G,load=h,bars_cache=j,more_fund=lambda s:_nonsec_subset(W,s)[0],classify=classify_filing_events,news=_try(lambda:company_news.event_rows((offslot.load_fresh_cache(SCRATCH,'news_radar',W)or{}).get('payload')or{},offslot.parse_sec_universe((offslot.companyfacts_cache_dir(SCRATCH)/'company_tickers_exchange.json').read_bytes())),dict))if K else A;lazy={**opt_lazy,**A,**taifex_eod_lazy(SCRATCH,W)};mb=macro_body(W.strftime(_aE));z,O=write_run(report,T,W,lazy,macro=mb);M={'local_seal_relative':str(z.relative_to(SCRATCH)),'local_object_count':O,'real_puts':0,**({'card_audit':ca}if _Q(ca,dict)else{})}
+ U={t:v['q']['mc']for t,v in(E or{}).items()if'mc'in v.get('q',{})};J=evicted_rows(report);y=[r for r in(L or{}).get(_x,[])if str(r.get('s','')).upper().endswith(yts.NON_SEC_SUFFIXES)];g=[str(r[1]).upper()for r in V.get(_x)or()if _Q(r,list)and len(r)>=2 and'.'in str(r[1])]if _Q(V,dict)else[];f=g+[s for s in radar_symbols()if'.'in s]+[s for s in sorted(J or{})if'.'in s]+[str(r['s']).upper()for r in y if r.get(_J)in('REVIEWED',_b4,_bu,'ID_SHARD')];x=list(dict.fromkeys([*f,*_interleave_by_suffix(str(r['s']).upper()for r in y)]))[:40];d=list(dict.fromkeys([str(r[_i]).upper()for r in report[_l]]+x));R=blocks349.deep_cards(SCRATCH,W,d,U,opt_lazy,hv_blocks(report,I,bars_cache=j,tickers=d))if K else None;D=serenity_blocks(report,nonsec=(u,_nft)if u is not None else None)if K else None;R=_try(lambda:global_deep(report,R,x,w,D,j,d,I),R)if K else None;X={t:b for t,dc in(R or{}).items()if(b:=blocks349.badges(dc))};B,P=metric_blocks(report,W,I,index=n,fund=u,load=h),cadence.v346_flag('V351_SPLIT_COMPANY');ca=_try(lambda:audit_sealed_cards(SCRATCH,report,E,B,D,W),None);_try(lambda:_r2_copy(B,I),None);A=view_model_lazy(report,opt_lazy,ladder_blocks(report,W,I,fund=u,index=n,tw=G,load=h,bars_cache=j),w,E,L,R,X,B,P,u4_blocks(report,W,B,I,index=n,fund=u,tw=G,load=h),serenity=D,deep_extra=set(d));A=card_extras.attach(A,report,SCRATCH,W,I,u,index=n,tw=G,load=h,bars_cache=j,more_fund=lambda s:_nonsec_subset(W,s)[0],classify=classify_filing_events,filed=_try(lambda:filing_records(SCRATCH,W),dict),news=_try(lambda:company_news.event_rows((offslot.load_fresh_cache(SCRATCH,'news_radar',W)or{}).get('payload')or{},offslot.parse_sec_universe((offslot.companyfacts_cache_dir(SCRATCH)/'company_tickers_exchange.json').read_bytes())),dict))if K else A;lazy={**opt_lazy,**A,**taifex_eod_lazy(SCRATCH,W)};mb=macro_body(W.strftime(_aE));z,O=write_run(report,T,W,lazy,macro=mb);M={'local_seal_relative':str(z.relative_to(SCRATCH)),'local_object_count':O,'real_puts':0,**({'card_audit':ca}if _Q(ca,dict)else{})}
  # the fallback only ever drops the options: without cards or radar the last good snapshot is better
  if opt_lazy:M['fallback_seal_relative']=str(write_run(report,T,W,without_options(lazy),salt='V343-NO-OPTIONS',macro=mb)[0].relative_to(SCRATCH))
  _wr(OUT/'v342-seal-latest.json',jd(M)+'\n');print(json.dumps({_n:'SEALED_OFFLINE_HOLD','eager':len(pub.OBJECT_KEYS)+1,'local_objects':O,'option_keys':len(opt_lazy),'view_model_keys':len(A),'rot':i,_N:0 if B is None else len(B),'split':P,'real_puts':0}))
@@ -378,7 +391,7 @@ def bottleneck_search_block(root,now,report=None,path=None):
      if _Q(m,dict)and chk(str(m.get(_c)or'').strip().upper(),m):put(m.get(_c),'P',None,m.get(_R),m.get(_B),m.get(_K14),m.get(_aj),m.get(_at),m.get(_cq)==_bN)
    if cat_pass:
     for r in((report or{}).get(_P)or())[:20]:
-     if _Q(r,dict)and str(r.get(_i)or'').strip().upper()in _BNK_SYMS:put(r.get(_i),'P',None,r.get(_R),r.get(_ai),None,_bd)
+     if _Q(r,dict)and str(r.get(_i)or'').strip().upper()in _BNK_SYMS:put(r.get(_i),'P',None,None,((report.get(_T)or{}).get(r.get(_i))or{}).get(_B),None,_bd)
   return{'v':1,_A:h,_aw:b}if b else None
  except Exception:return None
 EVENTS_MAX_AGE,EVENTS_PER_NAME,RECORD_MAX_AGE_DAYS,HEAT_MAX_AGE=timedelta(days=7),2,4,timedelta(days=7)
@@ -562,7 +575,7 @@ def oos_from_receipt(receipt):
   if f.get('enough')is True and _r5_num(f.get('mean_spread'))and _Q(q,int)and not _Q(q,bool)and q>=1:e.append((float(f['mean_spread']),q))
  if not e:return None
  h=sum(s for s,_ in e)/len(e)*100;return[round(h,1),min(q for _,q in e)]if abs(h)<10000 else None
-display=lambda root,receipt=None:_try(lambda:{'oos':oos}if _Q(doc:=receipt if receipt is not None else _rj(p if(p:=Path(root)/RECEIPT).is_file()else Path(root)/'config'/f'{_R4}.json'),dict)and(oos:=oos_from_receipt(doc))else None);blocks347=blocks349=sys.modules[__name__];S=_REPO
+display=lambda root,receipt=None:_try(lambda:{'oos':oos,**({'on':doc['run_on']}if D1(doc.get('run_on'))else{})}if _Q(doc:=receipt if receipt is not None else _rj(p if(p:=Path(root)/RECEIPT).is_file()else Path(root)/'config'/f'{_R4}.json'),dict)and(oos:=oos_from_receipt(doc))else None);blocks347=blocks349=sys.modules[__name__];S=_REPO
 C,RUN,U_OUT=S,S/'data/v342-sec-core/run-data',S/_bQ
 def read(path):p=path.resolve();cp.req(p==S or S in p.parents,'INPUT_OUTSIDE_INSTALLED_RUNTIME',RuntimeError);return json.loads(p.read_text(_j))
 U_sha,canon=lambda p:cp.sha256_hex(p.read_bytes()),lambda v:cp.canon_bytes(v,ensure_ascii=False,allow_nan=False).decode()

@@ -288,8 +288,9 @@ def fit(top20, extras, limit):
 
 
 def compose(top20, cards, deep, report, root, now, prices, fund, *, index, tw=None, load=None, bars_cache=None,
-            more_fund=None, classify=None, news=None):
-    """{symbol: fields}. classify = v342_sec_seal.classify_filing_events; news = {symbol: newest item as an `ev` row}."""
+            more_fund=None, classify=None, news=None, filed=None):
+    """{symbol: fields}. classify = v342_sec_seal.classify_filing_events; news = {symbol: newest item as an `ev` row};
+    filed = v342_sec_seal.filing_records, {symbol: record not older than a few days}."""
     today, fx = now.date(), ((prices or {}).get('fx') or {}).get('rates') or {}
     symbols = listed_symbols(top20, cards)
     extra = [s for s in symbols if s not in cards]
@@ -325,10 +326,12 @@ def compose(top20, cards, deep, report, root, now, prices, fund, *, index, tw=No
             row['yB'] = label
         row.update(dates.get(s) or {})
         others = [*nonus_events.card_events(notices, s, now), *([news[s]] if news and news.get(s) else ())]
-        if lines := events(sec_events(filings[s], (deep.get(s) or {}).get('k8'), labels), others, today):
+        if lines := events(sec_events(filings[s], (deep.get(s) or {}).get('k8') or ((filed or {}).get(s) or {}).get('k8'), labels), others, today):
             row['ev'] = lines
         elif note := nonus_events.card_note(notices, s, now):
             row['evN'] = note
+        elif filed is not None and '.' not in s and s not in filed:  # not read lately: "no events" would be a guess
+            row['evN'] = '公告資料未更新'
         out[s] = row
     return out
 

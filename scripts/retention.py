@@ -51,13 +51,17 @@ RULES=(
     Rule('free_src','runtime','data/cache/free_sources',rf'{HEX}\.bin',0,14,INF,'response of a URL no config lists any more'),
     Rule('v3_facts','runtime','data/cache/v3/companyfacts',r'CIK\d{10}\.json',0,2,INF,'November copy that readers prefer to the fresh one in Cache'),
     Rule('legacy','runtime','data/cache/v21',r'companyfacts|business_profiles|candidate_seed.*\.json|.+\.source-v1\.json',0,14,INF,'no reader since v3'),
-    Rule('legacy','runtime','data/cache',r'v21[23]_.+\.(json|txt)|v21_public_snapshot_upload\.json|top20_public_latest\.json|source_plan_public_latest\.json|company_deep_reports_latest\.json|options_carry_forward\.json|market_quotes_options\.json|revenue_guidance_release_checks\.json|public_snapshot_metadata\.json|freshness-watch\.jsonl',0,14,INF,'no reader, or the reader ignores a file this old'),
+    Rule('legacy','runtime','data/cache',r'v21[23]_.+\.(json|txt)|v21_public_snapshot_upload\.json|top20_public_latest\.json|source_plan_public_latest\.json|company_deep_reports_latest\.json|options_carry_forward\.json|market_quotes_options\.json|revenue_guidance_release_checks\.json|public_snapshot_metadata\.json|freshness-watch\.jsonl|leopold_positions_latest\.json|cision_interim_revenue\.json|alphavantage-budget\.json|sec_universe_shards',0,14,INF,'no reader, or the reader ignores a file this old'),
     Rule('legacy','runtime','data/cache',r'taifex_options_eod_latest\.json',0,1,INF,'duplicate of taifex-options-eod-latest.json'),
-    Rule('taifex','install','local-observations/taifex',r'.+\.json',1,14,INF,'the scheduled download overwrites one file'),
+    Rule('legacy','runtime','data',r'bootstrap|sources',0,14,INF,'no reader since v21'),
+    Rule('legacy','runtime','data/cache',r'(alphavantage-budget|cision_interim_revenue)\.json',0,14,INF,'no reader'),
+    Rule('legacy','runtime','data/v342-sec-core/output',r'(b36-sec-universe|v342-options-filtered|v345-macro-cached-rotation)\.json',0,14,INF,'no reader and no writer since v19.5.0'),
+    Rule('legacy','runtime','data/v342-sec-core/run-data',r'(filings|guidance-status|leopold-original-proof|leopold_original|leopold_positions_latest|market-disclosures|original_bottleneck|original_method-calls|prices-no-quote|serenity_original|serenity_signals_latest|verification)\.json|steps',0,14,INF,'same; the four files of the last run have other names'),
+    Rule('taifex','install','local-observations/taifex',r'.+\.(json|tmp)',1,14,INF,'the scheduled download overwrites one file'),
     Rule('wrangler','runtime','cloud/node_modules/.cache/wrangler',r'.+',0,7,INF,'account cache; wrangler rebuilds it'),
     Rule('wrangler','appdata','xdg.config/.wrangler/logs',r'wrangler-.+\.log',0,3,50,'one log per KV call'),
     Rule('wrangler','home','.wrangler/logs',r'wrangler-.+\.log',0,3,50,'one log per KV call'),
-    Rule('temp','temp','',r'(rwc|kvr|klc|kvm|sk|t13p1)-[a-z0-9_]{8}|v342w-empty-'+HEX,0,1,INF,'left by our tests and by v342.ps1'),
+    Rule('temp','temp','',r'(rwc|kvr|klc|kvm|sk|t13p1)-[a-z0-9_]{8}|v342w-empty-'+HEX+r'|s1-seed-\d{8}T\d{6}Z\.tar\.gz',0,1,INF,'left by our tests, by v342.ps1 and by an upload of the standby seed that was cut off'),
 )
 
 # database, statements that shrink it. No query uses the two indexes, and no bar older than the three years a card draws is read.

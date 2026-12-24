@@ -210,6 +210,10 @@ def _j40(e,E,j,o,*,d=None):
   z=_d1(m)
   if not y:a.append(_4(_ab,e,c,_aE,expiry=l));v[c]={_k:'Yahoo 本次有鏈回應但買權欄位／標準100股美元合約無法解析（非證明未上市）'}
   else:a.append(_4(_ab,e,c,_aZ,expiry=l,read=True,two_sided=any(_l(r[_ac],r[_ad])for r in y),eligible_rows=len(y)));v[c]=_c7(e,l,K,E,y,h=_aC,x=I,p=f'{D}?date={l}',r=_a2,q=o,y=j.isoformat(),z=J,i=_F,w=z,l=q,f=d)
+ # the time of fetching alone looks fresh through a weekend; the day of the quotes comes with the chain
+ if day:=_a8((getattr(h,'underlying',None)or{}).get('regularMarketTime')):
+  for c in v.values():
+   if _k not in c:c['source_quote_date']=rules.exchange_date(rules.parse_utc_instant(day),_ab).isoformat()
  return CyclesResult(v,health=a)
 _T=lambda v:_ay if not _Q(v,str)or not v.strip()else _at if v==SEK else _bx if _dv('[A-Z]{3}',v)else _ay;_b3=lambda a:_E if a is _j5 or _Q(a,str)and a==''else _T(a);_P=lambda b,a,today:_J(b,a,today,c=False);_O=lambda c,b,a:d if(e:=_J(c,b,a,c=True))[0]==_at and(d:=e[1])is not None else e[0];_b=lambda symbol,status,a:CyclesResult({c:{_k:_diag(a)}for c in _w},health=[_4(_aj,symbol,c,status)for c in _w]);_i9=lambda a:_ay if a is None or _Q(a,bool)else(_at if a==100 else _bc if a>0 else _ay)if _Q(a,int)else(_ay if not _jk(a)or a<=0 else _at if a==1e2 else _bc)if _Q(a,float)else(_ay if(n:=Decimal(a))<=0 else _at if n==_h4 else _bc)if _Q(a,str)and len(a)<=_f3 and _e9.fullmatch(a)else _ay
 def _c5(b,d,a,c,*,f=False):

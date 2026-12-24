@@ -660,15 +660,6 @@ def test_bls_cache_is_used_for_35_days_at_most(tmp_path):
                 read()
 
 
-def test_nasdaq_directory_drops_test_issues_and_etfs(monkeypatch):
-    monkeypatch.setattr(sec_core, "MIN_SOURCE_LISTINGS", 1)
-    header = "Symbol|Security Name|Market Category|Test Issue|Financial Status|Round Lot Size|ETF|NextShares"
-    cases = list(itertools.product("QGS", "NY", "NY"))
-    lines = [f"A{chr(65 + i)}|Acme Common Stock|{market}|{test}|N|100|{etf}|N" for i, (market, test, etf) in enumerate(cases)]
-    listed, total = sec_core.parse_nasdaq_directory("\n".join([header, *lines, "File Creation Time: 1218202621:30|||||||"]).encode())
-    assert total == 12 and set(listed) == {f"A{chr(65 + i)}" for i, (m, test, etf) in enumerate(cases) if m in "QG" and test == etf == "N"}
-
-
 def test_6k_fourth_quarter_belongs_to_the_year_before_the_filing():
     ends = {"first": "03-31", "second": "06-30", "third": "09-30", "fourth": "12-31"}
     for year, (word, end) in itertools.product((2026, 2027), ends.items()):

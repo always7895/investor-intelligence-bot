@@ -15,7 +15,7 @@ def _run_cli(args,products=()):
   _permit()
  return subprocess.run([*a,*args],cwd=str(CLOUD_DIR),capture_output=True,text=True,encoding=_v,errors='replace',timeout=300)
 def _f(l,j):
- d=[_n.sub('',s or'')for s in(l,j)];a='\n'.join(d);h={int(c)for c in re.findall(r"\[\s*code\s*:\s*(\d{1,6})\s*\]",a,re.I)if 1<=int(c)<=999999};b={int(v)for v in re.findall(r"\b(?:HTTP(?:\s+status)?|status(?:\s+code)?)[\s:=]+([1-5]\d\d)\b",a,re.I)}|{int(v)for v in KV_GET_HTTP_STATUS.findall(a)if 100<=int(v)<=599};g=bool(_ap(r"(?m)^\s*AuthenticationError(?:\s*:|\s*$)|\[ERROR\][^\r\n]*\bAuthenticationError\b",a,re.I))
+ d=[_n.sub('',s or'')for s in(l,j)];a='\n'.join(d);h={int(c)for c in re.findall(r"\[\s*code\s*:\s*(\d{1,6})\s*\]",a,re.I)if 1<=int(c)<=999999};b={int(v)for v in re.findall(r"\b(?:HTTP(?:\s+status)?|status(?:\s+code)?)[\s:=]+([1-5]\d\d)\b",a,re.I)}|{int(v)for v in KV_GET_HTTP_STATUS.findall(a)if 100<=int(v)<=599};g=bool(_ap(r"(?m)^\s*AuthenticationError(?:\s*:|\s*$)|\[ERROR\][^\r\n]*\b(?:AuthenticationError|necessary to set a CLOUDFLARE_API_TOKEN)\b",a,re.I))
  for m in d:
   for n in m,*m.splitlines():
    if isinstance(i:=_try(lambda c=n:D0(c),None,(ValueError,TypeError)),dict):

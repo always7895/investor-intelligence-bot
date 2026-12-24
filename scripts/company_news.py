@@ -15,7 +15,7 @@ from pathlib import Path
 
 import core_primitives as cp
 
-RULES = 1  # raise when a matching rule changes: cached rows of older rules are then fetched and matched again
+RULES = 2  # raise when a matching rule changes: cached rows of older rules are then fetched and matched again
 HEADLINE_MAX = 60
 EXCHANGE_TICKER = re.compile(r"\b(?i:NASDAQ|NYSE(?: American| Arca)?|CBOE|OTCQB|OTCQX|Other OTC|OTC Markets|OTC)\s*:\s*([A-Z][A-Z.\-]{0,7})(?![A-Za-z0-9])")
 FOREIGN_TICKER = re.compile(r"\b(Amsterdam|Paris|Copenhagen|Stockholm|Helsinki|Oslo|TSX)\s*:\s*([A-Z][A-Z.\-]{0,9})(?![A-Za-z0-9])")
@@ -181,7 +181,8 @@ def read(get, url, cached, feed, matcher, chinese, now, max_age_days, dropped):
     known = cached if cached.get("rules") == RULES else {}
     body, seen = get(url, known.get("seen") or {})
     found = known["obs"] if body is None else rows(body.decode("utf-8-sig", "replace"), feed, matcher, chinese, now, max_age_days, dropped)
-    return found, {"rules": RULES, "seen": seen}
+    newest = known["newest"] if body is None else max((cp.utc_iso(i["ts"]) for i in parse(body.decode("utf-8-sig", "replace")) if i["ts"] and i["ts"] <= now), default="")
+    return found, {"rules": RULES, "seen": seen, "newest": newest}
 
 
 def for_heat(found, now, max_age_days):

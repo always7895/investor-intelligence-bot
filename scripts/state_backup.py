@@ -140,21 +140,6 @@ def hold(names):
             k.CloseHandle(handle)
 
 
-@contextlib.contextmanager
-def low_priority():
-    k=ctypes.WinDLL('kernel32') if os.name=='nt' else None
-    if k:
-        k.GetCurrentProcess.restype=ctypes.c_void_p
-        me=ctypes.c_void_p(k.GetCurrentProcess())
-        before=k.GetPriorityClass(me)
-        k.SetPriorityClass(me,0x4000) # BELOW_NORMAL_PRIORITY_CLASS
-    try:
-        yield
-    finally:
-        if k and before:
-            k.SetPriorityClass(me,before)
-
-
 def publication_near(runtime,now,seconds):
     import v345_collect # its _slot_busy knows that the hour of a slot is free again once the publication is done
     return v345_collect._slot_busy(runtime,now,seconds/60) or v345_collect._in_flight(runtime,now)
@@ -449,8 +434,7 @@ def run_daily(runtime,seconds,now=None,full=False):
         need(not publication_near(runtime,now,seconds),'PUBLICATION')
         status='FAILED'
         started=time.monotonic()
-        with low_priority():
-            path,doc=(full_copy(runtime,target,cfg,seconds=seconds,now=now),{'damaged':()}) if full else backup(runtime,target,cfg,seconds=seconds,now=now)
+        path,doc=(full_copy(runtime,target,cfg,seconds=seconds,now=now),{'damaged':()}) if full else backup(runtime,target,cfg,seconds=seconds,now=now)
         disk=disk_number(target)
         same='.SAME_DISK' if disk is not None and disk==disk_number(runtime) else ''
         status,code='OK',f'mb={path.stat().st_size//MB}.s={time.monotonic()-started:.0f}.damaged={len(doc["damaged"])}{same}'
@@ -763,7 +747,7 @@ def main(argv=None):
             return 0
         if a.job=='backup':
             need(not(real and publication_near(runtime,now,a.seconds)),'PUBLICATION')
-            with low_priority(),hold([COLLECTOR_MUTEX] if real else []):
+            with hold([COLLECTOR_MUTEX] if real else []):
                 path,doc=backup(runtime,target,cfg,seconds=a.seconds,accept_shrink=a.accept_shrink,now=now)
             print(json.dumps({'backup':str(path),'mb':round(path.stat().st_size/MB,1),'rows':doc['rows'],'damaged':doc['damaged']}))
             return 0

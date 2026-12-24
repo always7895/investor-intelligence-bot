@@ -233,12 +233,12 @@ def record_days(root, book, now):
     return added
 
 
-def tracked(root, now):
+def tracked(root, now, every=False):
     """Names whose prices the collector must go on fetching after they left the pool: both funds, and the non-US
-    names of the last 12 months (US filers are fetched as long as they file)."""
+    names of the last 12 months (US filers are fetched as long as they file). `every`: these too; their splits must outlive a delisting."""
     since = add_months(now.date(), -HORIZONS[-1] - 1).isoformat()
     names = [r['s'] for d, record in load(Path(root) / RECORDS).items() if d >= since for r in record['rows']]
-    return [WORLD, US, *dict.fromkeys(s for s in names if '.' in s)]
+    return [WORLD, US, *dict.fromkeys(s for s in names if every or '.' in s)]
 
 
 # ---- the "tr" part

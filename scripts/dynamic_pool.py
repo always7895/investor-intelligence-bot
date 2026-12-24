@@ -11,13 +11,25 @@ def pending_released(fls,s,v,d_iso):
  if v.get("target_market",_AE)==_AE and"."not in str(s):return any(ok(r)and a<str(r[0])<=d_iso and{"2.01","3.01","5.01"}&{i.strip()for i in str(r[1]).split(",")}for r in fr.get("k8")or())
  return any(ok(r)and a<str(r[0])<=d_iso and r[1]is True for r in fr.get("closing")or())
 def filed_targets(filings,doc,day):
- """Pending merger targets by their own filings: the proxy the collector read (mt), or an unread proxy row without an S-4 beside it.
+ """Pending merger targets by their own filings after the last end of a deal (me): the signing, a letter (ml) or the proxy the collector read
+ (mt), or an unread proxy row without an S-4 beside it.
  A registry entry of any status decides for its target."""
  known={str(e["target_symbol"]).upper()for e in doc["entries"]if e.get("kind")!="DISTRIBUTION"};out={}
  for s,r in filings.items():
   if not _Af(r,dict)or s in known:continue
-  rows=[r["mt"]]if r.get("mt")else[[*x[:3],1]for x in r.get("ma")or()if x[0]in("DEFM14A","PREM14A","SC 14D9")and not any(y[0]=="S-4"for y in r["ma"])]
+  me=r.get("me")or();end=max((x[0]for x in me if x[1]in("CLOSED","TERMINATED")and x[0]<=day),default="")
+  rows=[x for x in(r.get("mt"),r.get("ml"))if x]+[["8-K",x[0],x[2],1]for x in me if x[1]=="SIGNED"and not((ml:=r.get("ml"))and not ml[-1]and ml[1]>=x[0])and(r.get("mt")or ml or _DO(day)-_DO(x[0])<=150)] # its own letter names another company: it is the buyer
+  rows=[x for x in rows or[[*x[:3],1]for x in r.get("ma")or()if x[0]in("DEFM14A","PREM14A","SC 14D9")and not any(y[0]=="S-4"for y in r["ma"])]if str(x[1])>end]
   if any(x[3]and str(x[1])<=day for x in rows):out[s]={"announced_on":min(str(x[1])for x in rows)}
+ return out
+def _joined(old,new,cik):
+ """The facts a company filed under its former and its present SEC number."""
+ if not old:return new
+ out={**old,**(new or{}),_U6:cik,_av:{}}
+ for doc in(old,new or{}):
+  for tax,tags in(doc.get(_av)or{}).items():
+   for tag,body in tags.items():
+    for unit,rows in(body.get("units")or{}).items():out[_av].setdefault(tax,{}).setdefault(tag,{"units":{}})["units"].setdefault(unit,[]).extend(rows)
  return out
 class Inputs:
  def __init__(self,root,tw_dir=None,cfg=None,bars_overlay=None,fast_cache_dir=None):import global_universe as gps;self.root,self.cfg=Path(root),cfg or load_config();d=self.root/_U5/_aD;a=lambda name:gu.cache_doc(self.root,f"cache/{name}");self.records,self.filings=a("sec_universe/latest.json").get(_a7,{}),a("sec_filings/latest.json").get(_a7,{});self.bars_dir,self.facts_dir,self.pit_dir,self.bars_overlay=d/"universe_prices"/"bars",self.root.parent/"Cache"/"sec_companyfacts"/"ciks",self.root.parent/"Cache"/"sec_pit",Path(bars_overlay)if bars_overlay else None;self.fast_dir,self._fast_explicit,self._pec,self._tails=gu.pec_dir(self.root,fast_cache_dir),bool(fast_cache_dir or os.environ.get("II_FAST_CACHE_DIR")),None,{};e=a("nonus_revenue/latest.json");self.nonus_bases_full={str(k).upper():v for k,v in(e.get("bases")or{}).items()if _Af(v,dict)};self.tw_months={str(k).upper():v for k,v in(e.get("tw_months")or{}).items()if _Af(v,dict)};self.nonus_bases=set(self.nonus_bases_full);g=a("prices/latest.json");self.fx_rates={_AM:1.}|{str(c).upper():float(i[_da])for c,i in((g.get("fx")or{}).get("rates")or{}).items()if _Af(i,dict)and _pos_finite(i.get(_da))};self.price_currencies={str(s).upper():str(i[_aJ]).strip()for s,i in(g.get(_bC)or{}).items()if _Af(i,dict)and _Af(i.get(_aJ),str)and str(i.get(_aJ)).strip()};self.global_identity,self.global_identity_counts=gu.load_global_identity_roster_file(d/"identity_shards_latest.json");self.news_radar_ciks={int(r[_U6])for r in a("news_radar/latest.json").get("heat")or[]if _Af(r,dict)and r.get("gate_ok")is True and("sec_8k"in(s:={*(r.get("sources")or())}-{"serenity"})or len(s)>=2)and _Af(r.get(_U6),int)};cf=a("sec_companyfacts/latest.json").get("ciks")or{};self.companyfacts_collected={str(k):str(v.get(_db)or"")[:10]for k,v in(cf.items()if _Af(cf,dict)else())if _Af(v,dict)and v.get(_db)};self.phases=_macro_phases(self.root);self._init_lead_graph();self.static_layers,self.rotation_subindustries,self._pending_cache=self._static_layers(),self._rotation_subindustries(),{};self.pending,self.limits,self.tw_rows=self.pending_for(_utd()),dict(cp.stat_memo(POLICY,_STAT_CACHE,8,lambda p:cp.rjson(p)[_ds],None)or cp.rjson(POLICY)[_ds]),self._tw_rows(tw_dir)if tw_dir else[];self.fallback_names,self._cache_lock,self._facts,self._bars,self._bulk_acq,self._filed_cache,self.global_pit=_l(self),threading.RLock(),{},{},{},{},gps.open_runtime_store(self.root)
@@ -100,7 +112,9 @@ class Inputs:
  def split_events(self,sym,asof=None):
   if"_sp"not in self.__dict__:a=t11.cache_doc(self.root,"cache/universe_prices/latest.json").get(_bo);self._sp=a if _Af(a,dict)else{}
   st,b=self._sp.get(str(sym).upper()),int(str(asof)[:10].replace("-",""))if asof else 1e9;return[[int(e[0]),float(e[1]),float(e[2])]for e in(st.get("sp")or()if _Af(st,dict)else())if _Af(e,list)and len(e)==3 and all(_PF(v)for v in e)and e[0]<=b]
- facts=lambda self,cik:(b:=f"{cik:010d}",a:=lambda:(c:=t11,{_U6:cik,_bf:d.get("v"),_av:d[_av]}if(d:=c.read(self.pit_dir,cik))and d.get(_av)else e if _Af(e:=cp.safe_read_json(self.facts_dir/f"CIK{b}.json"),dict)else None)[-1],self._memo(self._facts,b,a))[-1]
+ _before=cached_property(lambda self:{r["to"]:int(k)for k,r in _dattr(self,_a7).items()if _Af(r,dict)and r.get("to")and(n:=_issuer_root(r.get("n")))and n==_issuer_root((_dattr(self,_a7).get(f'{r["to"]:010d}')or{}).get("n"))})
+ facts=lambda self,cik:self._own_facts(cik)if not(o:=self._before.get(cik))else self._memo(self._facts,f"{o}>{cik}",lambda:_joined(self._own_facts(o),self._own_facts(cik),cik))
+ _own_facts=lambda self,cik:(b:=f"{cik:010d}",a:=lambda:(c:=t11,{_U6:cik,_bf:d.get("v"),_av:d[_av]}if(d:=c.read(self.pit_dir,cik))and d.get(_av)else e if _Af(e:=cp.safe_read_json(self.facts_dir/f"CIK{b}.json"),dict)else None)[-1],self._memo(self._facts,b,a))[-1]
  def bulk_acq_facts(self,cik):
   a=f"{cik:010d}"
   def _load():
@@ -487,12 +501,17 @@ def _ag(entry,old,mv):
  for s in entry[_M]:
   if s in old[_M]:entry[_aW][s]=(old.get(_aW)or{}).get(s,entry[_aW][s]);entry[_be][s]=(old.get(_be)or{}).get(s,_AU)
  entry[_aP]={s:"POOL_CUTOVER"for s in old[_M]if s not in entry[_M]};entry.update(superseded_order=list(old[_M]),rebaseline={"from":old.get(_aT)or"<8.0.0","to":mv},changes=0)
+def _same_seat(p,cand,out):
+ """The day before, with the new ticker of a member whose company trades under another one now: the seat belongs to the company."""
+ ciks={m[_A]:m.get(_U6)for m in(cp.safe_read_json(out/_U5/_aD/POOL_FILE)or{}).get(_aY)or()}if p else{};now={c[_U6]:s for s,c in cand.items()if c.get(_U6)and c.get(_S)==_AE}
+ new={s:now[k]for s in(p[_M]if p else())if s not in cand and(k:=ciks.get(s))in now and now[k]not in p[_M]}
+ return p if not new else{**p,**{k:[new.get(s,s)for s in p[k]]for k in(_M,"sticky")if p.get(k)},**{k:{new.get(s,s):v for s,v in p[k].items()}for k in("scores",_aW,_be,_bo,_cs)if p.get(k)}}
 def run_days(inp,days,out,*,write=True):
  ag,a,j=inp.cfg,_q(out),{};mv=ag[_aX].get(_aT)
  if af:=[d for d in days if d not in a[_I]or a[_I][d].get(_aT)!=mv]:
   b0=sorted(x for x in a[_I]if x<min(af));h,g=a[_I][b0[-1]][_M]if b0 else[],[date.fromisoformat(d)for d in af];ah={dt:_cand_ids(inp,h,dt)for dt in g};ae=list(dict.fromkeys(k for x in ah.values()for k in x));aa,v,o=evaluate_us(inp,ae,g,h),_eval_global(gu,inp,g,h),_l(inp)
   for d,dt in zip(af,g):
-   w=sorted(x for x in a[_I]if x<d);p=a[_I][w[-1]]if w else None;aj=p[_M]if p else[];am=set(ae).difference(_cand_ids(inp,aj,dt));j[d]=_merge_day_candidates({s:c for s,c in aa[dt].items()if s in aj or str(c.get(_U6)).zfill(10)not in am},v[dt],_eval_tw(inp,dt));u=p if p is not None else a[_I].get(d);rb=u is not None and u.get(_aT)!=mv;f=advance(None if rb else p,d,j[d],sum(a[_I][x][_cl]for x in w[-4:]),ag)
+   w=sorted(x for x in a[_I]if x<d);p=a[_I][w[-1]]if w else None;aj=p[_M]if p else[];am=set(ae).difference(_cand_ids(inp,aj,dt));j[d]=_merge_day_candidates({s:c for s,c in aa[dt].items()if s in aj or str(c.get(_U6)).zfill(10)not in am},v[dt],_eval_tw(inp,dt));p=_same_seat(p,j[d],out);u=p if p is not None else a[_I].get(d);rb=u is not None and u.get(_aT)!=mv;f=advance(None if rb else p,d,j[d],sum(a[_I][x][_cl]for x in w[-4:]),ag)
    # over half the pool gone in one day is a missing or damaged input file, not the market: keep the last good pool
    cp.req(rb or len(f[_aP])*2<=len(aj),"POOL_MASS_EXIT")
    if p is None:f[_aP]={}
@@ -540,7 +559,7 @@ def global_top20_snapshot(inp,day):
 def deal_review(filings,doc):
  """Deals only a person can settle: registry entries past their review date and names with merger letters (425) whose role is unknown."""
  known={str(e.get(k)).upper()for e in doc["entries"]for k in("target_symbol","acquirer_symbol")}
- letters=[s for s,r in filings.items()if _Af(r,dict)and s not in known and"425"in(forms:={x[0]for x in r.get("ma")or()})and"S-4"not in forms and not(r.get("mt")or[0])[-1]]
+ letters=[s for s,r in filings.items()if _Af(r,dict)and s not in known and"425"in(forms:={x[0]for x in r.get("ma")or()})and"S-4"not in forms and not r.get("ml")and not(r.get("mt")or[0])[-1]]
  return"~".join([e["target_symbol"]for e in doc["entries"]if"REVIEW_OVERDUE"in e["flags"]]+letters)
 def seal_job(root,now,out=None):
  try:return _seal_job(root,now,out)

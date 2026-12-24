@@ -261,3 +261,40 @@ export function healthLines(hs: any, sealedAt: any): { title: string; bad: { tex
     notes: [...hs.filter((r: any) => r[1] === "ok" && r[3]).map((r: any) => `${r[0]}：${r[3]}`), "休市日沒有新收盤價，屬正常。"],
   };
 }
+
+// ---- what the owner has to hear --------------------------------------------------------------------------
+
+const HOUR = 3_600_000, DAY = 24 * HOUR;
+
+/** One message about all sources; text is "" when there is nothing to say. `book` keeps [first seen, last told] per problem:
+ *  `seen` is the new book when nothing was sent, `told` when the message went out. */
+export function sourceNews(rows: any[], sealedAt: any, book: any, now: number): { text: string; seen: any; told: any } {
+  const seen = { ...book }, told = { ...book }, lines: string[] = [], over: string[] = [];
+  const time = (t: any) => formatTaipeiTimestamp(t).replace("（台北）", "");
+  let due = false, repair = false, review = false;
+  for (const [source, status, last, why = ""] of rows) for (const key of [source, `${source}+`]) {
+    const [since, before] = book[key] ?? [0, 0], hourly = source === "選股計算";
+    if (status !== "ok" && (status === "soon") === (key !== source)) {
+      const start = since || now, ok = last ? Date.parse(last) : 0;
+      // the fetch works, what it brings is old: such a row says so in words, its time is that of the fetch
+      const read = /停在|起沒有/.test(why) || Date.parse(sealedAt) - ok < 8 * HOUR;
+      seen[key] = told[key] = [start, before];
+      // a day of bad publications in a row, and two days without a success: no catch-up, no holiday, no market that is a few hours late
+      if (status !== "soon" && !(now - start >= (hourly ? 9 * HOUR : DAY) && (read || now - ok >= (hourly ? DAY : 2 * DAY)))) continue;
+      const ends = status === "soon" || /到期|過期|換股/.test(why);
+      lines.push(`・${source}：${why || HEALTH_LABEL[status]}${ends || /起沒/.test(why) ? "" : ok && !read ? `，上次成功 ${time(last)}` : `，${time(start)} 起`}`);
+      told[key] = [start, now];
+      due ||= now - before >= 7 * DAY;
+      if (ends) review = true; else repair = true;
+    } else if (since && (status === "ok" || status === "soon")) {
+      told[key] = before ? [0, before] : undefined;
+      if (before < since) seen[key] = told[key]; else if (!over.includes(source)) over.push(source);
+    }
+  }
+  const text = !due && !over.length ? "" : [
+    `【資料來源提醒】${formatTaipeiTimestamp(now)}`, ...lines, over.length ? `已恢復：${over.join("、")}` : "",
+    repair ? "系統每小時自動重試，但已超過一天沒有恢復。請確認主機開著、有網路、磁碟沒滿；明天查「系統狀態」仍異常，就把這則訊息交給維護程式的人或 Claude。" : "",
+    review ? "到期或變更的項目要人工處理，系統不會自己更新，請交給維護程式的人或 Claude。" : "",
+  ].filter(Boolean).join("\n");
+  return { text, seen, told };
+}

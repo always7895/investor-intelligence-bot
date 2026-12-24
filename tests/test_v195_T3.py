@@ -1221,7 +1221,7 @@ def day_of_cycles(monkeypatch, root, minutes=(20,)):
         cp.req(outcome[0] == "ok", "V342_X", cycle.CycleDenied)
         return {"status": "PUB"}
 
-    for name, value in (("_publish", publish), ("_kv_calibrate", lambda *a: False), ("config", lambda r: {}), ("runtime_root", lambda r: root),
+    for name, value in (("_publish", publish), ("_kv_calibrate", lambda *a: True), ("config", lambda r: {}), ("runtime_root", lambda r: root),
                         ("_snapshot_age", lambda r, now: 9 if now.hour == 0 else 1)):
         monkeypatch.setattr(cycle, name, value)
     monkeypatch.setattr(cadence, "append_run_log", lambda *a: True)

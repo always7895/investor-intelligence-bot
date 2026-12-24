@@ -441,7 +441,13 @@ def card_note(doc, symbol, now):
     when = cp.parse_utc_iso(entry.get("at"))
     if when is None:
         return "尚未查詢本公司公告"
-    return None if now - when <= timedelta(days=4) else f"公告來源自 {when.date().isoformat()} 起未更新"
+    if now - when > timedelta(days=4):
+        return f"公告來源自 {when.date().isoformat()} 起未更新"
+    # the Taiwan exchanges list one day at a time: the card may only speak for the days read so far
+    first, exchange = min((r[0] for rows in doc["rows"].values() for r in rows if r[3] == source), default=""), {"TWSE": "證交所", "TPEx": "櫃買中心"}.get(source)
+    if exchange and not doc["rows"].get(symbol) and first > (now.date() - timedelta(days=KEEP_DAYS - 2)).isoformat():
+        return f"自 {first} 起未收到公告（來源：{exchange}）"
+    return None
 
 
 def seal_events(root, now, limit=2):

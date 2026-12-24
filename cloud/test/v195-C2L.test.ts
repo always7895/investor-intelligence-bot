@@ -158,13 +158,13 @@ describe("codes and names", () => {
 });
 
 describe("TAIFEX over the Lunar New Year", () => {
-  it("keeps the last trading day for 12 days and carries the earnings date", async () => {
+  it("keeps the last trading day for 14 days and carries the earnings date", async () => {
     const summary = (now) => {
       vi.setSystemTime(Date.parse(now));
       const doc = { schema: "v213-taifex-eod-v1", trade_date: "2027-02-03", symbols: { "2330.TW": { contract: "CDO", ed: ["2027-04-15", 1], expiries: [{ e: "202703", c: [[2000, 1, 5, 2]], p: [[1900, 1, 4, 2]] }] } } };
       return taifexEodSummary({ integrity: "sealed", hasSealedObject: () => true, json: async () => doc }, "CDO");
     };
     expect(await summary("2027-02-14T12:00:00Z")).toMatchObject({ month: "202703", ed: ["2027-04-15", 1] });
-    expect(await summary("2027-02-15T12:00:00Z")).toBeNull();
+    expect(await summary("2027-02-17T12:00:00Z")).toBeNull();
   });
 });

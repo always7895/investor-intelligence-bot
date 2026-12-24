@@ -24,6 +24,7 @@ def parse_feed(feed,raw,retrieved,asof_hint=None):
  if feed==_bb:b=D0(raw.decode())[_aq];g=_T(b.get('asOf')or b.get(_ad)or'')or asof_hint;return{f:[d,number(r.get('pctchange')),g,_ap]for r in b[_c]if(f:=str(r.get(_am)or'').strip().upper().replace('/','.').replace('^','-'))and(d:=number(r.get('lastsale')))and d>0}
  if feed in(_bj,_bE):l,j=('Code','ClosingPrice')if feed==_bj else('SecuritiesCompanyCode','Close');return{str(r[l]).strip():[a,_X(a,number(r.get('Change'))),_e1(r.get('Date')),'TWD']for r in tw_rows(raw)if r.get(l)and(a:=number(r.get(j)))and a>0}
  if feed.startswith((_cx,'lse-')):k,n,j,h,m,c,i=(D0(raw.decode())[_aq]['instrumentListing'][_c],_am,'lastSalePrice','percentageChange','assetClass','SHARES','SEK')if feed.startswith(_cx)else(D0(raw),'tidm','price','changePercentage','typology','EQUITY','GBX');return{f:[d,number(r.get(h)),t and str(t),str(r.get(_as)or i)]for r in k if(f:=str(r.get(n)or'').strip().upper())and(d:=number(r.get(j)))and d>0 and str(r.get(m)or c).upper()==c for t in[_hm(str(r.get('tradesUpdatedAt')or'')[:10])]}
+ if feed==_bC:_req([*map(next(csv.reader(io.StringIO(raw.decode('utf-8-sig','replace')),delimiter=';')).__getitem__,(2,3,4,8,9,13,14))]==['Symbol','Market','Currency','last Price','last Trade MIC Time','Closing Price','Closing Price DateTime'],'EURONEXT_CSV_HEADER')
  return{f'{_y[x]}|{r[2].strip().upper()}':[d,None,str(t if(t:=_eud(r[9]))and(c-t).days>10 else c)if(c:=_eud(r[14]))else None,r[4].strip()or'EUR']for r in csv.reader(io.StringIO(raw.decode('utf-8-sig','replace')),delimiter=';')if len(r)>=15 and(x:=r[3].split(',')[0].strip().replace(' Growth',''))in _y and r[2].strip()and(d:=number(r[13])or number(r[8]))and d>0}if feed==_bC else{}
 YAHOO_STATE=ROOT/_aq/_aJ/'yahoo_rate_state.json';_RL=re.compile('RateLimit|Too Many Requests|429');_YB=15,45,120;_ys=lambda p:_try(lambda:D0(p.read_text('utf-8')),{})or{}
 def yahoo_cooldown(now=None,path=None):return max(0.,float(_ys(path or YAHOO_STATE).get('until')or 0)-(time.time()if now is None else now))
@@ -42,7 +43,7 @@ def last_session(mins,at,m=None):
  d=(at-timedelta(minutes=mins)).date()
  while d.weekday()>4 or m=='US'and d in _us_holidays(d.year):d-=timedelta(1)
  return d
-_age=lambda s,t,k=_aa:_try(lambda:t-parse_utc_iso(s[k]),timedelta(99));_mode=lambda R:max(set(v),key=v.count)if(v:=[r[2]for r in R if r[2]])else None
+_age=lambda s,t,k=_aa:_try(lambda:t-parse_utc_iso(s[k]),timedelta(99));_mode=lambda R:max(set(v),key=v.count)if(v:=[r[2]for r in R])else None
 def lagging(m,s,now):
  # session missed by a source/venue with >=2% of the rows
  l=str(last_session(CLOSE_UTC.get(m,1440),now,m));r=(s or{}).get(_c)or{};g={}
@@ -76,7 +77,8 @@ def build(fetch=http_get,now=None,prev=None):
    if l:=a==_bj and twse_csv(fetch):m=TWSE_CSV
    l=l or fetch(m);j=_try(lambda:_T(D0(fetch(_c0).decode())[_aq].get(_ad)or''))if a==_bb else None;d=parse_feed(a,l,f,j)
   except Exception as n:h.append(f'{a}:{type(n).__name__}');continue
-  if len(d)<MINIMUM_ROWS[a]:h.append(f'{a}:TOO_SMALL:{len(d)}')
+  # a fifth less than last time is a list cut off; Taiwan's lists hold what was traded that day, so they do vary
+  if len(d)<max(MINIMUM_ROWS[a],(i!='TAIWAN')*.8*next((x.get(_c,0)for x in(q.get(i)or{}).get(_ab)or()if x.get('id')==a),0)):h.append(f'{a}:TOO_SMALL:{len(d)}')
   # new closes can come under the old date
   elif i=='US'and(_mode(d.values())or'')<str(last_session(CLOSE_UTC[i],now,i))or _misdated(d,(q.get(i)or{}).get(_c)or{}):h.append(f'{a}:STALE_ASOF');J.add(i)
   else:
@@ -122,6 +124,7 @@ def _spark(c,n=0):
   s={day(t):float(p)for t,p in zip(r.get('timestamp')or(),v)if p and p>0};t,p=m.get('regularMarketTime'),m.get('regularMarketPrice')
   # for hours after the close the daily bar of that day is empty; the last trade is the close
   if s and t and p and p>0 and day(t)>=min(s):s[day(t)]=float(p)
+  if t and time.time()-t<1800:s.pop(day(t),0) # still trading: Seoul closes an hour late on the day of the university exam
   d[x['symbol']]=sorted(s.items()),m.get('regularMarketChangePercent')if s and t and day(t)==max(s)else None
  return d
 def yahoo_shard(market,symbols,now,fetch=None,stop=lambda:False):
@@ -153,8 +156,6 @@ def main(argv=None):
  try:a=build(now=g,prev=q)
  except PriceShardError as n:print(json.dumps({_ao:'FAILED','error':str(n)}));return 1
  ys=_try(yahoo_symbols)or{_u:{}};feeds=set(a[_af])-{_u};later={m for m in q if(q[m]or{}).get('more')}-feeds
- # since when an official list gives nothing: London was out for 12 days and nobody knew, because Yahoo stood in
- a['out']={k:((e or{}).get('out')or{}).get(k)or str(g.date())for x in[*a[_ay],*a[_ba]]if(k:=x.split(':',1)[0])in FEEDS}
  for x in[*a[_ay],*a[_ba]]:
   if(m:=FEEDS.get(x.split(':',1)[0],(None,))[0])in a[_af]and _age(q.get(m),g)<=_M:_carry(a[_af][m],q[m],g)
  for m,s in q.items():

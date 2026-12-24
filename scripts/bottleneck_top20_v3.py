@@ -9,7 +9,7 @@ import re
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/"scripts"))
 import core_primitives as cp
 LAYERS=ROOT/_af
-_leopold_path=lambda:_lp if(_lp:=ROOT/"data/cache/leopold_13f_t10_latest.json").exists()else ROOT/"data/cache/leopold_positions_latest.json"
+_leopold_path=lambda:ROOT/"data/cache/leopold_13f_t10_latest.json"
 SERENITY,TICKERS=ROOT/"data/cache/serenity_signals_latest.json",ROOT/"data/cache/v21/company_tickers_exchange.json"
 COMPANYFACTS="https://data.sec.gov/api/xbrl/companyfacts/CIK{cik:010d}.json"
 REVENUE_TAGS=cp.REVENUE_TAGS
@@ -130,7 +130,14 @@ DISTRIBUTION_FIELDS=frozenset({_L,_g,_f,_h,_q,_ak,_r,_K,_j,_v,_n})
 SYMBOL,CLOSE,MAX_FILE=re.compile(r"[A-Z0-9][A-Z0-9.-]{0,14}\Z"),re.compile(r"(?:20\d{2}-(?:H[12]|Q[1-4])|(?:(?:first|second) half of|mid) calendar year 20\d{2})\Z"),256*1024
 _pairs=lambda items:(a:={},[(_req(k not in a,"CORPORATE_ACTION_DUPLICATE_JSON_KEY"),a.__setitem__(k,v))for k,v in items],a)[-1]
 _json,_ca_day,_finite_positive=lambda raw,bound:(_req(len(raw)<=bound,"CORPORATE_ACTION_INPUT_TOO_LARGE"),json.loads(raw.decode(),object_pairs_hook=_pairs,parse_constant=lambda _:(_ for _ in()).throw(ValueError("NONFINITE_JSON"))))[-1],lambda value:d if(d:=cp.parse_iso_day(value))is not None else(_ for _ in()).throw(ValueError("CORPORATE_ACTION_BAD_DATE")),lambda v:cp.pos_float(v)is not None
-_filing_url,load_actions=lambda value:isinstance(value,str)and len(value)<=400 and all(ord(c)>=33 for c in value)and bool((p:=_try(lambda:urlparse(value)))and p.scheme=="https"and p.hostname=="www.sec.gov"and not p.username and not p.password and p.port is None and not p.query and not p.fragment and re.fullmatch(r"/Archives/edgar/data/\d{1,10}/\d{18}/[A-Za-z0-9_.-]+\.html?",p.path)),lambda path=None,*,today=None:load_actions_bytes(Path(DEFAULT_CONFIG if path is None else path).read_bytes(),today=today)
+_filing_url,load_actions=lambda value:isinstance(value,str)and len(value)<=400 and all(ord(c)>=33 for c in value)and bool((p:=_try(lambda:urlparse(value)))and p.scheme=="https"and p.hostname=="www.sec.gov"and not p.username and not p.password and p.port is None and not p.query and not p.fragment and re.fullmatch(r"/Archives/edgar/data/\d{1,10}/\d{18}/[A-Za-z0-9_.-]+\.html?",p.path)),lambda path=None,*,today=None:_settle(load_actions_bytes((p:=Path(DEFAULT_CONFIG if path is None else path)).read_bytes(),today=today),p.resolve().parents[1],today or date.today())
+_ENDS={}
+def _settle(doc,root,today):
+ """A pending deal is over for every reader once the target's own filings say so (merger_end), before anybody edits the registry."""
+ ends=cp.stat_memo(root/"data/cache/sec_filings/latest.json",_ENDS,4,lambda f:{s:[x for x in r["me"]if x[1]in("CLOSED","TERMINATED")]for s,r in(((cp.safe_read_json(f)or{}).get("payload")or{}).get("records")or{}).items()if isinstance(r,dict)and r.get("me")},{})
+ for e in doc["entries"]:
+  if e["status"]=="PENDING"and(x:=next((x for x in ends.get(e["target_symbol"],())if e["announced_on"]<x[0]<=today.isoformat()),None)):e.update(status=x[1],status_on=x[0],flags=[])
+ return doc
 # CE-V14-35: pending targets may list on any registered market, not only US
 _action_markets=lambda:{"US",*(m["code"]for m in cp.markets_registry().values())}
 _o=lambda raw,second,c_sym,c_mkt,c_self:[_req(isinstance(raw[k],str)and bool(SYMBOL.fullmatch(raw[k])),c_sym)for k in(_g,second)]and _req(raw[_g]!=raw[second],c_self)or _req(raw[_L]in(m:=_action_markets())and raw[second.replace("_symbol","_market")]in m,c_mkt)

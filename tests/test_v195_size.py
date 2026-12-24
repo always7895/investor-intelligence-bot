@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 CODE = {".py", ".ts", ".js", ".mjs", ".ps1"}
-MAX_BYTES, MAX_FILES = 1_860_000, 75
+MAX_BYTES, MAX_FILES = 1_890_000, 75  # v19.5.2: 40 kB more for the watch over 80 sources, the catch-up of late data and the alarms
 
 
 def tracked():

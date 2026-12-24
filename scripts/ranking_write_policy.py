@@ -11,7 +11,7 @@ def _g(c):b=c.get('top',c.get('records',c.get('ranked')))if _7(c,dict)else None;
 def publication_due(previous,candidate,now):
  now=_C(now);d=_g(candidate);b=_x(candidate);_req(b<=now,_W)
  if previous is None:return'INITIAL'
- c=_g(previous);a=_x(previous);_req(a<=now and b>=a,_W);return'CHANGED'if d!=c or _U6 in previous and _U6 in candidate and previous[_U6]!=candidate[_U6]else'HEARTBEAT'if(now-a).total_seconds()>=21600 else'NO_CHANGE'
+ c=_g(previous);a=_x(previous);_req(a<=now and b>=a,_W);return'CHANGED'if d!=c or _U6 in previous and _U6 in candidate and previous[_U6]!=candidate[_U6]else'HEARTBEAT'if(now-a).total_seconds()>4800 else'NO_CHANGE' # kept at most 80 min: the next slot is 8 h away, the owner is alarmed at 9 h
 _safe_path=lambda path:cp.assert_no_reparse(path,check_file=True,err='RANKING_BUDGET_UNSAFE_PATH')
 def _z(e,d):
  if os.name=='nt':a=__import__('msvcrt');os.lseek(e,0,os.SEEK_SET);a.locking(e,a.LK_NBLCK if d else a.LK_UNLCK,1)

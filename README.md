@@ -40,6 +40,7 @@
 - 發布：`tools\golive\release.ps1`，加 `-DryRun` 只列出步驟；發布說明由 `tools\golive\release_notes.py` 產生。
 - 回復：`tools\golive\rollback.ps1`，同樣先 `-DryRun`。不可只回復 Worker。
 - 檢查：`python scripts\security_check.py`、`python -m pytest tests`（另裝 `pytest`、`sympy`）；`cloud` 內 `npm test`。
+- `run.log` 出現 `V342_KV_AUTHENTICATION_ERROR`：在 `cloud` 執行 `npx wrangler login`。
 
 ## English
 

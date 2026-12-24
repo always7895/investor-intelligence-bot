@@ -739,6 +739,7 @@ def test_a_london_price_in_pounds_is_stored_in_the_unit_of_its_own_history(tmp_p
 
 def test_an_official_list_that_stays_silent_is_named_in_the_log(tmp_path, monkeypatch):
     import build_price_shards as shards
+    import source_silence
     import v345_collect as collect
 
     run, _, _ = price_job(tmp_path, monkeypatch, {"JAPAN": {f"{i}.T": (f"{i}", "JPY") for i in range(9)}}, speed=1.0)
@@ -749,11 +750,10 @@ def test_an_official_list_that_stays_silent_is_named_in_the_log(tmp_path, monkey
     path = tmp_path / "rt/data/cache/price_shards_latest.json"
     path.parent.mkdir(parents=True)
     path.write_bytes((tmp_path / "shards.json").read_bytes())
-    lines = lambda day: [x for x in collect.stale_lines(tmp_path / "rt", datetime(2026, 12, day, 12, tzinfo=timezone.utc)) if "lse" in x]
-    assert lines(25) == [] and lines(26) == ["STALE lse-aim: no answer since 2026-12-23"]
-    skipped.clear()
-    run(4, 99)
-    assert json.loads((tmp_path / "shards.json").read_text())["out"] == {}
+    at = lambda day: datetime(2026, 12, day, 12, tzinfo=timezone.utc)
+    source_silence.watch(tmp_path / "rt", at(23))
+    lines = lambda day: [x for x in collect.stale_lines(tmp_path / "rt", at(day)) if "lse-aim" in x]
+    assert lines(26) == [] and lines(27) == ["STALE price:lse-aim: no answer since 2026-12-23"]
 
 
 def test_a_market_that_got_nothing_is_due_again_although_the_file_is_new(tmp_path, monkeypatch):

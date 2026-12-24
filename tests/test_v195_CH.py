@@ -332,9 +332,8 @@ def incidents(root, chaos, clock, rng, points, out):
     toml0 = toml.read_bytes()
     slots = ((9, 1), (9, 40), (17, 1))
     # These stay refused, with the reason in run.log and the last snapshot still served. The two files are the off switch and the
-    # KV budget; a publication dated in the future (known gap) blocks the next ones until that day.
-    refused = {("file-missing", "V342State/publication-enabled.json"): "V342_PUBLICATION_NOT_ENABLED", ("file-missing", "V342State/put-ledger.json"): "V342_PUT_LEDGER_UNAVAILABLE",
-               ("clock", "1"): "V342_CADENCE_PREFLIGHT_REJECTED", ("clock", "3"): "V342_CADENCE_PREFLIGHT_REJECTED"}
+    # KV budget.
+    refused = {("file-missing", "V342State/publication-enabled.json"): "V342_PUBLICATION_NOT_ENABLED", ("file-missing", "V342State/put-ledger.json"): "V342_PUT_LEDGER_UNAVAILABLE"}
 
     def state_files():
         found = [f for top in (root / "data", p.state) for f in top.rglob("*") if f.is_file() and f.suffix != ".lock"]

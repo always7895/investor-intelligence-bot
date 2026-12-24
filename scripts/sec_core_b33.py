@@ -3,7 +3,7 @@
 _7=isinstance
 _c,_i,_j,_k,_l,_n,_u,_v,_x,_y,_z,_A,_B,_E,_G,_I,_K,_L,_M,_N,_O,_P,_R,_S,_T,_V,_W,_aa,_ab,_ac,_ad,_ag,_ah,_ai,_aj,_ak,_al,_am,_an,_ao,_ap,_aq,_ar,_as,_at,_au,_av,_aw,_ay,_az,_aA,_aB,_aC,_aD,_aE,_aF,_aG,_aH,_aI,_aJ,_aK,_aL,_aM,_aN,_aO,_aP,_aQ,_aR,_aS,_aT,_aU,_aV,_aW,_aX,_aY,_aZ,_a0,_a2,_a3,_a4,_a5,_a6,_a7,_a8,_a9,_ba,_bb,_bc,_bd,_be,_bf,_bg,_bh,_bi,_bj,_bk,_bl,_K14,_K18,_K35='cik','reason','filed','ticker','period_end','accession','status','form','val','end','OK','sha256','revenue_trend_basis','source_sha256','revenue','count','retrieved_at','exchange','name','DEGRADED_OPTIONAL','period_start','ifrs-full','unit','rights','facts','ranks','revenue_yoy','quarter_end','fetch_mode','selected','us-gaap','units','both_revenue_operands_sec_bound','revenue_unit','source_url','operands','NO_QUOTE','filings','recent','schema','layer','start','data','INVALID_SAMPLE_CONFIG','ranking_order_sha256','original_score_parts','top20-sec-core.json','source_acquired_at','fundamentals.json','SEC_HISTORY_PAGE','revenue_yoy_prev','Market Category','refresh_status','quarter_count','q4_rejections','identity.json','eligible.json','status_code','revenue_tag','reportDate','filingFrom','quarterly','positions','filingTo','fields','symbol','B34_SEC_ONLY_EXPLICIT_NO_QUOTE_V1','NASDAQTRADER_DIRECTORY_INVALID','SEC_SUBMISSIONS_VALUE_INVALID','PUBLIC_RESPONSE_TOO_LARGE','[A-Za-z0-9._-]{1,32}','revenue_variants','price_valuation','price_liquidity','NO_COMPANYFACTS','FAILED_REQUIRED','no_quote_method','price_momentum','VERIFIED_CACHE','NO_SERIES_IFRS','profit_margin','revenue_scale','Security Name','OFFSLOT_CACHE','factor_scores','long_book_usd','data.sec.gov','fundamentals','www.sec.gov','FULL_RECENT','UNAVAILABLE','revenue_usd','price_state','Test Issue','PUBLIC_GET','last_price','quote_date','items','concept','accession_crosschecked'
 import sys as _sys_p,pathlib as _pl_p;_sd_p=str(_pl_p.Path(__file__).resolve().parent);_sd_p in _sys_p.path or _sys_p.path.insert(0,_sd_p)
-import argparse,http.client,json,math,os,re,ssl,sys,time,urllib.error,urllib.parse,urllib.request,zlib
+import argparse,http.client,json,math,os,re,sys,time,urllib.error,urllib.parse,urllib.request,zlib
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date,datetime,timedelta,timezone
 from pathlib import Path
@@ -15,14 +15,14 @@ if CACHE_NAMESPACE and not _bp(_aU,CACHE_NAMESPACE):raise RuntimeError('INVALID_
 CACHE=RUN/('source-cache-'+CACHE_NAMESPACE if CACHE_NAMESPACE else'source-cache')
 # off-slot collector caches reused when fresh (companyfacts <=12 h, Leopold 13F <=24 h)
 OFFSLOT_FACTS,OFFSLOT_13F,OFFSLOT_FACTS_HOURS,OFFSLOT_13F_HOURS=SCRATCH.parent/'Cache'/'sec_companyfacts'/'ciks',SCRATCH/_ar/'cache'/'leopold_13f_t10_latest.json',12.,24.
-ALLOWED_HOSTS=frozenset((_bb,_bd,'www.nasdaqtrader.com'));SEC_MAPPING='https://www.sec.gov/files/company_tickers_exchange.json';NASDAQ_DIRECTORY='https://www.nasdaqtrader.com/dynamic/symdir/nasdaqlisted.txt'
+ALLOWED_HOSTS=frozenset((_bb,_bd));SEC_MAPPING='https://www.sec.gov/files/company_tickers_exchange.json'
 STEPS_IN_ORDER=tuple('zh_names identity_shards serenity_signals revenue_consensus industry_rotation company_reports leopold_13f public_events bottleneck_v3 price_shards market_observations'.split());OPTIONAL=frozenset('zh_names revenue_consensus leopold_13f price_shards market_observations'.split())
-MIN_SOURCE_LISTINGS,MAX_SOURCE_BYTES,CACHE_TTL_HOURS,SOURCE_ATTEMPTS,SOURCE_BACKOFF_SECONDS,FETCH_WORKERS=3000,12000000,6.,3,2.,6
+MAX_SOURCE_BYTES,CACHE_TTL_HOURS,SOURCE_ATTEMPTS,SOURCE_BACKOFF_SECONDS,FETCH_WORKERS=12000000,6.,3,2.,6
 # SEC fair access: <=10 req/s; 6 workers share one 6.5 req/s pace
 LIMITER=cp.PaceLimiter(max_rps=6.5)
 SCORE_WEIGHTS={_W:.6,_a5:.25,_a6:.15,_a2:.2,_aW:.15,_aX:.1};PRICE_FACTORS=frozenset((_a2,_aW,_aX))
 REVENUE='RevenueFromContractWithCustomerExcludingAssessedTax','Revenues','SalesRevenueNet','RevenueFromContractWithCustomerIncludingAssessedTax','RevenueFromContractWithCustomerExcludingAssessedTaxNetOfTaxes','RevenuesNetOfInterestExpense';IFRS_REVENUE='Revenue','RevenueFromContractsWithCustomers'
-_NO_WARRANT='warrant','wts',_R,_S,'etf','trust units','acquisition corp';LAYERS=CANDIDATE/'config/bottleneck-layers-v3.json'
+LAYERS=CANDIDATE/'config/bottleneck-layers-v3.json'
 ANNUAL_FORMS=frozenset('10-K 10-K/A 20-F 20-F/A 40-F 40-F/A'.split());FPI_FORMS=frozenset('20-F 20-F/A 40-F 40-F/A 6-K 6-K/A'.split());Q4_GUARD_BOUNDS=.5,2.;ACCESSION=re.compile(r"^\d{10}-\d{2}-\d{6}$");HISTORY_NAME=re.compile(r"^CIK\d{10}-submissions-\d+\.json$");sha=_lw
 class SourceFailure(Exception):
  def __init__(self,reason):self.reason=reason;super().__init__(reason)
@@ -45,7 +45,7 @@ def declared_agent():b=os.environ.get('SEC_CORE_USER_AGENT','').strip();b='Inves
 assert_allowed_url=lambda a:(lambda u:_req(u.scheme=='https'and u.hostname in ALLOWED_HOSTS and not u.username and not u.password and u.port in(None,443)and not u.fragment,'SOURCE_RIGHTS_REFUSED'))(urllib.parse.urlsplit(a))
 class SameAllowedRedirect(urllib.request.HTTPRedirectHandler):
  def redirect_request(self,request,fp,code,msg,headers,newurl):assert_allowed_url(newurl);return super().redirect_request(request,fp,code,msg,headers,newurl)
-_OPENER=urllib.request.build_opener(urllib.request.HTTPSHandler(context=ssl.create_default_context()),urllib.request.ProxyHandler({}),SameAllowedRedirect)
+_OPENER=urllib.request.build_opener(urllib.request.HTTPSHandler(context=__import__('build_price_shards')._ctx()),urllib.request.ProxyHandler({}),SameAllowedRedirect)
 def _gunzip(raw):d=zlib.decompressobj(16+zlib.MAX_WBITS);b=d.decompress(raw,MAX_SOURCE_BYTES+1);_req(len(b)<=MAX_SOURCE_BYTES and not d.unconsumed_tail,_aT);return b
 _SHA_OK={}
 def _cached(n,url,ttl):
@@ -57,7 +57,7 @@ def _cached(n,url,ttl):
 def source_get(d,*,a=CACHE_TTL_HOURS,i=False):
  """Bounded, allow-listed GET with a verified on-disk cache; gzip is accepted and inflated under the same byte cap.""";assert_allowed_url(d);_req(_7(a,(int,float))and 0<=a<=24,'INVALID_CACHE_TTL');n=sha(d.encode());CACHE.mkdir(parents=True,exist_ok=True)
  if(k:=_cached(n,d,a))is not None:return k
- q=declared_agent()if urlsplit(d).hostname.endswith('sec.gov')else'InvestorIntelligence-B32/1.0 (public symbol directory)';o=urllib.request.Request(d,headers={'User-Agent':q,'Accept':'application/json'if d.endswith('.json')else'text/plain','Accept-Encoding':'gzip'},method='GET')
+ q=declared_agent();o=urllib.request.Request(d,headers={'User-Agent':q,'Accept':'application/json'if d.endswith('.json')else'text/plain','Accept-Encoding':'gzip'},method='GET')
  for g in range(SOURCE_ATTEMPTS):
   LIMITER.wait()
   try:
@@ -73,9 +73,8 @@ def source_get(d,*,a=CACHE_TTL_HOURS,i=False):
    s='sec.gov'in d;raise SourceFailure(('SEC_HTTP'if s else'PUBLIC_SOURCE_')+('403_ACCESS_DENIED'if e.code==403 and s else'429_RATE_LIMITED'if s else'ACCESS_DENIED'if e.code==403 else'RATE_LIMITED'))if e.code in(403,429)else SourceFailure('PUBLIC_HTTP_ERROR')
   except(OSError,http.client.HTTPException):
    _req(g+1<SOURCE_ATTEMPTS,'PUBLIC_NETWORK_UNAVAILABLE');time.sleep(SOURCE_BACKOFF_SECONDS*2**g)
- f={_aj:d,_K:iso(),_aH:200,_A:sha(h),'content_type':m,'rights_class':'ALLOWED_NASDAQTRADER_NASDAQ_LISTED_ONLY'if'nasdaqtrader.com'in d else'ALLOWED_SEC_EDGAR'};cp.atomic_write_bytes(assert_scratch(CACHE/f'{n}.body'),h);store_json(CACHE/f'{n}.meta.json',f);return h,{**f,_ab:_bj}
+ f={_aj:d,_K:iso(),_aH:200,_A:sha(h),'content_type':m,'rights_class':'ALLOWED_SEC_EDGAR'};cp.atomic_write_bytes(assert_scratch(CACHE/f'{n}.body'),h);store_json(CACHE/f'{n}.meta.json',f);return h,{**f,_ab:_bj}
 def from_sec_json(e,*,c=CACHE_TTL_HOURS,a=False):b,d=source_get(e,a=c,i=a);return(None,d)if b is None else(_fail(lambda:cp.loads_quiet(b),(UnicodeError,ValueError),'SEC_RESPONSE_MALFORMED'),d)
-def parse_nasdaq_directory(g):s=_fail(lambda:g.decode('utf-8-sig',errors='strict').replace('\r\n','\n'),UnicodeError,_aR);a=[x for x in s.splitlines()if x and not x.startswith('File Creation Time')];b='Symbol',_a7,_aB,_bi,'ETF';d=a[0].split('|')if a else[];_req(a and all(c in d for c in b),_aR);f={k:d.index(k)for k in b};h={t:{_k:t,'market_category':e[f[_aB]]}for i in a[1:]if len(e:=i.split('|'))>=len(d)and e[f[_bi]]=='N'and e[f['ETF']]=='N'and e[f[_aB]]in('Q','G')and _bp('[A-Z]{2,5}',t:=e[f['Symbol']].upper().strip())and not any(w in e[f[_a7]].lower()for w in _NO_WARRANT)};_req(len(a)>=MIN_SOURCE_LISTINGS,'NASDAQTRADER_DIRECTORY_COVERAGE_INSUFFICIENT');return h,len(a)-1
 clip=lambda x,a,b:max(a,min(b,x))
 def financial_factors(a,d,c,shares_yoy=None):f=a/d-1;e={_W:round(clip((f+.4)/1.1,0,1)*100,6),_a6:round(clip((math.log10(a)-7)/5,0,1)*100,6),**({_a5:round(clip((c+.2)/.6,0,1)*100,6)}if c is not None and math.isfinite(c)else{})};b={k:v for k,v in e.items()if k not in PRICE_FACTORS};g=sum(SCORE_WEIGHTS[k]for k in b);_req(g>0,'NO_ELIGIBLE_FUNDAMENTAL_FACTORS');h=.2 if shares_yoy is not None and not _7(shares_yoy,bool)and math.isfinite(shares_yoy)and shares_yoy>=.2 else 1.;return round(sum(SCORE_WEIGHTS[k]*v for k,v in b.items())/g*h,6),e,sorted(set(SCORE_WEIGHTS)-set(b)),f
 original_layers=lambda:cp.layers_doc(CANDIDATE,LAYERS)['layers']
@@ -135,7 +134,7 @@ def bind_fact_to_submissions(d,b,c,ix=None):
  if a:=ix.get(d.get(_n))if ix is not None else[r for r in b.get(_an,[])if r.get(_n)==d.get(_n)]:return len(a)==1 and exact_accession_match(d,a[0]),_be
  if(e:=parse_date(d.get(_j)))is None:return False,'INVALID_FACT_FILED'
  for f in(h for h in b.get('history',[])if h[_aK]<=e.isoformat()<=h[_aN]):
-  if a:=[r for r in load_historical(b[_c],f,c)[0]if r.get(_n)==d.get(_n)]:return len(a)==1 and exact_accession_match(d,a[0]),_az
+  if a:=[r for r in _try(lambda:load_historical(b[_c],f,c)[0],(),SourceFailure)if r.get(_n)==d.get(_n)]:return len(a)==1 and exact_accession_match(d,a[0]),_az
  return False,'NO_MATCHING_10K_ACCESSION'
 def strict_net_margin(b,a):
  f,e=(_P,'ProfitLossAttributableToOwnersOfParent')if a[_K18]in IFRS_REVENUE else(_ad,'NetIncomeLoss')
@@ -188,13 +187,12 @@ class Run:
  identity=property(lambda s:s.get('identity',lambda:load_json(RUN/_aF)));fundamentals=property(lambda s:s.get(_bc,lambda:load_json(RUN/_ay)));eligible=property(lambda s:s.get('eligible',lambda:load_json(RUN/_aG)))
  def facts(self,ciks):
   m=self.mem.setdefault(_T,{});w=sorted({c for c in ciks if c not in m})
-  for c,r in zip(w,_pmap(_facts,w)):m[c]=r
+  for c,r in zip(w,_pmap(lambda x:_try(lambda:_facts(x),(None,{}),SourceFailure),w)):m[c]=r
   return m
 def step_zh_names(r):return{_i:'PAUSED_NON_SEC_REGION',_S:'ALLOWED_ONLY_SCOPE_US_SEC',_u:_N}
 def step_identity_shards(r):
- d,m=raw_sec_mapping();r.mem['mapping']=d;i,f=source_get(NASDAQ_DIRECTORY);e,h=parse_nasdaq_directory(i);a={c[_aP]for l in original_layers()for c in l['capturers']};b=[d[t]for t in a if t in d];_req(len(b)>=20,'B33_ORIGINAL_LAYERS_SEC_COVERAGE_LOW')
- for n in b:n['nasdaqtrader_identity_corroborated']=n[_L].lower().startswith('nasdaq')and n[_k]in e
- _req(_bp(_aU,j:=os.environ.get('B33_COHORT_SEED','B33-A')),_as);g=env_int('B33_COHORT_LIMIT',len(b),20,120);b=sorted(b,key=lambda x:sha((j+':'+x[_k]).encode('ascii')))[:min(g,len(b))];k={_ao:'B33_SEC_ORIGINAL_LAYER_IDENTITY_V1',_K:iso(),'matched_original_layers':len(a&set(d)),'original_layer_candidates':len(a),'sec_source_sha256':m[_A],'nasdaqtrader_source_sha256':f[_A],'nasdaq_directory_record_count':h,'limited_sample':len(b)<len(a&set(d)),'cohort_seed':j,'cohort_limit':g,_ac:b,'originals_snapshot':sorted(a)};store_json(RUN/_aF,k);r.mem['identity']=k;return{_u:_z,_i:'SEC_IDENTITIES_JOINED_TO_ORIGINAL_LAYERS',_I:len(b)}
+ d,m=raw_sec_mapping();r.mem['mapping']=d;a={c[_aP]for l in original_layers()for c in l['capturers']};b=[d[t]for t in a if t in d];_req(len(b)>=20,'B33_ORIGINAL_LAYERS_SEC_COVERAGE_LOW')
+ _req(_bp(_aU,j:=os.environ.get('B33_COHORT_SEED','B33-A')),_as);g=env_int('B33_COHORT_LIMIT',len(b),20,120);b=sorted(b,key=lambda x:sha((j+':'+x[_k]).encode('ascii')))[:min(g,len(b))];k={_ao:'B33_SEC_ORIGINAL_LAYER_IDENTITY_V1',_K:iso(),'matched_original_layers':len(a&set(d)),'original_layer_candidates':len(a),'sec_source_sha256':m[_A],'limited_sample':len(b)<len(a&set(d)),'cohort_seed':j,'cohort_limit':g,_ac:b,'originals_snapshot':sorted(a)};store_json(RUN/_aF,k);r.mem['identity']=k;return{_u:_z,_i:'SEC_IDENTITIES_JOINED_TO_ORIGINAL_LAYERS',_I:len(b)}
 def step_serenity_signals(r):
  """SEC annual and quarterly revenue per cohort issuer; Serenity posts are retired, so leads stay zero.""";i=r.identity;h={c[_aP]for l in original_layers()for c in l['capturers']};a=[];k={};e={};d={_bj:0,_a3:0,_a8:0};F=r.facts([m[_c]for m in i[_ac]])
  for m in i[_ac]:
@@ -206,10 +204,12 @@ def step_serenity_signals(r):
  _req(len(a)>=20,'SEC_ANNUAL_CANDIDATES_BELOW_20');r.mem[_bc]=o={_ao:'B33_SEC_ANNUAL_UNBOUND_V1','generated_at':iso(),'real_SEC_candidates':len(a),'fetch_modes':d,'sec_only_quarterly':e,_K14:a};store_json(RUN/_ay,o);return{_u:_z,_i:'SEC_FACTS_ZERO_SERENITY_LEAD',_I:len(a)}
 def step_revenue_consensus(r):return{_u:_N,_i:'PAUSED_UNLICENSED_CONSENSUS',_S:'NO_UNLICENSED_YAHOO_OR_ANALYST_SOURCE'}
 def _filing(d):b,c=from_sec_json(f"https://data.sec.gov/submissions/CIK{d['cik']:010d}.json");_req(_7(b,dict)and int(b.get(_c,-1))==d[_c],'SEC_SUBMISSIONS_CIK_MISMATCH');return{_c:d[_c],_k:d[_k],_E:c[_A],_K:c[_K],'sic_description':str(b.get('sicDescription')or'UNKNOWN')[:120],_an:submissions_rows(b.get(_am,{}).get(_an)),'history':history_descriptors(b,d[_c])}
-def _filings(r):a=_pmap(_filing,r.fundamentals[_K14]);_req(len(a)>=20,'SEC_SUBMISSIONS_REQUIRED_COVERAGE_LOW');return{x[_k]:x for x in a}
+def _filings(r):a=[x for x in _pmap(lambda d:_try(lambda:_filing(d),None,SourceFailure),r.fundamentals[_K14])if x];_req(len(a)>=20,'SEC_SUBMISSIONS_REQUIRED_COVERAGE_LOW');return{x[_k]:x for x in a}
 def step_industry_rotation(r):return{_u:_z,_i:'SEC_FULL_SUBMISSIONS_FOR_ANNUAL_CANDIDATES',_I:len(r.get(_am,lambda:_filings(r)))}
 def step_company_reports(r):
  k=r.fundamentals;w=r.get(_am,lambda:_filings(r));l=cp.load(CANDIDATE)is None;a=[];e={};b=g=0;F=r.facts([c[_c]for c in k[_K14]])
+ # one unreadable company is left out and named in run.log; with more the list would be another one, so the next hour tries again
+ u=[i for i,v in F.items()if v==(None,{})]+[c[_c]for c in k[_K14]if c[_k]not in w];_req(len(u)<2,'SEC_COMPANIES_UNREADABLE');u and print(f'STEP unreadable_cik_{u[0]} exit=0 seconds=0')
  for c in k[_K14]:
   n=w.get(c[_k])
   if n is None or n[_c]!=c[_c]:b+=1;continue

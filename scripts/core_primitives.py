@@ -191,7 +191,8 @@ class SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
   if b is not None and a!=(urlsplit(r.full_url).hostname or"").lower().rstrip("."):
    for h in"Origin","Referer","Authorization","Cookie":b.remove_header(h)
   return b
-_SSL_CTX=ssl.create_default_context();_SSL_CTX.set_alpn_protocols(["http/1.1"]);_SAFE_OPENER=urllib.request.build_opener(SafeRedirectHandler,urllib.request.HTTPSHandler(context=_SSL_CTX))
+# Python sees only the roots Windows has installed so far, and Windows adds one when a browser meets it. certifi has all of them
+_SSL_CTX=ssl.create_default_context();try_call(lambda:_SSL_CTX.load_verify_locations(__import__("certifi").where()));_SSL_CTX.set_alpn_protocols(["http/1.1"]);_SAFE_OPENER=urllib.request.build_opener(SafeRedirectHandler,urllib.request.HTTPSHandler(context=_SSL_CTX))
 opener_for=lambda url:open_nasdaq if urllib.parse.urlsplit(url).hostname=="api.nasdaq.com"else _SAFE_OPENER.open
 LSE_API="https://apidata.londonstockexchange.com/search/v1/query"
 def lse_post(url,user_agent,*,timeout=120.):
@@ -407,7 +408,11 @@ def ltm_from_ytd(pit,tag_name,series,*,signed=False):
      k,e=fy[_v]-a[_v],round((o(d[_l])-o(d[_u]))/91.3);ok=d[_v]>0 and a[_v]>0 and d[_v]>=max(g,0)and k>0 and 1<=e<=3 and.25<=k/(4-e)/(d[_v]/e)<=4.;return v if ok and v>0 else None
  return None
 utc_stamp=lambda:datetime.now(timezone.utc).strftime(_ar)
-pool_stale=lambda doc,now,h=8:None if _C(doc,dict)and(p:=parse_utc_iso(str(doc.get(_aC)or'')))is not None and timedelta(0)<=now-p<=timedelta(hours=h)else str((d:=doc if _C(doc,dict)else{}).get(_aC)or d.get('asof')or f'{now:%Y-%m-%d}')[:16]
+def pool_stale(doc,now,h=8):
+ """The time of the last good pool when it is late, else None. An hourly run without new closes rewrites the same session: a new file, an old list."""
+ d=doc if _C(doc,dict)else{};p=parse_utc_iso(str(d.get(_aC)or''));a=parse_iso_day(d.get('asof'))
+ if p is None or not timedelta(0)<=now-p<=timedelta(hours=h):return str(d.get(_aC)or d.get('asof')or f'{now:%Y-%m-%d}')[:16]
+ return f'{a}T21:00'if a and(now.date()-a).days>6 else None # Thursday to Wednesday morning, a holiday on Friday included, is 6 days
 def price_target_symbols(root,layers_path=None):
  r,o=Path(root),list(symbols(root,layers_path))
  for g in _j(r,layers_path).get(_ad)or():

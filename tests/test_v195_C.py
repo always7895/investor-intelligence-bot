@@ -88,6 +88,34 @@ def test_bar_file_is_kept_alone_when_the_two_sources_do_not_join(case):
     assert list(av.bars("5475.TWO")) == list(bars)
 
 
+def walk(*parts):
+    """Bars up to DAY from (sessions, daily move) parts; the moves alternate up and down, a single session goes up."""
+    closes = [100.0]
+    for count, move in parts:
+        for i in range(count):
+            closes.append(closes[-1] * (1 + (move if i % 2 == 0 else -move)))
+    days = sessions(DAY, len(closes))
+    return [[int(f"{day:%Y%m%d}"), close, close, 1e6] for day, close in zip(days, closes)]
+
+
+@pytest.mark.parametrize("held,parts", [
+    (True, [(60, .012), (1, .20), (15, .001)]),             # a bid, three weeks ago
+    (True, [(60, .012), (1, .20), (190, .001)]),            # an authority that takes its time
+    (False, [(60, .012), (1, .20), (14, .001)]),            # too early to tell
+    (False, [(60, .012), (1, .20), (40, .012)]),            # good news: it goes on moving
+    (False, [(60, .012), (1, .20), (20, .001), (1, -.05), (3, .001)]),  # the bid fell through
+    (False, [(60, .012), (1, -.20), (20, .001)]),           # a fall is no bid
+    (False, [(60, .002), (1, .20), (20, .001)]),            # a stock that never moves
+    (False, [(76, .012)]),
+])
+def test_a_price_held_by_a_takeover_bid_keeps_a_foreign_stock_out(held, parts):
+    """Capital Power jumped 19.7 % on 2026-12-03 and has stood 2 % under the bid since; no free source would have told the pool."""
+    bars = walk(*parts)
+    assert gu.offer_holds(bars, bars[-1][0]) is held
+    rows = series(quarterlyTotalRevenue=quarters(5e9, 5e9, 5e9, 8e9, 9e9, 1e10), quarterlyGrossProfit=quarters(2e9, 2e9, 2e9, 4e9, 4.5e9, 5e9))
+    assert (evaluate("2059.TW", rows, bars=lambda symbol: bars)[0]["exit_reason"] == "DEAL_PENDING_TARGET") is held
+
+
 def test_annual_report_quarter_gets_the_annual_filing_deadline():
     fresh = lambda day, due: gu.statutory_freshness(["2026-06-30", "2026-09-30"], "TW", day, annual_age=273 if due else None)
     assert fresh("2027-03-31", True)[0] == 1.0 and fresh("2027-04-10", True)[2] == 10

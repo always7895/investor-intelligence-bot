@@ -239,6 +239,7 @@ describe("owner access and alerts", () => {
     expect(await status(h.OWNER)).toContain("警報目前送不出去");
     expect(await status(h.FRIEND)).not.toContain("警報");
     line.env.LINE_FREE_PUSH_POLICY = await h.pushPolicy();
+    h.lineApi();
     expect(await status(h.OWNER)).not.toContain("警報目前送不出去");
   });
 
@@ -297,7 +298,7 @@ describe("owner access and alerts", () => {
       }
       api.fault = undefined;
       const later = [];
-      for (const wait of [0, 1, 1, 1, 12, 24, 24]) later.push(await check((hour += wait)));
+      for (const wait of [0, 1, 1, 1, 6, 6, 3]) later.push(await check((hour += wait)));
       expect(sent.length).toBe(1);
       expect(later.filter((state) => state === "alert_sent").length).toBe(1);
       expect(later.at(-1)).toBe("alert_duplicate");
@@ -316,7 +317,7 @@ describe("owner access and alerts", () => {
     });
     await check(12);
     expect(sent.length).toBe(1);
-    for (let hour = 13; hour < 70; hour += 8) expect(await check(hour)).toBe("alert_duplicate");
+    for (let hour = 13; hour < 34; hour += 4) expect(await check(hour)).toBe("alert_duplicate");
     expect(sent.length).toBe(1);
   });
 

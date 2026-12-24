@@ -85,7 +85,8 @@ def actual_sync(root,run):
  a=_deny(lambda:json.loads(outcome.read_text(_Q)),(OSError,ValueError,TypeError),'V342_SYNC_OUTCOME_UNAVAILABLE')
  # needs a read pointer
  if b==0 and a.get(_A)==_U and a.get('phase')=='COMPLETE'and a.get(_Z)==_d and(a.get('last_cli_exit_code',0)==0 or a['retained_run_id']>a[_1]):return{_A:_U,_Z:_d,_N:0,_F:_B,_S:False}
- _req(b==0 and a.get(_A)=='SUCCEEDED'and a.get('phase')=='COMPLETE'and a.get(_F)==_B,'V342_SYNC_READBACK_NOT_CONFIRMED');return{_A:'PUBLISHED_READBACK_CONFIRMED',_N:a.get(_N,0),_F:_B,_S:True}
+ if not(ok:=b==0 and a.get(_A)=='SUCCEEDED'and a.get('phase')=='COMPLETE'and a.get(_F)==_B):cadence.append_run_log(root,'sync',str(a.get('phase')),str(a.get(_Z)or a.get('error_category')))
+ _req(ok,'V342_SYNC_READBACK_NOT_CONFIRMED');return{_A:'PUBLISHED_READBACK_CONFIRMED',_N:a.get(_N,0),_F:_B,_S:True}
 def _heal(root):
  # power-loss damage; a MISSING publication-enabled.json is Contain, never recreated
  p=root/'data/v342-snapshots'/carry.CONFIRMED_NAME;c=root/_CFG;k=put_ledger.state_dir(root)/c.name;e=put_ledger.enable_path(root);v=core.canon_bytes({'schema':put_ledger.ENABLE_SCHEMA,put_ledger._E:put_ledger._e(root)})
@@ -115,9 +116,9 @@ def _ahead(f,today):
  d=_x(lambda:(x:=_j(f)).get('utc_day')or x['day'],'',(OSError,ValueError,KeyError,AttributeError));return bool(core.canonical_day(d))and d>today
 def _kv_calibrate(root,now,g,ahead=()):
  # today's online snapshot:<day> runs (PC + cloud) are the floor for spent slots and PUTs, and rebuild corrupt state; runs past the pointer cost no slot
- if not(root/_CFG).is_file():return False
+ if not(root/_CFG).is_file():return None
  d=now.strftime('%Y%m%d');p=sync._run_with_retry(['kv','key','list','--prefix','snapshot:'+(''if ahead else d),'--namespace-id',sync.NS,sync.REMOTE])
- if p.returncode!=0 or(q:=sync.client_get('snapshot:current'))is None:return False
+ if p.returncode!=0 or(q:=sync.client_get('snapshot:current'))is None and sync.LAST_CALL_DETAIL['http_status']!=404:return False
  r=set(re.findall(rf'snapshot:({d}T\d{{6}}Z-[0-9a-f]{{12}}):',p.stdout));l=put_ledger.ledger_path(root);k={x for x in re.findall(r'snapshot:\d{8}T[^"\s]+',p.stdout)if x[9:17]>=d};u=min(len(k)+len({x[9:38]for x in k})*(1+CYCLE_BLOBS_MAX),put_ledger.DAY_CAP)
  for f in g,l:f.parent.mkdir(parents=True,exist_ok=True)
  # only with a proven clock: these files were written while it was ahead. Their writes count for today, on top of every run KV holds from today on
@@ -137,12 +138,16 @@ def _kv_calibrate(root,now,g,ahead=()):
 def cycle(root=None,*,mode=_K,now=None):
  root=runtime_root(root);config(root);_req(mode==_K,'V342_MODE_INVALID')
  # a caller that gives the time answers for it
- sync.CLOCK_PROVEN=ok=now is None and clock.ENV not in os.environ and _clock_proven(clock.now());now=cadence.utc(now or clock.now());g=root/'data/v342-publication/cadence-state.json';sa=_snapshot_age(root,now)if now.hour==0 else None;kv=lambda:_x(lambda:_kv_calibrate(root,now,g,ahead),False,(cadence.CadenceDenied,OSError,ValueError));ev=lambda:_deny(lambda:cadence.evaluate(cadence.read_state(g,now),now,_K,snapshot_age_hours=sa),(cadence.CadenceDenied,OSError,ValueError),'V342_CADENCE_PREFLIGHT_REJECTED')[0]
+ sync.CLOCK_PROVEN=ok=now is None and clock.ENV not in os.environ and _clock_proven(clock.now());now=cadence.utc(now or clock.now());g=root/'data/v342-publication/cadence-state.json';sa=_snapshot_age(root,now)if now.hour==0 else None;kv=lambda:_x(lambda:_kv_calibrate(root,now,g,ahead),None,(cadence.CadenceDenied,OSError,ValueError));ev=lambda:_deny(lambda:cadence.evaluate(cadence.read_state(g,now),now,_K,snapshot_age_hours=sa),(cadence.CadenceDenied,OSError,ValueError),'V342_CADENCE_PREFLIGHT_REJECTED')[0]
  files=g,put_ledger.ledger_path(root),*sync.LEDGER.parent.glob('*-kv-write-budget.json');ahead=[f for f in files if ok and _ahead(f,now.strftime(_V))]
  if n:=bool(ahead)or any(map(core.corrupt_json,files)):_req(kv(),'V342_STATE_NUL_KV_UNREADABLE')
  # calibration only ever adds spent slots, so a non-admitted hour needs no KV call
  b=ev()
- if not n and(b in cadence.ADMITTED or _retry_due(root,now,g))and kv():b=ev()
+ if not n and(b in cadence.ADMITTED or _retry_due(root,now,g)):
+  # Cloudflare down or the wrangler sign-in dead: nothing is spent, so the slot is made up in the first hour that works
+  if(k:=kv())is False:time.sleep(300);k=kv()
+  _req(k is not False,'V342_KV_'+sync.LAST_CALL['error_category'])
+  if k:b=ev()
  rt=b not in cadence.ADMITTED and _retry_due(root,now,g)
  if b not in cadence.ADMITTED and not rt:return{_A:b,_I:False,_k:0}
  if b=='ADMITTED_CATCHUP'and not _x(lambda:(put_ledger.enabled(root),put_ledger.read(put_ledger.ledger_path(root),now))[0],False,(put_ledger.LedgerDenied,OSError,ValueError)):return{_A:'CATCHUP_SKIPPED_PUBLICATION_UNAVAILABLE',_I:False,_k:0}
@@ -233,4 +238,8 @@ def main(argv=None):
  except Exception as e:
   if root is not None:cadence.append_run_log(root,_f,'CRASHED',type(e).__name__)
   raise
-if __name__=='__main__':core.raise_priority();sys.exit(main())
+if __name__=='__main__':
+ core.raise_priority()
+ # on a silent network every wrangler call lasts 5 minutes: without an end the lock outlives the task and the next slots are refused
+ if os.name=='nt':_x(lambda:__import__('v345_collect')._end_with_wrapper(ROOT,cadence.SLOT_TASK_LIMIT_MINUTES*60-60,_f),None,Exception)
+ sys.exit(main())
