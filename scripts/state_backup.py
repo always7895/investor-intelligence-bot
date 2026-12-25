@@ -65,6 +65,9 @@ KEEP=(
     Keep('runtime','data/cache/nonus_revenue/latest.json*',.5,'monthly revenue; the feeds only show the last month'),
     Keep('runtime','data/cache/tw_monthly_feeds/*.json',0,'last monthly feed of both Taiwan boards'),
     Keep('runtime','data/cache/news_radar/heat/*.json',0,'news counts per day'),
+    Keep('runtime','data/cache/nonus_events_latest.json',0,'non-US exchange announcements'),
+    Keep('runtime','data/cache/source_marks_latest.json',0,'external source silence timers'),
+    Keep('runtime','data/cache/company_profile_latest.json',0,'products, customers and CapEx extracted from filings'),
     Keep('runtime','data/cache/revenue_consensus_quarterly.json',0,'analyst consensus as of that day'),
     Keep('runtime','data/cache/v21/order_timing/*.json',.9,'order schedules read out of filings by a tool that no longer exists'),
     Keep('runtime','data/v342-options/options_carry_forward.json',0,'last good option chains'),
@@ -383,7 +386,6 @@ def full_copy(runtime,target,cfg,*,seconds=900.,now=None):
     """Copy the whole database, prices too, check the copy and only then replace the last one. Returns the path.
 
     sqlite copies page by page and starts over when another process writes, so the copy is always one consistent state."""
-    need(seconds>0,'DEADLINE')
     end=time.monotonic()+seconds
     stop=lambda:time.monotonic()>end
     live,final,tmp=runtime/DB,target/FULL,target/FULL_TMP
@@ -394,6 +396,7 @@ def full_copy(runtime,target,cfg,*,seconds=900.,now=None):
     need(shutil.disk_usage(target).free>cfg['min_free_mb']*MB+live.stat().st_size,'LOW_DISK')
     source,copy=store.connect(live,readonly=True),sqlite3.connect(tmp)
     try:
+        need(not stop(),'DEADLINE')
         source.backup(copy,pages=4096,progress=lambda *_:need(not stop(),'DEADLINE'))
         copy.execute('PRAGMA journal_mode=DELETE') # one file, no log beside it
         copy.set_progress_handler(stop,100000)
@@ -415,7 +418,10 @@ def full_copy(runtime,target,cfg,*,seconds=900.,now=None):
         source.close()
         copy.close()
         if tmp.exists():
-            tmp.write_bytes(b'') # its time stops a second try today
+            with contextlib.suppress(OSError):
+                tmp.write_bytes(b'') # its time stops a second try today
+                if now:
+                    os.utime(tmp,(now.timestamp(),)*2)
 
 
 def run_daily(runtime,seconds,now=None,full=False):

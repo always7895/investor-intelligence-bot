@@ -653,7 +653,10 @@ def collect(root: Path, now: datetime, *, fetch=None, cache_dir: Path | None = N
         rows[symbol] = {**fields, **capex}
         if proof:
             evidence[symbol] = proof
-    result = {"schema": SCHEMA, "generated_at": now.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "complete": bool(ciks) and all((state.get(s) or {}).get("checked") for s in filers), "rows": rows, "evidence": evidence}
+    old = cp.safe_read_json(root / OUTPUT) or {}
+    blocked = refused(root)
+    gen_at = old["generated_at"] if blocked and isinstance(old.get("generated_at"), str) else now.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    result = {"schema": SCHEMA, "generated_at": gen_at, "complete": bool(ciks) and not blocked and all((state.get(s) or {}).get("checked") for s in filers), "rows": rows, "evidence": evidence}
     cp.atomic_write_json(root / OUTPUT, result)
     return result
 

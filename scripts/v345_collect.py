@@ -111,7 +111,7 @@ def _y(c,j):
    else:g[a]=e;f.setdefault(b,[]).append(e)
  return f
 def stale_quarter(period,now):b=(now.date()-_DI(period)).days;a=b>STALE_13F_DAYS;return{_bu:period,'age_days':b,'threshold_days':STALE_13F_DAYS,_cx:0. if a else 1.,_i:'STALE_QUARTER'if a else'LAGGED_QUARTER_END','applied_by':'RANKING_AGE_GATE',_aY:'申報季末超過 200 天，投資線索權重歸零。'if a else'13F 僅代表申報季末部位，並非即時持股。'}
-_i8='V345_OFFSLOT_CACHE_V1';_f4=8.;DEFAULT_SEC_RPS=6.5;_s=250;SEC_TICKERS_URL='https://www.sec.gov/files/company_tickers.json';SEC_TICKERS_EXCHANGE_URL='https://www.sec.gov/files/company_tickers_exchange.json';_f6='https://data.sec.gov/api/xbrl/companyfacts/CIK{cik:010d}.json';_q='https://data.sec.gov/submissions/CIK{cik:010d}.json';_e8=32*1024*1024;_a4=4*1024**3;_L=30.;SEC_LOCK_WAIT_SECONDS=60.;_i7=frozenset((_bU,_dP));_b1='Cache';_e9=_bp,_cj,_cr,_aF;_b0=(cadence.COLLECTOR_TASK_LIMIT_MINUTES-5)*60.;DEGRADED_RETRY_HOURS=24.;_n3=2.;_h9=250;_d9=800;_Y=3;_e4=40000;_e6=8;_e5=90;_p9='twse_openapi_public','TW','TWSE_OPENAPI';_p8='tpex_openapi_public','TW','TPEX_OPENAPI';_p2={_bp:(('bls_public_data_ppi','US','BLS_PUBLIC_API','macro_ppi_series'),(*_p9,_cL),(*_p8,_cL)),_cj:((*_p9,_eO),(*_p8,_eO)),_cr:(('wikidata_zh_labels',_eC,'WIKIDATA_SPARQL','issuer_zh_names'),),_aF:((*_p9,_fj),(*_p8,_fj)),_aK:((*_p9,_cL),(*_p8,_cL)),_fI:((*_p9,_eM),(*_p8,_eM)),_fh:(('yahoo_finance_earnings_trend',_eC,'YAHOO_EARNINGS_TREND','analyst_consensus'),),_av:(('yahoo_finance_fundamentals_timeseries',_eC,'YAHOO_FUNDAMENTALS_TIMESERIES','issuer_fundamentals_timeseries'),)};_a={_bp:{_ai:8.,_ad:24.,_at:600},_cj:{_ai:6.,_ad:24.,_at:480},_cr:{_ai:48.,_ad:192.,_at:600},_aF:{_ai:24.,_ad:192.,_at:480},'sec_bulk':{_ai:168.,_ad:336.,_at:1800},_ay:{_ai:1.,_ad:168.,_at:900},_aK:{_ai:8.,_ad:72.,_at:900},_av:{_ai:1.,_ad:336.,_at:600},'asia_filings':{_ai:24.,_ad:96.,_at:600},_br:{_ai:6.,_ad:36.,_at:120},_aI:{_ai:6.,_ad:96.,_at:900},_aB:{_ai:20.,_ad:96.,_at:900},_aW:{_ai:4.,_ad:72.,_at:900},_aG:{_ai:1.,_ad:72.,_at:2700},_ap:{_ai:1.,_ad:72.,_at:900},_aX:{_ai:.75,_ad:12.,_at:600}};COLLECTOR_ORDER=tuple('macro_industry public_events zh_names identity_shards news_radar sec_companyfacts nonus_revenue prices_fx nonsec_fundamentals tw_regulatory leopold_13f sec_filings universe_prices sec_universe'.split());_s8=_as('^[a-z][a-z0-9_]{0,39}$');_o4=_as('^CIK(\\d{10})\\.json$');_j4=3;_o1=200;_h0=3;_g9=7;_a5=6.;_a1=7.;_h1=400;_z=3;_i0='10-K','10-K405','10-KT','10-K/A';_b5=400;_a7=9e2;_a0=.6;_M=150;_V=7;_b2=100;_U=1000;_g7=1.;NONSEC_MAX_STORED_SYMBOLS=45000;_a6=200;NONSEC_FUND_BATCH_PER_RUN=150;_e7=3e2;COLLECTOR_SAFE_STOP_SECONDS=1650.;_I=25;GLOBAL_PRICES_ROSTER_SEED=200;TASK_STOP_SECONDS=2280.;POST_STEP_MIN_SECONDS=180.;_c9=3e2;LEOPOLD_13F_MAX_REQUESTS=400;_g6=4.;_d0=6.;_d2=120.;SEC_FILINGS_MAX_REQUESTS=800;_c1=3;_W=lambda:cp.utc_now(floor_sec=True);_iso=_qp;_n=lambda r:cp.parse_utc_iso(r,strict_z=True);_canon_bytes=cp.canon_bytes;_F=_fb;_b=cp.assert_inside;atomic_write_bytes=cp.atomic_write_bytes;_req=_hn;atomic_write_json=lambda p,v:cp.atomic_write_json(p,v,newline=True);companyfacts_cache_dir=lambda root:Path(root).resolve().parent/_b1/_ay;_rj=cp.rjson;_try=lambda fn,default=None,exc=(OSError,ValueError,KeyError,TypeError):_ss(fn,default,exc);_n5=lambda a,cache_dir:(lambda b:(_req(b!=a and a not in b.parents,'SEC_CACHE_INSIDE_RUNTIME'),b)[1])(Path(cache_dir).resolve()if cache_dir is not None else companyfacts_cache_dir(a))
+_i8='V345_OFFSLOT_CACHE_V1';_f4=8.;DEFAULT_SEC_RPS=6.5;_s=250;SEC_TICKERS_URL='https://www.sec.gov/files/company_tickers.json';SEC_TICKERS_EXCHANGE_URL='https://www.sec.gov/files/company_tickers_exchange.json';_f6='https://data.sec.gov/api/xbrl/companyfacts/CIK{cik:010d}.json';_q='https://data.sec.gov/submissions/CIK{cik:010d}.json';_e8=32*1024*1024;_a4=4*1024**3;_L=30.;SEC_LOCK_WAIT_SECONDS=60.;_i7=frozenset((_bU,_dP));_b1='Cache';_e9=_bp,_cj,_cr,_aF;_b0=(cadence.COLLECTOR_TASK_LIMIT_MINUTES-5)*60.;DEGRADED_RETRY_HOURS=24.;_n3=2.;_h9=250;_d9=800;_Y=3;_e4=40000;_e6=8;_e5=90;_p9='twse_openapi_public','TW','TWSE_OPENAPI';_p8='tpex_openapi_public','TW','TPEX_OPENAPI';_p2={_bp:(('bls_public_data_ppi','US','BLS_PUBLIC_API','macro_ppi_series'),(*_p9,_cL),(*_p8,_cL)),_cj:((*_p9,_eO),(*_p8,_eO)),_cr:(('wikidata_zh_labels',_eC,'WIKIDATA_SPARQL','issuer_zh_names'),),_aF:((*_p9,_fj),(*_p8,_fj)),_aK:((*_p9,_cL),(*_p8,_cL)),_fI:((*_p9,_eM),(*_p8,_eM)),_fh:(('yahoo_finance_earnings_trend',_eC,'YAHOO_EARNINGS_TREND','analyst_consensus'),),_av:(('yahoo_finance_fundamentals_timeseries',_eC,'YAHOO_FUNDAMENTALS_TIMESERIES','issuer_fundamentals_timeseries'),)};_a={_bp:{_ai:8.,_ad:24.,_at:600},_cj:{_ai:6.,_ad:24.,_at:480},_cr:{_ai:48.,_ad:192.,_at:600},_aF:{_ai:24.,_ad:192.,_at:480},_ay:{_ai:1.,_ad:168.,_at:900},_aK:{_ai:8.,_ad:72.,_at:900},_av:{_ai:1.,_ad:336.,_at:600},_br:{_ai:6.,_ad:36.,_at:120},_aI:{_ai:6.,_ad:96.,_at:900},_aB:{_ai:20.,_ad:96.,_at:900},_aW:{_ai:4.,_ad:72.,_at:900},_aG:{_ai:1.,_ad:72.,_at:2700},_ap:{_ai:1.,_ad:72.,_at:900},_aX:{_ai:.75,_ad:12.,_at:600}};COLLECTOR_ORDER=tuple('macro_industry public_events zh_names identity_shards news_radar sec_companyfacts nonus_revenue prices_fx nonsec_fundamentals tw_regulatory leopold_13f sec_filings universe_prices sec_universe'.split());_s8=_as('^[a-z][a-z0-9_]{0,39}$');_o4=_as('^CIK(\\d{10})\\.json$');_j4=3;_o1=200;_h0=3;_g9=7;_a5=6.;_a1=7.;_h1=400;_z=3;_i0='10-K','10-K405','10-KT','10-K/A';_b5=400;_a7=9e2;_a0=.6;_M=150;_V=7;_b2=100;_U=1000;_g7=1.;NONSEC_MAX_STORED_SYMBOLS=45000;_a6=200;NONSEC_FUND_BATCH_PER_RUN=150;_e7=3e2;COLLECTOR_SAFE_STOP_SECONDS=1650.;_I=25;GLOBAL_PRICES_ROSTER_SEED=200;TASK_STOP_SECONDS=2280.;POST_STEP_MIN_SECONDS=180.;_c9=3e2;LEOPOLD_13F_MAX_REQUESTS=400;_g6=4.;_d0=6.;_d2=120.;SEC_FILINGS_MAX_REQUESTS=800;_c1=3;_W=lambda:cp.utc_now(floor_sec=True);_iso=_qp;_n=lambda r:cp.parse_utc_iso(r,strict_z=True);_canon_bytes=cp.canon_bytes;_F=_fb;_b=cp.assert_inside;atomic_write_bytes=cp.atomic_write_bytes;_req=_hn;atomic_write_json=lambda p,v:cp.atomic_write_json(p,v,newline=True);companyfacts_cache_dir=lambda root:Path(root).resolve().parent/_b1/_ay;_rj=cp.rjson;_try=lambda fn,default=None,exc=(OSError,ValueError,KeyError,TypeError):_ss(fn,default,exc);_n5=lambda a,cache_dir:(lambda b:(_req(b!=a and a not in b.parents,'SEC_CACHE_INSIDE_RUNTIME'),b)[1])(Path(cache_dir).resolve()if cache_dir is not None else companyfacts_cache_dir(a))
 class _d(urllib.request.HTTPRedirectHandler):
  def __init__(self,check):self._check=check;return
  def redirect_request(self,req,fp,code,msg,headers,newurl):
@@ -694,7 +694,8 @@ def heal_stale_caches(root,now,*,runner=_g,tw_bulk=None,seconds=_Z):
   if tw_bulk is None:
    tr={};lost=_pit_lost(lambda:tr.update(sync_tw_official_daily_prices(root,today=now.date(),now=now)),Exception)
    if(bad:=lost or tr.get('errors'))or tr.get(_4)or tr.get(_i)!=_ab:b['tw_prices']=f'FAILED:{bad}'if bad else tr.get(_4)or _aJ
-  import global_free_sources as gfs;e=_try(lambda:(tw_bulk or gfs.fetch_taiwan_full_market)(Path(root)/gfs.CFG[_fk]),None,Exception);b['tw_bulk']=_aJ if not e else f'OK:{len(e)}'
+  else:
+   import global_free_sources as gfs;e=_try(lambda:tw_bulk(Path(root)/gfs.CFG[_fk]),None,Exception);b['tw_bulk']=_aJ if not e else f'OK:{len(e)}'
  t=_b(root,root/'data/cache/taifex-options-eod-latest.json');n=t05.last_session(510,now).isoformat() # TAIFEX EOD is due 16:30 Taipei; a holiday re-asks every 3 h. The file of the 07:30 task does not count: the standby seed carries only this one
  if not(root/'config/taifex-stock-option-underlyings-v1.json').is_file():pass
  elif t.is_file()and(now.timestamp()-t.stat().st_mtime<10800 or _try(lambda:str(_rj(t)[_bk][0][_gg])>=n,False,Exception)):b[_gb]=_az
@@ -819,7 +820,7 @@ def drain_system_one(root,seconds):
 def catch_up(root,left,skipped=(),*,run=None,now=_W):
  """The time left after the last step: the collectors this run did not reach, then the rotating jobs whose items missed their day. A job that gets no further waits for the next run."""
  n={**{c:behind(root,c,now())for c in _HV},**dict.fromkeys(skipped,math.inf)}
- while(go:=tuple(c for c in COLLECTOR_ORDER if n.get(c)))and left()>2*POST_STEP_MIN_SECONDS and not(run or run_all)(root,collectors=go,deadline_seconds=left()-60).get(_et):
+ while(go:=tuple(c for c in prioritize_offslot_collectors(root,COLLECTOR_ORDER,now())if n.get(c)))and left()>2*POST_STEP_MIN_SECONDS and not(run or run_all)(root,collectors=go,deadline_seconds=left()-60).get(_et):
   n={c:v if c in _HV and(v:=behind(root,c,now()))<n[c]else 0 for c in go};cadence.append_run_log(root,'catch_up',_ab,':'.join(f'{c}={n[c]}'for c in go)[:80])
 def main(argv=None):
  p=argparse.ArgumentParser(description=__doc__)
@@ -1287,9 +1288,6 @@ def collect_taifex_underlyings(root,fetch_fn=None,now=None):
  if p.is_file()and now.timestamp()-p.stat().st_mtime<7*86400:return _az
  _req(len(m:=parse_taifex_stock_lists((fetch_fn or _pb)(TAIFEX_LISTS).decode(_cq,_bg)))>=20,'TAIFEX_STOCK_LISTS_SHORT');atomic_write_json(p,{_bb:'taifex-underlyings-v1',_be:_iso(now),_aH:TAIFEX_LISTS,'single_stock_options':m});return f'OK:{len(m)}'
 _i9='config/news-radar-v1.json';_b7='V352_NEWS_RADAR_V1';_f3=2*1024*1024;_o3='https://www.sec.gov/cgi-bin/browse-edgar?action=getcurrent&type={type}&company=&dateb=&owner=include&start={start}&count={count}&output=atom';_A='{http://www.w3.org/2005/Atom}';_v1=_as('^(?P<form>.+?) - (?P<name>.+) \\((?P<cik>\\d{10})\\) \\((?P<role>[^()]+)\\)$');_s7=_as('(?<![\\w$])\\$([A-Za-z][A-Za-z0-9.\\-]{0,7})(?![A-Za-z0-9])');_v5=_as('\\b(?i:NASDAQ|NYSE(?: American| Arca)?|NYSEARCA|NYSEAMERICAN|AMEX|CBOE|OTCMKTS|OTC)\\s*:\\s*([A-Z][A-Z0-9.\\-]{0,7})(?![A-Za-z0-9])');_v2=_as("[A-Za-z0-9&]+(?:'s)?");_t9=frozenset(tuple('inc incorporated corp corporation co company ltd limited plc llc lp holdings holding group sa nv ag'.split()));_DAY=_as('^\\d{4}-\\d{2}-\\d{2}\\.json$');_q0=frozenset('ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~');_Bound=type('_Bound',(Exception,),{});load_config=lambda root:_rj(Path(root)/_i9);_v3=lambda a:_fb(a)[:12];_dt=cp.parse_utc_flex;_k4=lambda a,b:Path(a)/(_fb(b)[:32]+'.json');_m6=lambda b,e,a,d:_try(lambda:c if(f:=_n((c:=_rj(_k4(b,e))).get('at')))is not None and 0<=(d-f).total_seconds()<=a*36e2 else None,None,(OSError,ValueError,AttributeError));_k6=lambda b,c,now,a:atomic_write_json(_k4(b,c),{'at':_iso(now),**a})
-def _n6(c,d,a,f,g):
- if(e:=_m6(c,d,a,f))is not None and _7(e.get('body'),str):return e['body']
- b=g(d).decode(_cq,_bg);_k6(c,d,f,{'body':b});return b
 def _m1(d):
  a=d.encode();b=[];i=0
  while i<len(a):
@@ -1395,12 +1393,16 @@ def collect(root,now,*,force=False,deadline=None,clock_fn=_Tm,sleep_fn=time.slee
  K={};ua=l[_fZ]
  def N(I):
   O=urllib.parse.urlparse(I).hostname or''
-  def a6(u):
-   try:return Q(u)[0]
-   except D5 as P:
-    if 400<=P.code<500:return b'User-agent: *\nDisallow: /\n'if P.code in(401,403)else b''
-    raise
-  return _n9(K.setdefault(O,_n6(m,f'https://{O}/robots.txt',l['rss']['robots_ttl_hours'],now,a6)if O not in K else K[O]),ua,I)
+  if O not in K:
+   u=f'https://{O}/robots.txt'
+   if(e:=_m6(m,u,l['rss']['robots_ttl_hours'],now))is not None and _7(e.get('body'),str):K[O]=e['body']
+   else:
+    try:K[O]=Q(u)[0].decode(_cq,_bg);_k6(m,u,now,{'body':K[O]})
+    except D5 as P:
+     if P.code in(401,403):K[O]='User-agent: *\nDisallow: /\n'
+     elif 400<=P.code<500:K[O]='';_k6(m,u,now,{'body':''})
+     else:raise
+  return _n9(K[O],ua,I)
  cards=candidates if candidates is not None else[*_j8(g),*company_news.watchlist(g)]
  if d is not None:d.trusted={c for c in map(d.cik_of,cards)if c is not None};company_news.add_short_names(d);zh=company_news.chinese_names(g,d,cards,l['confusable_zh'])
  for p,e in l['rss'][_cE].items():

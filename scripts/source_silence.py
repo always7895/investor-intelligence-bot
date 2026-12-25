@@ -15,7 +15,10 @@ import core_primitives as cp
 
 STATE = "data/cache/source_marks_latest.json"  # the cloud standby gets every *_latest.json
 NO_ANSWER_DAYS = 3
-CLOSED_DAYS = {"options:STOCKHOLM": 5, "price:nasdaq-us-screener": 5}  # holiday closures can last 3-5 calendar days
+CLOSED_DAYS = {
+    "options:STOCKHOLM": 5, "price:nasdaq-us-screener": 5,
+    "price:nasdaq-stockholm-main": 5, "price:nasdaq-stockholm-first-north": 5,
+}  # holiday closures can last 3-5 calendar days
 PAUSE_DAYS = 10
 # Feeds with another pause, by the start of their name. The Nordic prices have no date that source_health could check;
 # Taiwan's lists stand still over the New Year holidays; 45 days: renewed once a month, and Shanghai and DART can be without news for weeks.
@@ -41,6 +44,12 @@ def _closes(read, root, now):
         rows = [r for r in (shard.get("rows") or {}).values() if r[-1] in own]
         # the Nordic lists carry no date, only prices
         found[(PRICE_ROW.get(market, "其他市場股價"), "price:" + feed)] = prices._mode(rows) or [r[0] for r in rows]
+    for market in ("JAPAN", "KOREA", "HK", "CANADA"):
+        if market in shards:
+            shard = shards[market] or {}
+            carry = {i for i, s in enumerate(shard.get("sources") or ()) if s.get("partial_carry")}
+            rows = [r for r in (shard.get("rows") or {}).values() if isinstance(r, list) and len(r) > 2 and r[-1] not in carry]
+            found[("其他市場股價", "price:" + market.lower())] = prices._mode(rows)
     return found
 
 
@@ -142,14 +151,25 @@ READERS = (
 )
 
 
-def marks(root, now):
-    """{"row/feed": mark or None} of every feed in use. A file that is missing or damaged is the business of source_health."""
-    read, found = (lambda name: cp.rjson(Path(root) / "data/cache" / name)), {}
+def _scan(root, now):
+    read, found, failed_rows = (lambda name: cp.rjson(Path(root) / "data/cache" / name)), {}, set()
     for row, reader in READERS:
-        for feed, mark in cp.try_do(lambda: reader(read, root, now), {}).items():
+        try:
+            items = reader(read, root, now)
+        except Exception:
+            failed_rows.add(row)
+            if reader is _closes:
+                failed_rows.update(PRICE_ROW.values())
+            continue
+        for feed, mark in items.items():
             key = "/".join(feed if isinstance(feed, tuple) else (row, feed))
             found[key] = cp.sha256_hex(mark if isinstance(mark, bytes) else str(mark))[:12] if mark else None
-    return found
+    return found, failed_rows
+
+
+def marks(root, now):
+    """{"row/feed": mark or None} of every feed in use. A file that is missing or damaged is the business of source_health."""
+    return _scan(root, now)[0]
 
 
 def _state(root):
@@ -159,13 +179,17 @@ def _state(root):
 
 
 def watch(root, now):
-    """Once per collector run. A feed that is no longer in use drops out."""
+    """Once per collector run. A feed that is no longer in use drops out; a transient read failure keeps prior silence timers."""
     old, today, new = _state(root), str(now.date()), {}
-    for feed, mark in marks(root, now).items():
+    seen, failed_rows = _scan(root, now)
+    for feed, mark in seen.items():
         before, changed, answered = old.get(feed) or (None, today, today)
         changed = min(changed, today)
         # min: a clock that once ran ahead must not hide a dead feed until that day comes
         new[feed] = [before, changed, min(answered, today)] if mark is None else [mark, changed if mark == before else today, today]
+    for feed, entry in old.items():
+        if feed not in new and feed.partition("/")[0] in failed_rows:
+            new[feed] = [entry[0], min(entry[1], today), min(entry[2], today)]
     if new:  # nothing at all: no job has run here, or no file can be read
         cp.atomic_write_json(Path(root) / STATE, new)
 

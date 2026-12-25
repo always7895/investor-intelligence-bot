@@ -576,7 +576,7 @@ def oos_from_receipt(receipt):
  if not e:return None
  h=sum(s for s,_ in e)/len(e)*100;return[round(h,1),min(q for _,q in e)]if abs(h)<10000 else None
 display=lambda root,receipt=None:_try(lambda:{'oos':oos,**({'on':doc['run_on']}if D1(doc.get('run_on'))else{})}if _Q(doc:=receipt if receipt is not None else _rj(p if(p:=Path(root)/RECEIPT).is_file()else Path(root)/'config'/f'{_R4}.json'),dict)and(oos:=oos_from_receipt(doc))else None);blocks347=blocks349=sys.modules[__name__];S=_REPO
-C,RUN,U_OUT=S,S/'data/v342-sec-core/run-data',S/_bQ
+RUN,U_OUT=S/'data/v342-sec-core/run-data',S/_bQ
 def read(path):p=path.resolve();cp.req(p==S or S in p.parents,'INPUT_OUTSIDE_INSTALLED_RUNTIME',RuntimeError);return json.loads(p.read_text(_j))
 U_sha,canon=lambda p:cp.sha256_hex(p.read_bytes()),lambda v:cp.canon_bytes(v,ensure_ascii=False,allow_nan=False).decode()
 def U_main():

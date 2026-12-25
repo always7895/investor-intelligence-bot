@@ -223,7 +223,7 @@ const trackDetail = (tr: any, r: any): [string, string][] => r.n > 0 && r.avg !=
 const accuracy = (tr: any) => {
   const p = tr.p12;
   return p?.n > 0 && p.mae != null
-    ? `平均誤差 ${p.mae} 個百分點${p.bias == null ? "" : `，整體${p.bias > 0 ? "高估" : "低估"} ${Math.abs(p.bias)} 個百分點`}（${p.status}，${p.n} 筆）`
+    ? `平均誤差 ${p.mae} 個百分點${p.bias == null ? "" : p.bias === 0 ? "，整體無明顯偏誤" : `，整體${p.bias > 0 ? "高估" : "低估"} ${Math.abs(p.bias)} 個百分點`}（${p.status}，${p.n} 筆）`
     : `第一批預估 ${monthsLater(tr.since, 12)} 才滿 12 個月，之前無法檢驗`;
 };
 const TRACK_NOTE = "算法：每個名單日的 20 檔平均，以美元計，還原分割、不含股息；停牌或下市以最後價格計算。相鄰名單多為同一批公司，少於 20 個名單日只算初步。過去表現不代表未來。";

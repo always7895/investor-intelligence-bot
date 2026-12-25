@@ -131,13 +131,6 @@ def document(relative, check=None, key="generated_at"):
     return read
 
 
-def file_time(relative):
-    def read(root, now):
-        cp.rjson(root / relative)
-        return _file_time(root / relative, now)
-    return read
-
-
 def estimates(root, now):
     """The middle one of the captures: one answer makes the file new, also when Yahoo refused all the others."""
     path = root / CACHE / "revenue_consensus_quarterly.json"

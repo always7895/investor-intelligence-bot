@@ -54,7 +54,6 @@ RULES=(
     Rule('legacy','runtime','data/cache',r'v21[23]_.+\.(json|txt)|v21_public_snapshot_upload\.json|top20_public_latest\.json|source_plan_public_latest\.json|company_deep_reports_latest\.json|options_carry_forward\.json|market_quotes_options\.json|revenue_guidance_release_checks\.json|public_snapshot_metadata\.json|freshness-watch\.jsonl|leopold_positions_latest\.json|cision_interim_revenue\.json|alphavantage-budget\.json|sec_universe_shards',0,14,INF,'no reader, or the reader ignores a file this old'),
     Rule('legacy','runtime','data/cache',r'taifex_options_eod_latest\.json',0,1,INF,'duplicate of taifex-options-eod-latest.json'),
     Rule('legacy','runtime','data',r'bootstrap|sources',0,14,INF,'no reader since v21'),
-    Rule('legacy','runtime','data/cache',r'(alphavantage-budget|cision_interim_revenue)\.json',0,14,INF,'no reader'),
     Rule('legacy','runtime','data/v342-sec-core/output',r'(b36-sec-universe|v342-options-filtered|v345-macro-cached-rotation)\.json',0,14,INF,'no reader and no writer since v19.5.0'),
     Rule('legacy','runtime','data/v342-sec-core/run-data',r'(filings|guidance-status|leopold-original-proof|leopold_original|leopold_positions_latest|market-disclosures|original_bottleneck|original_method-calls|prices-no-quote|serenity_original|serenity_signals_latest|verification)\.json|steps',0,14,INF,'same; the four files of the last run have other names'),
     Rule('taifex','install','local-observations/taifex',r'.+\.(json|tmp)',1,14,INF,'the scheduled download overwrites one file'),

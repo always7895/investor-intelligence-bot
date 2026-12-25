@@ -55,7 +55,7 @@ export function nextEarningsText(value: any, now = Date.now()): string {
 
 /** Option card: null when the next report is clearly after the expiry. */
 export function earningsBeforeExpiry(value: any, expiry: string, now = Date.now()): string | null {
-  if (value === false) return null;
+  if (value === false || dayUtcMs(expiry) === null) return null;
   const next = current(value, now);
   if (!next) return "財報日未知";
   const [date, estimated] = next;
@@ -64,12 +64,35 @@ export function earningsBeforeExpiry(value: any, expiry: string, now = Date.now(
   return estimated && gap <= EARLY_DAYS ? `財報預估 ${monthDay(date)}，離到期很近，可能提前到到期前` : null;
 }
 
-/** Regular expiry of a TAIFEX contract month: 202701 = third Wednesday, 202701W2 / F2 = second Wednesday / Friday. */
-export function taifexExpiry(month: string): string | null {
+const TW_HOL = new Set((
+  "2026-01-01 2026-02-16 2026-02-17 2026-02-18 2026-02-19 2026-02-20 2026-02-27 2026-04-03 2026-04-06 2026-05-01 " +
+  "2026-06-19 2026-09-25 2026-10-09 2026-12-25 2027-01-01 2027-02-04 2027-02-05 2027-02-08 2027-02-09 2027-02-10 " +
+  "2027-03-01 2027-04-05 2027-04-06 2027-05-03 2027-06-09 2027-09-15 2027-10-11 2027-12-24 2027-12-25"
+).split(" "));
+
+/** Expiry of a TAIFEX contract month (with TW holiday rollover): 202701 = 3rd Wed, 202701W2 / F2 = 2nd Wed / Fri, TGO = 3rd-last business day. */
+export function taifexExpiry(month: string, code?: unknown): string | null {
   const m = /^(\d{4})(0[1-9]|1[0-2])(?:([WF])([1-5]))?$/.exec(month);
   if (!m) return null;
-  const first = Date.UTC(Number(m[1]), Number(m[2]) - 1, 1);
-  const wait = ((m[3] === "F" ? 5 : 3) - new Date(first).getUTCDay() + 7) % 7;
-  const out = day(first + (wait + 7 * (Number(m[4] ?? 3) - 1)) * DAY_MS);
-  return out.startsWith(`${m[1]}-${m[2]}-`) ? out : null;
+  const y = Number(m[1]), mo = Number(m[2]), w = m[3];
+  let ms: number;
+  if (typeof code === "string" && code.toUpperCase() === "TGO" && !w) {
+    let g = 1, q = 3;
+    while (q) {
+      const t = Date.UTC(y, mo, --g);
+      if (new Date(t).getUTCDay() % 6 && !TW_HOL.has(day(t))) q--;
+    }
+    return day(Date.UTC(y, mo, g));
+  } else {
+    const first = Date.UTC(y, mo - 1, 1);
+    const wait = ((w === "F" ? 5 : 3) - new Date(first).getUTCDay() + 7) % 7;
+    ms = first + (wait + 7 * (Number(m[4] ?? 3) - 1)) * DAY_MS;
+    if (w && new Date(ms).getUTCMonth() !== mo - 1) return null;
+  }
+  let out = day(ms);
+  while (TW_HOL.has(out) || new Date(ms).getUTCDay() % 6 === 0) {
+    ms += DAY_MS;
+    out = day(ms);
+  }
+  return out;
 }
