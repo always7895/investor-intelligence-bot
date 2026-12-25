@@ -87,17 +87,25 @@ def _bulk(keys,f):
 def _bulk_put(items,stage):
  # one wrangler start for all items; returns the attempts each key still has, 0 = everything was accepted
  global TOTAL_ATTEMPTS,PUT_ATTEMPTS;r=ACTIVE_WRITE_RESERVATION
- if len(items)<2 or r is None:return ATTEMPTS
- f=stage/'__puts.json';n=r.remaining;f.write_text(json.dumps([{'key':k,'value':p.read_bytes().decode(),'expiration_ttl':t}for k,p,t,_ in items]),_v);b=_try(lambda:_run_cli(['kv','bulk','put',str(f),_N,NS,REMOTE],[i[3]for i in items]).returncode==0,False,Exception);n-=r.remaining
+ if len(items)<2 or r is None or r.remaining<len(items):return ATTEMPTS
+ f=stage/'__puts.json';n=r.remaining;f.write_text(json.dumps([{'key':k,'value':p.read_bytes().decode(),'expiration_ttl':t}for k,p,t,_ in items]),_v)
+ try:p=_run_cli(['kv','bulk','put',str(f),_N,NS,REMOTE],[i[3]for i in items])
+ except Exception:p=None
+ n-=r.remaining
  if not n:return ATTEMPTS
  TOTAL_ATTEMPTS+=1;PUT_ATTEMPTS+=n
- if not b:return ATTEMPTS-1
- LAST_CALL.update(attempts=1,exit_code=0,error_category=_E)
- for*_,p in items:r.select(p);r.retire(ATTEMPTS-1)
+ if p is None or p.returncode!=0:
+  g=_B if p is None else classify_cli_error(p.stdout,p.stderr)
+  LAST_CALL.update(attempts=1,exit_code=None if p is None else p.returncode,error_category=g);LAST_CALL_DETAIL.update(_cli_failure_detail(p.stdout,p.stderr)if p is not None else{_A:None,_G:None})
+  if g==KV_DAILY_LIMIT and ACTIVE_WRITE_BUDGET is not None:ACTIVE_WRITE_BUDGET.stop_until_reset(datetime.now(_H))
+  return ATTEMPTS-1
+ LAST_CALL.update(attempts=1,exit_code=0,error_category=_E);LAST_CALL_DETAIL.update({_A:None,_G:None})
+ for*_,pr in items:r.select(pr);r.retire(ATTEMPTS-1)
  return 0
 def put_all(items,stage):
  # items: (key, file, ttl, product); returns how many leading items were written. A failed bulk write falls back to one put per key
  if not(n:=_bulk_put(items,stage)):return len(items)
+ if n<ATTEMPTS and LAST_CALL[_y]in{KV_DAILY_LIMIT,_I}:return 0
  for i,(k,p,t,product)in enumerate(items):
   ACTIVE_WRITE_RESERVATION.select(product)
   if not client_put(k,p,t,*([n]if n<ATTEMPTS else[])):return i
@@ -133,7 +141,7 @@ def _discover_last_good(snapshot_root):
   if client_get(_x)!=q:return None,False
   f=_3(snapshot_root/t)
   for d,m in(_U9,json.dumps(a,ensure_ascii=False,separators=(',',':')).encode()),(_K,q.encode()):
-   if(n:=_3(f/d)).exists()and not cp_mod.nul_file(n):
+   if(n:=_3(f/d)).exists()and not cp_mod.corrupt_json(n):
     if(lambda b:D0(b)!=a if d==_U9 else b!=m)(n.read_bytes()):return None,False
    else:cp_mod.atomic_write_bytes(n,m)
   carry.confirm_snapshot(f);return carry.confirmed_snapshot(snapshot_root),False

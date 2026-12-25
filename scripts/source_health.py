@@ -30,7 +30,7 @@ CLOCK_SKEW = timedelta(minutes=5)
 CLOSE_GRACE = timedelta(hours=8)  # one publication round to fetch a new close
 TAIFEX_GRACE = timedelta(hours=16)  # the file of day D appears overnight; its task runs at 07:30 Taipei on D+1
 # Weekday sessions a market can be closed in a row; only the US calendar is known exactly.
-CLOSED_SESSIONS = {"US": 0, "TAIWAN": 8, "KOREA": 5}
+CLOSED_SESSIONS = {"US": 0, "TAIWAN": 8, "KOREA": 5, "JAPAN": 5}
 CLOSED_SESSIONS_DEFAULT = 3
 RANK = {"ok": 0, "soon": 1, "stale": 2, "fail": 3}
 MARKET_ZH = {"US": "美股", "TAIWAN": "台股", "JAPAN": "日股", "KOREA": "韓股", "HK": "港股",
@@ -82,9 +82,11 @@ def _shard(root, market):
 def _taiwan_days(root):
     """The last days on which Taiwan traded, from its closes in the price list and in the price database; so no holiday table is needed."""
     days, conn = _parts(_shard(root, "TAIWAN")), store.open_runtime_store(root)
-    for symbol in ("2330.TW", "6488.TWO") if conn else ():
-        days += cp.try_do(lambda: [cp.parse_iso_day(r[0]) for r in store.prices_asof(conn, symbol, "9999", 20)], [])
-    store.close_safely(conn)
+    try:
+        for symbol in ("2330.TW", "6488.TWO") if conn else ():
+            days += cp.try_do(lambda: [cp.parse_iso_day(r[0]) for r in store.prices_asof(conn, symbol, "9999", 20)], [])
+    finally:
+        store.close_safely(conn)
     return days
 
 
@@ -255,16 +257,19 @@ def ratios(root, now):
     """A company that changes how many shares one ADR stands for makes its market value and score wrong by that factor. No source we
     read announces it, but the two prices do: no premium is as large as the smallest step, one ADR for two."""
     when, conn, off = document(CACHE + "active_pool.json")(root, now), store.open_runtime_store(root), []
-    listings = cp.rjson(root / "config/option-adr-map-v1.json")["listings"] if conn else {}
-    usd = {"USD": 1.0, **{c: rate for c, _, rate in (conn.execute("SELECT ccy,MAX(rate_date),usd_per_unit FROM fx_daily GROUP BY ccy") if conn else ())}}
-    closes = lambda symbol: {day: price * (0.01 if ccy in prices.SUBUNIT_CCY else 1) * usd.get(prices.SUBUNIT_CCY.get(ccy, ccy), 0) for day, price, ccy in conn.execute(
-        "SELECT trade_date,close,ccy FROM prices_daily WHERE symbol=? AND close>0 ORDER BY trade_date DESC LIMIT 30", (symbol,))}
-    for home, listing in listings.items():
-        share, adr = closes(home), closes(listing["adr"])
-        steps = [adr[day] / (share[day] * listing["ratio"]) for day in sorted(share.keys() & adr.keys())[-3:] if share[day]]
-        if len(steps) == 3 and (min(steps) > 1.8 or max(steps) < 1 / 1.8):  # SKHY stands 45 % above its share
-            off.append(f"{listing['adr']} 換股比例可能已改：設定 {listing['ratio']:g}，市價看約 {listing['ratio'] * steps[-1]:.2g}")
-    store.close_safely(conn)
+    try:
+        listings = cp.rjson(root / "config/option-adr-map-v1.json")["listings"] if conn else {}
+        usd = {"USD": 1.0, **{c: rate for c, _, rate in (conn.execute("SELECT ccy,MAX(rate_date),usd_per_unit FROM fx_daily GROUP BY ccy") if conn else ())}}
+        closes = lambda symbol: {day: price * scale * usd.get(base, 0) for day, price, ccy in conn.execute(
+            "SELECT trade_date,close,ccy FROM prices_daily WHERE symbol=? AND close>0 ORDER BY trade_date DESC LIMIT 60", (symbol,)) for base, scale in (store._norm_ccy(ccy),)}
+        for home, listing in listings.items():
+            share, adr = closes(home), closes(listing["adr"])
+            steps = [adr[day] / (share[day] * listing["ratio"]) for day in sorted(share.keys() & adr.keys())[-3:] if share[day] and adr[day]]
+            lim = float(listing.get("max_premium") or 1.35)
+            if len(steps) >= 2 and (min(steps) > lim or max(steps) < 1 / lim):
+                off.append(f"{listing['adr']} 換股比例可能已改：設定 {listing['ratio']:g}，市價看約 {listing['ratio'] * steps[-1]:.2g}")
+    finally:
+        store.close_safely(conn)
     if off:
         raise Problem("fail", off[0] + (f"，另 {len(off) - 1} 檔" if off[1:] else ""), when)
     return when
@@ -326,6 +331,8 @@ RIGHTS = {
     "file:public-prices-provider-candidates.json": ("美股股價", "其他市場股價"),
     "file:public-data-provider-rights-v1.json": ("台股月營收", "海外財報", "分析師預估"),
     "file:corporate-actions-v1.json": ("人工資料",),
+    "file:supply-chain-lead-graph-v1.json": ("人工資料",),
+    "file:bottleneck-search-catalog-v1.json": ("人工資料",),
 }
 
 
@@ -394,19 +401,20 @@ def _judge(check, root, now, lines):
 
 def expiries(root, today):
     """{source: (status, reason)} from the EXPIRES lines that run.log gets too."""
-    found = {}
+    found, best_days = {}, {}
     for line in collect.expiry_lines(root, today, SOON_DAYS):
         if bad := re.fullmatch(r"EXPIRES unreadable (\S+)", line):
-            rows = [("file:" + bad[1], "fail", "設定檔讀不到")]
+            left_i, rows = -999999, [("file:" + bad[1], "fail", "設定檔讀不到")]
         else:
             day, left, names = re.fullmatch(r"EXPIRES (\S+):d=(-?\d+):n=\d+ (.*)", line).groups()
-            status, word = ("fail", "已於") if int(left) < 0 else ("soon", "將於")
+            left_i = int(left)
+            status, word = ("fail", "已於") if left_i < 0 else ("soon", "將於")
             rows = [(name, status, f"使用權{word} {day} 到期" if name in RIGHTS else f"{REVIEWS.get(name) or name + ' 併購資料'}{word} {day} 到期")
                     for name in names.split()]
         for name, status, reason in rows:
             for source in RIGHTS.get(name, ("人工資料",)):
-                if source not in found or RANK[status] > RANK[found[source][0]]:
-                    found[source] = status, reason
+                if source not in found or (RANK[status], -left_i) > (RANK[found[source][0]], -best_days[source]):
+                    found[source], best_days[source] = (status, reason), left_i
     return found
 
 
@@ -432,7 +440,8 @@ def quiet(root, now):
     for source, feeds in found.items():
         old, day, feed = min(feeds)
         others = f"等 {len(feeds)} 個來源" if len(feeds) > 1 else ""
-        rows[source] = "stale", f"{day[5:]} 起沒有{'新資料' if old else '回應'}：{feed} {others}".strip(), _time(day + "T00:00:00Z", now)
+        when = cp.try_do(lambda: _time(day + "T00:00:00Z", now), now, Exception)
+        rows[source] = "stale", f"{day[5:]} 起沒有{'新資料' if old else '回應'}：{feed} {others}".strip(), when
     return rows
 
 

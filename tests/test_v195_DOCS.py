@@ -89,6 +89,7 @@ def test_the_version_is_the_same_in_every_file_that_holds_it():
         "cloud/src/v213/v342-production-worker.ts": r'product_version:"([\d.]+)"',
         "cloud/src/v213/v342-line.ts": r"Investor Intelligence v([\d.]+)",
         "cloud/src/v213/v342-sec-growth.ts": r'version:"([\d.]+)"',
+        "cloud/test/golive/l3-worker.test.ts": r'product_version:"([\d.]+)"',
     }
     assert {name: re.search(pattern, (ROOT / name).read_text(encoding="utf-8"))[1] for name, pattern in places.items()} == dict.fromkeys(places, version)
     # a new model version rebuilds the pool from nothing, so a release without a change of the selection keeps the old one

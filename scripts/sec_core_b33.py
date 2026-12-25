@@ -119,7 +119,7 @@ def derive_quarterly_revenue(facts,source_sha256,*,report_day=None):
  if s:=[r for r in c if r[_y]>a]:return d(max(s,key=lambda r:r[_y])[_i],a)
  if not(f:=cp.quarters_of({e:r[_x]for e,r in b.items()if r.get(_R)==g},a)):n=[r for r in c if 0<=(l-date.fromisoformat(r[_y])).days<=310];return d(max(n,key=lambda r:r[_y])[_i]if n else(_a4 if _is_ifrs_or_fpi(facts)else'TOO_FEW_QUARTERS')if len(b)<cp.QUARTERS else'GAP',a)
  if any(not _eo(q[_G])for q in f):return d('NON_POSITIVE_QUARTER',a)
- A=b[a];k=rank._near(b,a,364);j=rank._near(b,a,91);i=rank._near(b,j[_y],364)if j else None;y=A[_x]/k[_x]-1 if k and k.get(_R)==g and k[_x]else None;h=j[_x]/i[_x]-1 if j and i and j.get(_R)==g and i.get(_R)==g and i[_x]else None;o={_aa:a,'yoy':float(y)if _af(y)is not None else None,'yoy_prev':float(h)if _af(h)is not None else None,'revenue_quarters':f,_ak:[b[q[_y]].get(_ak)or[rank._fact_operand(b[q[_y]],g)]for q in f],_E:source_sha256};return d('BASIS_VALIDATION_FAILED',a)if(p:=cp.validate_basis(o,m))is None else d('STALE_ANCHOR',a)if not 0<=(m-l).days<=cp.MAX_ANCHOR_DAYS else{_u:_z,_i:None,_aI:x,_aa:a,_ai:g,_aD:len(b),_aE:c,_B:p}
+ A=b[a];k=rank._near(b,a,364);j=rank._near(b,a,91);i=rank._near(b,j[_y],364)if j else None;y=A[_x]/k[_x]-1 if k and k.get(_R)==g and k[_x]>0 else None;h=j[_x]/i[_x]-1 if j and i and j.get(_R)==g and i.get(_R)==g and i[_x]>0 else None;o={_aa:a,'yoy':float(y)if _af(y)is not None else None,'yoy_prev':float(h)if _af(h)is not None else None,'revenue_quarters':f,_ak:[b[q[_y]].get(_ak)or[rank._fact_operand(b[q[_y]],g)]for q in f],_E:source_sha256};return d('BASIS_VALIDATION_FAILED',a)if(p:=cp.validate_basis(o,m))is None else d('STALE_ANCHOR',a)if not 0<=(m-l).days<=cp.MAX_ANCHOR_DAYS else{_u:_z,_i:None,_aI:x,_aa:a,_ai:g,_aD:len(b),_aE:c,_B:p}
 def submissions_rows(a):c='accessionNumber',_v,'filingDate',_aJ;_req(_7(a,dict)and all(_7(a.get(k),list)for k in c),'SEC_SUBMISSIONS_SHAPE_INVALID'if not _7(a,dict)else'SEC_SUBMISSIONS_COLUMNS_INVALID');_req(len({len(a[k])for k in c})==1,'SEC_SUBMISSIONS_COLUMN_LENGTH_MISMATCH');return[(_req(all(_7(v,str)for v in b),_aS),{_n:b[0],_v:b[1],_j:b[2],_aJ:b[3]})[1]for b in zip(*(a[k]for k in c))if _req(all(_7(v,str)for v in b),_aS)or b[1]in ANNUAL_FORMS]
 def history_descriptors(d,c):
  b=[]
@@ -149,7 +149,7 @@ def choose_bound_pair(d,h,g):
     for s,o in bind_fact_to_submissions(f,h,g,ix),:
      if s:a.append(f);c[o]=c[o]+1
  if not a:return None,c
- e=None;n=lambda x:(x[_l],x[_j],x[_v]=='10-K/A')
+ e=None;n=lambda x:(x[_l],x[_j],str(x[_v]).endswith('/A'))
  for k in*REVENUE,*IFRS_REVENUE:
   i=sorted([x for x in a if x[_K18]==k],key=n,reverse=True)
   for b in i:

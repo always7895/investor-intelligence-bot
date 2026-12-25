@@ -24,7 +24,9 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 $repo = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))
+$Base = [IO.Path]::GetFullPath($Base).TrimEnd('\')
 $WorkDir = [IO.Path]::GetFullPath($WorkDir)
+$py = if (Get-Command python -CommandType Function -ErrorAction SilentlyContinue) { 'python' } elseif ($env:PROJECT_PYTHON) { $env:PROJECT_PYTHON } else { 'python' }
 $runtime = Join-Path $Base 'V213Runtime'
 $package = Join-Path $WorkDir 'pkg'
 $config = Join-Path $WorkDir 'worker.toml'
@@ -41,9 +43,11 @@ $undo = "powershell -NoProfile -ExecutionPolicy Bypass -File `"$(Join-Path $PSSc
 function Invoke-Step([string]$Name, [string]$Exe, [string[]]$Arguments, [int[]]$Allowed = @(0)) {
     Write-Output "RELEASE $Name : $Exe $($Arguments -join ' ')"
     if ($DryRun) { return }
+    [void](Get-Command $Exe -ErrorAction Stop)
     # with 2>&1 around this script a warning on stderr (wrangler prints some) would otherwise end the release half way
     $ErrorActionPreference = 'Continue'
-    & $Exe @Arguments
+    $global:LASTEXITCODE = -1
+    try { & $Exe @Arguments } finally { $ErrorActionPreference = 'Stop' }
     if ($Allowed -notcontains $LASTEXITCODE) { throw "$Name exit code $LASTEXITCODE" }
 }
 function Invoke-Wrapper([string]$Name, [string[]]$Arguments) {
@@ -80,6 +84,7 @@ function Wait-QuietMinute {
 function Test-Health {
     Write-Output "RELEASE health : GET /health must report product_version $version"
     if ($DryRun) { return }
+    [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
     $seen = ''
     foreach ($try in 1..12) {
         try { $seen = [string](Invoke-RestMethod -Uri ([uri]::new($WorkerUrl, '/health')) -TimeoutSec 20).product_version } catch { $seen = 'unreachable' }
@@ -97,13 +102,13 @@ try {
         if ((Get-Content -LiteralPath (Join-Path $runtime 'config\v342-publication-cadence.json') -Raw | ConvertFrom-Json).version -ceq $version) { throw "version $version is already installed: repeat only the step that failed, or raise the version" }
     }
     Invoke-Step 'clean tree' 'git' @('-C', $repo, 'diff', '--quiet', 'HEAD')
-    Invoke-Step 'build' 'python' @('-B', (Join-Path $PSScriptRoot 'build_v342_package.py'), '--repo', $repo, '--vendor-zip', $VendorZip, '--vendor-zip-sha256', $VendorZipSha256, '--out', $package, '--expect-version', $version, '--twice')
+    Invoke-Step 'build' $py @('-B', (Join-Path $PSScriptRoot 'build_v342_package.py'), '--repo', $repo, '--vendor-zip', $VendorZip, '--vendor-zip-sha256', $VendorZipSha256, '--out', $package, '--expect-version', $version, '--twice')
     if (-not $DryRun) { $sha = (Get-Content -LiteralPath (Join-Path $package 'build.json') -Raw | ConvertFrom-Json).zip_sha256 }
-    Invoke-Step 'render config' 'python' @('-B', (Join-Path $PSScriptRoot 'render_worker_config.py'), '--template', (Join-Path $repo 'cloud\wrangler.v342.production.template.toml'), '--live', $liveConfig, '--out', $config)
+    Invoke-Step 'render config' $py @('-B', (Join-Path $PSScriptRoot 'render_worker_config.py'), '--template', (Join-Path $repo 'cloud\wrangler.v342.production.template.toml'), '--live', $liveConfig, '--out', $config)
     # exit code 1 lists changed keys: read them, then rerun in a new WorkDir with -AllowConfigDiff
-    Invoke-Step 'diff config' 'python' @('-B', (Join-Path $PSScriptRoot 'worker_config_diff.py'), '--a', $liveConfig, '--b', $config) $(if ($AllowConfigDiff) { 0, 1 } else { 0 })
+    Invoke-Step 'diff config' $py @('-B', (Join-Path $PSScriptRoot 'worker_config_diff.py'), '--a', $liveConfig, '--b', $config) $(if ($AllowConfigDiff) { 0, 1 } else { 0 })
     Wait-QuietMinute
-    Invoke-Step 'capture KV' 'python' @('-B', $kvTool, 'capture', '--dir', (Join-Path $WorkDir 'kv'), '--wrangler-cloud', (Join-Path $runtime 'cloud'))
+    Invoke-Step 'capture KV' $py @('-B', $kvTool, 'capture', '--dir', (Join-Path $WorkDir 'kv'), '--wrangler-cloud', (Join-Path $runtime 'cloud'))
     $install = @('-WorkerConfig', $config, '-PackageZip', $zip, '-ExpectedSha256', $sha)
     $hint = "production tasks may be disabled; run: v342.ps1 -Mode Rollback -InstallRoot `"$Base`" -BackupDir `"$backup`""
     Invoke-Wrapper 'quiesce' @('-Mode', 'Quiesce', '-BackupDir', $backup)
@@ -117,10 +122,10 @@ try {
     Test-Health
     $hint = "runtime and Worker are both new: read the failed check; if it is real, roll back with $undo"
     Invoke-Wrapper 'verify' (@('-Mode', 'Verify') + $install)
-    Invoke-Step 'livecheck KV' 'python' @('-B', $kvTool, 'livecheck')
-    Invoke-Step 'PUT ledger' 'python' @('-B', (Join-Path $runtime 'scripts\v342_put_ledger.py'), 'status', '--runtime-root', $runtime)
+    Invoke-Step 'livecheck KV' $py @('-B', $kvTool, 'livecheck')
+    Invoke-Step 'PUT ledger' $py @('-B', (Join-Path $runtime 'scripts\v342_put_ledger.py'), 'status', '--runtime-root', $runtime)
     $hint = 'the release itself is complete, only the cleanup failed; the collector repeats it every day'
-    Invoke-Step 'retention' 'python' @('-B', (Join-Path $runtime 'scripts\retention.py'), '--runtime-root', $runtime, '--apply')
+    Invoke-Step 'retention' $py @('-B', (Join-Path $runtime 'scripts\retention.py'), '--runtime-root', $runtime, '--apply')
     Write-Output "RELEASE rollback, if ever needed : $undo"
     Write-Output "NEXT notes : python $PSScriptRoot\release_notes.py <summary.md> --out <notes.md>"
     Write-Output "NEXT publish : git tag v$version, push the tag, gh release create v$version `"$zip`" `"$($zip -replace '\.zip$', '.manifest.json')`" --notes-file <notes.md>"

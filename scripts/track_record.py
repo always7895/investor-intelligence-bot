@@ -94,7 +94,7 @@ class Book:
     def close(self, symbol, day):
         """(day, close, currency) of the last session up to `day`, or None."""
         if symbol not in self.bars:
-            rows = store.prices_asof(self.conn, symbol, '9999-12-31', 1000)
+            rows = store.prices_asof(self.conn, symbol, '9999-12-31', 5000)
             self.bars[symbol] = [(d, c, ccy) for d, c, _, _, ccy in rows if cp.pos_float(c)]
         rows = self.bars[symbol]
         i = bisect.bisect_right(rows, day.isoformat(), key=lambda r: r[0])
@@ -117,7 +117,7 @@ class Book:
         A split normally rebases the whole stored history. A name fed only by the daily bulk files keeps its old
         closes. `seen`, the close frozen in the record on the day `written`, tells which of the two happened.
         """
-        events = [(f'{str(d)[:4]}-{str(d)[4:6]}-{str(d)[6:8]}', n / o) for d, n, o in self.splits.get(symbol, ())]
+        events = [(f'{str(d)[:4]}-{str(d)[4:6]}-{str(d)[6:8]}', n / o) for d, n, o in self.splits.get(symbol, ()) if n and o and n > 0 and o > 0]
         events = [e for e in events if e[0] > entry[0]]
         later = [e for e in events if seen and e[0] > written]
         total = math.prod(f for _, f in later)
@@ -151,12 +151,11 @@ def growth(book, symbol, start, end, seen=None, written=None):
     if not fresh(first, start):
         return None
     # London, Johannesburg and Tel Aviv quote in hundredths; the unit can change between two days
-    ccy = [prices.SUBUNIT_CCY.get(bar[2], bar[2]) for bar in (first, last)]
-    a, b = book.usd(ccy[0], start), book.usd(ccy[1], end)
-    if a is None or b is None or ccy[0] != ccy[1]:
+    norm = [store._norm_ccy(bar[2]) for bar in (first, last)]
+    a, b = book.usd(norm[0][0], start), book.usd(norm[1][0], end)
+    if a is None or b is None or norm[0][0] != norm[1][0]:
         return None
-    local = last[1] / first[1] * book.split_factor(symbol, first, end, seen, written)
-    local *= {(True, False): 100., (False, True): .01}.get(tuple(bar[2] in prices.SUBUNIT_CCY for bar in (first, last)), 1.)
+    local = (last[1] * norm[1][1]) / (first[1] * norm[0][1]) * book.split_factor(symbol, first, end, seen, written)
     return local - 1, local * b / a - 1, not fresh(last, end)
 
 

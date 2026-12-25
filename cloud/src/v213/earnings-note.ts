@@ -18,10 +18,10 @@ export function nextEarnings(quote: any, now = Date.now()): NextEarnings {
   const stamp = local(quote?.earningsTimestamp);
   const start = local(quote?.earningsTimestampStart);
   const end = local(quote?.earningsTimestampEnd);
-  const today = day(now);
+  const today = day(now + offset);
   // Start is the next report. earningsTimestamp is the last one until the provider confirms the next.
   const rolled = start !== null && start > today && stamp !== null && stamp <= today;
-  const last = day(now + HORIZON_DAYS * DAY_MS);
+  const last = day(now + offset + HORIZON_DAYS * DAY_MS);
   const ahead = [rolled ? null : stamp, start].filter((d): d is string => d !== null && d >= today && d <= last);
   if (!ahead.length) return null;
   return [ahead.sort()[0]!, quote.isEarningsDateEstimate !== false || start !== end ? 1 : 0];
@@ -70,5 +70,6 @@ export function taifexExpiry(month: string): string | null {
   if (!m) return null;
   const first = Date.UTC(Number(m[1]), Number(m[2]) - 1, 1);
   const wait = ((m[3] === "F" ? 5 : 3) - new Date(first).getUTCDay() + 7) % 7;
-  return day(first + (wait + 7 * (Number(m[4] ?? 3) - 1)) * DAY_MS);
+  const out = day(first + (wait + 7 * (Number(m[4] ?? 3) - 1)) * DAY_MS);
+  return out.startsWith(`${m[1]}-${m[2]}-`) ? out : null;
 }

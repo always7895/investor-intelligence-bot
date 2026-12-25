@@ -237,7 +237,9 @@ def compact(path,statements,last_mb,stop):
             con.execute(sql)
         con.commit()
         copy.unlink(missing_ok=True)
-        con.execute('PRAGMA journal_mode=DELETE')
+        mode=con.execute('PRAGMA journal_mode=DELETE').fetchone()
+        if not mode or str(mode[0]).lower()!='delete' or wal.exists():
+            return 0,last_mb
         start=stamp()
         con.execute('VACUUM INTO ?',(str(copy),))
         with sqlite3.connect(copy) as check:
@@ -249,6 +251,8 @@ def compact(path,statements,last_mb,stop):
         if not good or start[2] or stamp()!=start:
             return 0,last_mb
         os.replace(copy,path)
+        with sqlite3.connect(path,timeout=5) as c2:
+            c2.execute('PRAGMA journal_mode=WAL')
         size=path.stat().st_size
         return before-size,-(-size//MB)
     finally:
@@ -364,10 +368,17 @@ def main(argv=None):
     p.add_argument('--seconds',type=float,default=900.)
     a=p.parse_args(argv)
     try:
-        run(a.runtime_root,apply=a.apply,seconds=a.seconds)
-    except ValueError as e:
-        print('RETENTION_REFUSED',e,file=sys.stderr)
-        return 2
+        if a.apply:
+            import state_backup
+            with state_backup.hold([state_backup.COLLECTOR_MUTEX] if state_backup.is_production(a.runtime_root) else []):
+                run(a.runtime_root,apply=True,seconds=a.seconds)
+        else:
+            run(a.runtime_root,apply=False,seconds=a.seconds)
+    except Exception as e:
+        if type(e).__name__=='Refused' or isinstance(e,ValueError):
+            print('RETENTION_REFUSED',e,file=sys.stderr)
+            return 2
+        raise
     return 0
 
 

@@ -16,10 +16,12 @@ def refresh_token(cloud_dir,base):
 def token():
  if t:=os.environ.get("CLOUDFLARE_API_TOKEN","").strip():return t
  w=".wrangler/config/default.toml"
- for p in[Path(os.environ[a])/b for a,b in(("XDG_CONFIG_HOME",w),("USERPROFILE",w),("APPDATA","xdg.config/"+w),("HOME",w))if os.environ.get(a)]:
+ found=[]
+ for p in[Path(os.environ[a])/b for a,b in(("XDG_CONFIG_HOME",w),("APPDATA","xdg.config/"+w),("USERPROFILE",w),("HOME",w))if os.environ.get(a)]:
   try:
-   if m:=re.search(r'^\s*(?:oauth_token|api_token)\s*=\s*"([^"]+)"',p.read_text(encoding=_J),re.M):return m.group(1)
+   if m:=re.search(r'^\s*(?:oauth_token|api_token)\s*=\s*"([^"]+)"',p.read_text(encoding=_J),re.M):found.append((p.stat().st_mtime,m.group(1)))
   except OSError:pass
+ if found:return max(found,key=lambda x:x[0])[1]
  raise fail("KV_SNAPSHOT_CREDENTIAL_MISSING")
 class Client:
  def __init__(self,base,account,ns):
@@ -28,10 +30,15 @@ class Client:
   self.token,self.puts,self.non_get,self.root=token(),0,0,"%s/accounts/%s/storage/kv/namespaces/%s"%(self.base,q(account),q(ns))
  def _req(self,method,url,body=None,ctype=None):
   if method!="GET":self.non_get+=1
-  try:
-   with urllib.request.urlopen(urllib.request.Request(url,data=body,method=method,headers={"Authorization":"Bearer "+self.token,**({"Content-Type":ctype}if ctype else{})}),timeout=30)as r:return r.status,r.read()
-  except urllib.error.HTTPError as e:return e.code,e.read()
-  except(urllib.error.URLError,OSError,TimeoutError):raise fail("KV_SNAPSHOT_NETWORK_FAILURE")from None
+  for i in range(3):
+   try:
+    with urllib.request.urlopen(urllib.request.Request(url,data=body,method=method,headers={"Authorization":"Bearer "+self.token,**({"Content-Type":ctype}if ctype else{})}),timeout=30)as r:return r.status,r.read()
+   except urllib.error.HTTPError as e:
+    if e.code in(429,500,502,503,504)and i<2:time.sleep(.5*(i+1));continue
+    return e.code,e.read()
+   except(urllib.error.URLError,OSError,TimeoutError):
+    if i<2:time.sleep(.5*(i+1));continue
+    raise fail("KV_SNAPSHOT_NETWORK_FAILURE")from None
  def get(self,key):
   s,b=self._req("GET",self.root+"/values/"+q(key))
   if s==200:return b
@@ -75,20 +82,20 @@ def load(src):
  try:a=json.loads((src/_P).read_text(encoding=_J))
  except(OSError,ValueError):raise fail(_A)from None
  if a.get("schema")!=SCHEMA or not a.get(_B):raise fail(_A)
+ if any(not isinstance(b.get(_N),str)or not re.fullmatch(r"k\d{3}\.bin",b[_N])for b in a[_B]):raise fail(_A)
  if any(sha((src/b[_N]).read_bytes())!=b[_O]for b in a[_B]):raise fail("KV_SNAPSHOT_FILE_CORRUPT")
  if len(a[_B])>MAX_PUTS or a[_B][-1][_F]!=POINTER:raise fail(_A)
  return a
 def restore(c,src,dry):
  g,e,d,a=load(src),time.time(),0,0;x=lambda b:(f:=b.get(_G))and f<=e+60
+ if any(x(b)for b in g[_B]):
+  if x(g[_B][-1]):raise fail("KV_SNAPSHOT_POINTER_EXPIRED")
+  raise fail("KV_SNAPSHOT_RUN_KEY_EXPIRED")
  for b in g[_B]:
-  if x(b):
-   if b[_F]==POINTER:raise fail("KV_SNAPSHOT_POINTER_EXPIRED")
-   a+=1
-  else:
-   if not dry:c.put(b[_F],(src/b[_N]).read_bytes(),b.get(_G),b.get(_I))
-   d+=1
+  if not dry:c.put(b[_F],(src/b[_N]).read_bytes(),b.get(_G),b.get(_I))
+  d+=1
  if dry:return{"would_put":d,_K:a}
- if compare(c,{_B:[r for r in g[_B]if not x(r)]},src):raise fail("KV_SNAPSHOT_READBACK_MISMATCH")
+ if compare(c,g,src):raise fail("KV_SNAPSHOT_READBACK_MISMATCH")
  return{"put":d,_K:a,"readback":"BYTE_EQUAL"}
 def main(argv=None):
  ap=argparse.ArgumentParser();A=ap.add_argument;A("command",choices=["capture","restore","verify",_M,"livecheck"]);A("--dir",type=Path);A("--base-url",default=os.environ.get("CLOUDFLARE_API_BASE_URL",DEFAULT_BASE));A("--account-id",default=os.environ.get("CLOUDFLARE_ACCOUNT_ID",""));A("--namespace-id",default=DEFAULT_NS);A("--dry-run",action="store_true");A("--wrangler-cloud",type=Path);a=ap.parse_args(argv)

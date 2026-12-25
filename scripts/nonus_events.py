@@ -154,7 +154,7 @@ def cut(text, limit=TEXT_MAX):
     text = " ".join(text.split())
     if len(text.encode("utf-16-le")) <= 2 * limit:
         return text
-    while len(text.encode("utf-16-le")) > 2 * (limit - 1) or unicodedata.combining(text[-1]):
+    while text and (len(text.encode("utf-16-le")) > 2 * (limit - 1) or unicodedata.combining(text[-1])):
         text = text[:-1]
     return text.rstrip() + "…"
 
@@ -240,8 +240,8 @@ def name_words(name):
 
 def afm_rows(raw, names):
     """{symbol: rows}. The register gives legal names only, so an issuer must match one listed name and no other."""
-    table = [r for r in csv.reader(io.StringIO(raw.decode("cp1252", "replace")), delimiter=";") if len(r) == 3]
-    cp.req(len(table) > 1000 and table[0][0] == "Publicatie datum", "AFM_FORMAT_CHANGED")
+    table = [[r[0], r[1], ";".join(r[2:])] for r in csv.reader(io.StringIO(raw.decode("cp1252", "replace")), delimiter=";") if len(r) >= 3]
+    cp.req(len(table) > 1000 and table[0][0].lstrip("\ufeff") == "Publicatie datum", "AFM_FORMAT_CHANGED")
     issuers = {name: name_words(name) for _, name, _ in table[1:]}
     found = {}
     for symbol, name in names.items():
@@ -383,15 +383,32 @@ def collect(root, now, fetch, *, allowed, sleep=time.sleep):
             sources.pop("DART", None)  # nothing to ask, so its last success may be old
         # Card companies daily, the others in turn: the feed holds five business days, so waiting a day or two loses nothing.
         wanted = sorted((s for s in last if old(last[s], 20)), key=lambda s: (s not in cards, last[s]))
+        kr_ok = kr_n = 0
+        kr_err = None
         for symbol in wanted[:KR_PER_RUN]:
             if used < KR_STOP_AT:
-                attempt("DART", lambda: korea(symbol))
+                try:
+                    kr_n += korea(symbol)
+                    kr_ok += 1
+                except Exception as error:
+                    kr_err = str(error)[:80] or type(error).__name__
+                    failed.append("DART")
+        if kr_ok or kr_err:
+            entry = {**sources.get("DART", {}), "tried": stamp}
+            if kr_ok:
+                entry.update(status="OK", at=stamp, n=kr_n)
+                entry.pop("reason", None)
+            else:
+                entry.update(status="FAIL", reason=kr_err)
+            sources["DART"] = entry
     for source in set(SOURCE_OF.values()) - set(allowed):
         sources[source] = {"status": "OFF", "reason": "RIGHTS_NOT_ADMITTED"}
     rows = {s: kept for s, old_rows in rows.items() if (kept := merge(old_rows, [], today))}
     covered = {suffix for suffix, source in SOURCE_OF.items() if source in allowed}
+    any_ok = any(s.get("at") == stamp for s in sources.values())
+    gen_at = stamp if any_ok or not doc.get("generated_at") else doc["generated_at"]
     return {
-        "schema": SCHEMA, "generated_at": stamp, "rows": rows, "sources": sources,
+        "schema": SCHEMA, "generated_at": gen_at, "rows": rows, "sources": sources,
         "companies": {s: v for s, v in companies.items() if not old(v.get("tried") or v.get("at"), 24 * 90)},
         "no_source": sorted(s for s in cp._markets() if s and s not in covered),
         "budget": {"d": today.isoformat(), "n": used},

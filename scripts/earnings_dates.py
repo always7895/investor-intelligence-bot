@@ -18,7 +18,7 @@ import core_primitives as cp
 SCHEMA = "II_EARNINGS_DATES_V1"
 OUTPUT = "data/cache/earnings_dates_latest.json"
 QUOTE_URL = "https://query2.finance.yahoo.com/v7/finance/quote"
-FIELDS = "earningsTimestamp,earningsTimestampStart,earningsTimestampEnd,isEarningsDateEstimate,trailingAnnualDividendYield,currency,financialCurrency"
+FIELDS = "earningsTimestamp,earningsTimestampStart,earningsTimestampEnd,isEarningsDateEstimate,trailingAnnualDividendYield,currency,financialCurrency,gmtOffSetMilliseconds"
 BATCH, MAX_NAMES = 200, 600
 DAILY_CALLS = 8  # the cookie and the crumb of a run cost up to 2 more; the budget is 10 a day
 FRESH_HOURS = 20
@@ -67,7 +67,8 @@ def names(root):
 
 def parse_quote(quote, now):
     """(next date, estimated) or None, and the last report date or None, from one Yahoo quote row."""
-    offset, today = cp.finite_float(quote.get("gmtOffSetMilliseconds")) or 0.0, now.date()
+    offset = cp.finite_float(quote.get("gmtOffSetMilliseconds")) or 0.0
+    today = now.date()
 
     def local(key):
         stamp = cp.finite_float(quote.get(key))
@@ -206,7 +207,7 @@ def run(root, now, fetch=_yahoo):
             if "RateLimit" in error or "429" in str(exc):
                 prices.yahoo_mark(True, path=state)
             break
-    if quotes:
+    if quotes and not error:
         prices.yahoo_mark(False, path=state)
     old = _rows(doc)
     rows = update(old, answered, quotes, last_reports(root), now, _adr_of(root)) if quotes else old

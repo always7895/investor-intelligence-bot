@@ -45,7 +45,7 @@ def render(template,live,entry):
   elif c!=_A:l.append(h)
  if c==_A and not e:l+=var_lines(j)
  u="\n".join(l).rstrip("\n")+"\n";s=tomllib.loads(u)
- if s.get(_D)!=f or s.get(_A)!=j:raise Refuse("RENDER_SELF_CHECK_FAILED")
+ if s.get(_D)!=f or s.get(_A)!=j or{x.get("binding"):x.get("id")for x in s.get(_B,[])}!=w:raise Refuse("RENDER_SELF_CHECK_FAILED")
  return u,r,sorted(j)
 def write_atomic(out,data):
  out.parent.mkdir(parents=True,exist_ok=True);fd,a=tempfile.mkstemp(dir=str(out.parent),prefix=out.name+".",suffix=".tmp")

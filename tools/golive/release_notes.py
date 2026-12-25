@@ -78,6 +78,7 @@ def main(argv=None):
     if problems:
         print("RELEASE NOTES REFUSED\n" + "\n".join(problems), file=sys.stderr)
         return 1
+    args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(notes(summary, tag, log), encoding="utf-8", newline="\n")
     print(f"RELEASE NOTES OK {args.out} commits={len(log)} since={tag}")
     return 0

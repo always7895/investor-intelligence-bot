@@ -487,7 +487,11 @@ def shutdown_spawned_system_one():
  with _S1_LOCK:its=list(_S1_SPAWNED.values());_S1_SPAWNED.clear();_S1_MEMO.clear();_S1_DEC_MEMO.clear();_s1_db_close()
  for inf in its:
   if(pr:=inf.get("proc"))is not None and pr.poll()is None:
-   with suppress(OSError,subprocess.TimeoutExpired):pr.terminate();pr.wait(timeout=5)
+   try:pr.terminate();pr.wait(timeout=5)
+   except subprocess.TimeoutExpired:
+    if hasattr(pr,"kill"):
+     with suppress(OSError,subprocess.TimeoutExpired):pr.kill();pr.wait(timeout=2)
+   except OSError:pass
   if cp0:=inf.get(_aI):
    with suppress(OSError):Path(cp0).unlink(missing_ok=True)
 atexit.register(shutdown_spawned_system_one)
@@ -499,17 +503,23 @@ def ensure_system_one_live(role="any",*,root=None,allow_spawn=False,wait_seconds
  inst,hw,spw=det[_ay],det[_aH],False;own=lambda p:bool(p and(la:=os.getenv("LOCALAPPDATA","").strip())and try_call(lambda:Path(p).resolve().is_relative_to((Path(la)/_aQ).resolve()),False))
  if role in("any",_G)and det[_G]is None and hw[_an]>=7. and own(inst[_aA])and inst[_az]and _G not in _S1_SPAWNED:
   pt=_free_loopback_port();pr=try_call(lambda:subprocess.Popen([inst[_aA],"-m",inst[_az],"--host",_ai,"--port",str(pt),"-ngl","0","-c","4096","-b","2048","-ub","2048","-t",str(max(1,min(4,hw[_aF]//2 or 1))),"--alias",_aO],stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,env={**os.environ,_aR:""},creationflags=getattr(subprocess,"BELOW_NORMAL_PRIORITY_CLASS",0)))
-  if pr is not None:_S1_SPAWNED[_G]={"proc":pr,_J:f"http://127.0.0.1:{pt}",_aI:None};spw=True
+  if pr is not None:
+   with _S1_LOCK:_S1_SPAWNED[_G]={"proc":pr,_J:f"http://127.0.0.1:{pt}",_aI:None}
+   spw=True
  if role in("any",_z)and det[_z]is None and hw[_an]>=5. and own(inst[_au])and own(inst[_av])and own(inst[_as])and _z not in _S1_SPAWNED:
   pt=_free_loopback_port();md=Path(inst[_as]);fd,cp0=tempfile.mkstemp(prefix="ii_piccolo_cfg_",suffix=".json");os.close(fd);Path(cp0).write_text(compact_json({"host":_ai,"port":pt,"dtype":"bfloat16","model_dir":str(md/_S),"ocr_det":str(md/"ocr_det"),"ocr_rec":str(md/"ocr_rec")}),_A);pr=try_call(lambda:subprocess.Popen([inst[_av],"-B",inst[_au]],stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,env={**os.environ,_aR:"","HF_HUB_OFFLINE":"1","OMP_NUM_THREADS":str(max(1,min(6,hw[_aF]//2 or 1))),"PYTHONDONTWRITEBYTECODE":"1","PICCOLO_CONFIG":cp0}))
-  if pr is not None:_S1_SPAWNED[_z]={"proc":pr,_J:f"http://127.0.0.1:{pt}",_aI:cp0};spw=True
+  if pr is not None:
+   with _S1_LOCK:_S1_SPAWNED[_z]={"proc":pr,_J:f"http://127.0.0.1:{pt}",_aI:cp0}
+   spw=True
   else:
    with suppress(OSError):Path(cp0).unlink(missing_ok=True)
  if spw:
   dl=time.monotonic()+wait_seconds
   while time.monotonic()<dl:
+   with _S1_LOCK:sp_vals=list(_S1_SPAWNED.values())
+   if sp_vals and all((p:=v.get("proc"))is not None and p.poll()is not None for v in sp_vals):break
    det=detect_system_one(root,force_refresh=True)
-   if role==_G and det[_G]or role==_z and det[_z]or role=="any"and(det[_G]or det[_z])and all(_probe_s1_base(v[_J])is not None for v in _S1_SPAWNED.values()):break
+   if role==_G and det[_G]or role==_z and det[_z]or role=="any"and(det[_G]or det[_z])and all(_probe_s1_base(v[_J])is not None for v in sp_vals):break
    time.sleep(.5)
  return detect_system_one(root,force_refresh=True)if spw else det
 def _s1_cache_db(root,fn,heal=False):
@@ -714,11 +724,13 @@ def s1_drain(root,seconds,*,clock=time.monotonic):
     waiting="SELECT k,kind,state,answers,tries FROM s1_questions WHERE status='WAIT' AND retry_at<=? ORDER BY priority,added"
     rows=_s1_cache_db(root,lambda con:(_s1_prune(con),con.execute(waiting,(int(time.time()),)).fetchall())[1])
     if not rows:return out
+    needs_reasoner=any(_G not in(try_call(lambda a=a:json.loads(a),{})or{})for*_,a,_ in rows)
     try:
         det=detect_system_one(root,force_refresh=True)
-        if det[_G]is None and seconds>=360 and det[_aH].get("free_ram_gb",0.)>=S1_SPAWN_FREE_GB:det=ensure_system_one_live(_G,root=root,allow_spawn=True,wait_seconds=seconds/2)
+        if needs_reasoner and det[_G]is None and seconds>=360 and det[_aH].get("free_ram_gb",0.)>=S1_SPAWN_FREE_GB:det=ensure_system_one_live(_G,root=root,allow_spawn=True,wait_seconds=seconds/2)
         engines={role:det[role]for role in(_G,_z)if det.get(role)};misses={role:0 for role in engines};times={role:[]for role in engines}
-        for key,kind,state,answers,tries in rows:
+        if engines:
+         for key,kind,state,answers,tries in rows:
             cfg=s1_kinds()[kind];state,answers=json.loads(state),json.loads(answers);called=missed=False
             for role,engine in engines.items():
                 left=end-clock()
@@ -738,7 +750,7 @@ def s1_drain(root,seconds,*,clock=time.monotonic):
                 if tries>=S1_TRIES_MAX:tries,retry=0,now+7*86400
             row=status,answer,compact_json(answers),tries,retry,now,key
             _s1_cache_db(root,lambda con:(con.execute("UPDATE s1_questions SET status=?,answer=?,answers=?,tries=?,retry_at=?,done=? WHERE k=?",row),con.commit()))
-        out["engines"]={role:round(sorted(t)[len(t)//2],1)if t else None for role,t in times.items()}
+        out["engines"]={role:round(sorted(t)[len(t)//2],1)for role,t in times.items()if t}
     finally:
         shutdown_spawned_system_one()
     out["queue"]=_s1_cache_db(root,lambda con:con.execute("SELECT COUNT(*)FROM s1_questions WHERE status='WAIT'").fetchone()[0])or 0

@@ -11,7 +11,7 @@ def main(argv=None):
  ap=argparse.ArgumentParser();ap.add_argument("--a",required=True);ap.add_argument("--b",required=True);d=ap.parse_args(argv)
  try:a,b=load(d.a),load(d.b)
  except Exception as exc:print("ERROR unreadable config: "+type(exc).__name__);return 2
- c=[f"{'removed'if k not in b else'added'if k not in a else'changed'} {k}"for k in sorted(set(a)|set(b))if k not in b or k not in a or a[k]!=b[k]]
+ c=[f"{'removed'if k not in b else'added'if k not in a else'changed'} {k}"for k in sorted(set(a)|set(b))if k not in b or k not in a or type(a[k])is not type(b[k])or a[k]!=b[k]]
  for l in c:print(l)
  return 1 if c else 0
 if __name__=="__main__":sys.exit(main())

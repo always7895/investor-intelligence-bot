@@ -15,7 +15,7 @@ def _k(counted,limits,scope):
   c[d]=j;a.append(f"{d}_{j}");b.update(s[_J]for s in f)
  return(_bp,a,b,True)if _bp in c.values()else(_bt,a,b,False if len(c)==2 else None)if _bt in c.values()else(_b8,a,b,False)if len(c)==2 else("UNKNOWN",a,b,None)
 def assess_phase(signals,as_of,*,policy=None,scope=_aC,prior_phase=None):
- policy=policy or load_policy();_req(scope in(_aC,_av),"THESIS_SCOPE_INVALID",ThesisPhaseError);_req(prior_phase is None or prior_phase in PHASES,"THESIS_PRIOR_PHASE_INVALID",ThesisPhaseError);q,h,u=_tp_day(as_of),policy[_ab],set(policy.get("context_only_lenses",[]));af=[validate_signal(s,policy)for s in signals];ai=[s for s in af if s[_D]<=q];ag,al=[s for s in ai if _p(s,policy)>=q],[s for s in ai if _p(s,policy)<q];an,e=[s for s in ag if s[_ba]in u],[s for s in ag if s[_ba]not in u and(scope!=_av or s[_al]not in("capture","falsifier"))];c=lambda rows:sorted({r[_Z]for r in rows});a=[s for s in e if s[_al]==_cx and s[_L]=="UP"];m=[s for s in e if s[_al]=="relief"or s[_al]==_cx and s[_L]==_aA];l=[s for s in e if s[_al]=="capture"and s[_L]=="UP"];w={k:max((s for s in e if s[_E]==k),key=lambda s:s[_D],default=None)for k in(_aK,_aI)};o,aq=w[_aK],w[_aI];j=lambda thr:(_aB,[f"relief confirmed by {len(c(m))} families and newer than the latest tightening signal"],m)if len(c(m))>=thr(_be)and m and(not a or max(s[_D]for s in m)>=max(s[_D]for s in a))else(_bs,["no active constraint signal"],[])if not a else(_aL,["constraint seen by one independent family only"],a)if len(c(a))<thr("confirmed_constraint_families")else(_ar,[f"constraint confirmed by {len(c(a))} independent families"if scope==_av else"constraint confirmed; no company-level capture (pricing or margin) yet"],a)if scope==_av or not l else(_bn,["constraint confirmed and company capture visible"],a+l)
+ policy=policy or load_policy();_req(scope in(_aC,_av),"THESIS_SCOPE_INVALID",ThesisPhaseError);_req(prior_phase is None or prior_phase in PHASES,"THESIS_PRIOR_PHASE_INVALID",ThesisPhaseError);q,h,u=_tp_day(as_of),policy[_ab],set(policy.get("context_only_lenses",[]));af=[validate_signal(s,policy)for s in signals];ai=[s for s in af if s[_D]<=q];ag,al=[s for s in ai if _p(s,policy)>=q],[s for s in ai if _p(s,policy)<q];an,e=[s for s in ag if s[_ba]in u],[s for s in ag if s[_ba]not in u and(scope!=_av or s[_al]not in("capture","falsifier"))];c=lambda rows:sorted({r[_Z]for r in rows});a=[s for s in e if s[_al]==_cx and s[_L]=="UP"];m=[s for s in e if s[_al]=="relief"or s[_al]==_cx and s[_L]==_aA];l=[s for s in e if s[_al]=="capture"and s[_L]=="UP"];w={k:max((s for s in e if s[_E]==k),key=lambda s:(s[_D],s[_H]or 0.),default=None)for k in(_aK,_aI)};o,aq=w[_aK],w[_aI];j=lambda thr:(_aB,[f"relief confirmed by {len(c(m))} families and newer than the latest tightening signal"],m)if len(c(m))>=thr(_be)and m and(not a or max(s[_D]for s in m)>=max(s[_D]for s in a))else(_bs,["no active constraint signal"],[])if not a else(_aL,["constraint seen by one independent family only"],a)if len(c(a))<thr("confirmed_constraint_families")else(_ar,[f"constraint confirmed by {len(c(a))} independent families"if scope==_av else"constraint confirmed; no company-level capture (pricing or margin) yet"],a)if scope==_av or not l else(_bn,["constraint confirmed and company capture visible"],a+l)
  def decide(lim):
   f={s[_E]for s,r in((o,_bG),(aq,_bx))if s and(s[_H]or 0)>=lim[r]}
   if not f:op=j(lambda n:lim[n]);return(op[0],list(op[1]),op[2]),op
@@ -38,12 +38,15 @@ def twse_monthly_revenue(fetch,config,receipts):
   q=len(a)
   if _2(h:=_try(lambda u=g:(i:=fetch(u),h:=json.loads(i),receipts.append(_receipt(_aH,u,i)),h)[3]),list):
    for r in h:
-    try:(y,m),n,p=divmod(int(r["資料年月"]),100),float(r["營業收入-當月營收"]),float(r["營業收入-去年當月營收"]);a+=[(date(y+1911,m,1),r,n,p)]if 0<y<1000 and p>0 and math.isfinite(n)and math.isfinite(p)else[]
+    try:(y,m),n,p=divmod(int(r["資料年月"]),100),float(r["營業收入-當月營收"]),float(r["營業收入-去年當月營收"]);a+=[(date(y+1911,m,1),r,n,p)]if 0<y<=200 and p>0 and math.isfinite(n)and math.isfinite(p)else[]
     except(KeyError,TypeError,ValueError,AttributeError):continue
   k+=len(a)==q
- _req(a,"ROTATION_TAIWAN_REVENUE_UNAVAILABLE",RotationError);d,e,c=max(t[0]for t in a),{},{}
+ _req(a,"ROTATION_TAIWAN_REVENUE_UNAVAILABLE",RotationError);cnt={}
+ for t,*_ in a:cnt[t]=cnt.get(t,0)+1
+ d=max((t for t,v in cnt.items()if v>=.05*len(a)),default=max(cnt))if len(a)>=20 else max(cnt);e,c={},{}
  for t,r,n,p in a:
-  if t==d:b=e.setdefault(str(r.get("產業別","")),{_M:0.,_R:0.,_aj:0});b[_M]+=n;b[_R]+=p;b[_aj]+=1;c[str(r.get(_1,"")).strip()]={_M:n,_R:p,_aj:1}
+  if t!=d:continue
+  b=e.setdefault(str(r.get("產業別","")),{_M:0.,_R:0.,_aj:0});b[_M]+=n;b[_R]+=p;b[_aj]+=1;c[str(r.get(_1,"")).strip()]={_M:n,_R:p,_aj:1}
  return{_U:d,_as:{}if k else e,_bA:c}
 def bls_series(series_ids,post,config,*,start_year,end_year,receipts,cache=None,today=None):
  try:b=_u(series_ids,post,config,start_year=start_year,end_year=end_year,receipts=receipts)
@@ -127,7 +130,7 @@ def load_split_factors(root,as_of,ds_now=None,ds_prior=None,cik_sym=None,memo=No
     p=memo.get(a) # both quarters of a rotation ask for the same companies
     if p is None:g=((gu_pit.read(l,a)or{}).get("facts")or{}).get("us-gaap")or{};p=memo[a]={q:g.get(q)for q in("WeightedAverageNumberOfDilutedSharesOutstanding","CommonStockSharesOutstanding")}
     for q in"WeightedAverageNumberOfDilutedSharesOutstanding","CommonStockSharesOutstanding":
-     n=((p.get(q)or{}).get("units")or{}).get("shares")or();b=[cp.pos_float(r.get(_x))for r in n if _2(r,Mapping)and str(r.get(_ak)or"")==h and str(r.get("filed")or"9999")[:10]<=m];b=[v for v in b if v]
+     n=((p.get(q)or{}).get("units")or{}).get("shares")or();b=[(str(r.get("filed")or""),cp.pos_float(r.get(_x)))for r in n if _2(r,Mapping)and str(r.get(_ak)or"")==h and str(r.get("filed")or"9999")[:10]<=m and(q!="WeightedAverageNumberOfDilutedSharesOutstanding"or not r.get("start")or(cp.parse_iso_day(r.get("start"))and 75<=(date.fromisoformat(h)-date.fromisoformat(r["start"])).days<=110))];b=[v for _,v in sorted(b)if v]
      if b and abs(b[-1]/(sp*k)-1.)<=.02:i[a]=k;break
  return i
 def _h(members,now,prior,weights=None):
@@ -196,7 +199,7 @@ def build_rotation(config,*,fetch_sec,post_bls,today,member_cache=MEMBER_CACHE_D
  # shortcut: Taiwan revenue growth is in TWD, not FX-adjusted; revisit when fx_daily holds TWD for both years (it starts 2026-12-04)
  a,p,f,h,ne=[],{},[],[],{};j=_try(lambda:twse_monthly_revenue(fetch_twse,config,a))if fetch_twse is not None else None;i=(config.get(_cI)or{}).get("sic_ppi_map")or{};am=bls_series(list(dict.fromkeys([*(s for m in config[_au]for s in m["ppi"]),*(s for v in i.values()for s in(v if _2(v,(list,tuple))else[v])if _2(s,str))])),post_bls,config,start_year=today.year-2,end_year=today.year,receipts=a,cache=bls_cache,today=today);d={s:int(c)for c,s in(tickers or{}).items()};l={c:s for s,c in d.items()};pure={d[t]:t for m in config[_au]for t in m.get("tickers",())if t in d}
  y,q=latest_quarter(fetch_sec,config,today,a,p,pure);e,b,qe=config[_af],{},_month_end(date(y,q*3,1)).isoformat();py,ae=(y-1,4)if q==1 else(y,q-1);z=fetch_sec,config,a,p
- for k in(_F,_ac,_ag,*(k for k in(_bP,_bX,_a7)if k in e)):b[f"{k}_now"],b[f"{k}_prior"]=_frames(e[k],*(f"CY{v}Q{q}{'I'if k in(_ac,_ag)else''}"for v in(y,y-1)),*z,"shares"if k==_a7 else"USD")
+ for k in(_F,_ac,_ag,*(k for k in(_bP,_bX,_a7,"cost_of_revenue")if k in e)):b[f"{k}_now"],b[f"{k}_prior"]=_frames(e[k],*(f"CY{v}Q{q}{'I'if k in(_ac,_ag)else''}"for v in(y,y-1)),*z,"shares"if k==_a7 else"USD")
  b[_c6],b[_c7]=_frames(e[_F],f"CY{py}Q{ae}",f"CY{py-1}Q{ae}",*z);B=_fill_pure(b,pure,(("",[k for k in(_F,_bP,_bX,_a7)if k in e],y,q),("_prev",(_F,),py,ae)),today);pm={};b[_bm]=load_split_factors(ROOT,today,b.get(_cB),b.get(_cC),l,pm);B[_bm]={k:v for k,v in load_split_factors(ROOT,today,B.get(_cB),B.get(_cC),l,pm).items()if not(B.get(_cB)or{}).get(k,{}).get("sa")};b[_P]={str(af).zfill(4):round(sum(ys)/len(ys),2)for af,ab in i.items()if(ys:=[st[_y]for ap in(ab if _2(ab,(list,tuple))else[ab])if(st:=yoy_latest(am.get(ap,[])))])}
  for ah in config[_au]:
   g={d[t]:{_z:d[t],_ap:t}for t in ah.get("tickers",())if t in d};pp=[m[_ap]for m in g.values()]

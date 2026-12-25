@@ -53,14 +53,16 @@ def build(repo,rev,vendor_zip,vendor_sha,out,tag=None):
   o,q,m=sorted(p for p in g if p in f and g[p][_C]!=f[p][_C]),sorted(set(g)-set(f)),sorted(set(f)-set(g));out.mkdir(parents=True,exist_ok=True)
   if any(out.iterdir()):raise BuildError("OUT_NOT_EMPTY")
   r="investor-intelligence-"+a;e=out/(r+".zip");write_zip(e,c,d,vz)
- W=lambda n,t:(out/n).write_text(t,encoding=_E,newline="\n");pv,nv,h="V"+k[_B].replace(".",""),"V"+a.replace(".",""),out/(r+_F);W(h.name,json.dumps({**k,"files":c,"file_count":len(c),_B:a,"build_kind":f"REPO_BUILD_{nv}_REVIEW_REQUIRED",f"{nv}_base_{pv}_sha256":vendor_sha,f"{nv}_modified_vs_{pv}":o,f"{nv}_added_vs_{pv}":q,f"{nv}_removed_vs_{pv}":m,f"{nv}_source_commit":l},sort_keys=True,ensure_ascii=False,indent=2)+"\n");S=lambda p,s:f"- {p}  {s[p]['sha256'][:12]}"
+ W=lambda n,t:(out/n).write_text(t,encoding=_E,newline="\n");pv,nv,h="V"+k[_B].replace(".",""),"V"+a.replace(".",""),out/(r+_F);k_clean={x:y for x,y in k.items()if not re.match(r"^V\d+_(?:base_|modified_vs_|added_vs_|removed_vs_|source_commit)",x)};W(h.name,json.dumps({**k_clean,"production_deploy_authorized":False,"files":c,"file_count":len(c),_B:a,"build_kind":f"REPO_BUILD_{nv}_REVIEW_REQUIRED",f"{nv}_base_{pv}_sha256":vendor_sha,f"{nv}_modified_vs_{pv}":o,f"{nv}_added_vs_{pv}":q,f"{nv}_removed_vs_{pv}":m,f"{nv}_source_commit":l},sort_keys=True,ensure_ascii=False,indent=2)+"\n");S=lambda p,s:f"- {p}  {s[p]['sha256'][:12]}"
  W("FILE-DIFF.md","\n".join([f"# FILE-DIFF vs {pv} ({vendor_sha[:8]})","",f"members {len(f)} -> {len(c)} (modified {len(o)}, added {len(q)}, removed {len(m)})","","## Modified",*[S(p,f)+f" -> {g[p]['sha256'][:12]}"for p in o],"","## Added",*[S(p,g)for p in q],"","## Removed",*[S(p,f)for p in m]])+"\n");i={_D:sha256_file(e),"members":len(c),"modified":len(o),"added":len(q),"removed":len(m),_A:sha256_file(h)};W("build.json",json.dumps(i));W("SHA256SUMS",f"{i['zip_sha256']} *{e.name}\n{i['manifest_sha256']} *{h.name}\n");return{**i,"version":a,"commit":l,"zip":str(e)}
 def main(argv=None):
  ap=argparse.ArgumentParser(description="Builds the release zip and its .manifest.json from one commit. cloud/node_modules and the exe come from the vendor zip, an earlier release.");A=ap.add_argument;A("--repo",type=Path,required=True);A("--rev",default="HEAD");A("--vendor-zip",type=Path,required=True);A("--vendor-zip-sha256",required=True);A("--out",type=Path,required=True);A("--expect-version");A("--twice",action="store_true");a=ap.parse_args(argv);B=lambda o:build(a.repo.resolve(),a.rev,a.vendor_zip.resolve(),a.vendor_zip_sha256,o,a.expect_version)
  try:
   b=B(a.out.resolve())
   if a.twice:
-   c=B(d:=a.out.resolve().with_name(a.out.name+".twice"));shutil.rmtree(d)
+   d=a.out.resolve().with_name(a.out.name+".twice")
+   try:c=B(d)
+   finally:shutil.rmtree(d,ignore_errors=True)
    if c[_D]!=b[_D]or c[_A]!=b[_A]:raise BuildError("NOT_DETERMINISTIC")
    b["twice_identical"]=True
  except BuildError as e:print("BUILD_REFUSED "+str(e),file=sys.stderr);return 1

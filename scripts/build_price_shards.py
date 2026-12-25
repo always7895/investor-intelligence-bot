@@ -112,26 +112,28 @@ def wanted(market,symbols,old,at,now,hours):
   late=str(last_session(n,now,market));rows=old.get(_c)or{}
   return{y:s for y,s in symbols.items()if((rows.get(s[0])or(0,0,None))[2]or'')<late}
  return symbols if now-at>=timedelta(hours=4*hours)else{}
-def _spark(c,n=0):
+def _spark(c,n=0,*,now_ts=None):
  """{listing: ([(day, close), ...], change of the last day in percent)} of up to 20 listings in one request."""
  d={}
  try:raw=default_http_fetch(_yahoo_failover_url(_bx+'v7/finance/spark?range=7d&interval=1d&symbols='+urllib.parse.quote(','.join(c)),n))[0]
  except urllib.error.HTTPError as z:
   if z.code!=404:raise
   return d # Yahoo knows none of them
+ cur_ts=time.time()if now_ts is None else now_ts
  for x in(x for x in D0(raw)['spark']['result']or()if x.get('response')):
   r=x['response'][0];m=r['meta'];day=lambda t:str(datetime.fromtimestamp(t+(m.get('gmtoffset')or 0),_ac).date());v=((r.get('indicators')or{}).get('quote')or[{}])[0].get('close')or()
   s={day(t):float(p)for t,p in zip(r.get('timestamp')or(),v)if p and p>0};t,p=m.get('regularMarketTime'),m.get('regularMarketPrice')
   # for hours after the close the daily bar of that day is empty; the last trade is the close
   if s and t and p and p>0 and day(t)>=min(s):s[day(t)]=float(p)
-  if t and time.time()-t<1800:s.pop(day(t),0) # still trading: Seoul closes an hour late on the day of the university exam
+  if t and cur_ts-t<1800:s.pop(day(t),0) # still trading: Seoul closes an hour late on the day of the university exam
   d[x['symbol']]=sorted(s.items()),m.get('regularMarketChangePercent')if s and t and day(t)==max(s)else None
  return d
+_spark._accepts_now=True
 def yahoo_shard(market,symbols,now,fetch=None,stop=lambda:False):
  """The closes of these listings, with `more` when not all of them could be asked for."""
  fetch=fetch or _spark;g=now.strftime(_cp);a={};e=sorted(symbols,key=lambda y:(y.endswith('.DE'),y));B=[(e[i:i+_R],0)for i in range(0,len(e),_R)];lost=dead=0
  def one(b):
-  try:return fetch(*b)
+  try:return fetch(*b,now_ts=now.timestamp())if getattr(fetch,'_accepts_now',False)else fetch(*b)
   except Exception as z:return z
  with ThreadPoolExecutor(4)as x:
   while B and dead<3 and not(stop()or yahoo_cooldown()>0):
@@ -173,8 +175,10 @@ def main(argv=None):
   if(whole:=len(want)==len(ys[m])and m not in later)and len(o[_c])<_a5[m]:a[_ay].append(f'yahoo-{m.lower()}:TOO_SMALL');return
   if m=='UK':
    for k,r in o[_c].items():
-    # Yahoo gives some London prices in pounds and calls them pence
-    if(p:=(old.get(_c)or{}).get(k))and p[3]==r[3]and p[0]and .007<r[0]/p[0]<.014:r[0]=round(r[0]*100,4)
+    # Yahoo sometimes mixes pounds and pence for London listings
+    if(p:=(old.get(_c)or{}).get(k))and p[3]==r[3]and p[0]:
+     if .007<r[0]/p[0]<.014:r[0]=round(r[0]*100,4)
+     elif 70<r[0]/p[0]<140:r[0]=round(r[0]/100,4)
   if o[_c]:return _tail(o,old,g,a[_ay],m)if whole else _carry(o,old,g)
  def save():
   for m,o in a[_af].items():
@@ -411,7 +415,7 @@ def _pit_fb(root,l,ccy,asof_iso):
   try:
    rows=con.execute(Q,(l,asof_iso)).fetchall()
    if not rows and l.endswith(('.TW','.TWO')):a,_,b=l.rpartition('.');rows=con.execute(Q,(f'{a}.{"TWO"if b=="TW"else"TW"}',asof_iso)).fetchall()
-   bs=[(_DI(d),float(ac if ac is not None else cl),float(cl if cl is not None else ac))for d,ac,cl,_ in rows if(ac or cl)and(ac or cl)>0];return(b'PIT_FALLBACK',{_aD:bs,_K14:{},_aL:{_as:rows[-1][3]or ccy},_bk:0})if bs and(_DI(asof_iso)-max(bs)[0]).days<=10 else None
+   bs=[(_DI(d),float(ac if ac and ac>0 else cl),float(cl if cl and cl>0 else ac))for d,ac,cl,_ in rows if(ac and ac>0)or(cl and cl>0)];return(b'PIT_FALLBACK',{_aD:bs,_K14:{},_aL:{_as:rows[-1][3]or ccy},_bk:0})if bs and(_DI(asof_iso)-max(bs)[0]).days<=10 else None
   finally:con.close()
  return _try(_go)
 def collect_prices_fx(*,now=None,symbols=None,fetch_fn=default_http_fetch,shares_map=None,lineage_map=None,adr_map=None,min_interval=_n,monotonic_fn=time.monotonic,sleep_fn=time.sleep,root=ROOT,pit_conn=None,deadline=None):

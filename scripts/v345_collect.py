@@ -167,6 +167,7 @@ def expiry_lines(root,today,days=60):
    doc=json.loads(path.read_text('utf-8'))
    # one review date stands in code, not in a config file
    for row in[*(doc.get('providers')or doc.get('entries')or[]),*([{'id':'afm_public_register','review_valid_through':__import__('nonus_events').AFM_REVIEW_ENDS}]if name.startswith('public-data')else[])]:
+    if row.get('runtime_enabled')is False:continue
     end=cp.parse_iso_day(row.get('review_valid_through')or row.get('review_by'))
     if end and(end-today).days<=days:due.setdefault(end,[]).append(row.get('id')or row.get('target_symbol'))
   except(OSError,ValueError,TypeError,AttributeError):lines.append(f'EXPIRES unreadable {name}');continue
@@ -473,7 +474,7 @@ def _evict_nonsec(symbols,fetched_at,keep,cap):
 def _write_nonsec_store(root,payload,old,*,now,max_age_hours,source_meta):
  import global_universe as gu;b=payload.pop(_aM);a=old.get(_aM)or{};e=old.get(_cy)if old.get(_eq)is True and _7(old.get(_cy),dict)else{};f={}
  for r,s in b.items():f.setdefault(gu.market_code_of(r),{})[r]=s
- new={k for k in b.keys()|a.keys()if b.get(k)is not a.get(k)}|set(old.get('delta')or());c=cache_path(root,_av).parent/'shards';d={}
+ new={k for k in b.keys()|a.keys()if b.get(k)!=a.get(k)}|set(old.get('delta')or());c=cache_path(root,_av).parent/'shards';d={}
  small=bool(e)and len(new)<=3000 and new<=b.keys()and all(isinstance(e.get(i),dict)and(c/f'{i}.json').is_file()for i in f) # else fold the delta back into its market shards
  j=()if small else{gu.market_code_of(k)for k in new}
  if small and new:m=_canon_bytes({'market':'~delta','symbols':{k:b[k]for k in new}});atomic_write_bytes(c/'~delta.json',m);d['~delta']={'count':len(new),'sha256':_F(m)};payload['delta']=sorted(new)
@@ -532,10 +533,14 @@ def collect_nonsec_fundamentals(root,now,*,fetch=None,force=False,deadline=None,
     if ag is not None:_append_pit_obs(ai,sym,aK,aU,ad,aE.get(sym))
     ab=ac=0
    except Exception as err:ab=ab+1 if _O(err)else 0;ac=ac+1 if _7(err,(OSError,D2))and not _O(err)else 0
-  if not rights_gate(root,_fI,now)and not _w(al,now,clock_fn,deadline):
-   aD=_try(lambda:_old_payload(root,_aK,now).get(_ef)or{},{});aR,az,aI,stats=_try(lambda:twq.collect_tw_quarterly(raw,prev_ytd=az,tw_months=aD,today=now.date()),({},az,[],{'errors':1}),Exception);ay+=stats['errors']
+  tw_fresh=not force and bool(tw)and(twt:=_n(old.get('tw_q_at')))is not None and 0<=(now-twt).total_seconds()<12*3600;tw_err=0
+  if not tw_fresh and not rights_gate(root,_fI,now)and not _w(al,now,clock_fn,deadline):
+   aD=_try(lambda:_old_payload(root,_aK,now).get(_ef)or{},{});aR,az,aI,stats=_try(lambda:twq.collect_tw_quarterly(raw,prev_ytd=az,tw_months=aD,today=now.date()),({},az,[],{'errors':1}),Exception);ay+=stats['errors'];tw_err+=stats['errors']
    for aQ,tser in aR.items():
-    if aN:={k:v for k,v in tser.items()if not k.startswith('_')}:ae.__setitem__(aQ,yts.merge_series(ae.get(aQ),aN))or af.setdefault(aQ,ad)
+    if aN:={k:v for k,v in tser.items()if not k.startswith('_')}:
+     merged=yts.merge_series(ae.get(aQ),aN)
+     if merged!=ae.get(aQ):ae[aQ]=merged
+     af.setdefault(aQ,ad)
    if ag is not None and aI:ai.extend(_new_pit_rows(ag,aI))
  finally:
   try:
@@ -544,13 +549,14 @@ def collect_nonsec_fundamentals(root,now,*,fetch=None,force=False,deadline=None,
  if ag is not None:lost=_pit_lost(lambda:gps.clamp_future_filed_dates(ah/gps.DEFAULT_REL,now.date()))
  fetch is None and(ab>=3 or ad in af.values())and t05.yahoo_mark(ab>=3,path=ah/_U38)
  if len(ae)>NONSEC_MAX_STORED_SYMBOLS:aO=set(aq)|_try(lambda:{str(s).upper()for s in active_pool.global_symbols(ah)},set());_evict_nonsec(ae,af,aO,NONSEC_MAX_STORED_SYMBOLS)
- if not rights_gate(root,_aK,now)and not _w(al,now,clock_fn,deadline):
+ if not tw_fresh and not rights_gate(root,_aK,now)and not _w(al,now,clock_fn,deadline):
   for aC,url in(_dx,aM.TWSE_MONTHLY_URL),('TPEX',aM.TPEX_MONTHLY_URL):
    try:
     aB.acquire();aF=raw(url);_b3(ah,aC,aF)
     for sym,rec in aM.parse_tw_monthly_feed(aF,source_id=aC,source_url=url).items():tw[sym]={k:rec[k]for k in(_cU,_fe,_fX,'ytd_yoy',_bt,_aH)}
-   except(*_HX,aM.NonUsSourceError):ay+=1
- ao=ao if not at or any(ad in(af.get(s),ak.get(s))for s in aq)else aw;_write_nonsec_store(root,{_aM:ae,_dX:af,'failed_at':ak,'tw':tw,_fN:az,'reasons':aA,_bI:ao,_ff:av,'late':{'all':_late((int((now-x).total_seconds()//864e2)-7 for s in adm if s not in ak and(x:=_n(af.get(s)))),max((af[s]for s in adm if s in af),default=None))}},old,now=now,max_age_hours=aS[_ad],source_meta={_bf:max_rps});return{_k:_av,_i:_aJ if lost else _ab if ay==0 else _aU,_cC:lost,_aM:len(ae),'tw':len(tw),_am:ay,_ff:av}
+   except(*_HX,aM.NonUsSourceError):ay+=1;tw_err+=1
+ tw_q_at=old.get('tw_q_at')if tw_fresh else(ad if tw_err==0 and tw else old.get('tw_q_at'))
+ ao=ao if not at or any(ad in(af.get(s),ak.get(s))for s in aq)else aw;_write_nonsec_store(root,{_aM:ae,_dX:af,'failed_at':ak,'tw':tw,**({'tw_q_at':tw_q_at}if tw_q_at else{}),_fN:az,'reasons':aA,_bI:ao,_ff:av,'late':{'all':_late((int((now-x).total_seconds()//864e2)-7 for s in adm if s not in ak and(x:=_n(af.get(s)))),max((af[s]for s in adm if s in af),default=None))}},old,now=now,max_age_hours=aS[_ad],source_meta={_bf:max_rps});return{_k:_av,_i:_aJ if lost else _ab if ay==0 else _aU,_cC:lost,_aM:len(ae),'tw':len(tw),_am:ay,_ff:av}
 def collect_tw_regulatory(root,now,*,force=False):
  b=_a[_br]
  if not force and _e(Path(root),_br,now,b[_ai]):return{_k:_br,_i:_az}
@@ -708,9 +714,15 @@ _PAYS=_as(r'(?:share|stock) issuance proposal|(?:approve|approval of) (?:\(a\) )
 _MERGER=_as('merger agreement|agreement and plan of merger|merger sub',re.I);_SUBJECT=_as(r'Subject Compan(?:y|ies)\W{1,3}(.{3,80}?)\s*(?:\(|(?:SEC |Commission )?File\b|Date\b|On\b|$)')
 def merger_role(recent,cik,today,get,name,prev=None):
  """{'ml':[form,date,path,1|0]} for the newest merger letter (425) of the last 400 days whose legend names the subject company: 1 when that is the filer."""
- row=_r6(recent,('425',),today,400);path=row and _X(cik,row[2],row[3]);old={'ml':prev}if prev and row else{}
- if not path or old and prev[2]==path or(raw:=_read(get,EDGAR+path))is None or not(m:=_SUBJECT.search(plain(raw)[:20000])):return old
- return{'ml':[row[0],row[1],path,int(normalize(m[1])==normalize(name))]}
+ cands=sorted((r for r in _rows(recent)if r[0]=='425'and(a:=_q1(r[1],today))is not None and 0<=a<=400),key=lambda r:r[1],reverse=True)[:5]
+ if not cands:return{}
+ old={'ml':prev}if prev else{}
+ for row in cands:
+  path=_X(cik,row[2],row[3])
+  if not path:continue
+  if old and prev[2]==path:return old
+  if(raw:=_read(get,EDGAR+path))is not None and(m:=_SUBJECT.search(plain(raw)[:20000])):return{'ml':[row[0],row[1],path,int(normalize(m[1])==normalize(name))]}
+ return old
 _PARENT=_as(r'\([^()]{0,80}?[“"”]\s*(?:Parent|Purchaser|Buyer|Acquiror|Acquirer)\s*[“"”]');_SHARE=_as(r'\b(?:each|every|all)\b(?:(?!award|option|unit|number|warrant)[^;“”"]){0,70}?\bshares?\b((?:(?!\b(?:other than|except|excluding|held by|owned by|will|shall|converted|assumed)\b).){0,170})',re.I)
 def signs_own_sale(text,name):
  """True for an item 1.01 in which shares of the filer itself become the right to receive something. A filer that calls itself Parent is the buyer."""
@@ -751,6 +763,7 @@ def refresh_company_profile(root,*,runner=_g):
 def last_steps(root,runner,left):
  """(name, seconds that must be left, job): small jobs after the pool. None of them can fail the collection."""
  import earnings_dates,state_backup,track_record
+ fc_need=600. if _try(lambda:state_backup.is_production(root)and state_backup.full_copy_due(Path(state_backup.load_config(root)['target']),_W()),False,Exception)else 0.
  return(('consensus',POST_STEP_MIN_SECONDS,lambda:refresh_revenue_consensus(root,_W(),runner=runner)),
   ('track_record',60.,lambda:track_record.run(root,_W())),
   # same provider and operator decision as the consensus: no request once its data right has ended
@@ -758,7 +771,7 @@ def last_steps(root,runner,left):
   ('company_profile',POST_STEP_MIN_SECONDS,lambda:refresh_company_profile(root,runner=runner)),
   ('backup',POST_STEP_MIN_SECONDS,lambda:state_backup.run_daily(root,min(left(),900.))),
   # its own step: on the day it is due it runs in the first hour after the daily backup that has time
-  ('full_copy',600.,lambda:state_backup.run_daily(root,min(left()-POST_STEP_MIN_SECONDS,1200.),full=True)))
+  ('full_copy',fc_need,lambda:state_backup.run_daily(root,min(left()-POST_STEP_MIN_SECONDS,1200.),full=True)))
 def refresh_dynamic_pool(root,now,*,runner=_g):
  if _slot_busy(root,now,30):return'SKIPPED_SLOT_NEAR' # the 1800 s below
  try:c=runner([sys.executable,'-B',str(Path(root)/'scripts/dynamic_pool.py'),'seal','--root',str(root)],Path(root),1800,_N()) # a cold run (new engine) needs about 10 CPU minutes; the caller cuts this to the task's remaining time
@@ -831,16 +844,20 @@ def main(argv=None):
   if free:_mark(c,steps=not first) # a step that kills the run must not go first twice in a row: the collectors would never run again
   early=later()if first else{}
   a=run_all(c,collectors=b,sec_batch_size=d.sec_batch_size,sec_max_rps=d.sec_max_rps,force=d.force,deadline_seconds=max(60.,g()-POST_STEP_MIN_SECONDS))
-  if not a.get(_et):a[_dy]=ps=pre if pre==_ab else pool_step(c,f,mend)if g()>120. else _bn;cadence.append_run_log(c,_dy,_ab if ps==_ab else _dl if ps.startswith(_dl)else _aJ,ps.split(':',1)[1]if':'in ps else ps);a.update(early or later())
-  # a collector or a backup can meet damage that the pool step did not need to read
-  if not any(mended)and re.search('DatabaseError|DATABASE_DAMAGED',str(a)):mend('step')
-  import retention;a['retention']=_try(lambda:retention.run(c,apply=True,in_collector=True,daily=True,seconds=min(g(),900.),echo=lambda _:None),'FAILED',Exception)if g()>POST_STEP_MIN_SECONDS else _bn
+  if early:a.update(early)
+  if not a.get(_et):
+   a[_dy]=ps=pre if pre==_ab else pool_step(c,f,mend)if g()>120. else _bn;cadence.append_run_log(c,_dy,_ab if ps==_ab else _dl if ps.startswith(_dl)else _aJ,ps.split(':',1)[1]if':'in ps else ps);a.update(early or later())
+   # a collector or a backup can meet damage that the pool step did not need to read
+   if not any(mended)and re.search('DatabaseError|DATABASE_DAMAGED',str(a)):mend('step')
+   import retention;a['retention']=_try(lambda:retention.run(c,apply=True,in_collector=True,daily=True,seconds=min(g(),900.),echo=lambda _:None),'FAILED',Exception)if g()>POST_STEP_MIN_SECONDS else _bn
   for k in'backup','full_copy','retention':a.get(k)==_aJ and cadence.append_run_log(c,k,_aJ) # both write their own lines, except when they raise
   safe=lambda x:re.sub('[^A-Za-z0-9_=.:~-]+','_',x)[:80];heal=a.get('self_heal')
   steps=[(r[_k],':'.join(str(r[k])for k in(_i,_cC,_K14)if r.get(k)))for r in a[_dh]]+[(k,a.get(k))for k in('nonus_events','consensus','track_record','earnings','company_profile')]+[(k,a[k])for k in('backup','full_copy','retention')if a.get(k)==_bn]+(list(heal.items())if _7(heal,dict)else[('self_heal',heal)])
   for name,r in steps:
    if _7(r,str)and not r.startswith((_ab,_az)):status,_,why=r.partition(':');cadence.append_run_log(c,'collector',safe(status),safe(name+(':'+why if why else'')))
-  a[_am]+=str(a.get(_dy)).startswith(_aJ);_try(lambda:source_silence.watch(c,_W()),None,Exception);a[_cA]=stale_lines(c,_W());[cadence.append_run_log(c,_cA,safe(x))for x in a[_cA]];print(json.dumps(a,sort_keys=True,separators=(',',':')));cadence.append_run_log(c,'offslot',_ab if a[_am]==0 else _aJ,a.get(_et)or f"failed={a['failed']}")
+  a[_am]+=str(a.get(_dy)).startswith(_aJ)
+  _try(lambda:source_silence.watch(c,_W()),None,Exception)
+  a[_cA]=stale_lines(c,_W());[cadence.append_run_log(c,_cA,safe(x))for x in a[_cA]];print(json.dumps(a,sort_keys=True,separators=(',',':')));cadence.append_run_log(c,'offslot',_ab if a[_am]==0 else _aJ,a.get(_et)or f"failed={a['failed']}")
   if not a.get(_et)and g()>POST_STEP_MIN_SECONDS:drain_system_one(c,min(S1_DRAIN_SECONDS,g()-60))
   if not a.get(_et):_try(lambda:catch_up(c,g,[r[_k]for r in a[_dh]if r.get(_i)==_bn]),None,Exception)
  except Exception as e:cadence.append_run_log(c,'offslot','CRASHED',type(e).__name__);raise

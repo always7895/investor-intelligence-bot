@@ -83,7 +83,7 @@ try{
 if(_tl $enableFile){[IO.File]::Move($enableFile,$enOff)};$off=@($TaskName,$CollectorTaskName|?{"$(Get-ScheduledTask -TaskName $_ -EA 0|%{$_.State})" -notin '','Disabled'});foreach($n in $off){Disable-ScheduledTask -TaskName $n -EA Stop|Out-Null}
 $w=_fp "$RuntimeRoot\scripts\";for($i=0;gcim Win32_Process|?{([string]$_.CommandLine).Replace('/','\').IndexOf($w,[StringComparison]5) -ge 0};$i++){if($i -ge 30){throw 'V342_RUNTIME_PROCESS_ACTIVE'};Start-Sleep 2}
 _cvp $stageRoot $manifest
-if($hadRuntime){$oldData=_jp $RuntimeRoot 'data';if(_tc $oldData){$newData=_jp $stageRoot 'data';& robocopy.exe $oldData $newData /E /COPY:DAT /DCOPY:DAT /R:1 /W:1 /NFL /NDL /NP|Out-Null;if($LASTEXITCODE -gt 7){throw 'V342_MUTABLE_STATE_COPY_FAILED'}}};[V342FastHash]::FlushTree($stageRoot);if($hadRuntime){Move-Item -LiteralPath $RuntimeRoot -Destination $backupRoot -EA Stop}
+if($hadRuntime){$oldData=_jp $RuntimeRoot 'data';if(_tc $oldData){$newData=_jp $stageRoot 'data';& robocopy.exe $oldData $newData /E /COPY:DAT /DCOPY:DAT /XJ /R:1 /W:1 /NFL /NDL /NP|Out-Null;if($LASTEXITCODE -gt 7){throw 'V342_MUTABLE_STATE_COPY_FAILED'}}};[V342FastHash]::FlushTree($stageRoot);if($hadRuntime){Move-Item -LiteralPath $RuntimeRoot -Destination $backupRoot -EA Stop}
 Move-Item -LiteralPath $stageRoot -Destination $RuntimeRoot -EA Stop;$swapped=$true;_ivl 'init';
 _rrt -Preflight;_rrt
 Remove-Item -LiteralPath $enOff -Force -EA 0

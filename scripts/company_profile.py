@@ -163,7 +163,8 @@ def _contexts(doc: str) -> dict:
 
 
 def _full_year(start: str | None, end: str | None) -> bool:
-    return bool(start and end) and 350 <= (date.fromisoformat(end) - date.fromisoformat(start)).days <= 380
+    ds, de = cp.parse_iso_day(start), cp.parse_iso_day(end)
+    return ds is not None and de is not None and 350 <= (de - ds).days <= 380
 
 
 def sentences(doc: str) -> list[str]:
@@ -460,9 +461,14 @@ def sec_capex(facts: dict | None, filing: dict | None, today: date) -> dict:
         if now is not None and prior is not None:
             revenue = cp.ttm_sum(top._quarter_series(facts, cp.REVENUE_TAGS)[1], end, 125)
             return _change(now, prior, revenue, f"近四季至 {end[:7]}")
+        ann_rev = {}
+        for rtax, rtag in cp.REVENUE_TAGS:
+            for r in sorted(pool._j(facts, rtax, rtag), key=lambda r: str(r.get("filed"))):
+                if _full_year(r.get("start"), r.get("end")) and cp.pos_float(r.get("val")):
+                    ann_rev.setdefault(r["end"], float(r["val"]))
         for tax, tag in (*cp.CAPEX_TAGS, ("us-gaap", "PaymentsToAcquireProductiveAssets")):
             annual = {r["end"]: r["val"] for r in sorted(pool._j(facts, tax, tag), key=lambda r: str(r.get("filed"))) if _full_year(r.get("start"), r.get("end"))}
-            if found := _annual_change(annual, {}, today):
+            if found := _annual_change(annual, ann_rev, today):
                 return found
     if filing:
         revenue = {filing["end"]: max((v for _, dims, v in filing["revenue"] if not dims), default=None)}

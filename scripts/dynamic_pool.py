@@ -75,7 +75,12 @@ class Inputs:
   s=str(sym or"").upper();a=(asof.isoformat()if _Af(asof,date)else str(asof or _utd().isoformat()))[:10]
   if not s or not cp.canonical_day(a):return None
   if a not in self._lead_prop_cache:g=self._graph_for(a);b={**self._lead_signals,**({k:[*self._lead_signals.get(k,()),*v]for k,v in self._fund_signals(a).items()}if g.links else{})};self._lead_prop_cache[a]=g.propagate(b,a)if g.links and b else{}
-  c=self._lead_prop_cache[a].get(s);return _FF(c.get(_bb))if c is not None else None
+  c=self._lead_prop_cache[a].get(s)
+  if c is None:
+   ad=cp.stat_memo(ROOT/_aH/_cJ,_STAT_CACHE,8,__import__("build_price_shards").load_adr_map,{})
+   for alt in(ad.get(s)or{}).get("all_listings")or():
+    if(c:=self._lead_prop_cache[a].get(alt))is not None:break
+  return _FF(c.get(_bb))if c is not None else None
  def lead_telemetry(self,day_iso):a=[ln for ln in getattr(self,_b8,None)or()if str(ln.get(_c5)or"9")<=day_iso and cp.link_life(ln,day_iso)];c=sorted({str(ln.get(_bA)or"").upper()for ln in a if ln.get(_c3)=="capex"});d=self._fund_signals(day_iso)if a else{};b={k:max(v)[1]for k,v in d.items()if v};return{_aQ:day_iso,"edges":len(a),"checked":min(str(ln.get("checked")or ln[_c5])for ln in a),"capex":{k:1 if b[k]>0 else-1 if b[k]<0 else 0 for k in c if k in b},"capex_nodes":len(c)}if a else{}
  def _fund_signals_raw(self,day_iso):
   t,x={},self.by_ticker();o=lambda y,p,g:max(-1.,min(1.,.5*math.tanh(y/.5)+(0. if p is None else.3*math.tanh((y-p)/.15))+(0. if g is None else.2*math.tanh(g/.05))));b={str(ln.get(_bA)or"").upper()for ln in self._lead_links if ln.get(_c3)=="capex"};n=getattr(self,_K45,None);ups=sorted({ln[_bA]for ln in self._graph_for(day_iso).links});ps=gu.pit_series(n,day_iso,[u for u in ups if"."in u])if n is not None and any("."in u for u in ups)else{}
@@ -154,7 +159,7 @@ def _splits_after(inp,sym,filed,asof):
 def _ac(inp,symbol,facts,px,day):
  import build_price_shards as t05,global_universe as t11;c,g=day.isoformat(),(_dattr(inp,_co).get(symbol)or{}).get("atm")or{};p,q=g.get("p"),g.get("q")or g.get("q0");b=_Af(p,(list,tuple))and len(p)>=4 and p[2]==1 and not g.get("s1")and str(p[0])<=c;a=_Af(q,(list,tuple))and len(q)>=3 and str(q[0])<=c
  if not b and not a:return{_cj:None,_bB:False,_b7:None,_de:False}
- e=float(px)*float(d["shares"])*(1/r if(r:=_y(symbol))else _splits_after(inp,symbol,d.get(_K14),c))if px and px>0 and facts and(d:=t05.extract_sec_dei_shares(t11.pit_facts_for(facts,c,(("dei",_cB),))))and d.get("shares")else None;qv=q[2]if a else None;f=qv is not None and _Af(qv,(int,float))and not _Af(qv,bool)and math.isfinite(qv)and qv>=0;return{_cj:float(p[3])/e*1e2 if b and _pos_finite(p[3])and _pos_finite(e)else None,_bB:b or a,_b7:float(qv)/e*1e2 if f and _pos_finite(e)else None,_de:a}
+ e=float(px)*float(d["shares"])*_splits_after(inp,symbol,d.get(_K14),c)/(r if(r:=_y(symbol))else 1.)if px and px>0 and facts and(d:=t05.extract_sec_dei_shares(t11.pit_facts_for(facts,c,(("dei",_cB),))))and d.get("shares")else None;qv=q[2]if a else None;f=qv is not None and _Af(qv,(int,float))and not _Af(qv,bool)and math.isfinite(qv)and qv>=0;return{_cj:float(p[3])/e*1e2 if b and _pos_finite(p[3])and _pos_finite(e)else None,_bB:b or a,_b7:float(qv)/e*1e2 if f and _pos_finite(e)else None,_de:a}
 _PSC_FL=frozenset((_H,_Q,_AJ));_psc_ok=lambda m,fl=():(sy:=_FF(m.get(_O)))is not None and sy<.45 and(ry:=t11.sa.organic_growth_haircut(m if(tb:=t11.sa._tiny_base(m))is None else{**m,_aG:tb})[0])is not None and(1.+ry)/(1.+max(0.,sy))-1.>=.35 and(bool(_PSC_FL&set(fl or m.get(_P)or()))or(gm:=_FF(m.get(_T)))is not None and gm>=.28 and(gmc:=_FF(m.get(_aI)))is not None and gmc>=0.)
 def _dil_psc_ok(facts,d_iso,amx,inp,sym):
  if not facts or not(qe:=amx.get(_L)):return False
@@ -559,7 +564,7 @@ def global_top20_snapshot(inp,day):
 def deal_review(filings,doc):
  """Deals only a person can settle: registry entries past their review date and names with merger letters (425) whose role is unknown."""
  known={str(e.get(k)).upper()for e in doc["entries"]for k in("target_symbol","acquirer_symbol")}
- letters=[s for s,r in filings.items()if _Af(r,dict)and s not in known and"425"in(forms:={x[0]for x in r.get("ma")or()})and"S-4"not in forms and not r.get("ml")and not(r.get("mt")or[0])[-1]]
+ letters=sorted(s for s,r in filings.items()if _Af(r,dict)and s not in known and"425"in(forms:={x[0]for x in r.get("ma")or()})and"S-4"not in forms and not r.get("ml")and not(r.get("mt")or[0])[-1]and max((str(x[1])for x in r.get("ma")or()if x[0]=="425"),default="")>max((str(x[0])for x in r.get("me")or()if x[1]in("CLOSED","TERMINATED")),default=""))
  return"~".join([e["target_symbol"]for e in doc["entries"]if"REVIEW_OVERDUE"in e["flags"]]+letters)
 def seal_job(root,now,out=None):
  try:return _seal_job(root,now,out)
@@ -579,7 +584,7 @@ def _seal_job(root,now,out):
    if e and b[-1]<=a==(cp.safe_read_json(out/_U5/_aD/POOL_FILE)or{}).get(_aQ):return refresh_numbers(c,b[-1],out) # else the pool file is missing, torn or older than the ledger
    r=None # v14.5.2: replay up to 5 missed trading days (about 1 min each) so a long power-off needs no manual replay
    for d in[x for x in b[-5:]if x>a]if e and b[-1]>a else[b[-1]]:r=run_days(c,[d],out)[0]
-   if review:=deal_review(_dattr(c,_co),top.load_actions(ACTIONS,today=now.date())):__import__("v342_cadence").append_run_log(out,"deals","REVIEW",review[:80])
+   if review:=deal_review(_dattr(c,_co),top.load_actions(root/_aH/"corporate-actions-v1.json"if(root/_aH/"corporate-actions-v1.json").is_file()else ACTIONS,today=now.date())):__import__("v342_cadence").append_run_log(out,"deals","REVIEW",review[:80])
    return r
 def main(argv=None):
  if(ap:=argparse.ArgumentParser(description=__doc__.split("\n")[0]),ap.add_argument("job",choices=("seal","refresh","replay",_c9)),ap.add_argument("--root",required=True,type=Path),[ap.add_argument(k,**kw)for k,kw in(("--out",{"type":Path}),("--day",{}),("--days",{}),("--tw-dir",{"type":Path}),("--bars-overlay",{"type":Path}))],a:=ap.parse_args(argv),e:=a.out or a.root,c:=a.tw_dir or(a.root/_U5/_aD/_bV if(a.root/_U5/_aD/_bV).is_dir()else None),a.job=="seal")[-1]:
@@ -627,7 +632,7 @@ def _c4(x,px,fx,m,sym,*,is_fpi=False,split=1.):
  if not(px and sh and fx):return{}
  fpi=is_fpi or m.get(_bd)==_AS
  if fpi:a=_y(sym)
- if not a:sh*=split
+ sh*=split
  if fpi and not a:
   if not.02<=(m.get(_Y)or 0)*fx/(px*sh)<=25:return{"mcap_usd":None,_P:["ADR_RATIO_UNVERIFIED"]}
  b=px*sh/(a or 1);nd=sum(x.get(k)or 0. for k in(_bY,_b1))-sum(x.get(k)or 0. for k in(_a2,_cI));return{"mcap_usd":b,"ev_usd":max(b+nd*fx,.5*b),"gp_run_usd":None if x.get(_bE)is None else x[_bE]*fx}
@@ -640,7 +645,7 @@ def _fpi_fuse(inp,sym,m,d,quality,qflags,k8,frec,cfg,*,is_fpi=False,u_fx=1.,unit
  if _O in m:om.setdefault(_O,m[_O])
  a=str(ov.get(_L)or om.get(_L)or"")
  if a and _L not in om:om[_L]=a
- if a<=m[_L]and(m.get(_aL)is not None or om.get(_aL)is None):return m,quality,qflags
+ if a<=m[_L]and m.get(_bd)!=_AS and(m.get(_aL)is not None or om.get(_aL)is None):return m,quality,qflags
  b=check_filing_killers(k8,frec,d,cfg,periodic_filed=m.get(_K14),quarter_end=m.get(_L),periodic_form=m.get(_bL))[0]or quality in(_Ab,_2,_AF,"DILUTION_BLOCK");fl=list(dict.fromkeys([*qflags,*(ov.get(_P)or()),_AT]));c=not a or abs(_DO(a)-_DO(m[_L]))<=10;tb=dict.fromkeys((_cb,"cfo","ni_basis","ni_ttm",_ck,"cfo_to_ni"))if om.keys()&{_cb,"cfo"}else{};f={k:v for k,v in m.items()if k not in(_bd,_cd)and(c or k in(_U6,_aB,_dc,_b6,_aO,_b3,_bX))};return{**f,**tb,**om},quality if b else ov.get(_K35,quality),fl
 def check_filing_killers(k8,filing_rec,day,cfg,*,periodic_filed=None,quarter_end=None,periodic_form=None):
  e=cfg.get(_aA)or{};c,f=day.isoformat(),(day-timedelta(days=int(e.get(_cM,365)))).isoformat();h,m,a=set(e.get("k8_killer_items")or("1.03","2.04","3.01","4.02")),set(e.get("k8_warning_items")or("4.01","2.06")),[]

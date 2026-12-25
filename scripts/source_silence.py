@@ -15,13 +15,13 @@ import core_primitives as cp
 
 STATE = "data/cache/source_marks_latest.json"  # the cloud standby gets every *_latest.json
 NO_ANSWER_DAYS = 3
-CLOSED_DAYS = {"options:STOCKHOLM": 5}  # on a closed day no option there has a bid and an ask, and Christmas or Easter last that long
+CLOSED_DAYS = {"options:STOCKHOLM": 5, "price:nasdaq-us-screener": 5}  # holiday closures can last 3-5 calendar days
 PAUSE_DAYS = 10
 # Feeds with another pause, by the start of their name. The Nordic prices have no date that source_health could check;
 # Taiwan's lists stand still over the New Year holidays; 45 days: renewed once a month, and Shanghai and DART can be without news for weeks.
 OTHER = ((7, "price:nasdaq-stockholm"),
          (20, "twse|tpex|price:t|notices:|TWSE|TPEx|tw-|prnewswire|nasdaq_halts|nse|taifex|filing-index"),
-         (45, "jpx|lse|sse|bls|revenue:|DART"),
+         (45, "jpx|lse|sse|szse|sgx|nzx|b3|bls|revenue:|DART"),
          (150, "six|13f|quarters:|newsroom:|AFM"))
 PRICE_ROW = {"US": "美股股價", "TAIWAN": "台股股價"}
 
@@ -98,8 +98,8 @@ def _full_index(read, root, now):
 
 def _options(read, root, now):
     doc = read("../v342-options/market_quotes_options.json")
-    return {"options:" + market: h["healthy"] and doc["generated_at"][:10]
-            for market, h in doc["collection"]["chain_health"].items() if h["read"]}
+    return {"options:" + market: h.get("healthy") and doc["generated_at"][:10]
+            for market, h in doc["collection"]["chain_health"].items()}
 
 
 def _unless_overdue(end, now):
@@ -163,6 +163,7 @@ def watch(root, now):
     old, today, new = _state(root), str(now.date()), {}
     for feed, mark in marks(root, now).items():
         before, changed, answered = old.get(feed) or (None, today, today)
+        changed = min(changed, today)
         # min: a clock that once ran ahead must not hide a dead feed until that day comes
         new[feed] = [before, changed, min(answered, today)] if mark is None else [mark, changed if mark == before else today, today]
     if new:  # nothing at all: no job has run here, or no file can be read

@@ -130,10 +130,10 @@ def short(title):
     return (cut.rsplit(" ", 1)[0] if " " in cut[HEADLINE_MAX // 2:] else cut).rstrip(" ,;:") + "…"
 
 
-def rows(text, feed, matcher, chinese, now, max_age_days, dropped):
+def _rows_from(items, feed, matcher, chinese, now, max_age_days, dropped):
     """[group, key, company, time, headline, source, link] for every matched headline."""
     out = []
-    for item in parse(text):
+    for item in items:
         title, link, at = item["title"], re.sub(r"^http:", "https:", item["link"]), item["ts"]
         # the site ignores the text after the language code; the cards drop links over 160 characters
         link = re.sub(r"(globenewswire\.com/news-release/[\d/]+/[a-z]{2})/.*", r"\1/release.html", link)
@@ -162,6 +162,10 @@ def rows(text, feed, matcher, chinese, now, max_age_days, dropped):
     return out
 
 
+def rows(text, feed, matcher, chinese, now, max_age_days, dropped):
+    return _rows_from(parse(text), feed, matcher, chinese, now, max_age_days, dropped)
+
+
 def fetch(url, user_agent, validators, max_bytes):
     """(body, validators); body is None when the server says that nothing changed since the last read."""
     headers = {"User-Agent": user_agent, "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml, text/plain;q=0.5"}
@@ -180,8 +184,11 @@ def read(get, url, cached, feed, matcher, chinese, now, max_age_days, dropped):
     """(rows, what the cache keeps next to them); the rows of the last read are used again when the feed did not change."""
     known = cached if cached.get("rules") == RULES else {}
     body, seen = get(url, known.get("seen") or {})
-    found = known["obs"] if body is None else rows(body.decode("utf-8-sig", "replace"), feed, matcher, chinese, now, max_age_days, dropped)
-    newest = known["newest"] if body is None else max((cp.utc_iso(i["ts"]) for i in parse(body.decode("utf-8-sig", "replace")) if i["ts"] and i["ts"] <= now), default="")
+    if body is None:
+        return list(known.get("obs") or ()), {"rules": RULES, "seen": seen, "newest": str(known.get("newest") or "")}
+    items = parse(body.decode("utf-8-sig", "replace"))
+    found = _rows_from(items, feed, matcher, chinese, now, max_age_days, dropped)
+    newest = max((cp.utc_iso(i["ts"]) for i in items if i["ts"] and i["ts"] <= now), default="")
     return found, {"rules": RULES, "seen": seen, "newest": newest}
 
 

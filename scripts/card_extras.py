@@ -159,7 +159,8 @@ def valuation(facts, series, cap_usd, fx, today):
     sources = []
     if facts:
         unit = li.unit_of(facts)
-        listed = any((facts['facts'].get(t) or {}).get(c) for t, c in DIVIDEND_TAGS)
+        fmap = facts.get('facts') or {}
+        listed = any((fmap.get(t) or {}).get(c) for t, c in DIVIDEND_TAGS)
         sources.append((unit, _sec_flow(facts, PROFIT_TAGS, unit), _sec_flow(facts, DIVIDEND_TAGS, unit), listed))
     if series:
         series, unit, _ = gu._ccy_guard(series, asof)
@@ -314,7 +315,7 @@ def compose(top20, cards, deep, report, root, now, prices, fund, *, index, tw=No
     basis = (cp.safe_read_json(Path(root) / 'data/cache/active_pool.json') or {}).get('growth_basis') or {}
     out = {}
     for s in symbols:
-        facts = li._load_facts_with((index.get(s) or (None, None))[1], load)
+        facts = cp.try_call(lambda fp=(index.get(s) or (None, None))[1]: li._load_facts_with(fp, load), None, (OSError, ValueError, TypeError))
         base = li._base(inputs[s], today)[0]
         row = estimates((cards.get(s) or {}).get('estimate_ladders') or blocks[s], sum(base) if base else None, facts)
         row.update(valuation(facts, fund.get(s), ((quotes.get(s) or {}).get('q') or {}).get('mc'), fx, today))

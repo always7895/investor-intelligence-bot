@@ -26,7 +26,10 @@ $InstallRoot = Full $InstallRoot; $SnapshotDir = Full $SnapshotDir; $BackupDir =
 $runtime  = "$InstallRoot\V213Runtime"
 $index    = "$SnapshotDir\index.json"
 $wrangler = "$runtime\cloud\node_modules\wrangler\bin\wrangler.js"
+if (-not (Test-Path -LiteralPath $wrangler -PathType Leaf) -and (Test-Path -LiteralPath "$BackupDir\runtime\cloud\node_modules\wrangler\bin\wrangler.js" -PathType Leaf)) { $wrangler = "$BackupDir\runtime\cloud\node_modules\wrangler\bin\wrangler.js" }
 $config   = "$runtime\cloud\wrangler.v342.production.toml"
+if (-not (Test-Path -LiteralPath $config -PathType Leaf) -and (Test-Path -LiteralPath "$InstallRoot\V342State\wrangler.v342.production.toml" -PathType Leaf)) { $config = "$InstallRoot\V342State\wrangler.v342.production.toml" }
+$cloudDir = if (Test-Path -LiteralPath "$runtime\cloud\node_modules\wrangler\bin\wrangler.js" -PathType Leaf) { "$runtime\cloud" } else { "$BackupDir\runtime\cloud" }
 $python   = if ($env:PROJECT_PYTHON) { $env:PROJECT_PYTHON } else { 'python' }
 $v342 = "powershell.exe -NoProfile -ExecutionPolicy Bypass -File $(Q "$PSScriptRoot\v342.ps1") -InstallRoot $(Q $InstallRoot)"
 $kv   = "& $(Q $python) $(Q "$PSScriptRoot\kv_snapshot.py")"
@@ -36,11 +39,11 @@ $steps = @(
   "MANUAL if the private cloud standby repo ii-standby exists, set its STANDBY_ENABLED=false and wait until none of its runs is in progress"
   # no Verify here: a damaged runtime is the main reason for a rollback and would stop it; Contain checks its own work
   "$v342 -Mode Contain"
-  "Stop-ScheduledTask -TaskName InvestorIntelligenceSealedFreshness"
+  "try { Stop-ScheduledTask -TaskName InvestorIntelligenceSealedFreshness } catch {}"
   # Contain disables the collector but does not stop a run already in progress
-  "Stop-ScheduledTask -TaskName InvestorIntelligenceOffslotCollect"
+  "try { Stop-ScheduledTask -TaskName InvestorIntelligenceOffslotCollect } catch {}"
   "for (`$i = 0; Get-CimInstance Win32_Process | Where-Object { $match }; `$i++) { if (`$i -ge 60) { throw 'runtime processes still active' }; Start-Sleep -Seconds 5 }"
-  "$kv restore --dir $(Q $SnapshotDir) --wrangler-cloud $(Q "$runtime\cloud")"
+  "$kv restore --dir $(Q $SnapshotDir) --wrangler-cloud $(Q $cloudDir)"
   "$kv verify --dir $(Q $SnapshotDir)"
   "Start-Sleep -Seconds 60"
   # 'pointer' exits 0 even when the pointer is absent or wrong, so its answer is compared with the snapshot
@@ -62,7 +65,9 @@ for ($s = 0; $s -lt $steps.Count; $s++) {
       if (-not $StandbyOff -and (Read-Host 'Type DONE when this is done or does not apply') -cne 'DONE') { throw 'not confirmed by the operator' }
     } else {
       $global:LASTEXITCODE = 0
-      Invoke-Expression $steps[$s]
+      $isNative = $steps[$s] -match '^(?:& |node |powershell\.exe )|kv_snapshot\.py'
+      if ($isNative) { $ErrorActionPreference = 'Continue' }
+      try { Invoke-Expression $steps[$s] } finally { $ErrorActionPreference = 'Stop' }
       if ($LASTEXITCODE -ne 0) { throw "exit code $LASTEXITCODE" }
     }
   } catch {

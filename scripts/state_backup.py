@@ -369,7 +369,7 @@ def backup(runtime,target,cfg,*,seconds=900.,accept_shrink=False,now=None):
         con.close()
         with contextlib.suppress(OSError):
             tmp.unlink(missing_ok=True)
-    prune(target,cfg)
+    prune(target,cfg,now)
     return final,doc
 
 
@@ -383,6 +383,7 @@ def full_copy(runtime,target,cfg,*,seconds=900.,now=None):
     """Copy the whole database, prices too, check the copy and only then replace the last one. Returns the path.
 
     sqlite copies page by page and starts over when another process writes, so the copy is always one consistent state."""
+    need(seconds>0,'DEADLINE')
     end=time.monotonic()+seconds
     stop=lambda:time.monotonic()>end
     live,final,tmp=runtime/DB,target/FULL,target/FULL_TMP
@@ -546,7 +547,8 @@ def swap_in(tmp,path,aside):
         os.replace(tmp,path)
     except OSError as e:
         for old in moved:
-            os.replace(aside/old.name,old)
+            with contextlib.suppress(OSError):
+                os.replace(aside/old.name,old)
         kept.unlink(missing_ok=True)
         with contextlib.suppress(OSError):
             aside.rmdir()
@@ -603,12 +605,13 @@ def restore(runtime,source,*,apply=False,overwrite=False,now=None,echo=print):
                         con.execute('BEGIN IMMEDIATE')
                         for name in doc['members']:
                             if name.startswith('table/'):
-                                insert_rows(con,name,doc['members'][name],archive)
+                                insert_rows(con,name,doc['members'][name],archive,newer=overwrite)
                 finally:
                     store.close_safely(con)
             else:
                 full=source.parent/FULL
-                swap_in(build_database(path,doc,archive,full if full.is_file() else None),path,aside/path.parent.relative_to(runtime))
+                base=full if full.is_file() and database_state(full)=='PRESENT' else None
+                swap_in(build_database(path,doc,archive,base),path,aside/path.parent.relative_to(runtime))
     for name,action in actions.items():
         action=='SAME KEEP' or echo(f'{action:26} {name}')
     echo(json.dumps({'backup':source.name,'created_utc':doc['created_utc'],'applied':apply,'rows':doc['rows'],'same':sum(a=='SAME KEEP' for a in actions.values())}))
@@ -668,9 +671,15 @@ def repair(runtime,why,seconds,now=None):
             try:
                 con.set_progress_handler(stop,100000)
                 rebuild_indexes(con)
+            except sqlite3.Error as e:
+                if is_damage(e):
+                    state='DAMAGED'
+                else:
+                    raise
             finally:
                 con.close()
-            raise Refused('REINDEXED')
+            if state=='PRESENT':
+                raise Refused('REINDEXED')
         usable()
         need(state in('MISSING','DAMAGED'),'HEALTHY' if state=='PRESENT' else state)
         log('CONFIRMED',state)

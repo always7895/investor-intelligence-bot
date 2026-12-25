@@ -30,7 +30,7 @@ def _nq0(d,timeout=None):
    return __import__('io').BytesIO(bytes(b))
   finally:a.close()
 def _g2(h,*,a=None,b=None):
- d=urllib.request.Request(h,headers={'User-Agent':'Mozilla/5.0 (InvestorIntelligence public observation)'});e=_h8();b=b or(_nq if urllib.parse.urlsplit(h).hostname=='api.nasdaq.com'else urllib.request.urlopen);c=bytearray()
+ d=urllib.request.Request(h,headers={'User-Agent':'Mozilla/5.0 (InvestorIntelligence public observation)'});e=_h8();b=b or(_nq if urllib.parse.urlsplit(h).hostname=='api.nasdaq.com'else cp._SAFE_OPENER.open);c=bytearray()
  with b(d,timeout=e-time.monotonic())as g:
   while f:=g.read(65536):c+=f;_cg(a is None or len(c)<=a,_bG);_cg(time.monotonic()<=e,'RESPONSE_BODY_DEADLINE',TimeoutError)
   return bytes(c)
@@ -80,7 +80,9 @@ def _i7(j,n,c,k,*,a=True,m=None,d=None,e=None,x=_aC):
  if f:=_j(j,c,h=False,a=a):return None,f
  if not(q:=_N(j,c,k,j=False,f=(o,l),h=m,c=d)):return None,f'所選到期價外買權中，沒有 delta 介於 {o:.2f}–{l:.2f} 的履約價'
  if not(q:=_filter_liquid(q,x)):return None,_LQ.format('買權')
- i=_h6(h,rules.PROTECTIVE_PUT_DELTA);b=_k3(i,_L(i,c,k,e=True,b=True));return{'put':b,'items':[{'role':r,'call':(t:=_k3(s,_L(s,c,k,e=False,b=False))),'net_premium_per_share':(p:=round(t[_bb]-b[_bb],4)),'max_loss_per_share':round(c-b[_u]-p,4),'max_gain_per_share':round(t[_u]-c+p,4),'break_even':round(c-p,4),'worst_case_net_per_share':round(t[_ac]-b[_ad],4)}for r,s in _a3(q,o,l,b=False)]},None
+ i=_h6(h,rules.PROTECTIVE_PUT_DELTA);b=_k3(i,_L(i,c,k,e=True,b=True));items=[it for _,s in _a3(q,o,l,b=False)for t in(_k3(s,_L(s,c,k,e=False,b=False)),)for p in(round(t[_bb]-b[_bb],4),)for it in({'call':t,'net_premium_per_share':p,'max_loss_per_share':round(c-b[_u]-p,4),'max_gain_per_share':round(t[_u]-c+p,4),'break_even':round(c-p,4),'worst_case_net_per_share':round(t[_ac]-b[_ad],4)},)if it['max_gain_per_share']>0]
+ if not items:return None,'所選到期無正向最大獲利之領口組合'
+ return{'put':b,'items':[{'role':'BALANCED'if idx else'CONSERVATIVE',**it}for idx,it in enumerate(items)]},None
 _d2=lambda d,puts,c,dte,*,model=None,prepared_calls=None,prepared_puts=None,call_reason=None,put_reason=None,x=_aC:(lambda f,g,a,e:{'csp':{_av:f}if f else{_k:_diag((put_reason if not f and put_reason else g)or'')},_aB:a if a else{_k:_diag((put_reason if not a and put_reason else call_reason if not a and call_reason and(not prepared_calls)else e)or'')}})(*_c6(puts,c,dte,l=model,f=prepared_puts,x=x),*_i7(d,puts,c,dte,m=model,d=prepared_calls,e=prepared_puts,x=x));_b2=lambda c,f,g,a,*,e,b=None:f'{a} 到期已過期，不提供備兌買權建議'if g<0 else f'{a} 到期未取得可核驗買權報價，不提供備兌買權建議'if not c else _diag(f"{a}：{d}{(f'；{_W}'if not any((_l(r.get('bid'),r.get('ask'))for r in c))else'')}")if(d:=_j(c,f,h=False))else _diag(f"{a}：{b or'缺少可核驗的共同 Delta 模型'}；不提供備兌買權建議")if e is None else f'{a} 到期的價外買權中，沒有 Delta 不超過 {_r:.2f} 的履約價'
 def _ideas(calls, puts, spot, days, currency, expiry, monthly_rule):
  """The two buy strategies go with the monthly contract, also when the weekly choice is that same contract."""
@@ -211,7 +213,8 @@ def _j40(e,E,j,o,*,d=None):
   if not y:a.append(_4(_ab,e,c,_aE,expiry=l));v[c]={_k:'Yahoo 本次有鏈回應但買權欄位／標準100股美元合約無法解析（非證明未上市）'}
   else:a.append(_4(_ab,e,c,_aZ,expiry=l,read=True,two_sided=any(_l(r[_ac],r[_ad])for r in y),eligible_rows=len(y)));v[c]=_c7(e,l,K,E,y,h=_aC,x=I,p=f'{D}?date={l}',r=_a2,q=o,y=j.isoformat(),z=J,i=_F,w=z,l=q,f=d)
  # the time of fetching alone looks fresh through a weekend; the day of the quotes comes with the chain
- if day:=_a8((getattr(h,'underlying',None)or{}).get('regularMarketTime')):
+ u_src=getattr(h,'underlying',None)or((m[1]if(m:=getattr(_j1,'meta',None))and m[0]==e else{})or{})
+ if day:=_a8(u_src.get('regularMarketTime')):
   for c in v.values():
    if _k not in c:c['source_quote_date']=rules.exchange_date(rules.parse_utc_instant(day),_ab).isoformat()
  return CyclesResult(v,health=a)
@@ -301,7 +304,7 @@ def observe(symbol,today,stamp):
   # one failed read would cost the symbol the whole slot; a Ticker caches its failure, so ask a new one
   for _ in 1,2:
    if not _R(g.get('regularMarketPrice')):g=_try(yf.Ticker(symbol).get_history_metadata,{})
- _j1.chain=t,c;price=_R(g.get('regularMarketPrice'))
+ _j1.chain=t,c;_j1.meta=symbol,g;price=_R(g.get('regularMarketPrice'))
  if not price:return
  a={_ag:symbol,'display':f,'price':price,_ak:g.get(_ak),'asof':_a8(g.get('regularMarketTime')),_cc:iso(utc_now()),_bh:'Yahoo Finance (unofficial, delayed)',_cd:f'https://finance.yahoo.com/quote/{symbol}'}
  try:h=Observation(a,symbol,_j8(symbol,price,today,stamp,a=load_historical_volatility(symbol,a.get(_ak),stamp)))if'.'not in symbol else Observation(a,symbol,nordic_options(symbol,f,price,today,stamp,spot_currency=a.get(_ak),historical_volatility=load_historical_volatility(symbol,a.get(_ak),stamp)))if symbol.endswith(_U5)else None
@@ -312,13 +315,16 @@ def collect(symbols,work,deadline):
  a=list(reversed(symbols));b={};d=threading.Lock()
  def e():
   _j1.deadline=deadline
-  while True:
-   with d:
-    if not a or time.monotonic()>deadline:return
-    f=a.pop()
-   g=work(f)
-   with d:
-    if time.monotonic()<=deadline:b[f]=g
+  try:
+   while True:
+    with d:
+     if not a or time.monotonic()>deadline:return
+     f=a.pop()
+    g=work(f)
+    with d:
+     if time.monotonic()<=deadline:b[f]=g
+  finally:
+   if(s:=getattr(_j1,'nq',None))is not None:_try(s.close);_j1.nq=None
  c=[threading.Thread(target=e,name=f'observe-{i}',daemon=True)for i in range(min(_k1,len(symbols)))]
  for t in c:t.start()
  for t in c:t.join(None if math.isinf(deadline)else max(0.,deadline-time.monotonic()))

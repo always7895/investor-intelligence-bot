@@ -5,7 +5,7 @@ _D,_F,_H='PRICE_HISTORY_UNDER_2Y','history_start','TAIEX_ELEC'
 import sys as _sys_p,pathlib as _pl_p,math;_sd_p=str(_pl_p.Path(__file__).resolve().parent);_sd_p in _sys_p.path or _sys_p.path.insert(0,_sd_p);import functools,json,re,sys;from datetime import date,datetime,timedelta,timezone;from pathlib import Path;from core_primitives import finite_float,markets_registry,parse_utc_iso,pos_float,sha256_hex as sha
 import build_price_shards as yts,card_extras,company_news,core_primitives as cp,publish_sealed_snapshot as pub,v342_cadence as cadence,v345_collect as offslot;vm_builder,_req=pub,cp.req;_REPO=Path(__file__).resolve().parents[1];SCRATCH=_REPO;OUT=SCRATCH/_bQ
 D0,D1=date.fromisoformat,cp.parse_iso_day
-OPTIONS_FILE=SCRATCH/'data/v342-options/market_quotes_options.json';PRICE_CACHE_FILE,MACRO_BODY_MAX_BYTES=SCRATCH/_bL,130000
+OPTIONS_FILE=SCRATCH/'data/v342-options/market_quotes_options.json';PRICE_CACHE_FILE,MACRO_BODY_MAX_BYTES=SCRATCH/_bL,180000
 OPTION_BLOB_MAX_BYTES,OPTION_COVERAGE_MAX_BYTES,OPTION_SHARD_KEYS=300000,100000,(_bf,'v213:options:v2:s1');TAIFEX_KEY,TAIFEX_MAX_AGE_DAYS,TAIFEX_BLOB_MAX_BYTES,TAIFEX_EXPIRIES,TAIFEX_STRIKES='v213:taifex-eod:v1',12,60000,2,3;jd,_rj,_try=cp.compact_json,cp.rjson,cp.try_do
 _CAT=_rj(_REPO/'config/bottleneck-search-catalog-v1.json');_SU=_CAT['seal_ui'];_safe=lambda default=None:lambda fn:functools.wraps(fn)(lambda*a,**kw:_try(lambda:fn(*a,**kw),default));_ev_day=lambda report:D0(str(report[_k])[:10])if report.get(_k)else date.today()
 def _interleave_by_suffix(symbols):
@@ -127,11 +127,11 @@ def macro_body(now_stamp):
  if b:j,u,A=d.load_rotation_candidates(doc=f[_u])
  else:j,u,A=d.load_rotation_candidates(macro_file())
  if A is None:return None
- g,(x,y)={k:v for k,v in A.items()if k!='company_ranking'},d.evaluate_candidates(j);o,u=_try(lambda:macro_serenity(g.get(_bm)or[],u),(None,u));z=update(SCRATCH/'data/v342-macro/top5_history.json',[{'id':c[_W],_aA:c['industry_name']}for c in x[:5]],g.get(_bm)or[],(i+timedelta(hours=8)).strftime('%Y-%m-%d'),{c[_W]for c in x});ty=g.get('treasury_yields');ty={'ty':{'d':str(ty.get('date')or'')[:10],**dict(zip(('y2','y10','y30','sp'),q))}}if _Q(ty,dict)and None not in(q:=[finite_float(ty.get(k))for k in('y2','y10','y30','spread_10y_2y_bps')])else{};k=[c for c in x[:20]if c[_W]in u];p=lambda k,t,*a:(print(t,*(f"#{c['rank']} {c['industry_name']}"for c in a),file=sys.stderr),cadence.append_run_log(SCRATCH,'seal',f'MACRO_{k}:{len(a)}',a[0][_W]))
- if x[20:]:p('TRUNCATED','宏觀產業逾 20，截斷',*x[20:])
+ g,(x,y)={k:v for k,v in A.items()if k!='company_ranking'},d.evaluate_candidates(j);o,u=_try(lambda:macro_serenity(g.get(_bm)or[],u),(None,u));z=update(SCRATCH/'data/v342-macro/top5_history.json',[{'id':c[_W],_aA:c['industry_name']}for c in x[:5]],g.get(_bm)or[],(i+timedelta(hours=8)).strftime('%Y-%m-%d'),{c[_W]for c in x});ty=g.get('treasury_yields');ty={'ty':{'d':str(ty.get('date')or'')[:10],**dict(zip(('y2','y10','y30','sp'),q))}}if _Q(ty,dict)and None not in(q:=[finite_float(ty.get(k))for k in('y2','y10','y30','spread_10y_2y_bps')])else{};k=[c for c in x[:27]if c[_W]in u];p=lambda k,t,*a:(print(t,*(f"#{c['rank']} {c['industry_name']}"for c in a),file=sys.stderr),cadence.append_run_log(SCRATCH,'seal',f'MACRO_{k}:{len(a)}',a[0][_W]))
+ if x[27:]:p('TRUNCATED','宏觀產業逾 27，截斷',*x[27:])
  while len((w:=jd({**d.build_macro_overview_output(x,y,deep_analyses=u,rotation=g,generated_at=now_stamp,rotation_history=z),**({'serenity_context':o}if o else{}),**ty})).encode())>MACRO_BODY_MAX_BYTES:
-  if k:c=k.pop();del u[c[_W]];p('TRIMMED','宏觀逾 130KB，移除深度分析',c)
-  elif x[5:]:*x,c=x[:20];p('TRIMMED','宏觀逾 130KB，移除產業卡',c)
+  if k:c=k.pop();del u[c[_W]];p('TRIMMED','宏觀逾 180KB，移除深度分析',c)
+  elif x[5:]:*x,c=x[:27];p('TRIMMED','宏觀逾 180KB，移除產業卡',c)
   else:return
  return w
 @_safe(lambda:(None,{}))

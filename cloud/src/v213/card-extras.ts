@@ -16,7 +16,7 @@ import {
 // ---- validation ------------------------------------------------------------------------------------------
 
 type Rule = (value: any) => boolean;
-const words = (max: number): Rule => (v) => strRange(v, max) && !/[\0-\x1f\x7f]/.test(v);
+const words = (max: number): Rule => (v) => strRange(v, max) && v.trim().length > 0 && !/[\0-\x1f\x7f]/.test(v);
 const percent: Rule = (v) => isFiniteNum(v) && Math.abs(v) < 100_000;
 const orNull = (rule: Rule): Rule => (v) => v === null || rule(v);
 const oneOf = (...list: any[]): Rule => (v) => list.includes(v);
@@ -62,7 +62,7 @@ export function cleanExtras(body: any): void {
   if (isRecord(body.x)) {
     for (const [symbol, facts] of Object.entries<any>(body.x)) {
       if (!isRecord(facts)) delete body.x[symbol];
-      else for (const key of Object.keys(facts)) if (!FIELD_RULES[key]?.(facts[key])) delete facts[key];
+      else for (const key of Object.keys(facts)) { let ok = false; try { ok = Boolean(FIELD_RULES[key]?.(facts[key])); } catch {} if (!ok) delete facts[key]; }
     }
   } else delete body.x;
   if (!isTrackRecord(body.tr)) delete body.tr;
@@ -137,7 +137,8 @@ const BAD_NEWS = new Set<string>(["處置股分盤交易", "證交所注意股",
   "CASH_CONVERSION_WEAK EQUITY_CAPTURE_OVERHANG ATM_SALES_OVERHANG AUDITOR_CHANGE_8K_401 IMPAIRMENT_8K_206 " +
   "LEAD_BULLWHIP_BLOCKED MA_INORGANIC_DISCOUNT MILESTONE_MIRAGE_CLAMP CYCLICAL_PEAK_MARGIN_HIGH CYCLICAL_PEAK_TRAP " +
   "BASE_EFFECT_2Y_STACK CAPEX_BLOAT_LOW_IROIC CASHFLOW_FLOAT_ANOMALY INTEREST_COVERAGE_DISTRESS " +
-  "ONE_OFF_OPERATING_GAIN_SUSPECT NON_OPERATING_INTEREST_WINDFALL SERIAL_ATM_OVERHANG ACQUISITION_UNQUANTIFIED")]);
+  "ONE_OFF_OPERATING_GAIN_SUSPECT NON_OPERATING_INTEREST_WINDFALL SERIAL_ATM_OVERHANG ACQUISITION_UNQUANTIFIED " +
+  "SLOAN_ACCRUAL_HIGH SBC_MASKED_FCF FCF_BURN_DAMPER CYCLICAL_PEAK_INVENTORY_TRAP LOW_MARGIN_PASSTHROUGH_DRAG")]);
 const PLAIN: Record<string, string> = { 單季營收跳躍變化: "營收單季暴增，能否延續待查" };
 
 export const signals = (check: any) => ({
