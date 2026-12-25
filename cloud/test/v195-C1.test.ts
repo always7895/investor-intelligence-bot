@@ -157,8 +157,10 @@ describe("good and bad news", () => {
   });
 
   it("an empty event list says why, by market", () => {
-    expect(noEventText("6857.T", {})).toBe("本市場未接公告來源");
-    expect(noEventText("6857.T", undefined)).toBe("本市場未接公告來源");
+    expect(noEventText("SOI.PA", {})).toBe("本市場未接公告來源");
+    expect(noEventText("SOI.PA", undefined)).toBe("本市場未接公告來源");
+    expect(noEventText("6857.T", {})).toBe("近 30 日未收到公告（來源：日本東證 TDnet）");
+    expect(noEventText("6857.T", undefined)).toBe("本輪未收錄公告（來源：日本東證 TDnet）");
     expect(noEventText("BRK.B", {})).toBe("本市場未接公告來源");
     expect(noEventText("MU", {})).toContain("SEC 申報");
     expect(noEventText("2059.TW", {})).toBe("近 30 日未收到公告（來源：證交所）");

@@ -368,6 +368,27 @@ def fetch_treasury_yields(as_of=None):
   except Exception:continue
   return d if(as_of-date.fromisoformat(d["date"])).days<=10 else None
  return None
+FRED_CSV_URL="https://fred.stlouisfed.org/graph/fredgraph.csv?id={series}"
+def parse_fred_csv(raw,as_of=None):
+ as_of=as_of or date.today();rows=[]
+ for r in csv.reader(io.StringIO(raw.decode("utf-8-sig"))):
+  if len(r)<2 or not(d:=cp.parse_iso_day(r[0].strip()))or d>as_of:continue
+  if(v:=cp.finite_float(r[1].strip(),allow_str=True))is not None:rows.append((d,v))
+ return sorted(rows)
+def fetch_fred_macro(as_of=None):
+ as_of=as_of or date.today();out={}
+ for sid in("BAMLH0A0HYM2","IPG3344S"):
+  u=FRED_CSV_URL.format(series=sid)
+  try:
+   with cp.opener_for(u)(urllib.request.Request(u,headers={_aN:_cb,"Accept":"text/csv"}),timeout=20)as r:rs=parse_fred_csv(cp.read_bounded_stream(r,2000000),as_of)
+  except Exception:continue
+  if not rs:continue
+  d1,v1=rs[len(rs)-1]
+  if sid=="BAMLH0A0HYM2"and(as_of-d1).days<=14 and 0<v1<50:out.update(hy_date=d1.isoformat(),hy_oas=round(v1,2))
+  elif sid=="IPG3344S"and(as_of-d1).days<=75 and 0<v1<1000:
+   pv=next((v0 for d0,v0 in reversed(rs[:-1])if 335<=(d1-d0).days<=395 and v0>0),None)
+   if pv:out.update(semi_ip_date=d1.isoformat(),semi_ip_yoy=round((v1/pv-1.)*100.,1))
+ return out or None
 def main():
  ap=argparse.ArgumentParser(description=__doc__);ap.add_argument("--refresh",action=_de);ap.add_argument(_b7,type=float);ap.add_argument("--output",type=Path,default=OUTPUT_PATH);ap.add_argument("--signals",type=Path);ap.add_argument("--as-of");ap.add_argument("--scope",choices=(_aC,_av),default=_aC);a=ap.parse_args()
  if a.signals is not None or a.as_of is not None:
@@ -381,6 +402,8 @@ def main():
  except Exception as err:print(json.dumps({_aa:"FAILED","error":type(err).__name__}));return 1
  c=fetch_treasury_yields(datetime.now(timezone.utc).date())
  if c:g["treasury_yields"]=c
+ fr=fetch_fred_macro(datetime.now(timezone.utc).date())
+ if fr:g["fred_macro"]=fr
  atomic_write(a.output,g);print(json.dumps({_aa:"OK",_ad:g[_ad],"admitted":len(g[_cR]),"unavailable_sources":g["unavailable_sources"],"top":[{_G:r[_G],_A:r[_A][_A],_K:r[_K]}for r in g[_au][:8]]},ensure_ascii=False));return 0
 import xml.etree.ElementTree as ET,html,urllib.request;from urllib.parse import urlparse;DEFAULT_UNIVERSE,DEFAULT_TICKERS,DEFAULT_CACHE=ROOT/_aD/"bottleneck-layers-v3.json",ROOT/_X/_ai/"v21"/"company_tickers_exchange.json",ROOT/_X/_ai/"public_event_research_latest.json";SCHEMA,SEC_FORMS,EVENT_LIMIT_PER_SYMBOL="public-events-r2b-v1",frozenset(("8-K","8-K/A","425","S-4","S-4/A")),5;SYMBOL,DATE,SEC_ARCHIVES=re.compile(r"^[A-Z0-9][A-Z0-9.-]{0,15}$"),re.compile(r"^20[0-9]{2}-[01][0-9]-[0-3][0-9]$"),"https://www.sec.gov/Archives/edgar/data/";SUPPORTED_ORIGINS={"US":(_b5,_bF),"TW":("mops.twse.com.tw","mopsov.twse.com.tw","www.twse.com.tw","openapi.twse.com.tw","www.tpex.org.tw"),"KR":("dart.fss.or.kr","englishdart.fss.or.kr","kind.krx.co.kr")};TW_NOTICE_URLS,DART_RSS_URL,BODY_LIMIT=("https://openapi.twse.com.tw/v1/opendata/t187ap04_L","https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap04_O"),"https://dart.fss.or.kr/api/todayRSS.xml",12*1024*1024;METADATA_LABELS={"US":"SEC 公告（內容待查）","TW":_dl,"KR":_dl};_a=lambda source,status,reason,**extra:{_aG:source,_aa:status,"reason_zh":reason,**extra};_day=lambda value:cp.parse_iso_day(value)if _2(value,str)and DATE.fullmatch(value)else None;_j=lambda p:json.loads(p.read_text(_O));PE_req=cp.req;_m=lambda sym,mkt,form,day,url,**extra:{_C:sym,_I:mkt,"form":form,_S:day,_B:url,_aP:METADATA_LABELS[mkt],_aa:_cd,_ay:_aM,**extra};_q=lambda fetch,url:(PE_req(type(a:=fetch(url))is bytes and a and len(a)<=BODY_LIMIT,"PUBLIC_EVENT_PAYLOAD_INVALID"),a)[-1];_w=lambda raw,market:_2(raw,str)and len(raw)<=500 and cp.try_do(lambda:(u:=urlparse(raw)).scheme=="https"and u.hostname in SUPPORTED_ORIGINS.get(market,())and u.port in(None,443)and u.username is None and u.password is None and not u.fragment,False,ValueError);sec_daily_index_events=lambda raw,*,cik_map,cutoff:(PE_req(re.search("CIK\\|Company Name\\|Form Type\\|Date Filed\\|File ?[Nn]ame",h:=raw.decode("utf-8-sig")),"SEC_DAILY_INDEX_INVALID"),d:={},c:=[],[d.setdefault(b,[]).append(i)for i,b in cik_map.items()if SYMBOL.fullmatch(i)and type(b)is int and b>0],[((PE_req(len(a)==5,_cg),[(b:=o,_:=n,p:=l,g:=k,f:=j)for o,n,l,k,j in[a]],(e:=_day(re.sub(r"^(\d{4})(\d\d)(\d\d)$",r"\1-\2-\3",g)),m:=re.fullmatch(r"edgar/data/(\d+)/(\d{10}-\d{2}-\d{6})\.txt",f)),PE_req(b.isdigit()and m and int(b)==int(m[1])and e and e<=cutoff,_cg),c.extend(_m(sym,"US",p,e.isoformat(),"https://www.sec.gov/Archives/"+f)for sym in d.get(int(b),[])))if not(len(a)<3 or a[2]not in SEC_FORMS)else None,None)[-1]for a in(ln.split("|")for ln in h.splitlines())],c)[-1];twse_notice_events=lambda raw,*,source_url,cutoff:(PE_req(source_url in TW_NOTICE_URLS,"TW_NOTICE_SOURCE_INVALID"),PE_req(_2(g:=json.loads(raw),list),"TW_NOTICE_SHAPE"),(b:=[],e:=".TW"if source_url==TW_NOTICE_URLS[0]else".TWO"),[(PE_req(_2(c,dict),"TW_NOTICE_ROW_INVALID"),(d:=c.get(_1)or c.get("SecuritiesCompanyCode"),a:=str(c.get("發言日期",""))),PE_req(_2(d,str)and re.fullmatch(r"\d{4,6}",d)and re.fullmatch(r"\d{7}",a),"TW_NOTICE_IDENTITY_DATE_MISSING"),PE_req((f:=_day(f"{int(a[:3])+1911:04d}-{a[3:5]}-{a[5:]}"))is not None,"TW_NOTICE_DATE_INVALID"),b.append(_m(d+e,"TW","MOPS_NOTICE",f.isoformat(),source_url,source_record_sha256=cp.sha256_hex(json.dumps(c,sort_keys=True,ensure_ascii=False))))if f<=cutoff else None,None)[-1]for c in g],b)[-1];dart_rss_notices=lambda raw,*,cutoff:(b:=ET.fromstring(raw),PE_req(b.tag=="rss"and b.find("channel")is not None,"DART_RSS_INVALID"),a:=[],[(PE_req(re.fullmatch(r"https://dart\.fss\.or\.kr/api/link\.jsp\?rcpNo=\d{14}",e:=c.findtext("link","")),"DART_RECEIPT_INVALID"),PE_req((d:=cp.parse_utc_flex(c.findtext("pubDate","")))is not None,"DART_DATE_INVALID"),a.append({_I:"KR",_S:d.date().isoformat(),_B:e,_aa:"ISSUER_IDENTITY_UNVERIFIED",_ay:_aM,"reason_zh":"免費 DART 公開快訊未提供股票代號；未核對官方身分前不建立股票候選。"})if d.date()<=cutoff else None,None)[-1]for c in b.findall("./channel/item")],a)[-1]
 def refresh_public_discovery(*,cutoff,cik_map,fetch,sec_fetch=None,lookback_days=7):

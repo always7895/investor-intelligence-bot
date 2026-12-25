@@ -168,14 +168,25 @@ def build_inputs(report,root,now,price_doc=None,fund=None,*,index=None,tw=None,l
     if ai and(len(qs)>=4 or ac):a.update(rev_ccy=ai,**{_E:qs,_aI:_an}if len(qs)>=4 else{},**{_T:ac}if ac else{});a.pop(_R,None)
    if e and ai:
     if qs and not a.get(_E):a["all_quarters"]=qs
-    cs_e=nsf._ccy_guard(e,m.isoformat())[0]
+    cs_e,ccy_g,_=nsf._ccy_guard(e,m.isoformat());c_use=ccy_g or ai
     ar_e=nsf._pit_rows(cs_e,"annualTotalRevenue",m.isoformat())or nsf._pit_rows(cs_e,"annualOperatingRevenue",m.isoformat())
     if ar_e:a["ann_series"]=[[d0,float(v0)]for d0,v0 in ar_e if cp.pos_float(v0)]
-    qni=nsf._pit_rows(cs_e,"quarterlyNetIncome",m.isoformat())
-    ani=nsf._pit_rows(cs_e,"annualNetIncome",m.isoformat())
-    q4_ok=len(qni)>=4 and all(rt.QUARTER_GAP_DAYS[0]<=(_a(qni[k+1][0])-_a(qni[k][0])).days<=rt.QUARTER_GAP_DAYS[1]for k in range(len(qni)-4,len(qni)-1))and(not ani or qni[len(qni)-1][0]>=ani[len(ani)-1][0])
-    ni_v=sum(v0 for _,v0 in qni[-4:])if q4_ok else(ani[len(ani)-1][1]if ani else None)
-    if ni_v is not None and ni_v<=0:a["loss_making"]=True
+    tr_e=nsf._pit_rows(cs_e,"trailingTotalRevenue",m.isoformat())or nsf._pit_rows(cs_e,"trailingOperatingRevenue",m.isoformat())
+    tr_ni_set=False
+    if tr_e and not a.get(_E):
+     td0,tv0=tr_e[len(tr_e)-1];ae0,av0=ar_e[len(ar_e)-1]if ar_e else(str((a.get(_T)or{}).get(_l)or""),(a.get(_T)or{}).get(_A))
+     if cp.pos_float(tv0)and ae0 and 120<=(_a(td0)-_a(ae0)).days<=260:
+      a.update(rev_ccy=c_use,annual={_l:td0,_A:float(tv0),**({_az:float(av0)}if cp.pos_float(av0)else{})});a.pop(_R,None)
+      tni=nsf._pit_rows(cs_e,"trailingNetIncome",m.isoformat())
+      if tni and tni[len(tni)-1][0]==td0:
+       tr_ni_set=True
+       if tni[len(tni)-1][1]<=0:a["loss_making"]=True
+    if not tr_ni_set:
+     qni=nsf._pit_rows(cs_e,"quarterlyNetIncome",m.isoformat())
+     ani=nsf._pit_rows(cs_e,"annualNetIncome",m.isoformat())
+     q4_ok=len(qni)>=4 and all(rt.QUARTER_GAP_DAYS[0]<=(_a(qni[k+1][0])-_a(qni[k][0])).days<=rt.QUARTER_GAP_DAYS[1]for k in range(len(qni)-4,len(qni)-1))and(not ani or qni[len(qni)-1][0]>=ani[len(ani)-1][0])
+     ni_v=sum(v0 for _,v0 in qni[-4:])if q4_ok else(ani[len(ani)-1][1]if ani else None)
+     if not a.get("loss_making")and ni_v is not None and ni_v<=0:a["loss_making"]=True
    if not a.get("loss_making")and f in t and(nim_v:=_num(t[f].get("net_income_margin")))is not None and nim_v<=0:a["loss_making"]=True
    if not a.get("loss_making")and d:
     ni_t=next((x for rs in _cands(d,"ni",True,unit=a.get(_P)or unit_of(d))if(x:=_ttm(rs,m.isoformat()))is not None and(m-_a(x[1])).days<=STALE_DAYS),None)

@@ -19,7 +19,7 @@ import sys
 import time
 import unicodedata
 import urllib.parse
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -29,24 +29,23 @@ SCHEMA = "nonus-events-v1"
 OUTPUT = "data/cache/nonus_events_latest.json"
 KEEP_DAYS, KEEP_ROWS, TEXT_MAX = 30, 5, 60
 MAX_AGE_DAYS = 7
-REQUESTS_PER_DAY, KR_STOP_AT, KR_PER_RUN = 30, 20, 2  # KR stops early so that Taiwan and AFM always keep their share
+REQUESTS_PER_DAY, COMPANY_STOP_AT, KR_PER_RUN = 90, 78, 2  # reserve 12/day for TWSE/TPEx/AFM exchange lists
+KR_STOP_AT = COMPANY_STOP_AT
 MAX_BYTES = 12_000_000
 NO_SOURCE = "本市場未接公告來源"
 AGENT = "Mozilla/5.0 (compatible; public-data-reader/1.0)"
-HOSTS = ("openapi.twse.com.tw", "www.tpex.org.tw", "dart.fss.or.kr", "www.afm.nl")
 _CATALOG_DOC = cp.safe_read_json(Path(__file__).resolve().parents[1] / "config/bottleneck-search-catalog-v1.json") or {}
 _NE_CFG = _CATALOG_DOC.get("nonus_events_cfg") or {}
+HOSTS = tuple(_NE_CFG.get("hosts") or ())
 TW_URLS = {k: tuple(v) for k, v in (_NE_CFG.get("tw_urls") or {}).items()}
-TW_LINK = "https://mops.twse.com.tw/mops/#/web/t146sb05?companyId="
-DART_SEARCH, DART_RSS = "https://dart.fss.or.kr/dsae001/search.ax", "https://dart.fss.or.kr/api/companyRSS.xml?crpCd="
-AFM_CSV = "https://www.afm.nl/export.aspx?type=fb94a1d1-ee14-4103-b6ca-02ad6ec9d8b6&format=csv"
-AFM_LINK = "https://www.afm.nl/en/sector/registers/meldingenregisters/openbaarmaking-voorwetenschap"
+_U = _NE_CFG.get("urls") or {}
+TW_LINK, DART_SEARCH, DART_RSS, AFM_CSV, AFM_LINK = _U["tw_link"], _U["dart_search"], _U["dart_rss"], _U["afm_csv"], _U["afm_link"]
+TDNET_URL, HKEX_STOCKS_URL, HKEX_SEARCH_URL, ASX_ANN_URL = _U["tdnet"], _U["hkex_stocks"], _U["hkex_search"], _U["asx"]
 SOURCE_OF = dict(_NE_CFG.get("source_of") or {})
 RIGHTS = {k: tuple(v) for k, v in (_NE_CFG.get("rights") or {}).items()}
-# Not in that file: one entry dated today makes the whole policy invalid for every earlier clock, tests included.
-# "May only be copied and/or distributed ... with the explicit acknowledgement of the AFM as the source" (robots.txt: Allow /)
-# https://www.afm.nl/en/over-de-afm/over-deze-website
 AFM_REVIEWED, AFM_REVIEW_ENDS = "2026-12-23", "2027-12-23"
+_compile_rules = lambda key: [(t, re.compile(m, re.I), re.compile(n, re.I)) for t, m, n in (_NE_CFG.get(key) or ())]
+TDNET_RULES, HKEX_RULES, ASX_RULES = _compile_rules("tdnet_rules"), _compile_rules("hkex_rules"), _compile_rules("asx_rules")
 
 TW_NEVER = re.compile("更正|澄清|撤銷|取消|駁回|報導|傳聞")
 TW_RULES = [(tone, rule, tuple(clauses) if clauses else None, re.compile(must), re.compile(never))
@@ -56,7 +55,7 @@ KR_FORMS = {k: tuple(v) for k, v in (_CATALOG_DOC.get("kr_forms") or {}).items()
 KR_SUFFIXES = tuple(tuple(r) for r in (_NE_CFG.get("kr_suffixes") or ()))
 KR_SUBSIDIARY = re.compile(r"\((자회사|종속회사)의주요경영사항\)")
 AFM_BUYBACK = re.compile(r"(?i)\b(share|stock)\s+(repurchase|buy-?\s?back)|repurchase program")
-LEGAL_FORMS = {"nv", "plc", "bv", "se", "sa", "ltd", "limited", "holding", "holdings", "group", "groep", "koninklijke"}
+LEGAL_FORMS = set(_NE_CFG.get("legal_forms") or ())
 
 
 def cut(text, limit=TEXT_MAX):
@@ -211,11 +210,71 @@ def listed_names(root, symbols):
             if r[0] in codes and r[1] == "EURONEXT AMSTERDAM"}
 
 
+def _rule_tone(title, rules):
+    tones = {t for t, must, never in rules if must.search(title) and not never.search(title)}
+    return tones.pop() if len(tones) == 1 else "0"
+
+
+def _ok_url(u, prefix, fallback):
+    return u if isinstance(u, str) and len(u) <= 160 and u.startswith(prefix) and not any(ord(c) <= 32 for c in u) else fallback
+
+
+def tdnet_rows(raw):
+    items = (json.loads(raw.decode("utf-8", "replace")) or {}).get("items") or []
+    out = []
+    for it in items:
+        td = it.get("Tdnet") if isinstance(it, dict) else None
+        if not isinstance(td, dict):
+            continue
+        day, title, link = str(td.get("pubdate") or "")[:10], str(td.get("title") or "").strip(), str(td.get("document_url") or "")
+        if link.startswith("https://webapi.yanoshin.jp/rd.php?https://www.release.tdnet.info/"):
+            link = link.split("?", 1)[1]
+        if cp.parse_iso_day(day) and title:
+            out.append([day, _rule_tone(title, TDNET_RULES), cut("日文開示：" + title), "TDNET", _ok_url(link, "https://www.release.tdnet.info/", "https://www.release.tdnet.info/")])
+    return sorted(out, key=lambda r: r[0], reverse=True)
+
+
+def hkex_rows(raw):
+    body = json.loads(raw.decode("utf-8", "replace"))
+    cp.req(isinstance(body, dict) and "result" in body, "HKEX_FORMAT_CHANGED")
+    parsed = json.loads(body["result"]) if isinstance(body.get("result"), str) else body.get("result")
+    cp.req(parsed is None or isinstance(parsed, list), "HKEX_FORMAT_CHANGED")
+    arr = parsed or []
+    out = []
+    for it in arr:
+        if not isinstance(it, dict):
+            continue
+        m = re.match(r"(\d{2})/(\d{2})/(\d{4})", str(it.get("DATE_TIME") or ""))
+        title = html.unescape(re.sub(r"<[^>]+>", " ", str(it.get("TITLE") or it.get("SHORT_TEXT") or ""))).strip()
+        if not (m and title):
+            continue
+        day = f"{m[3]}-{m[2]}-{m[1]}"
+        link = str(it.get("FILE_LINK") or "")
+        url = _ok_url("https://www1.hkexnews.hk" + link if link.startswith("/") else "", "https://www1.hkexnews.hk/", "https://www1.hkexnews.hk/")
+        if cp.parse_iso_day(day):
+            out.append([day, _rule_tone(title, HKEX_RULES), cut(title), "HKEX", url])
+    return sorted(out, key=lambda r: r[0], reverse=True)
+
+
+def asx_rows(raw):
+    items = ((json.loads(raw.decode("utf-8", "replace")) or {}).get("data") or {}).get("items") or []
+    out = []
+    for it in items:
+        if not isinstance(it, dict):
+            continue
+        day, title = str(it.get("date") or "")[:10], str(it.get("headline") or it.get("header") or "").strip()
+        u = _ok_url(str(it.get("url") or ""), "https://", "https://www.asx.com.au/")
+        if cp.parse_iso_day(day) and title:
+            out.append([day, _rule_tone(title, ASX_RULES), cut(title), "ASX", u])
+    return sorted(out, key=lambda r: r[0], reverse=True)
+
+
 def admitted(root, now):
     import public_options_provider_gate as gate
     policy = gate.load_public_data_policy(root, today=now.date())
-    afm = {"AFM"} if AFM_REVIEWED <= now.date().isoformat() <= AFM_REVIEW_ENDS else set()
-    return afm | {source for source, (provider, place, venue) in RIGHTS.items() if gate.public_data_source_admission(
+    day_s = now.date().isoformat()
+    rev = {"AFM", "TDNET", "HKEX", "ASX"} if AFM_REVIEWED <= day_s <= AFM_REVIEW_ENDS else set()
+    return rev | {source for source, (provider, place, venue) in RIGHTS.items() if gate.public_data_source_admission(
         {"provider_id": provider, "jurisdiction": place, "venue": venue, "data_kind": "exchange_notice_metadata",
          "publication_scope": "public_line_display"}, policy) is None}
 
@@ -321,7 +380,65 @@ def collect(root, now, fetch, *, allowed, sleep=time.sleep):
             else:
                 entry.update(status="FAIL", reason=kr_err)
             sources["DART"] = entry
-    for source in set(SOURCE_OF.values()) - set(allowed):
+    def poll_exchange(src, suffixes, per_run, fn):
+        if src not in allowed:
+            return
+        cards = pool_symbols(root, suffixes, CARDS)
+        last = {s: companies.get(s, {}).get("tried") or "" for s in pool_symbols(root, suffixes)}
+        if not last:
+            sources.pop(src, None)
+            return
+        wanted = sorted((s for s in last if old(last[s], 20)), key=lambda s: (s not in cards, last[s]))
+        ok_n = tot_n = 0
+        err_s = None
+        for sym in wanted[:per_run]:
+            if used >= COMPANY_STOP_AT:
+                break
+            companies[sym] = {**companies.get(sym, {}), "tried": stamp}
+            try:
+                got = fn(sym)
+                rows[sym] = merge(rows.get(sym, []), got, today)
+                companies[sym]["at"] = stamp
+                tot_n += len(rows[sym])
+                ok_n += 1
+            except Exception as error:
+                err_s = str(error)[:80] or type(error).__name__
+                failed.append(src)
+        if ok_n or err_s:
+            entry = {**sources.get(src, {}), "tried": stamp}
+            if ok_n:
+                entry.update(status="OK", at=stamp, n=tot_n)
+                entry.pop("reason", None)
+            else:
+                entry.update(status="FAIL", reason=err_s)
+            sources[src] = entry
+
+    poll_exchange("TDNET", (".T",), 3, lambda s: tdnet_rows(get(TDNET_URL.format(code=s[:-2]))))
+    poll_exchange("ASX", (".AX",), 2, lambda s: asx_rows(get(ASX_ANN_URL.format(code=s[:-3]))))
+    if "HKEX" in allowed and pool_symbols(root, (".HK",)):
+        hk_c = root / "data/cache/hkex_stocklist.json"
+        _parse_hk = lambda b: {str(r.get("c") or "").lstrip("0").zfill(4) + ".HK": int(r["i"]) for r in json.loads(b.decode("utf-8", "replace")) if isinstance(r, dict) and r.get("c") and r.get("i")}
+        hk_map, hk_err = {}, None
+        if hk_c.is_file() and not old(cp.utc_iso(datetime.fromtimestamp(hk_c.stat().st_mtime, timezone.utc)), 24):
+            hk_map = cp.try_call(lambda: _parse_hk(hk_c.read_bytes()), {}, Exception)
+        if len(hk_map) < 500 and used < COMPANY_STOP_AT:
+            try:
+                hk_raw = get(HKEX_STOCKS_URL)
+                m_new = _parse_hk(hk_raw)
+                cp.req(len(m_new) >= 500, "HKEX_STOCKLIST_SMALL")
+                cp.atomic_write_bytes(hk_c, hk_raw)
+                hk_map = m_new
+            except Exception as error:
+                hk_err = str(error)[:80] or type(error).__name__
+                hk_map = cp.try_call(lambda: _parse_hk(hk_c.read_bytes()), {}, Exception) if hk_c.is_file() else {}
+        if len(hk_map) >= 500:
+            f_d, t_d = (today - timedelta(days=KEEP_DAYS)).strftime("%Y%m%d"), today.strftime("%Y%m%d")
+            poll_exchange("HKEX", (".HK",), 2, lambda s: (cp.req(s in hk_map, "HKEX_CODE_NOT_FOUND"), hkex_rows(get(HKEX_SEARCH_URL.format(sid=hk_map[s], f=f_d, t=t_d))))[1])
+        elif hk_err:
+            sources["HKEX"] = {**sources.get("HKEX", {}), "tried": stamp, "status": "FAIL", "reason": hk_err}
+            failed.append("HKEX")
+
+    for source in (set(RIGHTS) | {"AFM"} | (set(sources) & set(SOURCE_OF.values()))) - set(allowed):
         sources[source] = {"status": "OFF", "reason": "RIGHTS_NOT_ADMITTED"}
     rows = {s: kept for s, old_rows in rows.items() if (kept := merge(old_rows, [], today))}
     covered = {suffix for suffix, source in SOURCE_OF.items() if source in allowed}
@@ -374,7 +491,7 @@ def card_note(doc, symbol, now):
     if suffix in doc.get("no_source", ()):
         return NO_SOURCE
     source = SOURCE_OF[suffix]
-    entry = doc["companies"].get(symbol, {}) if source in ("DART", "AFM") else doc["sources"].get(source, {})
+    entry = doc["companies"].get(symbol, {}) if source in ("DART", "AFM", "TDNET", "HKEX", "ASX") else doc["sources"].get(source, {})
     when = cp.parse_utc_iso(entry.get("at"))
     if when is None:
         return "尚未查詢本公司公告"

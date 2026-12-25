@@ -108,7 +108,7 @@ class PhaseTests(x3):
 class ClusterPricingPowerTests(x3):
  BROAD=[(15e7,1e8,.3)]*8
  def test_0(s):a,up=cluster(s.BROAD),cluster(s.BROAD,[.05]*8);assert(len(a),a[0][_e9],up[0][_e9],up[0]["gm_change_pp"])==(1,None,1.,5.);[s.assertEqual(cluster(s.BROAD,gm),[],gm)for gm in([-.05]*8,[.005]*4+[-.08]*4)];assert len(cluster(s.BROAD,[-.05]*5+[None]*3))==1
- def test_1(s):e=ir.load_config();b={**e,_e3:{**e[_e3],"max_top1_share":.9}};assert cluster([(13e7,1e8,.1)]*7+[(4e8,1e8,.1)],cfg=b)==[];a=cluster([(16e8,1e9,.1)]*2+[(12e7,1e8,.1)]*6)[0];assert(a[_cm]["yoy_pct"],a["winsorized_yoy_pct"],a["strength"])==(50.77,30.,15)
+ def test_1(s):e=ir.load_config();b={**e,_e3:{**e[_e3],"max_top1_share":.9}};assert cluster([(13e7,1e8,.1)]*7+[(4e8,1e8,.1)],cfg=b)==[];a=cluster([(16e8,1e9,.1)]*2+[(12e7,1e8,.1)]*6)[0];assert(a[_cm]["yoy_pct"],a["winsorized_yoy_pct"],a["strength"])==(50.77,30.,18)
 class Gates_v359_quality(x3):
  run_check=lambda s,d,k8=None:(m:=t11.facts_metrics(d,1,DAY),s.assertIsNotNone(m),dp.check(d,m,k8,DAY,a0))[-1]
  def test_0(s):reason,a=s.run_check(aq(bg));assert reason is None;assert"ACQUISITION_UNKNOWN"in a

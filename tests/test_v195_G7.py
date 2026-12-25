@@ -24,7 +24,7 @@ def rows_of(monkeypatch, root, filed):
     monkeypatch.setattr(x.li, "_load_facts_with", lambda *a: None)
     monkeypatch.setattr(x, "estimates", lambda *a: {})
     monkeypatch.setattr(x, "valuation", lambda *a: {})
-    top20 = {"gt20": {"rows": [[1, "MU"], [2, "6857.T"]]}, "bnk": {"items": {"AVGO": [], "ETN": []}}}
+    top20 = {"gt20": {"rows": [[1, "MU"], [2, "6857.T"], [3, "SOI.PA"]]}, "bnk": {"items": {"AVGO": [], "ETN": []}}}
     deep = {"MU": {"k8": [["2026-12-17", "2.02", "723125/000072312526000042/mu.htm"]]}}
     return x.compose(top20, {}, deep, {"universe": []}, root, NOW, None, {}, index={}, filed=filed)
 
@@ -42,8 +42,8 @@ def test_a_filing_the_runtime_knows_is_on_every_card(monkeypatch, tmp_path):
 def test_filings_not_read_lately_are_not_called_no_event(monkeypatch, tmp_path):
     for filed in ({}, {"MU": {}}):
         rows = rows_of(monkeypatch, tmp_path, filed)
-        assert rows["AVGO"]["evN"] == rows["ETN"]["evN"] == "公告資料未更新"
-        assert rows["6857.T"]["evN"] == "本市場未接公告來源"
+        assert rows["AVGO"]["evN"] == rows["ETN"]["evN"] == rows["6857.T"]["evN"] == "公告資料未更新"
+        assert rows["SOI.PA"]["evN"] == "本市場未接公告來源"
 
 
 def test_a_dead_pool_does_not_turn_yearly_growth_into_the_latest_quarter(tmp_path):

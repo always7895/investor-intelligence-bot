@@ -15,17 +15,10 @@ import core_primitives as cp
 
 STATE = "data/cache/source_marks_latest.json"  # the cloud standby gets every *_latest.json
 NO_ANSWER_DAYS = 3
-CLOSED_DAYS = {
-    "options:STOCKHOLM": 5, "price:nasdaq-us-screener": 5,
-    "price:nasdaq-stockholm-main": 5, "price:nasdaq-stockholm-first-north": 5,
-}  # holiday closures can last 3-5 calendar days
+_SCFG = (cp.safe_read_json(Path(__file__).resolve().parents[1] / "config/bottleneck-search-catalog-v1.json") or {}).get("silence_cfg") or {}
+CLOSED_DAYS = dict(_SCFG.get("closed_days") or {})
 PAUSE_DAYS = 10
-# Feeds with another pause, by the start of their name. The Nordic prices have no date that source_health could check;
-# Taiwan's lists stand still over the New Year holidays; 45 days: renewed once a month, and Shanghai and DART can be without news for weeks.
-OTHER = ((7, "price:nasdaq-stockholm"),
-         (20, "twse|tpex|price:t|notices:|TWSE|TPEx|tw-|prnewswire|nasdaq_halts|nse|taifex|filing-index"),
-         (45, "jpx|lse|sse|szse|sgx|nzx|b3|bls|revenue:|DART"),
-         (150, "six|13f|quarters:|newsroom:|AFM"))
+OTHER = tuple((int(d), p) for d, p in (_SCFG.get("other") or ()))
 PRICE_ROW = {"US": "美股股價", "TAIWAN": "台股股價"}
 
 

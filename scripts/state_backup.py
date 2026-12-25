@@ -54,32 +54,8 @@ class Keep(NamedTuple):
     floor: float   # below this share of the last backup the live copy counts as damaged; 0 = it may shrink or vanish
 
 
-KEEP=(
-    Keep('runtime','data/cache/active_pool.json',.3),
-    Keep('runtime','data/cache/active_pool_ledger.json',.5),
-    Keep('runtime','data/cache/estimate_scorecard/*.json*',.9),
-    Keep('runtime','data/cache/track_record.jsonl',.9),
-    Keep('runtime','data/cache/nonsec_fundamentals/latest.json*',.9),
-    Keep('runtime','data/cache/nonsec_fundamentals/shards/*.json',.9),
-    Keep('runtime','data/cache/nonus_revenue/latest.json*',.5),
-    Keep('runtime','data/cache/tw_monthly_feeds/*.json',0),
-    Keep('runtime','data/cache/news_radar/heat/*.json',0),
-    Keep('runtime','data/cache/nonus_events_latest.json',0),
-    Keep('runtime','data/cache/source_marks_latest.json',0),
-    Keep('runtime','data/cache/company_profile_latest.json',0),
-    Keep('runtime','data/cache/revenue_consensus_quarterly.json',0),
-    Keep('runtime','data/cache/v21/order_timing/*.json',.9),
-    Keep('runtime','data/v342-options/options_carry_forward.json',0),
-    Keep('runtime','data/v342-macro/top5_history.json',0),
-    Keep('runtime','data/cache/kv-blob-ledger.json',0),
-    Keep('runtime','data/cache/*-kv-write-budget.json',0),
-    Keep('install','V342State/put-ledger.json',0),
-    Keep('install','V342State/wrangler.v342.production.toml*',0),
-    Keep('runtime','data/v342-publication/cadence-state.json',0),
-    Keep('runtime',RUN_LOG,0),
-    Keep('runtime','data/v342-snapshots/.ranking-*.json',0),
-    Keep('runtime','data/v342-snapshots/<live>/*.json',0),
-)
+_SBCFG=(cp.safe_read_json(Path(__file__).resolve().parents[1]/'config/bottleneck-search-catalog-v1.json')or{}).get('state_backup_cfg')or{}
+KEEP=tuple(Keep(r,p,f)for r,p,f in _SBCFG.get('keep',()))
 
 
 class Refused(Exception):

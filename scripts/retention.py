@@ -32,43 +32,11 @@ class Rule(NamedTuple):
 
 INF=float('inf')
 # Never add data/cache/track_record.jsonl: it is the only copy of what we published.
-RULES=(
-    Rule('trash','install','',rf'V342\.trash\.{HEX}',0,0,INF,'folder this script had already condemned when it was stopped'),
-    Rule('trash','backups','',rf'V342\.trash\.{HEX}',0,0,INF,'same, among the backups'),
-    Rule('previous','install','',rf'V342\.previous\.{HEX}',1,0,INF,'replaced runtime, one per install; the newest is the way back'),
-    Rule('staging','install','',rf'(V342\.(stage|unconfirmed|previous\.(rbaside|probe))|V342Src)\.{HEX}',0,2,INF,'left by an interrupted install or rollback'),
-    Rule('backups','backups','',r'[\w.-]+',1,14,INF,'install backup; the newest complete one is the rollback base, older ones for when that one is the bad release'),
-    Rule('aside','runtime','data/restore-aside',r'\d{8}T\d{6}Z',0,30,INF,'files a restore replaced'),
-    Rule('pit_damaged','runtime','data/pit-damaged',r'\d{8}T\d{6}Z',0,7,INF,'damaged database the collector replaced'),
-    Rule('tmp','runtime','data/cache',r'(freshness-read|sealed-sync)-[0-9a-f]{32}\.json|sealed-sync-retry-\d{8}T\d{6}Z-[0-9a-f]{12}\.json',0,1,INF,'upload staging of a publication that was killed'),
-    Rule('tmp','runtime','data/**',r'\..+\.tmp|.+\.sqlite\.compact',0,1,INF,'write that never finished'),
-    Rule('tmp','install','Cache/**',r'\..+\.tmp|.+\.sqlite\.compact',0,1,INF,'write that never finished'),
-    Rule('snapshots','runtime','data/v342-snapshots',r'\d{8}T\d{6}Z-[0-9a-f]{12}',30,0,INF,'sealed runs; the confirmed and the pending one stay as well'),
-    Rule('outcomes','runtime','data/v342-publication/outcomes',rf'{HEX}\.json',10,0,INF,'one receipt per publication'),
-    Rule('logs','runtime','data/v342-publication',r'run\.log\.1',0,30,INF,'rotated log'),
-    Rule('news','runtime','data/cache/news_radar/http',r'.+\.json',0,2,INF,'feed responses; no feed is cached longer'),
-    Rule('sec_core','runtime','data/v342-sec-core/run-data/source-cache*',r'[0-9a-f]{64}\.(body|meta\.json)',0,2,INF,'sec_core_b33 refuses entries older than 24 h'),
-    Rule('free_src','runtime','data/cache/free_sources',rf'{HEX}\.bin',0,14,INF,'response of a URL no config lists any more'),
-    Rule('v3_facts','runtime','data/cache/v3/companyfacts',r'CIK\d{10}\.json',0,2,INF,'November copy that readers prefer to the fresh one in Cache'),
-    Rule('legacy','runtime','data/cache/v21',r'companyfacts|business_profiles|candidate_seed.*\.json|.+\.source-v1\.json',0,14,INF,'no reader since v3'),
-    Rule('legacy','runtime','data/cache',r'v21[23]_.+\.(json|txt)|v21_public_snapshot_upload\.json|top20_public_latest\.json|source_plan_public_latest\.json|company_deep_reports_latest\.json|options_carry_forward\.json|market_quotes_options\.json|revenue_guidance_release_checks\.json|public_snapshot_metadata\.json|freshness-watch\.jsonl|leopold_positions_latest\.json|cision_interim_revenue\.json|alphavantage-budget\.json|sec_universe_shards',0,14,INF,'no reader, or the reader ignores a file this old'),
-    Rule('legacy','runtime','data/cache',r'taifex_options_eod_latest\.json',0,1,INF,'duplicate of taifex-options-eod-latest.json'),
-    Rule('legacy','runtime','data',r'bootstrap|sources',0,14,INF,'no reader since v21'),
-    Rule('legacy','runtime','data/v342-sec-core/output',r'(b36-sec-universe|v342-options-filtered|v345-macro-cached-rotation)\.json',0,14,INF,'no reader and no writer since v19.5.0'),
-    Rule('legacy','runtime','data/v342-sec-core/run-data',r'(filings|guidance-status|leopold-original-proof|leopold_original|leopold_positions_latest|market-disclosures|original_bottleneck|original_method-calls|prices-no-quote|serenity_original|serenity_signals_latest|verification)\.json|steps',0,14,INF,'same; the four files of the last run have other names'),
-    Rule('taifex','install','local-observations/taifex',r'.+\.(json|tmp)',1,14,INF,'the scheduled download overwrites one file'),
-    Rule('wrangler','runtime','cloud/node_modules/.cache/wrangler',r'.+',0,7,INF,'account cache; wrangler rebuilds it'),
-    Rule('wrangler','appdata','xdg.config/.wrangler/logs',r'wrangler-.+\.log',0,3,50,'one log per KV call'),
-    Rule('wrangler','home','.wrangler/logs',r'wrangler-.+\.log',0,3,50,'one log per KV call'),
-    Rule('temp','temp','',r'(rwc|kvr|klc|kvm|sk|t13p1)-[a-z0-9_]{8}|v342w-empty-'+HEX+r'|s1-seed-\d{8}T\d{6}Z\.tar\.gz',0,1,INF,'left by our tests, by v342.ps1 and by an upload of the standby seed that was cut off'),
-)
+_RCFG=(cp.safe_read_json(Path(__file__).resolve().parents[1]/'config/bottleneck-search-catalog-v1.json')or{}).get('retention_cfg')or{}
+RULES=tuple(Rule(k,rt,fd,nm,kp,dy,INF if mx is None else mx,wy)for k,rt,fd,nm,kp,dy,mx,wy in _RCFG.get('rules',()))
 
 # database, statements that shrink it. No query uses the two indexes, and no bar older than the three years a card draws is read.
-DATABASES=(
-    ('pit','runtime','data/cache/global_pit.sqlite',("DROP INDEX IF EXISTS ix_fund_pit_scan","DROP INDEX IF EXISTS ix_prices_day","DELETE FROM prices_daily WHERE trade_date<date('now','-1110 days')")),
-    ('pit_eval','install','Cache/pit_eval_cache.sqlite',()),
-    ('s1','install','Cache/system_one_cache.sqlite',("DELETE FROM s1_decisions WHERE ts<CAST(strftime('%s','now','-30 days')AS INTEGER)",)),
-)
+DATABASES=tuple((k,rt,rel,tuple(stmts))for k,rt,rel,stmts in _RCFG.get('databases',()))
 
 # Marked for NTFS compression: the thousands of JSON files here take 60-70% less room, each from its next write on.
 COMPRESSED=(('install','Cache/sec_companyfacts/ciks'),('runtime','data/cache/universe_prices/bars'))

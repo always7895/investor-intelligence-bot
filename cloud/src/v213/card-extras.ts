@@ -133,7 +133,7 @@ export function signalRows(check: any): any[] {
 }
 
 const TONE: Record<string, string> = { "+": "利多", "-": "利空", "0": "中性" };
-const SOURCE_ZH: Record<string, string> = { TWSE: "證交所", TPEx: "櫃買中心", DART: "韓國 DART", AFM: "荷蘭 AFM" };
+const SOURCE_ZH: Record<string, string> = { TWSE: "證交所", TPEx: "櫃買中心", DART: "韓國 DART", AFM: "荷蘭 AFM", TDNET: "日本東證 TDnet", HKEX: "香港聯交所", ASX: "澳洲 ASX" };
 
 export function withEvents(old: any[], facts: any): any[] {
   const rows: any[] = facts?.ev ?? [];
@@ -147,7 +147,7 @@ export function withEvents(old: any[], facts: any): any[] {
   ];
 }
 
-const NOTICE_SOURCE: Record<string, string> = { TW: "證交所", TWO: "櫃買中心", KS: "韓國 DART", KQ: "韓國 DART", AS: "荷蘭 AFM" };
+const NOTICE_SOURCE: Record<string, string> = { TW: "證交所", TWO: "櫃買中心", KS: "韓國 DART", KQ: "韓國 DART", AS: "荷蘭 AFM", T: "日本東證 TDnet", HK: "香港聯交所", AX: "澳洲 ASX" };
 export function noEventText(symbol: string, facts: any): string {
   if (facts?.evN) return facts.evN;
   const suffix = /\.([A-Z]+)$/.exec(symbol)?.[1];
