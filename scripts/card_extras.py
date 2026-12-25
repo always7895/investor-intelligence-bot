@@ -1,10 +1,5 @@
 #!/usr/bin/env python3
-"""Per-symbol facts for the list rows and cards: the map `x` in the sealed Top20 body (v19.5.0).
-
-Fields and limits are listed in FIELDS. Every field is optional: a source that is missing or too old leaves
-its field out, a value that cannot be shown is null with a short reason in `<field>R`. `attach` never stops a
-publication: on any error the caller gets its own bodies back.
-"""
+"""Per-symbol facts `x` in the sealed Top20 body."""
 import json
 import re
 import sys
@@ -19,31 +14,15 @@ import nonus_events
 import publish_sealed_snapshot as pub
 import revenue_consensus_quarterly as li
 
-# field -> meaning and age limit (the reader of the sealed body is the card code)
-FIELDS = {
-    'p12': '12M share-price estimate %, same run as the card; pB = A (P/S range) or B (fixed P/S)',
-    'r12': '12M revenue estimate %; rB = ladder level 1-5, or S/L/P (own growth, layer, pool)',
-    'o12': '12M order estimate %; oB = R (signed orders against a year ago) or V (implied by revenue)',
-    'oA': '[amount, currency] behind o12',
-    'pe': 'market cap / net income of four quarters; peP = their last month; at most PROFIT_MAX_DAYS old',
-    'dy': 'dividend yield of twelve months, %; dyP = their last month; provider value, else dividends paid / market cap',
-    'cx': 'CapEx year on year %; cxP = period; PROFILE_MAX_DAYS',
-    'pr': 'revenue by product, 60 characters; PROFILE_MAX_DAYS',
-    'cu': 'customer concentration, 60 characters; PROFILE_MAX_DAYS',
-    'ed': 'next earnings date, never in the past; es = 1 estimated, 0 confirmed (earnings_dates.fields)',
-    'yB': 'how the shown revenue growth was measured when it is not the latest quarter (dynamic_pool.growth_basis)',
-    'ev': '[[day, tone, text, source, url]] newest first, at most 2, EVENT_MAX_DAYS old; evN = why a non-US company has none',
-}
-PROFIT_MAX_DAYS, DIVIDEND_MAX_DAYS = 280, 400  # half-year reporters publish up to about 9 months after a period
+FIELDS = ('p12', 'r12', 'o12', 'oA', 'pe', 'dy', 'cx', 'pr', 'cu', 'ed', 'yB', 'ev')
+PROFIT_MAX_DAYS, DIVIDEND_MAX_DAYS = 280, 400
 PROFILE_MAX_DAYS, EVENT_MAX_DAYS = 45, 45
-ORDER_SHARE_MIN = .2  # signed orders below 20% of yearly revenue say nothing about demand (AMAT 0.4%, LRCX 4%)
+ORDER_SHARE_MIN = .2
 PE_MAX, TEXT_MAX, URL_MAX, EVENTS_SHOWN = 1000, 60, 160, 2
 BODY_MARGIN = 2000
-
 PROFILE_FILE = 'company_profile_latest.json'
-
 RPO_TAG = 'RevenueRemainingPerformanceObligation'
-# parent-only profit first: a market cap buys the parent's share, not the minorities' share
+RPO_TAGS = (('us-gaap', RPO_TAG), ('ifrs-full', 'TransactionPriceAllocatedToTheRemainingPerformanceObligations'))
 PROFIT_TAGS = (('us-gaap', 'NetIncomeLoss'), ('ifrs-full', 'ProfitLossAttributableToOwnersOfParent'),
                ('us-gaap', 'ProfitLoss'), ('ifrs-full', 'ProfitLoss'))
 DIVIDEND_TAGS = (('us-gaap', 'PaymentsOfDividendsCommonStock'), ('us-gaap', 'PaymentsOfDividends'),
@@ -77,20 +56,32 @@ def _usd(currency, fx):
     return 1. if currency == 'USD' else cp.pos_float(rate)
 
 
-# ---- estimates -------------------------------------------------------------------------------------------
+def _rpo_rows(facts, today=None):
+    if not isinstance(facts, dict):
+        return [], 'USD'
+    unit = li.unit_of(facts)
+    best = []
+    for tax, tag in RPO_TAGS:
+        rows = [r for r in li._instants(facts, tag, unit=unit, taxonomy=tax)
+                if today is None or (d := cp.parse_iso_day(r.get('end'))) is not None and d <= today]
+        if len(rows) > len(best) or (rows and len(rows) == len(best) and rows[-1]['end'] > best[-1]['end']):
+            best = rows
+    return best, unit
 
-def rpo_yoy(facts):
-    """Growth of signed, unfilled orders against the balance one year before, % (None without that balance)."""
-    rows = li._instants(facts, RPO_TAG) if facts else []
-    if not rows:
+
+def rpo_yoy(facts, today=None):
+    rows, _ = _rpo_rows(facts, today=today)
+    if len(rows) < 2:
         return None
     last = date.fromisoformat(rows[-1]['end'])
-    before = [r for r in rows if abs((last - date.fromisoformat(r['end'])).days - 365) <= 45]
-    return (rows[-1]['val'] / before[-1]['val'] - 1) * 100 if before else None
+    before = [r for r in rows[:-1] if abs((last - date.fromisoformat(r['end'])).days - 365) <= 45 and r['val'] > 0]
+    if not before:
+        return None
+    prev = min(before, key=lambda r: abs((last - date.fromisoformat(r['end'])).days - 365))
+    return (rows[-1]['val'] / prev['val'] - 1) * 100
 
 
-def estimates(block, ttm, facts):
-    """p12, r12 and o12 of one estimate ladder; a held or missing figure is null with its reason."""
+def estimates(block, ttm, facts, today=None, ttm_ccy=None, fx=None):
     rev, orders, price, peer = (block.get(k) or {} for k in ('rev', 'ord', 'pg', 'pe'))
     out = {}
     if price and _num(price[1]) is not None:
@@ -103,12 +94,27 @@ def estimates(block, ttm, facts):
         out.update(r12=_num(peer['g']), rB=peer['sc'])
     else:
         out.update(r12=None, r12R=_reason(rev.get('reason')))
+    base_ccy = ttm_ccy or rev.get('ccy') or orders.get('ccy')
+
+    def _share(amt, ccy):
+        if not (amt and ttm and ttm > 0):
+            return 0.
+        if not base_ccy or not ccy or ccy == base_ccy:
+            return amt / ttm
+        u1, u0 = _usd(ccy, fx), _usd(base_ccy, fx)
+        return (amt * u1) / (ttm * u0) if u1 and u0 else 0.
+
     level, amount = orders.get('lv'), cp.pos_float(orders.get('m12'))
-    if level in (1, 3) and amount and ttm and amount / ttm >= ORDER_SHARE_MIN:
-        growth = _num(rpo_yoy(facts))
+    rpo_rows, rpo_ccy = _rpo_rows(facts, today=today) if level in (4, 5) and ttm else ([], 'USD')
+    rpo_amt = cp.pos_float(rpo_rows[-1]['val']) if rpo_rows else None
+    rpo_fresh = bool(rpo_rows) and (today is None or 0 <= (today - date.fromisoformat(rpo_rows[-1]['end'])).days <= li.ANCHOR_MAX_DAYS)
+    if level in (1, 3) and _share(amount, orders.get('ccy')) >= ORDER_SHARE_MIN:
+        growth = _num(rpo_yoy(facts, today=today))
         out.update(o12=growth, oB='R', oA=[_whole(amount), orders['ccy']])
         if growth is None:
             out['o12R'] = '去年同期無訂單數可比'
+    elif rpo_fresh and _share(rpo_amt, rpo_ccy) >= ORDER_SHARE_MIN and (growth := _num(rpo_yoy(facts, today=today))) is not None:
+        out.update(o12=growth, oB='R', oA=[_whole(rpo_amt), rpo_ccy])
     elif level == 5 and amount and ttm:
         implied = _num(li.sig((amount / ttm - 1) * 100)) if out['r12'] is None else out['r12']
         out.update(o12=implied, oB='V', oA=[_whole(amount), orders['ccy']])
@@ -116,21 +122,17 @@ def estimates(block, ttm, facts):
         out.update(o12=out['r12'], oB='V')
         if amount := cp.pos_float(rev.get('m12') or peer.get('m12')):
             out['oA'] = [_whole(amount), rev.get('ccy') or peer.get('ccy')]
-    elif held := block.get('ph'):  # the held growth that the price estimate is made of; a contract liability (level 4) is a floor, no forecast
+    elif held := block.get('ph'):
         out.update(o12=_num(held[1]), oB='V')
     else:
         out.update(o12=None, o12R=out['r12R'])
     return out
 
 
-# ---- valuation -------------------------------------------------------------------------------------------
-
 def _sec_flow(facts, tags, unit):
-    """(sum of the last four quarters, period end) of the first concept with the newest period."""
     best = None
     for taxonomy, tag in tags:
         concept = ((facts.get('facts') or {}).get(taxonomy) or {}).get(tag)
-        # li's TTM reader works on the concepts it knows, so present this one as net income
         rows = li._cands({'facts': {'us-gaap': {'NetIncomeLoss': concept}}}, 'ni', True, unit=unit) if concept else []
         ttm = li._ttm(rows[0]) if rows else None
         if ttm and (best is None or ttm[1] > best[1]):
@@ -139,7 +141,6 @@ def _sec_flow(facts, tags, unit):
 
 
 def _series_flow(series, name, asof):
-    """Same for a non-US statement series: four quarters, else the provider's trailing sum, else the last year."""
     quarters = gu._pit_rows(series, 'quarterly' + name, asof)[-4:]
     found = []
     if len(quarters) == 4 and gu._quarter_gap_ok([d for d, _ in quarters]):
@@ -147,14 +148,10 @@ def _series_flow(series, name, asof):
     for prefix in ('trailing', 'annual'):
         if rows := gu._pit_rows(series, prefix + name, asof):
             found.append((rows[-1][1], rows[-1][0]))
-    return max(found, key=lambda f: f[1]) if found else None  # max keeps the first of equal days
+    return max(found, key=lambda f: f[1]) if found else None
 
 
 def valuation(facts, series, cap_usd, fx, today):
-    """P/E and dividend yield in USD, so that a foreign listing cannot mix currencies.
-
-    A foreign company with a US listing has yearly SEC facts and quarterly provider statements: the newer wins.
-    """
     asof = today.isoformat()
     sources = []
     if facts:
@@ -190,14 +187,10 @@ def valuation(facts, series, cap_usd, fx, today):
 
 
 def market_yield(paid, quoted):
-    """The provider's twelve-month yield, unless it is four times off what the statements say (then a unit is wrong)."""
     return quoted if quoted and not (paid and not .25 <= quoted / paid <= 4) else None
 
 
-# ---- files of the other collectors -----------------------------------------------------------------------
-
 def cached_rows(root, name, now, max_days):
-    """`rows` of data/cache/<name>, {} when the file is missing, malformed or older than max_days."""
     doc = cp.safe_read_json(Path(root) / 'data/cache' / name)
     made = cp.parse_utc_iso(str(doc.get('generated_at') or ''), strict_z=True) if isinstance(doc, dict) else None
     if made is None or not timedelta(minutes=-5) <= now - made <= timedelta(days=max_days):
@@ -222,10 +215,6 @@ def profile(row):
 
 
 def sec_events(items, notices, labels):
-    """Sealed SEC lines [day, text, path, ...] and 8-K rows [day, item, path] in the `ev` form.
-
-    The tone is the reviewed tag of the 8-K item (config/v352-8k-items-v1.json): it knows no good news.
-    """
     link = lambda path: f'https://www.sec.gov/Archives/edgar/data/{path}' if path else ''
     known = [(n[0], n[1], n[2]) for n in notices or () if n[1] in labels]
     for day, text, path, *_ in items or ():
@@ -241,7 +230,6 @@ def sec_events(items, notices, labels):
 
 
 def events(sec, others, today):
-    """Newest first, one line per event: a news line about the filing of the same day replaces its bare label."""
     rows = []
     for source, items in (('news', others), ('sec', sec)):
         for item in items or ():
@@ -264,17 +252,14 @@ def events(sec, others, today):
     return sorted((r for _, r in kept), key=lambda r: (r[0], r[1] != '0'), reverse=True)[:EVENTS_SHOWN]
 
 
-# ---- composition -----------------------------------------------------------------------------------------
-
-def listed_symbols(top20, cards):
-    """Every symbol a card or list can show, the most visible first."""
+def listed_symbols(top20, cards, deep=(), evicted=()):
     second = lambda part: [r[1] for r in (top20.get(part) or {}).get('rows') or ()]
-    groups = (second('gt20'), [r['ticker'] for r in top20.get('rows') or ()], cards, (top20.get('bnk') or {}).get('items') or (), second('rdr'))
+    groups = (second('gt20'), [r['ticker'] for r in top20.get('rows') or ()], cards,
+              (top20.get('bnk') or {}).get('items') or (), second('rdr'), deep, evicted)
     return list(dict.fromkeys(str(s).upper() for g in groups for s in g))
 
 
 def fit(top20, extras, limit):
-    """Body text with `x` inside `limit` bytes. Drops detail of the names that are on neither Top20 list first."""
     first = set(listed_symbols({**top20, 'bnk': None}, ()))
     text = lambda: pub._jd({**top20, 'x': extras})
     size = lambda: len(text().encode())
@@ -289,11 +274,9 @@ def fit(top20, extras, limit):
 
 
 def compose(top20, cards, deep, report, root, now, prices, fund, *, index, tw=None, load=None, bars_cache=None,
-            more_fund=None, classify=None, news=None, filed=None):
-    """{symbol: fields}. classify = v342_sec_seal.classify_filing_events; news = {symbol: newest item as an `ev` row};
-    filed = v342_sec_seal.filing_records, {symbol: record not older than a few days}."""
+            more_fund=None, classify=None, news=None, filed=None, evicted=()):
     today, fx = now.date(), ((prices or {}).get('fx') or {}).get('rates') or {}
-    symbols = listed_symbols(top20, cards)
+    symbols = listed_symbols(top20, cards, deep, evicted)
     extra = [s for s in symbols if s not in cards]
     fund = {**((more_fund(extra) if more_fund and extra else None) or {}), **(fund or {})}
     known = {str(r['ticker']).upper() for r in report['universe']}
@@ -317,7 +300,8 @@ def compose(top20, cards, deep, report, root, now, prices, fund, *, index, tw=No
     for s in symbols:
         facts = cp.try_call(lambda fp=(index.get(s) or (None, None))[1]: li._load_facts_with(fp, load), None, (OSError, ValueError, TypeError))
         base = li._base(inputs[s], today)[0]
-        row = estimates((cards.get(s) or {}).get('estimate_ladders') or blocks[s], sum(base) if base else None, facts)
+        row = estimates((cards.get(s) or {}).get('estimate_ladders') or blocks[s], sum(base) if base else None, facts,
+                        today, inputs[s].get('rev_ccy'), fx)
         row.update(valuation(facts, fund.get(s), ((quotes.get(s) or {}).get('q') or {}).get('mc'), fx, today))
         if quoted := market_yield(row.get('dy'), yields.get(s)):
             row.update(dy=quoted, dyP=today.isoformat()[:7])
@@ -338,12 +322,13 @@ def compose(top20, cards, deep, report, root, now, prices, fund, *, index, tw=No
 
 
 def attach(bodies, *args, **kwargs):
-    """The view-model bodies with `x` in the Top20 body. Same key, so the seal needs no new object."""
     try:
         top20 = json.loads(bodies[pub.VM_TOP20_KEY])
-        cards = {s: c for k in pub.VM_COMPANY_SHARD_KEYS if k in bodies for s, c in json.loads(bodies[k])['cards'].items()}
+        shards = [json.loads(bodies[k]) for k in pub.VM_COMPANY_SHARD_KEYS if k in bodies]
+        cards = {s: c for sh in shards for s, c in sh['cards'].items()}
+        evicted = {s for sh in shards for s in (sh.get('evicted') or {})}
         deep = json.loads(bodies.get(pub.VM_COMPANY_DEEP_KEY) or '{}').get('cards') or {}
-        extras = compose(top20, cards, deep, *args, **kwargs)
+        extras = compose(top20, cards, deep, *args, evicted=evicted, **kwargs)
         text = fit(top20, extras, pub.VM_BLOB_MAX_BYTES - BODY_MARGIN)
         print(json.dumps({'card_extras': len(extras), 'bytes': len((text or '').encode())}))
         return {**bodies, pub.VM_TOP20_KEY: text} if text else bodies

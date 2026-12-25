@@ -1,10 +1,5 @@
 #!/usr/bin/env python3
-"""Health of the data sources, one row per source a shareholder knows, for the card 系統狀態.
-
-hs(root, now) -> [[source, status, last success or None, reason], ...]; the reason is left out when there is none.
-status: ok | soon (a right or review ends within SOON_DAYS) | stale (late, no failure on record) | fail
-Evidence: the time stamps inside the cache files, the pool/step/collector lines of run.log, and the expiry dates in config.
-"""
+"""Health of the data sources for the card 系統狀態."""
 import argparse
 import json
 import pathlib
@@ -24,12 +19,11 @@ import v345_collect as collect
 
 MAX_BYTES = 1500
 SOON_DAYS = 30
-LATE_SHARE = 0.02  # of the items of a rotating job; a few listings never answer again. Its rows wait 36 hours: a day off is no fault
-FAIL_RUNS = 3  # this many failed hourly runs in a row are a failure even while the last data is still in date
+LATE_SHARE = 0.02
+FAIL_RUNS = 3
 CLOCK_SKEW = timedelta(minutes=5)
-CLOSE_GRACE = timedelta(hours=8)  # one publication round to fetch a new close
-TAIFEX_GRACE = timedelta(hours=16)  # the file of day D appears overnight; its task runs at 07:30 Taipei on D+1
-# Weekday sessions a market can be closed in a row; only the US calendar is known exactly.
+CLOSE_GRACE = timedelta(hours=8)
+TAIFEX_GRACE = timedelta(hours=16)
 CLOSED_SESSIONS = {"US": 0, "TAIWAN": 8, "KOREA": 5, "JAPAN": 5}
 CLOSED_SESSIONS_DEFAULT = 3
 RANK = {"ok": 0, "soon": 1, "stale": 2, "fail": 3}
@@ -67,7 +61,6 @@ def _newest_day(rows):
 
 
 def _parts(shard):
-    """The newest day of every source and exchange with 2 % of the rows or more: the biggest one must not speak for the others."""
     parts = {}
     for key, row in shard["rows"].items():
         parts.setdefault((shard["sources"][row[-1]]["id"], key.rpartition("|")[0]), []).append(row[2])
@@ -80,7 +73,6 @@ def _shard(root, market):
 
 
 def _taiwan_days(root):
-    """The last days on which Taiwan traded, from its closes in the price list and in the price database; so no holiday table is needed."""
     days, conn = _parts(_shard(root, "TAIWAN")), store.open_runtime_store(root)
     try:
         for symbol in ("2330.TW", "6488.TWO") if conn else ():
@@ -90,10 +82,7 @@ def _taiwan_days(root):
     return days
 
 
-# Readers: the time of the last success, or Problem.
 def _on_time(payload, group, when, now):
-    """The file of a rotating job is new after every run, also when a group of its items got no turn. So the newest item
-    must be new, and items that missed two full days make it late (one day is the normal catch-up after a day off)."""
     late = (payload.get("late") or {}).get(group)
     if not late:
         return when
@@ -132,7 +121,6 @@ def document(relative, check=None, key="generated_at"):
 
 
 def estimates(root, now):
-    """The middle one of the captures: one answer makes the file new, also when Yahoo refused all the others."""
     path = root / CACHE / "revenue_consensus_quarterly.json"
     rows, when = cp.rjson(path), _file_time(path, now)
     kept = (consensus.history_of(rows, s) for s in consensus.registry_symbols(root / "config/revenue-guidance-v1.json"))
@@ -141,7 +129,6 @@ def estimates(root, now):
 
 
 def closes(*markets):
-    """Late only when the exchange has closed since the last fetch, so weekends and holidays stay ok."""
     def read(root, now):
         times = []
         for market in markets:
@@ -183,7 +170,6 @@ def taifex(root, now):
 
 
 def notices(root, now):
-    """The source that has waited longest speaks: the file itself is new after every run, also after a failed one."""
     sources = cp.rjson(root / nonus_events.OUTPUT)["sources"].values()
     if any(s["status"] == "OFF" for s in sources):
         raise Problem("fail", "使用權過期", None)
@@ -192,7 +178,6 @@ def notices(root, now):
     days = cp.try_do(lambda: _taiwan_days(root))
 
     def answered(s):
-        """The Taiwan lists hold the announcements of the day before. Empty is an answer after a closed day, not after a day of trading."""
         at = _time(s["at"], now)
         if days and s.get("reason") == "TW_LIST_EMPTY" and not any(at.date() < day <= now.date() - timedelta(2) for day in days):
             return _time(s["tried"], now)
@@ -247,8 +232,6 @@ def _holdings(doc, now):
 
 
 def ratios(root, now):
-    """A company that changes how many shares one ADR stands for makes its market value and score wrong by that factor. No source we
-    read announces it, but the two prices do: no premium is as large as the smallest step, one ADR for two."""
     when, conn, off = document(CACHE + "active_pool.json")(root, now), store.open_runtime_store(root), []
     try:
         listings = cp.rjson(root / "config/option-adr-map-v1.json")["listings"] if conn else {}
@@ -412,8 +395,6 @@ def expiries(root, today):
 
 
 def computer(root, now):
-    """(status, time, reason) of the PC. Other programs can fill its disk: the daily cleaning finds little to delete then, and
-    at 0 bytes every job stops. Without the second drive the backup is only skipped."""
     import retention, shutil, state_backup
     free = shutil.disk_usage(root).free
     if free < retention.LOW_DISK_BYTES:
@@ -424,7 +405,6 @@ def computer(root, now):
 
 
 def quiet(root, now):
-    """{source: (status, reason)} of the feeds that stopped or send the same old thing, also when the job itself is fine."""
     found, rows = {}, {}
     asked = max((v[2] for v in source_silence._state(root).values()), default="")  # while the PC was off nobody asked
     for key, (what, day) in source_silence.silent(root, min(now, cp.parse_utc_iso(asked + "T23:59:59Z") or now)).items():
@@ -439,7 +419,6 @@ def quiet(root, now):
 
 
 def hs(root, now):
-    """The rows for the seal, at most MAX_BYTES as compact UTF-8 JSON. The worst part of a source speaks for it."""
     root = pathlib.Path(root)
     lines, worst = run_lines(root, now), {}
     for check in CHECKS:

@@ -1,10 +1,5 @@
 #!/usr/bin/env python3
-"""Company profile for the cards: revenue by product or segment, customer concentration, CapEx change.
-
-The first two come from the company's own annual report (one inline-XBRL document per fiscal year, read
-once and kept by accession number); CapEx comes from data the project already has. A value that cannot be
-proven is null and carries a reason. A failure here never stops a collection run.
-"""
+"""Company profile for cards: revenue by product, customer concentration, and CapEx change."""
 from __future__ import annotations
 
 import argparse
@@ -116,7 +111,6 @@ def words(member: str) -> str:
 
 
 def row_label(doc: str, position: int) -> str:
-    """First cell of the table row around `position`: the name a reader sees. Empty when it only says 'net sales' or the like."""
     start = doc.rfind("<tr", max(0, position - 20000), position)
     if start < 0 or "</tr" in doc[start:position]:
         return ""
@@ -168,7 +162,6 @@ def _full_year(start: str | None, end: str | None) -> bool:
 
 
 def sentences(doc: str) -> list[str]:
-    """Visible text cut into sentences; a table row stays one piece, a sentence broken by a page or line break is joined."""
     doc = re.sub(r"<ix:header\b.*?</ix:header>|<(?:script|style)\b.*?</(?:script|style)>", " ", doc, flags=re.S | re.I)
     doc = re.sub(r"</t[dh]\s*>", " | ", doc, flags=re.I)
     doc = re.sub(r"</tr\s*>", "\x03\n", doc, flags=re.I)
@@ -193,7 +186,6 @@ def sentences(doc: str) -> list[str]:
 
 
 def parse_filing(raw: bytes) -> dict:
-    """Everything the card texts need from one inline-XBRL annual report, small enough to keep."""
     doc = raw.decode("utf-8", "replace")
     contexts = _contexts(doc)
     facts, marks = [], []
@@ -245,7 +237,6 @@ def parse_filing(raw: bytes) -> dict:
 
 
 def _single_customer_fact(dims: dict) -> bool:
-    """One named or numbered customer's share of revenue: no geography, no 'top ten', no receivables."""
     if set(dims) != {"ConcentrationRiskByBenchmarkAxis", "ConcentrationRiskByTypeAxis", "MajorCustomersAxis"}:
         return False
     member = words(dims["MajorCustomersAxis"])
@@ -257,7 +248,6 @@ def _single_customer_fact(dims: dict) -> bool:
 # ---------------------------------------------------------------- texts for the card
 
 def _runs(items: list, total: float) -> list:
-    """Neighbouring rows that add up to the total: the finest such split, with subtotals left out."""
     values = [v for _, v in items]
     blocks = [(a, b, sum(values[a:b])) for a in range(len(items)) for b in range(a + 2, len(items) + 1)]
     subtotals = {i for i, v in enumerate(values) for a, b, block in blocks if not a <= i < b and abs(block - v) <= 0.001 * v}
@@ -305,7 +295,6 @@ def revenue_parts(filing: dict) -> tuple[list, str | None]:
 
 
 def split_text(parts: list, source: str) -> str | None:
-    """At most four parts and 60 characters; what does not fit goes into 'other'. None when the names cannot be told apart."""
     named, other = [p for p in parts if p[0] != OTHER], sum(v for n, v in parts if n == OTHER)
     for keep in (4, 3, 2):
         rest = other + sum(v for _, v in named[keep:])
@@ -494,9 +483,10 @@ def statement_capex(series: dict | None, today: date) -> dict:
 # ---------------------------------------------------------------- collection
 
 def card_symbols(root: Path) -> list[str]:
-    """The sealed report's names plus the global Top20."""
     report, pool = cp.safe_read_json(root / REPORT) or {}, cp.safe_read_json(root / cp.POOL_REL) or {}
-    names = [r.get("ticker") for k in ("ranks", "universe") for r in report.get(k) or ()] + [r.get("symbol") for r in pool.get("global_top20") or ()]
+    names = [r.get("ticker") for k in ("ranks", "universe") for r in report.get(k) or ()]
+    names += [r.get("symbol") for k in ("global_top20", "members", "discovery_radar") for r in pool.get(k) or ()]
+    names += [r.get("symbol") for r in (pool.get("bottleneck_watchlist") or ())[:20]]
     return list(dict.fromkeys(str(n).upper() for n in names if n))
 
 
@@ -534,7 +524,6 @@ def stored(root: Path, accession: str) -> dict | None:
 
 
 def refresh_filings(root: Path, symbols: dict, now: datetime, fetch, budget: int, stop=lambda: False) -> dict:
-    """symbols: {card symbol: CIK}. Returns the state {symbol: {cik, checked, form, accn, ...}}; at most `budget` requests a day."""
     store = root / STORE
     state = cp.safe_read_json(store / "state.json") or {}
     day, today = now.date().isoformat(), now.date()
@@ -614,7 +603,6 @@ def filing_fields(root: Path, row: dict | None, today: date) -> tuple[dict, dict
 
 
 def load_statements(root: Path, symbols: list[str]) -> dict:
-    """Collected statement series of a few names; one market shard at a time, because all of them fill gigabytes."""
     import global_universe as gu
     index = root / gu.NONSEC_STORE_REL / "latest.json"
     payload = (cp.safe_read_json(index) or {}).get("payload") or {}

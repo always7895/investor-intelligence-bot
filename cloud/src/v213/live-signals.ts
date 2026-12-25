@@ -15,18 +15,18 @@ export const dilutionCheck = (pillar: number | null, flags: string[]) =>
 
 const GOOD = ["TWO_Q_CONFIRMED", "BUYBACK_TAILWIND"];
 const BAD = ["DILUTION_VETO", "DILUTION_WARN", "ACUTE_DRAWDOWN_THESIS_BREAK", "SBC_MASKED_FCF", "SLOAN_ACCRUAL_HIGH",
-  "RECEIVABLES_OUTPACING_REVENUE", "INVENTORY_OUTPACING_REVENUE", "MA_INORGANIC_DISCOUNT",
-  "NON_OPERATING_INTEREST_WINDFALL", "CASHFLOW_FLOAT_ANOMALY", "UNSPONSORED_SECONDARY_LISTING"];
+  "RECEIVABLES_OUTPACING_REVENUE", "INVENTORY_OUTPACING_REVENUE", "MA_INORGANIC_DISCOUNT", "INTEREST_COVERAGE_DISTRESS",
+  "FCF_BURN_DAMPER", "NON_OPERATING_INTEREST_WINDFALL", "CASHFLOW_FLOAT_ANOMALY", "UNSPONSORED_SECONDARY_LISTING"];
 
-/** Sorts the screen's flags and adds the facts the sealed card also reads from the statements, with its limits
- *  (global_universe.py: sales growth 20%, operating margin +1 point, gross margin +2 or -3 points). */
-export function liveSignals(fin: any, metrics: any, flags: string[]) {
-  const bank = fin?.omBasis === "PTX", gmBad = flags.includes("SYNTHETIC_GM_VOIDED");
+export function liveSignals(fin: any, metrics: any, flags: string[], isBank?: boolean) {
+  const bank = isBank ?? fin?.omBasis === "PTX", gmBad = flags.includes("SYNTHETIC_GM_VOIDED");
   const facts: [string, boolean][] = [
     ["REVENUE_GROWTH", fin?.revYoy >= 0.2 && !flags.includes("TWO_Q_CONFIRMED")],
     ["OPERATING_LEVERAGE_CONFIRMED", !bank && fin?.revYoy >= 0.2 && metrics?.opMargin > 0 && (metrics.marginDelta >= 0.01 || (isFiniteNum(metrics.marginDelta) && metrics.opMargin - metrics.marginDelta <= 0))],
     ["GROSS_MARGIN_EXPANDING", !gmBad && fin?.gmc >= 0.02],
     ["FCF_POSITIVE_CONFIRMED", !bank && fin?.fcfm > 0 && !flags.includes("SBC_MASKED_FCF")],
+    ["PREPAYMENT_RPO_CONFIRMED", fin?.clr >= 0.05 && fin?.clYoy >= 0.2],
+    ["ORDER_PREPAY_LEADING", fin?.clr >= 0.02 && fin?.clYoy >= 0.2 && isFiniteNum(fin?.revYoy) && fin.clYoy - fin.revYoy >= 0.1],
   ];
   const troubles: [string, boolean][] = [
     ["REVENUE_DECLINE", isFiniteNum(fin?.revYoy) && fin.revYoy <= -0.005],

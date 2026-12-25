@@ -67,13 +67,32 @@ export function earningsBeforeExpiry(value: any, expiry: string, now = Date.now(
 const TW_HOL = new Set((
   "2026-01-01 2026-02-16 2026-02-17 2026-02-18 2026-02-19 2026-02-20 2026-02-27 2026-04-03 2026-04-06 2026-05-01 " +
   "2026-06-19 2026-09-25 2026-10-09 2026-12-25 2027-01-01 2027-02-04 2027-02-05 2027-02-08 2027-02-09 2027-02-10 " +
-  "2027-03-01 2027-04-05 2027-04-06 2027-05-03 2027-06-09 2027-09-15 2027-10-11 2027-12-24 2027-12-25"
+  "2027-03-01 2027-04-05 2027-04-06 2027-05-03 2027-06-09 2027-09-15 2027-09-28 2027-10-11 2027-10-25 2027-12-24 2027-12-25 2027-12-31 2030-02-07"
 ).split(" "));
+const TW_SOLAR = new Set("01-01 02-28 05-01 09-28 10-10 10-25 12-25".split(" "));
+const CN_CAL = new Intl.DateTimeFormat("en-u-ca-chinese", { month: "short", day: "numeric", timeZone: "UTC" });
+const cnDay = (ms: number) => CN_CAL.format(new Date(ms));
+const twAprilHol = (y: number, d: number): boolean => {
+  const qm = Math.floor((y - 2000) * 0.2422 + 4.81) - Math.floor((y - 2000) / 4);
+  const d0 = qm === 4 && new Date(Date.UTC(y, 3, 4)).getUTCDay() !== 4 ? 3 : 4;
+  const w0 = new Date(Date.UTC(y, 3, d0)).getUTCDay();
+  const off = w0 === 5 ? [d0 - 1, d0] : w0 === 6 ? [d0 - 1, d0 + 2] : w0 === 0 ? [d0 + 1, d0 + 2] : [d0, d0 + 1];
+  return off.includes(d);
+};
+const twLny = (ms: number) => /^Mo1 [1-5]$/.test(cnDay(ms)) || [1, 2, 3].some((k) => cnDay(ms + k * DAY_MS) === "Mo1 1");
+const twAutoHol = (iso: string, ms: number, w: number): boolean => {
+  const y = Number(iso.slice(0, 4)), md = iso.slice(5);
+  if (md.startsWith("04-0") && twAprilHol(y, Number(md.slice(3)))) return true;
+  const fest = (t: number) => TW_SOLAR.has(day(t).slice(5)) || /^Mo(?:5 5|8 15)$/.test(cnDay(t));
+  return twLny(ms) || fest(ms) || (w === 5 && fest(ms + DAY_MS)) || (w === 1 && fest(ms - DAY_MS));
+};
 
-/** True iff `isoDay` is a valid real YYYY-MM-DD calendar date that is neither a weekend nor a Taiwan holiday in TW_HOL. */
 export function isTwTradingDay(isoDay: string): boolean {
   const ms = dayUtcMs(isoDay);
-  return ms !== null && new Date(ms).getUTCDay() % 6 !== 0 && !TW_HOL.has(isoDay);
+  if (ms === null) return false;
+  const w = new Date(ms).getUTCDay();
+  if (w % 6 === 0) return false;
+  return !TW_HOL.has(isoDay) && (Number(isoDay.slice(0, 4)) < 2028 || !twAutoHol(isoDay, ms, w));
 }
 
 /** Expiry of a TAIFEX contract month (with TW holiday rollover): 202701 = 3rd Wed, 202701W2 / F2 = 2nd Wed / Fri, TGO = 3rd-last business day. */

@@ -1,8 +1,4 @@
-// Optional parts of the sealed Top20 body (v19.5.0) and the card pieces made from them:
-//   x  = facts per symbol, written by scripts/card_extras.py
-//   tr = what the published Top20 did afterwards, written by scripts/track_record.py
-//   hs = health of the data sources, written by scripts/source_health.py
-// Every part and every field may be missing. A bad field is deleted, never its row or the body; the card then says why.
+// Optional sealed Top20 fields: x (card_extras.py), tr (track_record.py), hs (source_health.py).
 import {
   BOLD, LINE_THEME as T, TAP, TOKENS, bubble, chip, detailsButton, disclosureLine, flexCarousel, footBox, footnote, go,
   hdrBox, menuAction, paperBox, rankBadge, rowBox, shortAltText, signColor, uiBox, uiText,
@@ -12,8 +8,6 @@ import {
   bnkCatalog, formatTaipeiTimestamp, inInt, inRange, isFiniteNum, isPublicCitationUrl, isRealDay, isRecord, pctFmt,
   positiveNum, shortAmt, strRange,
 } from "./shared-kit";
-
-// ---- validation ------------------------------------------------------------------------------------------
 
 type Rule = (value: any) => boolean;
 const words = (max: number): Rule => (v) => strRange(v, max) && v.trim().length > 0 && !/[\0-\x1f\x7f]/.test(v);
@@ -57,7 +51,6 @@ const isHealthRow: Rule = (r) =>
   (r[2] === null || (typeof r[2] === "string" && /^\d{4}-\d\d-\d\dT\d\d:\d\dZ$/.test(r[2]) && Number.isFinite(Date.parse(r[2])))) &&
   (r.length === 3 || r[3] === "" || words(40)(r[3]));
 
-/** Called by the parser of the sealed Top20 body, on the parsed object. */
 export function cleanExtras(body: any): void {
   if (isRecord(body.x)) {
     for (const [symbol, facts] of Object.entries<any>(body.x)) {
@@ -71,21 +64,11 @@ export function cleanExtras(body: any): void {
   else delete body.hs;
 }
 
-// ---- words for numbers -----------------------------------------------------------------------------------
-
-/** Signed percent of a value that is already in percent. */
 const pct = (v: number) => pctFmt(v / 100, Math.abs(v) >= 100 ? 0 : 1, true);
-
-/** Scores are never shown. 50 is the entry mark of the radar (config/dynamic-pool-v1.json); the Top20 sits above 70. */
 export const checkLevel = (score: number) => (score >= 70 ? "高" : score >= 50 ? "中" : "低");
-
-/** "最新季" unless the seal says that the growth was measured in another way. */
 export const growthLabel = (facts: any) => facts?.yB ?? "最新季";
-
 export const ORDER_NOTE = "訂單估：「簽約」＝已簽約訂單年增，金額＝12 個月內可認列的訂單，其餘隨營收推估";
 
-/** Row line of the global list. `price` replaces a missing p12 (the estimate of the SEC list); a card of one company
- *  (`single`) has room for the reason of a missing figure. */
 export function estimateLine(facts: any, price?: number | null, single = false): string {
   const p12 = facts?.p12 ?? price;
   const orders = facts?.o12 != null ? `${pct(facts.o12)}${facts.oB === "R" ? "（簽約）" : ""}`
@@ -129,8 +112,6 @@ export const tagPill = (tag: string) =>
   uiBox([uiText(tag, "xxs", T.onInk, { ...BOLD, align: "center", wrap: false })],
     { backgroundColor: TAG[tag]![0], cornerRadius: "xxl", paddingAll: "xs", width: "36px", height: "20px", flex: 0 });
 
-// The seal lists what the financial check confirmed (op) and what it flagged (rf). Only these flags are bad news;
-// the others describe how a number was read (currency, split, half-year report) and stay a plain note.
 const labels = (codes: string) => codes.split(" ").map((c) => (bnkCatalog.sr_sig_zh as any)[c]);
 const BAD_NEWS = new Set<string>(["處置股分盤交易", "證交所注意股", ...labels(
   "REVENUE_STEP_CHANGE GROSS_MARGIN_CONTRACTING INVENTORY_OUTPACING_REVENUE RECEIVABLES_OUTPACING_REVENUE " +
@@ -147,7 +128,6 @@ export const signals = (check: any) => ({
   notes: ((check?.rf ?? []) as string[]).filter((s) => !BAD_NEWS.has(s)),
 });
 
-/** 利多 and 利空 from the company's own figures; a word next to every colour. */
 export function signalRows(check: any): any[] {
   if (!check) return [];
   const { good, bad } = signals(check);
@@ -161,7 +141,6 @@ export function signalRows(check: any): any[] {
 const TONE: Record<string, string> = { "+": "利多", "-": "利空", "0": "中性" };
 const SOURCE_ZH: Record<string, string> = { TWSE: "證交所", TPEx: "櫃買中心", DART: "韓國 DART", AFM: "荷蘭 AFM" };
 
-/** Events of the deep card plus the sealed `ev` rows. The latter carry the real subject, so they replace the bare labels. */
 export function withEvents(old: any[], facts: any): any[] {
   const rows: any[] = facts?.ev ?? [];
   if (!rows.length) return old;
@@ -175,7 +154,6 @@ export function withEvents(old: any[], facts: any): any[] {
 }
 
 const NOTICE_SOURCE: Record<string, string> = { TW: "證交所", TWO: "櫃買中心", KS: "韓國 DART", KQ: "韓國 DART", AS: "荷蘭 AFM" };
-/** Why a company card has no event. A market without a source must not read like "nothing happened". */
 export function noEventText(symbol: string, facts: any): string {
   if (facts?.evN) return facts.evN;
   const suffix = /\.([A-Z]+)$/.exec(symbol)?.[1];
@@ -184,9 +162,6 @@ export function noEventText(symbol: string, facts: any): string {
   return !source ? "本市場未接公告來源" : facts ? `近 30 日未收到公告（來源：${source}）` : `本輪未收錄公告（來源：${source}）`;
 }
 
-// ---- list row --------------------------------------------------------------------------------------------
-
-/** Three-line list row: name and value, then full-width lines; the last one ends with the link word. */
 export function wideRow(rank: number, title: string, value: string, lines: string[], command: string): any {
   const last = lines.length - 1;
   return uiBox([
@@ -206,7 +181,6 @@ const monthsLater = (day: string, n: number) => {
   return `${last.toISOString().slice(0, 8)}${String(Math.min(d, last.getUTCDate())).padStart(2, "0")}`;
 };
 
-/** One line for the Top20 cover: the shortest horizon that has finished lists, else when the first one finishes. */
 export function trackLine(tr: any): string {
   if (!tr) return "選股成績：本輪封存未收錄";
   const done = tr.rows.find((r: any) => r.n > 0 && r.avg !== null);
@@ -246,9 +220,6 @@ export function trackRecordMessages(tr: any, text = false): any[] {
   )]);
 }
 
-// ---- source health ---------------------------------------------------------------------------------------
-
-/** Lines for the card 系統狀態: what is wrong first, then a count, then notes on rows that work. */
 export function healthLines(hs: any, sealedAt: any): { title: string; bad: { text: string; tone: string }[]; rest: string; notes: string[] } | null {
   if (!hs?.length) return null;
   const bad = hs.filter((r: any) => r[1] !== "ok"), good = hs.length - bad.length;
@@ -263,12 +234,8 @@ export function healthLines(hs: any, sealedAt: any): { title: string; bad: { tex
   };
 }
 
-// ---- what the owner has to hear --------------------------------------------------------------------------
-
 const HOUR = 3_600_000, DAY = 24 * HOUR;
 
-/** One message about all sources; text is "" when there is nothing to say. `book` keeps [first seen, last told] per problem:
- *  `seen` is the new book when nothing was sent, `told` when the message went out. */
 export function sourceNews(rows: any[], sealedAt: any, book: any, now: number): { text: string; seen: any; told: any } {
   const seen = { ...book }, told = { ...book }, lines: string[] = [], over: string[] = [];
   const time = (t: any) => formatTaipeiTimestamp(t).replace("（台北）", "");
@@ -277,10 +244,8 @@ export function sourceNews(rows: any[], sealedAt: any, book: any, now: number): 
     const [since, before] = book[key] ?? [0, 0], hourly = source === "選股計算";
     if (status !== "ok" && (status === "soon") === (key !== source)) {
       const start = since || now, ok = last ? Date.parse(last) : 0;
-      // the fetch works, what it brings is old: such a row says so in words, its time is that of the fetch
       const read = /停在|起沒有/.test(why) || Date.parse(sealedAt) - ok < 8 * HOUR;
       seen[key] = told[key] = [start, before];
-      // a day of bad publications in a row, and two days without a success: no catch-up, no holiday, no market that is a few hours late
       if (status !== "soon" && !(now - start >= (hourly ? 9 * HOUR : DAY) && (read || now - ok >= (hourly ? DAY : 2 * DAY)))) continue;
       const ends = status === "soon" || /到期|過期|換股/.test(why);
       lines.push(`・${source}：${why || HEALTH_LABEL[status]}${ends || /起沒/.test(why) ? "" : ok && !read ? `，上次成功 ${time(last)}` : `，${time(start)} 起`}`);

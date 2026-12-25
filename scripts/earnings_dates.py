@@ -1,10 +1,5 @@
 #!/usr/bin/env python3
-"""Next earnings date per name: data/cache/earnings_dates_latest.json, row = [date, estimated 0/1, source, seen].
-
-One Yahoo quote request answers 200 names. The dates of a second listing of the same company (A/B share, US ADR)
-and the last report date (8-K item 2.02, Yahoo's own last report) check them; both need no extra request.
-The same answer holds the dividend yield of the last twelve months: "dividends" = {symbol: [percent, seen, currency]}.
-"""
+"""Next earnings date and 12M dividend yield per name: data/cache/earnings_dates_latest.json."""
 import argparse
 import re
 import sys
@@ -49,9 +44,9 @@ def _adr_of(root):
 
 
 def names(root):
-    """Every name a card or an option card can show, most visible first."""
     pool, options = _read(root, cp.POOL_REL), _read(root, "data/cache/options_universe.json")
     ranks = _read(root, "data/cache/bottleneck_top20_v3.json").get("ranks") or []
+    topics = _read(root, "config/bottleneck-search-catalog-v1.json").get("topics") or []
     taifex = {
         **(_read(root, "config/taifex-stock-option-underlyings-v1.json").get("single_stock_options") or {}),
         **(_read(root, "data/cache/taifex_underlyings_latest.json").get("single_stock_options") or {}),
@@ -60,6 +55,7 @@ def names(root):
     rows += ranks + (pool.get("bottleneck_watchlist") or []) + (pool.get("sec_core_reserve") or [])
     rows += [c for layer in cp.layers_doc(root)["layers"] for c in layer.get("capturers") or []]
     found = [r.get("symbol") or r.get("ticker") for r in rows] + list(_adr_of(root).values())
+    found += [it[0] for t in topics for it in t.get("leaders") or [] if isinstance(it, list) and it]
     found += [code if "." in code else code + ".TW" for code in taifex]
     found += list(options.get("us") or []) + list(options.get("sweden") or {})
     return list(dict.fromkeys(str(s).strip().upper() for s in found if s))
@@ -140,11 +136,6 @@ def update(old_rows, asked, quotes, filed, now, adr_of):
 
 
 def update_yields(old, quotes, now):
-    """{symbol: [percent, seen, currency]}. London is left out: Yahoo mixes pence and pounds there.
-
-    Yahoo divides the dividend in the currency of the statements by the price in the currency of the listing, so the
-    number is only a yield when both are the same. A row without the currency is from before that check and is dropped.
-    """
     today = now.date()
     kept = {s: r for s, r in old.items() if isinstance(r, list) and len(r) == 3 and _day(r[1]) and (today - _day(r[1])).days <= YIELD_DAYS}
     for quote in quotes:
