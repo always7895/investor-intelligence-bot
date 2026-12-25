@@ -75,14 +75,28 @@ def pit_rows(conn,asof,symbols=None):
  return[cp.functools.reduce(lambda o,r:r if(99 if r[5]is None else r[5],o[6:])<(99 if o[5]is None else o[5],r[6:])else o,g)[:6]for _,g in groupby(c,key=lambda r:r[:3])]
 pit_series=lambda conn,asof,symbols=None:(b:={},[b.setdefault(e,{}).setdefault(a,[]).append({_B:d,_n:c,_aC:{_aQ:float(f)}})for e,a,d,f,c,_ in pit_rows(conn,asof,symbols)],b)[-1]
 def radar_dv_floor(cfg):a,b=float((cfg.get(_ac)or{}).get(_cv,5e6)),cfg.get(_bX)or{};return min(a,float(b.get(_de,a)))if b.get(_ck)else a
+_LB_CACHE:dict={};_LQ_CACHE:dict={}
+_lb_stat=lambda conn:tuple(tuple(x)if isinstance(x,list)else x for x in ds)if(ds:=_db_stat(conn))is not None else None
 def _last_bars(conn,asof,lo,n,symbols=None):
  """Latest n bars per symbol inside [lo, asof] via WITHOUT ROWID PK skip-scan, oldest first."""
  if n<=0 or symbols is not None and not(b:=sorted({str(s).upper()for s in symbols if str(s or"").strip()})):return{}
+ dk=_lb_stat(conn);ck=None if dk is None else(dk,asof,lo,n,None if symbols is None else tuple(b))
+ if ck is not None and(hit:=_LB_CACHE.get(ck))is not None:return{k:list(v)for k,v in hit.items()}
  a,p=("WITH RECURSIVE sk(s) AS (SELECT MIN(symbol) FROM prices_daily UNION ALL SELECT (SELECT MIN(symbol) FROM prices_daily WHERE symbol > sk.s) FROM sk WHERE sk.s IS NOT NULL)",())if symbols is None else("WITH sk(s) AS (SELECT value FROM json_each(?))",(json.dumps(b),));d={}
  for r in conn.execute(f"{a} SELECT p.symbol, p.trade_date, p.close, p.adj_close, p.volume, p.ccy FROM sk JOIN prices_daily p ON p.symbol = sk.s AND p.trade_date <= ? AND p.trade_date >= COALESCE((SELECT p2.trade_date FROM prices_daily p2 WHERE p2.symbol = sk.s AND p2.trade_date <= ? AND p2.trade_date >= ? ORDER BY p2.trade_date DESC LIMIT 1 OFFSET ?), ?) WHERE sk.s IS NOT NULL ORDER BY p.symbol, p.trade_date",(*p,asof,asof,lo,n-1,lo)):d.setdefault(r[0],[]).append(r)
+ if ck is not None:
+  if len(_LB_CACHE)>=8:_LB_CACHE.clear()
+  _LB_CACHE[ck]=d
+  return{k:list(v)for k,v in d.items()}
  return d
 def liquidity_screen(conn,asof,cfg,fx_rates,out=None,symbols=None):
- t=cfg.get(_ac)or{};c,o,p,i=int(t.get("liquidity_window",20)),float(t.get(_c4,1.)),radar_dv_floor(cfg),date.fromisoformat(asof);l,j=(i-timedelta(days=c*3+10)).isoformat(),(i-timedelta(days=10)).isoformat();d=_last_bars(conn,asof,l,c,symbols)
+ t=cfg.get(_ac)or{};c,o,p,i=int(t.get("liquidity_window",20)),float(t.get(_c4,1.)),radar_dv_floor(cfg),date.fromisoformat(asof);mb=int(t.get(_bk,cfg.get(_bk,2)))
+ dk=None if out is not None else _lb_stat(conn);fk=None if dk is None else _TC(lambda:tuple(sorted((fx_rates or{}).items())),None,TypeError);lk=None if fk is None else(dk,asof,c,o,p,mb,None if symbols is None else tuple(sorted({str(s).upper()for s in symbols if str(s or"").strip()})),fk)
+ if lk is not None:
+  try:lh=_LQ_CACHE.get(lk)
+  except TypeError:lk=lh=None
+  if lh is not None:return{k:dict(v)for k,v in lh[0].items()},dict(lh[1])
+ l,j=(i-timedelta(days=c*3+10)).isoformat(),(i-timedelta(days=10)).isoformat();d=_last_bars(conn,asof,l,c,symbols)
  if out is not None:out.update(d)
  k,g,b=set(terminals_asof(conn,asof)),{},{};a={"NO_PRICE_DATA":0,_b5:0,"STALE_PRICE":0,_dg:0,"ILLIQUID":0}
  for u in sorted(d):
@@ -93,11 +107,15 @@ def liquidity_screen(conn,asof,cfg,fx_rates,out=None,symbols=None):
   if m is None:a[_b5]+=1;continue
   q=e[-1][1]
   if q<j:a["STALE_PRICE"]+=1;continue
-  f=float(e[-1][2])*m;s=[float(r[3]if r[3]is not None else r[2])*float(r[4])for r in e if r[4]is not None];h=(statistics.median(s)if s else 0.)*m
+  f=float(e[-1][2])*m;s=sorted(float(r[3]if r[3]is not None else r[2])*float(r[4])for r in e if r[4]is not None);nm=len(s);h=((s[nm>>1]if nm&1 else.5*(s[(nm>>1)-1]+s[nm>>1]))if nm else 0.)*m
   if f<o:a[_dg]+=1
   elif h<p:a["ILLIQUID"]+=1
-  elif sum(1 for r in e[-5:]if r[4]is not None and r[4]<=0)>=int(t.get(_bk,cfg.get(_bk,2))):a["HALTED"]=a.get("HALTED",0)+1
+  elif sum(1 for r in e[-5:]if r[4]is not None and r[4]<=0)>=mb:a["HALTED"]=a.get("HALTED",0)+1
   else:g[u]={_by:round(f,4),"dv_usd":round(h,2),"last":q,_as:n}
+ if lk is not None:
+  if len(_LQ_CACHE)>=8:_LQ_CACHE.clear()
+  _LQ_CACHE[lk]=(g,a)
+  return{k:dict(v)for k,v in g.items()},dict(a)
  return g,a
 _x=lambda asof,checked:checked is None or checked<(asof.replace(day=10)if asof.day>=10 else(asof.replace(day=1)-timedelta(days=1)).replace(day=10))
 def build_refresh_queue(conn,asof,symbols=(),*,limit=None):
@@ -687,8 +705,8 @@ def _audited_residual_bridge(rev_q,ann_rev,min_yoy):
  if max(v for _,v in f)/p>.55:return None,None,"SEASONALITY_ALIENATION"
  r,g=a/e-1.,p/c-1.;return(g,b,None)if p>c>n and r>=min_yoy and g>=min_yoy and b>=min_yoy else(g,b,"YOY_NOT_CONFIRMED_2Q")
 def deflate_fx_growth(yoy,end_ord,span_days,flow_fx_fn):
- if yoy is None or end_ord is None:return yoy
- f=end_ord if type(end_ord)is int else end_ord.toordinal()if _Aj(end_ord,date)else _DO(str(end_ord)[:10]);e,d=flow_fx_fn(f),flow_fx_fn(f-int(span_days));c,b=e[0]if _Aj(e,tuple)else e,d[0]if _Aj(d,tuple)else d;a=max(0.,-math.log(max(1e-6,c/b)))if c and b and c/b>0 else 0.;return(1.+yoy)*(c/b)**min(1.,(a-.2)/.2)-1. if a>.2 else yoy
+ if(y:=_FF(yoy))is None or end_ord is None:return None
+ f=end_ord if type(end_ord)is int else end_ord.toordinal()if _Aj(end_ord,date)else _DO(str(end_ord)[:10]);e,d=flow_fx_fn(f),flow_fx_fn(f-int(span_days));c,b=e[0]if _Aj(e,tuple)else e,d[0]if _Aj(d,tuple)else d;a=max(0.,-math.log(max(1e-6,c/b)))if c and b and c/b>0 else 0.;return _FF((1.+y)*(c/b)**min(1.,(a-.2)/.2)-1.)if a>.2 else y
 def _ccy_guard(series,asof=None):
  b=_A,_I,_cz,_cK;f=[[r for r in series.get(k)or()if _Aj(r,dict)and r.get(_n)and(not asof or str(r.get(_B))[:10]<=asof)]for k in b]if series else[];d={str(r[_n]).upper()for k in(b if series else())for r in series.get(k)or()if _Aj(r,dict)and r.get(_n)};a={str(r[_n]).upper()for e in f for r in e}
  if len(d)<2 or not a:return series,next(iter(a),None)or(nsf.currency(series)if series else None),False

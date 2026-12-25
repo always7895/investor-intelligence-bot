@@ -12,7 +12,7 @@ CONFIG=Path(__file__).resolve().parent.parent/"config"/"serenity-industry-archet
 ARCHETYPES=_K18,_an,_aA,_V,_I,_a6
 _RISK_RELS,_PV5_CACHE,_MA_TOKENS,_FQ_KEYS=("depend on","reliance on","sole source"),{},frozenset({_a5,"S4","S-4","8K_201","2.01"}),(_aN,"cfo",_aK,_v,_aW,_M,_aC,"ebit","ebit_prior",_ai,_aI)
 _MAT={_aW:"accounts_receivable",_M:"inventory"}
-_b=lambda x,lo,hi:min(1.,max(0.,(x-lo)/(hi-lo)))
+_b=lambda x,lo,hi:(0. if x<=lo else 1.)if hi<=lo else min(1.,max(0.,(x-lo)/(hi-lo)))
 @lru_cache(maxsize=4)
 def load_config(path=CONFIG):a=cp.read_json(Path(path),max_bytes=1000000,strict_dup=True);cp.req(set(a.get(_N)or{})==set(ARCHETYPES)and a.get(_bk)in ARCHETYPES,"ARCHETYPE_CONFIG_INVALID");return a
 _f=lambda m,key:(v if math.isfinite(v)else None)if(tv:=type(v:=m.get(key)))is float else float(v)if tv is int else None if v is None else _FF(v)
@@ -94,14 +94,16 @@ class SupplyChainLeadGraph:
    for b in e.get(a[_y],()):
     k=a[_z],b[_y]
     if k not in h and k[0]!=k[1]and(w:=l*a[_G]*b[_G])>i.get(k,{_G:0.})[_G]:i[k]={_z:k[0],_y:k[1],_K:min(a[_K]+b[_K],float(g["lead_days_max"])),_G:w,"via":a[_y]}
-  self.links=sorted(self.links+list(i.values()),key=j)
+  self.links=sorted(self.links+list(i.values()),key=j);self._edges=[(ln[_z],ln[_y],ln[_K],ln[_G],f"{ln['upstream']}{'>'+ln['via']if'via'in ln else''}@")for ln in self.links]
  def propagate(self,signals,asof,downstream_metrics=None):
-  h,g=date.fromisoformat(asof),{}
-  for ln in self.links:
-   for e,c in signals.get(ln[_z],()):
-    s,d=_FF(c),cp.parse_iso_day(e)
-    if s is None or d is None or d>h or(b:=1.-abs((h-d).days-ln[_K])/ln[_K])<=0:continue
-    a=g.setdefault(ln[_y],{_ah:0.,"sources":[]});a[_ah]+=ln[_G]*max(-1.,min(1.,s))*b;a["sources"].append(f"{ln['upstream']}{'>'+ln['via']if'via'in ln else''}@{e}")
+  h,g=date.fromisoformat(asof),{};ho=h.toordinal();ps={}
+  for u,rows in signals.items():
+   ku=str(u).upper();parsed=[(e,ho-d.toordinal(),max(-1.,min(1.,s)))for e,c in rows if(s:=_FF(c))is not None and(d:=cp.parse_iso_day(e))is not None and d<=h]
+   if parsed:ps.setdefault(ku,[]).extend(parsed)
+  for up,ds,ld,wt,pfx in self._edges:
+   if not(rows:=ps.get(up)):continue
+   for e,age,sc in rows:
+    if(b:=1.-abs(age-ld)/ld)>0:a=g.setdefault(ds,{_ah:0.,"sources":[]});a[_ah]+=wt*sc*b;a["sources"].append(pfx+e)
   f={str(k).upper():v for k,v in downstream_metrics.items()if isinstance(v,Mapping)}if isinstance(downstream_metrics,Mapping)else{};kn=self.knee
   for ds,a in g.items():
    x=a[_ah];lc=x if abs(x)<=kn else math.copysign(kn+(1.-kn)*math.tanh((abs(x)-kn)/(1.-kn)),x)

@@ -152,7 +152,12 @@ READERS = (
 
 
 def _scan(root, now):
-    read, found, failed_rows = (lambda name: cp.rjson(Path(root) / "data/cache" / name)), {}, set()
+    cache = {}
+    def read(name):
+        if name not in cache:
+            cache[name] = cp.rjson(Path(root) / "data/cache" / name)
+        return cache[name]
+    found, failed_rows = {}, set()
     for row, reader in READERS:
         try:
             items = reader(read, root, now)

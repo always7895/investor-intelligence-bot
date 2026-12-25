@@ -396,7 +396,7 @@ def full_copy(runtime,target,cfg,*,seconds=900.,now=None):
     need(shutil.disk_usage(target).free>cfg['min_free_mb']*MB+live.stat().st_size,'LOW_DISK')
     source,copy=store.connect(live,readonly=True),sqlite3.connect(tmp)
     try:
-        need(not stop(),'DEADLINE')
+        need(seconds>0 and not stop(),'DEADLINE')
         source.backup(copy,pages=4096,progress=lambda *_:need(not stop(),'DEADLINE'))
         copy.execute('PRAGMA journal_mode=DELETE') # one file, no log beside it
         copy.set_progress_handler(stop,100000)

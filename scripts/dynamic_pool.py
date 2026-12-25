@@ -151,7 +151,9 @@ def liquidity(bars,day,cfg,fx_rate=1.):
   j=[b for b in bars if b[0]<=n];d=j[-w:]
   if len(d)<w or w<=0:return{**_LQ0}
   a,c=j[-1],j
- f=a[0];l=date(f//10000,f//100%100,f%100);e=gu.is_halted_5d(c,day,max_bad_days=int(h.get(_bu,cfg.get(_bu,2))));fx,m=float(fx_rate),sorted((b[2]if b[2]is not None else b[1])*b[3]for b in d if b[3]is not None);nm=len(m);g,i,k=a[1]*fx,((m[nm>>1]if nm&1 else.5*(m[(nm>>1)-1]+m[nm>>1]))if nm else 0.)*fx,day.toordinal()-l.toordinal()<=10;return{"px":a[1],"px_usd":round(g,4),"dv":round(i,2),"last":l.isoformat(),_cf:e,_bi:None if not(k or e)else not e and g>=h["min_price_usd"],_bG:k and not e and i>=h[_bN]}
+ px=_FF(a[1])
+ if px is None:return{**_LQ0}
+ f=a[0];l=date(f//10000,f//100%100,f%100);e=gu.is_halted_5d(c,day,max_bad_days=int(h.get(_bu,cfg.get(_bu,2))));fx,m=float(fx_rate),sorted(p*v for b in d if(v:=_FF(b[3]))is not None and(p:=_FF(b[2]if b[2]is not None else b[1]))is not None);nm=len(m);g,i,k=px*fx,((m[nm>>1]if nm&1 else.5*(m[(nm>>1)-1]+m[nm>>1]))if nm else 0.)*fx,day.toordinal()-l.toordinal()<=10;return{"px":px,"px_usd":round(g,4),"dv":round(i,2),"last":l.isoformat(),_cf:e,_bi:None if not(k or e)else not e and g>=h["min_price_usd"],_bG:k and not e and i>=h[_bN]}
 def _splits_after(inp,sym,filed,asof):
  """Product of the splits after a filing: the price is split-adjusted, the filed share count is not."""
  events=getattr(inp,_c7,None);filed=int(str(filed or"9999-99-99")[:10].replace("-",""))

@@ -70,6 +70,12 @@ const TW_HOL = new Set((
   "2027-03-01 2027-04-05 2027-04-06 2027-05-03 2027-06-09 2027-09-15 2027-10-11 2027-12-24 2027-12-25"
 ).split(" "));
 
+/** True iff `isoDay` is a valid real YYYY-MM-DD calendar date that is neither a weekend nor a Taiwan holiday in TW_HOL. */
+export function isTwTradingDay(isoDay: string): boolean {
+  const ms = dayUtcMs(isoDay);
+  return ms !== null && new Date(ms).getUTCDay() % 6 !== 0 && !TW_HOL.has(isoDay);
+}
+
 /** Expiry of a TAIFEX contract month (with TW holiday rollover): 202701 = 3rd Wed, 202701W2 / F2 = 2nd Wed / Fri, TGO = 3rd-last business day. */
 export function taifexExpiry(month: string, code?: unknown): string | null {
   const m = /^(\d{4})(0[1-9]|1[0-2])(?:([WF])([1-5]))?$/.exec(month);
@@ -77,12 +83,12 @@ export function taifexExpiry(month: string, code?: unknown): string | null {
   const y = Number(m[1]), mo = Number(m[2]), w = m[3];
   let ms: number;
   if (typeof code === "string" && code.toUpperCase() === "TGO" && !w) {
-    let g = 1, q = 3;
+    let g = 1, q = 3, out = "";
     while (q) {
-      const t = Date.UTC(y, mo, --g);
-      if (new Date(t).getUTCDay() % 6 && !TW_HOL.has(day(t))) q--;
+      out = day(Date.UTC(y, mo, --g));
+      if (isTwTradingDay(out)) q--;
     }
-    return day(Date.UTC(y, mo, g));
+    return out;
   } else {
     const first = Date.UTC(y, mo - 1, 1);
     const wait = ((w === "F" ? 5 : 3) - new Date(first).getUTCDay() + 7) % 7;
@@ -90,7 +96,7 @@ export function taifexExpiry(month: string, code?: unknown): string | null {
     if (w && new Date(ms).getUTCMonth() !== mo - 1) return null;
   }
   let out = day(ms);
-  while (TW_HOL.has(out) || new Date(ms).getUTCDay() % 6 === 0) {
+  while (!isTwTradingDay(out)) {
     ms += DAY_MS;
     out = day(ms);
   }

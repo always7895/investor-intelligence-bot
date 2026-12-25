@@ -97,6 +97,35 @@ def test_the_version_is_the_same_in_every_file_that_holds_it():
     assert [int(n) for n in model.split(".")] <= [int(n) for n in version.split(".")]
 
 
+def test_remaining_readme_and_rights_claims_are_mechanically_enforced():
+    """Executable enforcement for operational claims in README.md and docs/PUBLIC_OPTIONS_PROVIDER_RIGHTS_REVIEW.md."""
+    import sys
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import v342_cadence as cad
+    # 1. README publication UTC and Taipei hours must match v342_cadence.UTC_SLOTS
+    utc_str = "、".join(f"{h:02d}" for h in cad.UTC_SLOTS)
+    tpe_str = "、".join(f"{(h + 8) % 24:02d}" for h in cad.UTC_SLOTS)
+    assert f"UTC {utc_str} 時（台北 {tpe_str} 時）" in README
+    assert f"{cad.UTC_SLOTS[0]:02d}, {cad.UTC_SLOTS[1]:02d} and {cad.UTC_SLOTS[2]:02d} UTC" in README
+    # 2. SEC_CONTACT_EMAIL declared in .env.example; release.ps1 & rollback.ps1 expose -DryRun and Get-Help
+    assert "SEC_CONTACT_EMAIL=" in (ROOT / ".env.example").read_text(encoding="utf-8")
+    for ps in ("tools/golive/release.ps1", "tools/golive/rollback.ps1"):
+        txt = (ROOT / ps).read_text(encoding="utf-8")
+        assert "$DryRun" in txt and ".SYNOPSIS" in txt, ps
+    # 3. V342_KV_AUTHENTICATION_ERROR referenced in README must exist in sync_sealed_snapshot_kv.py
+    assert "V342_KV_AUTHENTICATION_ERROR" in README
+    assert "AUTHENTICATION_ERROR" in (ROOT / "scripts/sync_sealed_snapshot_kv.py").read_text(encoding="utf-8")
+    # 4. TAIFEX stockLists page is strictly confined to contract-name listing in v345_collect.py, never quote builders
+    stock_list_hits = [
+        p.relative_to(ROOT).as_posix()
+        for d in ("scripts", "cloud/src")
+        for p in (ROOT / d).rglob("*")
+        if p.is_file() and p.suffix in {".py", ".ts"} and "stockLists" in p.read_text(encoding="utf-8", errors="replace")
+    ]
+    assert stock_list_hits == ["scripts/v345_collect.py"]
+    assert "stockLists" not in (ROOT / "scripts/build_market_quotes_options.py").read_text(encoding="utf-8")
+
+
 # ---------------------------------------------------------------- release_notes.py
 
 
