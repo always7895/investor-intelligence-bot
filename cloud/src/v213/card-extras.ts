@@ -67,7 +67,7 @@ export function cleanExtras(body: any): void {
 const pct = (v: number) => pctFmt(v / 100, Math.abs(v) >= 100 ? 0 : 1, true);
 export const checkLevel = (score: number) => (score >= 70 ? "高" : score >= 50 ? "中" : "低");
 export const growthLabel = (facts: any) => facts?.yB ?? "最新季";
-export const ORDER_NOTE = "訂單估：「簽約」＝已簽約訂單年增，金額＝12 個月內可認列的訂單，其餘隨營收推估";
+export const ORDER_NOTE = "訂單估：「簽約」＝財報已簽約在手訂單（RPO）年增，其餘隨營收推估";
 
 export function estimateLine(facts: any, price?: number | null, single = false): string {
   const p12 = facts?.p12 ?? price;
@@ -113,14 +113,8 @@ export const tagPill = (tag: string) =>
     { backgroundColor: TAG[tag]![0], cornerRadius: "xxl", paddingAll: "xs", width: "36px", height: "20px", flex: 0 });
 
 const labels = (codes: string) => codes.split(" ").map((c) => (bnkCatalog.sr_sig_zh as any)[c]);
-const BAD_NEWS = new Set<string>(["處置股分盤交易", "證交所注意股", ...labels(
-  "REVENUE_STEP_CHANGE GROSS_MARGIN_CONTRACTING INVENTORY_OUTPACING_REVENUE RECEIVABLES_OUTPACING_REVENUE " +
-  "CASH_CONVERSION_WEAK EQUITY_CAPTURE_OVERHANG ATM_SALES_OVERHANG AUDITOR_CHANGE_8K_401 IMPAIRMENT_8K_206 " +
-  "LEAD_BULLWHIP_BLOCKED MA_INORGANIC_DISCOUNT MILESTONE_MIRAGE_CLAMP CYCLICAL_PEAK_MARGIN_HIGH CYCLICAL_PEAK_TRAP " +
-  "BASE_EFFECT_2Y_STACK CAPEX_BLOAT_LOW_IROIC CASHFLOW_FLOAT_ANOMALY INTEREST_COVERAGE_DISTRESS " +
-  "ONE_OFF_OPERATING_GAIN_SUSPECT NON_OPERATING_INTEREST_WINDFALL SERIAL_ATM_OVERHANG ACQUISITION_UNQUANTIFIED " +
-  "SLOAN_ACCRUAL_HIGH SBC_MASKED_FCF FCF_BURN_DAMPER CYCLICAL_PEAK_INVENTORY_TRAP LOW_MARGIN_PASSTHROUGH_DRAG")]);
-const PLAIN: Record<string, string> = { 單季營收跳躍變化: "營收單季暴增，能否延續待查" };
+const BAD_NEWS = new Set<string>(["處置股分盤交易", "證交所注意股", ...labels(bnkCatalog.ts_ui.bad_news)]);
+const PLAIN: Record<string, string> = bnkCatalog.ts_ui.plain_bad;
 
 export const signals = (check: any) => ({
   good: (check?.op ?? []) as string[],
@@ -200,7 +194,7 @@ const accuracy = (tr: any) => {
     ? `平均誤差 ${p.mae} 個百分點${p.bias == null ? "" : p.bias === 0 ? "，整體無明顯偏誤" : `，整體${p.bias > 0 ? "高估" : "低估"} ${Math.abs(p.bias)} 個百分點`}（${p.status}，${p.n} 筆）`
     : `第一批預估 ${monthsLater(tr.since, 12)} 才滿 12 個月，之前無法檢驗`;
 };
-const TRACK_NOTE = "算法：每個名單日的 20 檔平均，以美元計，還原分割、不含股息；停牌或下市以最後價格計算。相鄰名單多為同一批公司，少於 20 個名單日只算初步。過去表現不代表未來。";
+const TRACK_NOTE = bnkCatalog.ts_ui.track_note;
 
 export function trackRecordMessages(tr: any, text = false): any[] {
   if (!tr) return [{ type: "text", text: "選股成績：本輪封存未收錄這份紀錄，下一輪發布（台北 09:00／17:00／01:00）後再查。" }];
@@ -259,8 +253,8 @@ export function sourceNews(rows: any[], sealedAt: any, book: any, now: number): 
   }
   const text = !due && !over.length ? "" : [
     `【資料來源提醒】${formatTaipeiTimestamp(now)}`, ...lines, over.length ? `已恢復：${over.join("、")}` : "",
-    repair ? "系統每小時自動重試，但已超過一天沒有恢復。請確認主機開著、有網路、磁碟沒滿；明天查「系統狀態」仍異常，就把這則訊息交給維護程式的人或 Claude。" : "",
-    review ? "到期或變更的項目要人工處理，系統不會自己更新，請交給維護程式的人或 Claude。" : "",
+    repair ? bnkCatalog.ts_ui.source_news_repair : "",
+    review ? bnkCatalog.ts_ui.source_news_review : "",
   ].filter(Boolean).join("\n");
   return { text, seen, told };
 }

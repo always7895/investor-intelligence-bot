@@ -2,7 +2,7 @@
 // The numbers are in config/option-ideas-v1.json; scripts/option_ideas.py applies the same steps to the sealed chains.
 import rules from "../../../config/option-ideas-v1.json";
 import { divider, footnote, LINE_THEME as T, BOLD, noticeBanner, railTitle, rowBox, uiBox, uiText } from "../line-messages";
-import { inRange, isFiniteNum, isRecord } from "./shared-kit";
+import { bnkCatalog, inRange, isFiniteNum, isRecord } from "./shared-kit";
 
 /** [strike, bid, ask, limit price, delta] of one contract. */
 export type IdeaLeg = [number, number, number, number, number];
@@ -97,29 +97,21 @@ export const spreadNumbers = ([low, , , paid]: IdeaLeg, [high, , , received]: Id
   return { debit, cost: cents(debit * 100), loss: cents(debit * 100), gain: cents((high - low - debit) * 100), breakEven: cents(low + debit) };
 };
 
+const IC: any = bnkCatalog.ts_ui.idea_copy;
 const pct = (value: number) => `${Math.round(value * 100)}%`;
 const band = (range: number[]) => range.map((v) => v.toFixed(2)).join("–");
-const WHY: Record<string, Record<string, string>> = {
-  protective_put: {
-    delta: `沒有 Delta ${band(PUT.delta)} 的價外賣權`,
-    cost: `合格賣權的成本都超過股價的 ${pct(PUT.max_cost_of_price)}`,
-  },
-  bull_call_spread: {
-    delta: `缺 Delta ${band(SPREAD.buy_delta)} 的買進腿或 ${band(SPREAD.sell_delta)} 的賣出腿`,
-    cost: `淨成本都超過兩履約價差距的 ${pct(SPREAD.max_cost_of_width)}`,
-  },
-};
-const WHY_BOTH: Record<string, string> = {
-  days: `離到期不到 ${rules.min_days} 天，買方時間價值流失太快`,
-  quote: "沒有可用的買賣雙邊報價",
-  liquid: "Delta 合格的合約價差過寬或未平倉太少",
-};
-export const IDEA_TITLES: Record<string, string> = { protective_put: "保護性賣權", bull_call_spread: "買權多頭價差" };
+const fmt = (s: string | undefined, vars: Record<string, string>) =>
+  s ? Object.entries(vars).reduce((a, [k, v]) => a.replace(`{${k}}`, v), s) : undefined;
+export const IDEA_TITLES: Record<string, string> = IC.titles;
 
 /** Which rule failed, in words; null when the idea exists. */
 export const ideaReason = (name: string, block: any): string | null => {
   const rule = block?.unavailable;
-  return block && rule === undefined ? null : (WHY[name]![rule] ?? WHY_BOTH[rule] ?? rule ?? "封存資料未提供此策略的篩選結果");
+  if (block && rule === undefined) return null;
+  const vars: Record<string, string> = name === "protective_put"
+    ? { band: band(PUT.delta), pct: pct(PUT.max_cost_of_price) }
+    : { buy: band(SPREAD.buy_delta), sell: band(SPREAD.sell_delta), pct: pct(SPREAD.max_cost_of_width) };
+  return fmt(IC.why[name]?.[rule], vars) ?? fmt(IC.why_both[rule], { min_days: String(rules.min_days) }) ?? rule ?? "封存資料未提供此策略的篩選結果";
 };
 
 type Format = { money: (value: number) => string; quote: (leg: any, verb: string) => string; percent: (value: number) => string };
@@ -149,7 +141,7 @@ export function ideaCards(quote: any, format: Format, notes: any[]): [string, an
   if (cover?.put) {
     const n = putNumbers(spot, cover.put);
     cards.push(["買 Put｜保護性賣權", [
-      noticeBanner("info", `適合：有 100 股，怕 ${day} 前大跌`, "付保險費續抱，到期跌破履約價的部分不再虧"),
+      noticeBanner("info", `適合：有 100 股，怕 ${day} 前大跌`, IC.put_banner),
       ...notes,
       table([
         ["買進賣權", `履約價 ${money(cover.put[0])}（${far(cover.put[0])}）`, true],
@@ -162,12 +154,12 @@ export function ideaCards(quote: any, format: Format, notes: any[]): [string, an
       ]),
       divider(), railTitle("報價"), uiText(line(cover.put, "買進"), "xs"),
       footnote(`挑選：Delta ${band(PUT.delta)} 中最接近 ${PUT.target}（本檔 ${cover.put[4].toFixed(2)}），成本不超過股價 ${pct(PUT.max_cost_of_price)}；最大損失以現價持股計；流動性與限價規則同其他策略`),
-    ], "到期沒跌破履約價，成本全數損失"]);
+    ], IC.put_risk]);
   }
   if (spread?.buy) {
     const n = spreadNumbers(spread.buy, spread.sell);
     cards.push(["買 Call｜多頭價差", [
-      noticeBanner("info", `適合：看好 ${day} 前漲到 ${money(spread.sell[0])} 附近，只願賠掉成本`, "買低履約價買權、賣高履約價買權，成本較低但獲利封頂"),
+      noticeBanner("info", `適合：看好 ${day} 前漲到 ${money(spread.sell[0])} 附近，只願賠掉成本`, IC.spread_banner),
       ...notes,
       table([
         ["買進買權", `履約價 ${money(spread.buy[0])}（${far(spread.buy[0])}）`, true],
@@ -181,7 +173,7 @@ export function ideaCards(quote: any, format: Format, notes: any[]): [string, an
       ]),
       divider(), railTitle("報價"), uiText(line(spread.buy, "買進"), "xs"), uiText(line(spread.sell, "賣出"), "xs"),
       footnote(`挑選：買進 Delta ${band(SPREAD.buy_delta)}、賣出 Delta ${band(SPREAD.sell_delta)}，最接近 ${SPREAD.buy_target.toFixed(2)}／${SPREAD.sell_target}（本組 ${spread.buy[4].toFixed(2)}／${spread.sell[4].toFixed(2)}）；淨成本不超過履約價差 ${pct(SPREAD.max_cost_of_width)}`),
-    ], "到期沒漲過買進履約價，成本全數損失；賣出腿可能提前被指派"]);
+    ], IC.spread_risk]);
   }
   return cards;
 }

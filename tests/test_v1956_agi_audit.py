@@ -97,10 +97,10 @@ def test_listed_symbols_and_attach_cover_deep_and_evicted_cards(monkeypatch):
 
 def test_serenity_vg_buffett_owner_fcf_and_yield_cleanliness():
     vg = seal._sr_vg({"fcf_ttm": 12.5e9, "sbc_ttm": 2.5e9, "gross_margin": 0.624}, mc=200e9)
-    assert vg == "實質FCF $10.0B｜殖利率 +5.0%｜毛利 62.4%"
+    assert vg == "實質FCF $10.0B｜FCF殖利率 +5.0%｜毛利 62.4%"
     assert len(vg) <= 64 and not re.search(seal._SR_DENY_PAT, vg) and not re.search(r"\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+\b", vg)
     neg = seal._sr_vg({"fcf_ttm": 3e8, "sbc_ttm": 8e8, "market_cap_usd": 10e9})
-    assert neg == "實質FCF -$500M｜殖利率 -5.0%"
+    assert neg == "實質FCF -$500M｜FCF殖利率 -5.0%"
     assert seal._sr_vg({}) is None
 
 

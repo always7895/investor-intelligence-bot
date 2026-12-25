@@ -275,7 +275,7 @@ def fit(top20, extras, limit):
 
 
 def compose(top20, cards, deep, report, root, now, prices, fund, *, index, tw=None, load=None, bars_cache=None,
-            more_fund=None, classify=None, news=None, filed=None, evicted=()):
+            more_fund=None, classify=None, news=None, filed=None, evicted=(), held_out=None):
     today, fx = now.date(), ((prices or {}).get('fx') or {}).get('rates') or {}
     symbols = listed_symbols(top20, cards, deep, evicted)
     extra = [s for s in symbols if s not in cards]
@@ -301,7 +301,10 @@ def compose(top20, cards, deep, report, root, now, prices, fund, *, index, tw=No
     for s in symbols:
         facts = cp.try_call(lambda fp=(index.get(s) or (None, None))[1]: li._load_facts_with(fp, load), None, (OSError, ValueError, TypeError))
         base = li._base(inputs[s], today)[0]
-        row = estimates((cards.get(s) or {}).get('estimate_ladders') or blocks[s], sum(base) if base else None, facts,
+        blk = (cards.get(s) or {}).get('estimate_ladders') or blocks[s]
+        if held_out is not None and isinstance(ph := blk.get('ph'), list) and ph and ph[0] in ('INV', 'MEM'):
+            held_out.add(s)
+        row = estimates(blk, sum(base) if base else None, facts,
                         today, inputs[s].get('rev_ccy'), fx)
         row.update(valuation(facts, fund.get(s), ((quotes.get(s) or {}).get('q') or {}).get('mc'), fx, today))
         if quoted := market_yield(row.get('dy'), yields.get(s)):
@@ -322,6 +325,49 @@ def compose(top20, cards, deep, report, root, now, prices, fund, *, index, tw=No
     return out
 
 
+def rank_gt20_by_potential(top20, extras, scores=None, held=None):
+    """Order Serenity-qualified gt20 winners strictly by displayed 12M p12 desc, keeping membership untouched."""
+    gt20 = top20.get('gt20') if isinstance(top20, dict) else None
+    rows = gt20.get('rows') if isinstance(gt20, dict) else None
+    if not isinstance(rows, list) or not rows:
+        return top20
+    ex = {str(k).upper(): v for k, v in (extras or {}).items()}
+    sc = {str(k).upper(): v for k, v in (scores or {}).items()}
+    hl = {str(s).upper() for s in (held or ())}
+    p12_of = lambda s: cp.finite_float((ex.get(s) or {}).get('p12'))
+    if not any(p12_of(str(r[1]).upper()) is not None for r in rows if isinstance(r, list) and len(r) >= 2):
+        return top20
+    def key(item):
+        idx, r = item
+        sym = str(r[1]).upper() if isinstance(r, list) and len(r) >= 2 else ''
+        p12, score = p12_of(sym), cp.finite_float(sc.get(sym))
+        yoy = cp.finite_float(r[3]) if isinstance(r, list) and len(r) > 3 else None
+        return (0 if p12 is not None else 1, -(p12 or 0.), 1 if sym in hl else 0,
+                0 if score is not None else 1, -(score or 0.), 0 if yoy is not None else 1, -(yoy or 0.), idx)
+    ordered = [r for _, r in sorted(enumerate(rows), key=key)]
+    is_stub = ordered == rows and all(isinstance(r, list) and len(r) == 2 and r[0] == 1 for r in rows)
+    ranked = rows if is_stub else [[i, *r[1:]] if isinstance(r, list) and len(r) >= 2 else r for i, r in enumerate(ordered, 1)]
+    bnk = top20.get('bnk')
+    items, bnk_changed = None, False
+    if isinstance(bnk, dict) and isinstance(bnk.get('items'), dict):
+        ranks = {str(r[1]).upper(): r[0] for r in ranked if isinstance(r, list) and len(r) >= 2}
+        items = {}
+        for k, v in bnk['items'].items():
+            uk = str(k).upper()
+            rk = ranks.get(uk) if uk in ranks else (ranks.get(uk[:-3]) if uk.endswith('.AS') else None)
+            if rk is not None and isinstance(v, list) and len(v) >= 2 and v[0] == 'T' and v[1] != rk:
+                items[k] = [v[0], rk, *v[2:]]
+                bnk_changed = True
+            else:
+                items[k] = v
+    if ranked == rows and not bnk_changed:
+        return top20
+    out = {**top20, 'gt20': {**gt20, 'rows': ranked}}
+    if bnk_changed:
+        out['bnk'] = {**bnk, 'items': items}
+    return out
+
+
 def attach(bodies, *args, **kwargs):
     try:
         top20 = json.loads(bodies[pub.VM_TOP20_KEY])
@@ -329,7 +375,11 @@ def attach(bodies, *args, **kwargs):
         cards = {s: c for sh in shards for s, c in sh['cards'].items()}
         evicted = {s for sh in shards for s in (sh.get('evicted') or {})}
         deep = json.loads(bodies.get(pub.VM_COMPANY_DEEP_KEY) or '{}').get('cards') or {}
-        extras = compose(top20, cards, deep, *args, evicted=evicted, **kwargs)
+        held = set()
+        extras = compose(top20, cards, deep, *args, evicted=evicted, held_out=held, **kwargs)
+        pool = (cp.safe_read_json(Path(args[1]) / 'data/cache/active_pool.json') or {}) if len(args) >= 2 and args[1] else {}
+        scores = {str(m['symbol']).upper(): m.get('score') for k in ('members', 'global_top20') for m in pool.get(k) or () if isinstance(m, dict) and m.get('symbol')}
+        top20 = rank_gt20_by_potential(top20, extras, scores, held)
         text = fit(top20, extras, pub.VM_BLOB_MAX_BYTES - BODY_MARGIN)
         print(json.dumps({'card_extras': len(extras), 'bytes': len((text or '').encode())}))
         return {**bodies, pub.VM_TOP20_KEY: text} if text else bodies
