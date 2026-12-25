@@ -1,5 +1,5 @@
 // Next earnings date on company and option cards. Same rules as scripts/earnings_dates.py.
-import { dayUtcMs, isFiniteNum, positiveNum } from "./shared-kit";
+import { bnkCatalog, dayUtcMs, isFiniteNum, positiveNum } from "./shared-kit";
 
 /** [date, 1 = estimated by the provider, 0 = confirmed]; null = no date from the source; false = a fund, which has none. */
 export type NextEarnings = [string, 0 | 1] | null | false;
@@ -64,12 +64,8 @@ export function earningsBeforeExpiry(value: any, expiry: string, now = Date.now(
   return estimated && gap <= EARLY_DAYS ? `財報預估 ${monthDay(date)}，離到期很近，可能提前到到期前` : null;
 }
 
-const TW_HOL = new Set((
-  "2026-01-01 2026-02-16 2026-02-17 2026-02-18 2026-02-19 2026-02-20 2026-02-27 2026-04-03 2026-04-06 2026-05-01 " +
-  "2026-06-19 2026-09-25 2026-10-09 2026-12-25 2027-01-01 2027-02-04 2027-02-05 2027-02-08 2027-02-09 2027-02-10 " +
-  "2027-03-01 2027-04-05 2027-04-06 2027-05-03 2027-06-09 2027-09-15 2027-09-28 2027-10-11 2027-10-25 2027-12-24 2027-12-25 2027-12-31 2030-02-07"
-).split(" "));
-const TW_SOLAR = new Set("01-01 02-28 05-01 09-28 10-10 10-25 12-25".split(" "));
+const TW_HOL = new Set(bnkCatalog.ts_ui.tw_hol.split(" "));
+const TW_SOLAR = new Set(bnkCatalog.ts_ui.tw_solar.split(" "));
 const CN_CAL = new Intl.DateTimeFormat("en-u-ca-chinese", { month: "short", day: "numeric", timeZone: "UTC" });
 const cnDay = (ms: number) => CN_CAL.format(new Date(ms));
 const twAprilHol = (y: number, d: number): boolean => {

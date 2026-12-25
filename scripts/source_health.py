@@ -24,13 +24,14 @@ FAIL_RUNS = 3
 CLOCK_SKEW = timedelta(minutes=5)
 CLOSE_GRACE = timedelta(hours=8)
 TAIFEX_GRACE = timedelta(hours=16)
-CLOSED_SESSIONS = {"US": 0, "TAIWAN": 8, "KOREA": 5, "JAPAN": 5}
-CLOSED_SESSIONS_DEFAULT = 3
 _CAT = cp.safe_read_json(pathlib.Path(__file__).resolve().parents[1] / "config/bottleneck-search-catalog-v1.json") or {}
+_CFG = _CAT.get("source_health_cfg") or {}
+CLOSED_SESSIONS = dict(_CFG.get("closed") or {"US": 0, "TAIWAN": 8, "KOREA": 5, "JAPAN": 5})
+CLOSED_SESSIONS_DEFAULT = 3
 RANK = {"ok": 0, "soon": 1, "stale": 2, "fail": 3}
 MARKET_ZH = dict(_CAT.get("source_health_markets") or {})
 CACHE = "data/cache/"
-TAIFEX_FILES = CACHE + "taifex-options-eod-latest.json", "../local-observations/taifex/taifex-options-eod-latest.json"
+TAIFEX_FILES = tuple(_CFG.get("taifex") or (CACHE + "taifex-options-eod-latest.json", "../local-observations/taifex/taifex-options-eod-latest.json"))
 
 
 class Problem(Exception):
@@ -253,40 +254,19 @@ def ratios(root, now):
 
 # logs = names in the run.log lines "collector", "pool" and "step"; hours = None: the reader decides by market session.
 Check = namedtuple("Check", "source part logs read hours schedule")
-CHECKS = (
-    Check("美股股價", "收盤價", ("price_shards",), closes("US"), None, "紐約收盤後 8 小時內"),
-    Check("美股股價", "歷史股價", ("universe_prices",), cached("universe_prices", group="us"), 36, "每小時一批"),
-    Check("台股股價", "收盤價", ("price_shards",), closes("TAIWAN"), None, "台北收盤後 8 小時內"),
-    Check("其他市場股價", "收盤價", ("price_shards",), closes("JAPAN", "KOREA", "HK", "SWEDEN", "EUROPE", "UK", "CANADA"),
-          None, "當地收盤後 8 小時內"),
-    Check("其他市場股價", "歷史股價", ("universe_prices",), cached("universe_prices", group="foreign"), 36, "每小時一批"),
-    Check("匯率", "匯率與報價", ("prices_fx",), document(CACHE + "prices/latest.json", _quotes), 24, "每 6 小時"),
-    Check("期權", "美股與瑞典期權", ("options",),
-          document("data/v342-options/market_quotes_options.json", _option_chains), 12, "每次發布前，一天 3 次"),
-    Check("期權", "台灣期權", ("taifex_eod",), taifex, None, "交易日隔天早上 07:30"),
-    Check("SEC 申報", "財報數字", ("sec_companyfacts",), cached("sec_companyfacts", _company_facts), 36, "每小時一批"),
-    Check("SEC 申報", "公告與增資", ("sec_filings",), cached("sec_filings"), 24, "每 4 小時"),
-    Check("SEC 申報", "公司名單", ("sec_universe",), cached("sec_universe"), 72, "主機有空時，至少 3 天一次"),
-    Check("台股月營收", "月營收", ("nonus_revenue",), cached("nonus_revenue", _revenue_month), 24, "每 8 小時"),
-    Check("海外財報", "海外財報", ("nonsec_fundamentals",), cached("nonsec_fundamentals"), 36, "每小時一批"),
-    Check("分析師預估", "分析師預估", ("consensus",), estimates, 48, "每 12 小時"),
-    Check("分析師預估", "財報日期", ("earnings",), document(CACHE + "earnings_dates_latest.json"), 48, "每天"),
-    Check("SEC 申報", "公司資料", ("company_profile",), document(CACHE + "company_profile_latest.json"), 48, "每天"),
-    Check("新聞與公告", "新聞", ("news_radar",), cached("news_radar", _news_feeds), 12, "每小時"),
-    Check("新聞與公告", "交易所公告", ("public_events",), cached("public_events"), 24, "每 6 小時"),
-    Check("新聞與公告", "海外公告", ("nonus_events",), notices, 48, "台灣每 6 小時，韓國與荷蘭每天"),
-    Check("新聞與公告", "台股警示", ("tw_regulatory",), cached("tw_regulatory"), 24, "每 6 小時"),
-    Check("產業與總經", "產業與總經", ("macro_industry",), cached("macro_industry"), 24, "每 8 小時"),
-    Check("機構持股", "機構持股", ("leopold_13f",), document(CACHE + "leopold_13f_t10_latest.json", _holdings), 48, "每 20 小時"),
-    Check("公司名稱", "中文名稱", ("zh_names",), cached("zh_names"), 120, "每 2 天"),
-    Check("公司名稱", "代號清單", ("identity_shards",), cached("identity_shards"), 72, "每天"),
-    Check("選股計算", "選股計算", ("pool",), document(CACHE + "active_pool.json"), 8, "每小時"),
-    Check("人工資料", "ADR", (), ratios, None, "每次發布前比對兩邊股價"),  # its own row: a review that ended must not hide a pool that stands still
-)
+_SUB = {"quotes": _quotes, "option_chains": _option_chains, "company_facts": _company_facts, "revenue_month": _revenue_month, "news_feeds": _news_feeds, "holdings": _holdings}
+_READERS = {
+    "closes": lambda a: closes(*a),
+    "cached": lambda a: cached(a[0], _SUB.get(a[1]), a[2]),
+    "doc": lambda a: document(a[0], _SUB.get(a[1])),
+    "taifex": lambda _: taifex,
+    "estimates": lambda _: estimates,
+    "notices": lambda _: notices,
+    "ratios": lambda _: ratios,
+}
+CHECKS = tuple(Check(c["s"], c["p"], tuple(c["l"]), _READERS[c["r"]](c.get("a")), c["h"], c["sc"]) for c in _CAT.get("source_health_checks") or ())
 RIGHTS = {k: tuple(v) for k, v in (_CAT.get("source_health_rights") or {}).items()}
-
-
-REVIEWS = {"supply_chain_links": "供應鏈連結複查", "bottleneck_leaders": "瓶頸主題名單複查"}
+REVIEWS = dict(_CFG.get("reviews") or {})
 
 
 def run_lines(root, now):

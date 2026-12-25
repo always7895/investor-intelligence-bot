@@ -26,8 +26,9 @@ def option_priority(report,keys):
 @_safe(dict)
 def option_lazy(report,now):
  doc=_rj(OPTIONS_FILE)
- if not pub.fresh_observations(doc,now)or not(f:={k:jd({k:v})[1:-1]for k,v in pub.market_options(doc,now).items()}):return{}
- o,h,lazy=jd({_G:'v213-options-v2',_k:doc[_k]})[:-1]+',','}',{};u=option_priority(report,f)
+ if not pub.fresh_observations(doc,now)or not(m:=pub.market_options(doc,now)):return{}
+ f={k:jd({k:v})[1:-1]for k,v in m.items()}
+ o,h,lazy=jd({_G:'v213-options-v2',_k:doc[_k]})[:-1]+',','}',{};u=sorted(option_priority(report,f),key=lambda k:all(not _Q(m[k].get(p),dict)or _ar in m[k].get(p)for p in(_bD,_bw)))
  for sk in OPTION_SHARD_KEYS:
   j,e=0,len((o+'"options":{}'+h).encode())-1
   while j<len(u)and e+len(f[u[j]].encode())+1<=OPTION_BLOB_MAX_BYTES:e+=len(f[u[j]].encode())+1;j+=1
@@ -111,12 +112,21 @@ def taifex_eod_lazy(root,now):
 macro_file=lambda:SCRATCH/'data/v342-macro/industry_rotation_latest.json';_MACRO_ARCH_ZH=_CAT['macro_arch_zh'];_CAPEX_UNMEASURED=_SU['capex_unmeasured'];_CAPEX_SIGN_ZH={1:'擴張',-1:'收縮',0:'持平'}
 def macro_serenity(industries,deep):
  if not(i:=cp.load(SCRATCH)):return None,deep
- A=[r for r in i.get(_M)or()if _Q(r,dict)and r.get(_c)];z=i.get(_cc)if _Q(i.get(_cc),dict)else{};o={str(k).upper():v for k,v in(z.get(_aW)or{}).items()if v in(-1,0,1)};lc=[finite_float(r.get(_ah))for r in A];g=sorted(((sum(1 for r in A if r.get(_aa)==a),_MACRO_ARCH_ZH[a])for a in _MACRO_ARCH_ZH),key=lambda t:-t[0]);b=lambda r,*codes:any(c in(r.get('reasons')or())for c in codes);bb=lambda rs:sum(1 for r in rs if(finite_float(r.get(_cp))or 0.)>0);e=['Serenity 檢核摘要（本輪 Top20，時點資料）',*([f"供應鏈關係 {int(z['edges'])} 條有公司文件佐證（人工整理，查核日 {z.get('checked')or'未記錄'}）｜資本支出需求節點 {len(o)} 個（擴張 {sum((v>0 for v in o.values()))}／收縮 {sum((v<0 for v in o.values()))}）"]if z.get('edges')else[]),f'Top20 供應鏈領先：正向 {sum((1 for x in lc if x is not None and x>0))} 檔｜轉弱 {sum((1 for x in lc if x is not None and x<0))} 檔｜無訊號 {sum((1 for x in lc if not x))} 檔','Top20 財務形態：'+'｜'.join(f'{zh} {n}'for n,zh in g[:3]if n),f"資本紀律：回購 {bb(A)} 檔｜股數淨減 {sum((1 for r in A if(finite_float(r.get('shares_yoy'))or 0.)<0))} 檔｜ATM／稀釋觀察 {sum((1 for r in A if str(r.get('equity_capture')or'NONE')!='NONE'or b(r,'ATM_SALES_OVERHANG','ATM_CAPACITY_UNKNOWN','EQUITY_CAPTURE_OVERHANG')))} 檔"];d={int(c):r for r in A if _Q(c:=r.get(_K),int)or str(c or'').isdigit()};f=[ln for ln in _try(lambda:_rj(SCRATCH/'config/supply-chain-lead-graph-v1.json').get('links'),None,Exception)or()if _Q(ln,dict)and ln.get('metric_driver')==_aW and str(ln.get('verified_asof')or'9')<=str(z.get(_A)or'')and cp.link_life(ln,str(z.get(_A)))];h=_try(lambda:cp.safe_read_json(SCRATCH/_a2)[_u][_K18],{},Exception)or{}if f and o else{};B,deep={},dict(deep or{})
+ A=[r for r in i.get(_M)or()if _Q(r,dict)and r.get(_c)];z=i.get(_cc)if _Q(i.get(_cc),dict)else{};o={str(k).upper():v for k,v in(z.get(_aW)or{}).items()if v in(-1,0,1)};lc=[finite_float(r.get(_ah))for r in A];g=sorted(((sum(1 for r in A if r.get(_aa)==a),_MACRO_ARCH_ZH[a])for a in _MACRO_ARCH_ZH),key=lambda t:-t[0]);b=lambda r,*codes:any(c in(r.get('reasons')or())for c in codes);bb=lambda rs:sum(1 for r in rs if(finite_float(r.get(_cp))or 0.)>0);e=['Serenity 檢核摘要（本輪 Top20，時點資料）',*([f"供應鏈關係 {int(z['edges'])} 條有公司文件佐證（人工整理，查核日 {z.get('checked')or'未記錄'}）｜資本支出需求節點 {len(o)} 個（擴張 {sum((v>0 for v in o.values()))}／收縮 {sum((v<0 for v in o.values()))}）"]if z.get('edges')else[]),f'Top20 供應鏈領先：正向 {sum((1 for x in lc if x is not None and x>0))} 檔｜轉弱 {sum((1 for x in lc if x is not None and x<0))} 檔｜無訊號 {sum((1 for x in lc if not x))} 檔','Top20 財務形態：'+'｜'.join(f'{zh} {n}'for n,zh in g[:3]if n),f"資本紀律：回購 {bb(A)} 檔｜股數淨減 {sum((1 for r in A if(finite_float(r.get('shares_yoy'))or 0.)<0))} 檔｜ATM／稀釋觀察 {sum((1 for r in A if str(r.get('equity_capture')or'NONE')!='NONE'or b(r,'ATM_SALES_OVERHANG','ATM_CAPACITY_UNKNOWN','EQUITY_CAPTURE_OVERHANG')))} 檔"];d={int(c):r for r in A if _Q(c:=r.get(_K),int)or str(c or'').isdigit()};rl=[ln for ln in _try(lambda:_rj(SCRATCH/'config/supply-chain-lead-graph-v1.json').get('links'),None,Exception)or()if _Q(ln,dict)and ln.get('status')in('CONFIRMED',None)and str(ln.get('verified_asof')or'9')<=str(z.get(_A)or'')and cp.link_life(ln,str(z.get(_A)))];f=[ln for ln in rl if ln.get('metric_driver')==_aW];h=_try(lambda:cp.safe_read_json(SCRATCH/_a2)[_u][_K18],{},Exception)or{}if rl and o else{};icfg={str(r.get(_W)):r for r in(_try(lambda:_rj(SCRATCH/_bI).get(_bm),None,Exception)or())if _Q(r,dict)and r.get(_W)};twm={}
+ for lk0,lv0 in(_try(lambda:_rj(SCRATCH/_aC)[_bv],dict,Exception)or{}).items():
+  if _Q(lv0,dict)and lv0.get('adr'):lu0,au0=str(lk0).upper(),str(lv0['adr']).upper();twm[lu0]=au0;twm[au0]=lu0
+ hub_u={hb:{str(ln.get('upstream')or'').upper()for ln in f if str(ln.get('downstream')or'').upper()in(hb,twm.get(hb))}&set(o)for hb in('NVDA','AMD','AVGO','2330.TW')}
+ for ln in rl:
+  if str(ln.get('downstream')or'').upper()in('2330.TW',twm.get('2330.TW'))and(up0:=str(ln.get('upstream')or'').upper())in('NVDA','AMD','AVGO'):hub_u['2330.TW']|=hub_u[up0]
+ B,deep={},dict(deep or{})
  for D in industries or():
   y=str(D.get(_W)or'');j=[int(x[_K])for x in D.get('leaders')or()if _Q(x,dict)and str(x.get(_K)or'').isdigit()];q=[d[c]for c in j if c in d]
   if q:B[y]=f"Serenity Top20 成分：{'、'.join((str(r['symbol'])for r in q[:4]))}｜回購 {bb(q)} 檔｜領先正向 {sum((1 for r in q if(finite_float(r.get('lead_confidence'))or 0.)>0))} 檔"[:90]
-  w={str((h.get(f'{c:010d}')or{}).get('t')or(d.get(c)or{}).get(_c)or'').upper()for c in j}-{''};E=sorted({str(ln.get('upstream')or'').upper()for ln in f if str(ln.get('downstream')or'').upper()in w}&set(o));da=deep.get(y)
-  if E and _Q(da,dict)and da.get(_aW)==_CAPEX_UNMEASURED:deep[y]={**da,_aW:f"下游需求節點資本支出（時點申報）：{'、'.join((u+' '+_CAPEX_SIGN_ZH[o[u]]for u in E[:4]))}；其餘買方資本支出本資料集未量測"}
+  ic=icfg.get(y)or{};w={str((h.get(f'{c:010d}')or{}).get('t')or(d.get(c)or{}).get(_c)or'').upper()for c in j}|{str(t).upper()for t in ic.get('tickers')or()}|{str(s).upper()for s in ic.get('global_peers')or()}|{f'{str(tc).upper()}{sf}'for tc in ic.get('tw_tickers')or()for sf in('.TW','.TWO')};w|={twm[s]for s in list(w)if s in twm};w-={''};E=sorted({str(ln.get('upstream')or'').upper()for ln in f if str(ln.get('downstream')or'').upper()in w}&set(o));E2=sorted({u for hb,us in hub_u.items()if us and any(str(ln.get('downstream')or'').upper()in w and str(ln.get('upstream')or'').upper()in(hb,twm.get(hb))for ln in rl)for u in us}-set(E));da=deep.get(y)
+  if(E or E2)and _Q(da,dict):
+   pre=f"{'下游需求節點資本支出（時點申報）：'if E else'間接需求鏈資本支出（經核心樞紐傳導，時點申報）：'}{'、'.join((u+' '+_CAPEX_SIGN_ZH[o[u]]for u in(E or E2)[:4]))}";cur=str(da.get(_aW)or'')
+   if cur==_CAPEX_UNMEASURED:deep[y]={**da,_aW:pre+'；其餘買方資本支出本資料集未量測'}
+   elif cur and not cur.startswith(('下游需求節點','間接需求鏈')):deep[y]={**da,_aW:f"{pre}；{cur}"}
  return{'v':1,'lines':[x[:90]for x in e if x],**({'ind':B}if B else{})},deep
 @_safe()
 def macro_body(now_stamp):
@@ -515,12 +525,12 @@ _fmt=lambda key,raw:'無資料'if raw is None else f'{raw:+.1f}pp'if key=='inv'e
 def _entry(row,formula):
  e={}
  for key,_,path,d,b in COMPONENTS:f=_hist_num(functools.reduce(lambda cur,step:cur.get(step)if _Q(cur,dict)else None,path,row));g=formula.get(d);e[key]=[f,None if g is None else min(max(f or 0.,0.),g)*(formula.get(b,1.)if b else-1.)]
- return{'s':_hist_num(row.get('strength')),'c':e}
+ return{'s':_hist_num(row.get('strength')),'c':e,**({'tb':tb}if(tb:=_hist_num(row.get('serenity_tiebreak')))is not None else{})}
 def _why(before,after,qualified=True,unpriced=None):
  if not qualified:return _SU['why_unqual']
  if not _Q(after,dict)or not _Q(before,dict):return _SU['why_first']if _Q(after,dict)else _SU['why_nodata']
  d=[(abs(a[1]-b[1]),key,label,b[0],a[0])for key,label,*_ in COMPONENTS if _Q(b:=(before.get('c')or{}).get(key),list)and _Q(a:=(after.get('c')or{}).get(key),list)and len(b)==len(a)==2 and b[1]is not None and a[1]is not None and abs(a[1]-b[1])>1e-09]
- if not d:return unpriced or _SU['why_same']
+ if not d:return'Serenity 品質疊加／潛力細分調整'if(before.get('s')!=after.get('s')or before.get('tb')!=after.get('tb'))else(unpriced or _SU['why_same'])
  _,key,label,rb,ra=max(d,key=lambda m:m[0]);return f'最大變動：{label} {_fmt(key,rb)}→{_fmt(key,ra)}'
 def advance(prev,top5,industries,day,qualified=None):
  u,n,g=[t['id']for t in top5],{t['id']:_short(t[_aA])for t in top5},_formula();e=None if g else _SU['unpriced_err']if g is None else _SU['unpriced_nof'];q={str(r.get(_W)):_entry(r,g or{})for r in industries if _Q(r,dict)}

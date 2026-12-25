@@ -33,7 +33,7 @@ def main():
    print(f"Error refreshing {d}: {exc}");c+=1
   k=0
  print(f"CONSENSUS_REFRESH symbols={len(e)} refreshed={ok} unusable={b} failed={c} carry_forward={cf}");return 0 if c==0 else 1
-FORMS=frozenset({"10-K","10-K/A","10-Q","10-Q/A","20-F","40-F","6-K","6-K/A","20-F/A","40-F/A"});TAGS={_G:("RevenueFromContractWithCustomerExcludingAssessedTax","RevenueFromContractWithCustomerIncludingAssessedTax","Revenues","SalesRevenueNet","SalesRevenueGoodsNet"),"oi":("OperatingIncomeLoss",),"gp":(_bD,),_ak:("CostOfRevenue","CostOfGoodsAndServicesSold"),"pre":("IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest","IncomeLossFromContinuingOperationsBeforeIncomeTaxesMinorityInterestAndIncomeLossFromEquityMethodInvestments"),"tax":("IncomeTaxExpenseBenefit",),"ni":("NetIncomeLoss",_bK),"da":("DepreciationDepletionAndAmortization","DepreciationAndAmortization","DepreciationAmortizationAndAccretionNet"),_L:("NetCashProvidedByUsedInOperatingActivities","NetCashProvidedByUsedInOperatingActivitiesContinuingOperations"),_ai:("PaymentsToAcquirePropertyPlantAndEquipment","PaymentsToAcquireProductiveAssets","PaymentsForCapitalImprovements","PaymentsToAcquireOtherPropertyPlantAndEquipment"),_a4:("Assets",),"liab":(_bE,),"eq":("StockholdersEquity",_a9),_a5:(_a9,),"cash":("CashAndCashEquivalentsAtCarryingValue","CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents"),"debt_now":("DebtCurrent",),_aV:("LongTermDebtCurrent",),"debt_st":("ShortTermBorrowings",),"debt_part":tuple(t for a,t in cp.LTD_TAGS[1:]if a==_am),"ie":tuple(t for a,t in cp.IE_TAGS if a==_am),_a2:("LongTermDebtNoncurrent","LongTermDebtAndCapitalLeaseObligations"),_aW:("LongTermDebt","DebtInstrumentCarryingAmount","DebtAndCapitalLeaseObligations"),"fl":tuple(t for a,t in cp.FL_TAGS if a==_am)};IFRS_TAGS={_G:("Revenue","RevenueFromContractsWithCustomers"),"oi":("ProfitLossFromOperatingActivities",),"gp":(_bD,),_ak:("CostOfSales",),"pre":("ProfitLossBeforeTax",),"tax":("IncomeTaxExpenseContinuingOperations",),"ni":("ProfitLossAttributableToOwnersOfParent",_bK),"da":("DepreciationAndAmortisationExpense","AdjustmentsForDepreciationAndAmortisationExpense"),_L:("CashFlowsFromUsedInOperatingActivities","CashFlowsFromUsedInOperatingActivitiesContinuingOperations"),_ai:("PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities",),_a4:("Assets",),"liab":(_bE,),"eq":("EquityAttributableToOwnersOfParent","Equity"),_a5:("Equity",),"cash":("CashAndCashEquivalents",),"debt_now":("CurrentBorrowingsAndCurrentPortionOfNoncurrentBorrowings",),"debt_st":("ShorttermBorrowings",),"ie":tuple(t for a,t in cp.IE_TAGS if a==_K18),_a2:("LongtermBorrowings","NoncurrentPortionOfNoncurrentBondsIssued","NoncurrentPortionOfNoncurrentLoansReceived","NoncurrentPortionOfNoncurrentNotesAndDebenturesIssued"),_aW:("Borrowings",),"fl":tuple(t for a,t in cp.FL_TAGS if a==_K18)};KEYS,MERGE_KEYS,TAX_CAP,TAX_DEFAULT,STALE_DAYS,PREPAY_TTL_DAYS,TTM_SAME_PERIOD_DAYS,TTM_ALIGN_DAYS=(_aF,"roe","dr","nde",_ag,"fm","rc","r2","pc","gm"),frozenset({_ai}),.4,.21,800,400,7,100;_a=functools.lru_cache(maxsize=4096)(date.fromisoformat);_near,_fy,_same,_all=lambda a,b,days:abs((a-b).days)<=days,lambda r:350<=(_a(r[_l])-_a(r[_J])).days<=380,lambda*ends:(max(ds:=[_a(e)for e in ends])-min(ds)).days<=TTM_SAME_PERIOD_DAYS,lambda reason,r2:{k:r2 if k=="r2"else reason for k in KEYS}
+FORMS=frozenset({"10-K","10-K/A","10-Q","10-Q/A","20-F","40-F","6-K","6-K/A","20-F/A","40-F/A"});_XT=(cp.safe_read_json(ROOT/_a6/"bottleneck-search-catalog-v1.json")or{}).get("xbrl_tags")or{};TAGS={**{k:tuple(v)for k,v in(_XT.get("gaap")or{}).items()},"debt_part":tuple(t for a,t in cp.LTD_TAGS[1:]if a==_am),"ie":tuple(t for a,t in cp.IE_TAGS if a==_am),"fl":tuple(t for a,t in cp.FL_TAGS if a==_am)};IFRS_TAGS={**{k:tuple(v)for k,v in(_XT.get("ifrs")or{}).items()},"ie":tuple(t for a,t in cp.IE_TAGS if a==_K18),"fl":tuple(t for a,t in cp.FL_TAGS if a==_K18)};KEYS,MERGE_KEYS,TAX_CAP,TAX_DEFAULT,STALE_DAYS,PREPAY_TTL_DAYS,TTM_SAME_PERIOD_DAYS,TTM_ALIGN_DAYS=(_aF,"roe","dr","nde",_ag,"fm","rc","r2","pc","gm"),frozenset({_ai}),.4,.21,800,400,7,100;_a=functools.lru_cache(maxsize=4096)(date.fromisoformat);_near,_fy,_same,_all=lambda a,b,days:abs((a-b).days)<=days,lambda r:350<=(_a(r[_l])-_a(r[_J])).days<=380,lambda*ends:(max(ds:=[_a(e)for e in ends])-min(ds)).days<=TTM_SAME_PERIOD_DAYS,lambda reason,r2:{k:r2 if k=="r2"else reason for k in KEYS}
 def unit_of(facts):
  a={}
  for i,f in(_am,TAGS[_G]),(_K18,IFRS_TAGS[_G]):
@@ -125,9 +125,23 @@ def facts_index(root,now):
 collector_cache=lambda root,now:(a:=__import__("v345_collect"),b:=a.load_fresh_cache(root,"nonus_revenue",now,max_age_hours=96.),b[_at]if b and _C(b.get(_at),dict)else{})[-1];_instants,_li_stock=lambda facts,tag,unit=_N,instant=True,taxonomy=_am:(lambda best:([best.__setitem__(r[_l],r)for r in((((facts.get(_aj)or{}).get(taxonomy)or{}).get(tag)or{}).get("units")or{}).get(unit)or[]if _C(r,dict)and r.get(_l)and(_J not in r)==instant and cp.pos_float(r.get(_B))is not None and(r[_l]not in best or str(r.get(_M))>=str(best[r[_l]].get(_M)))],[best[k]for k in sorted(best)])[1])({}),lambda facts,tag,unit=_N,taxonomy=_am:None if not(a:=_instants(facts,tag,unit,taxonomy=taxonomy))else{_I:a[-1][_B],_u:a[-1][_l],**({_az:a[-2][_B]}if len(a)>1 else{})};inventory_yoy=lambda facts,as_of,anchor=None:None if not(a:=_instants(facts,"InventoryNet"))or(as_of-(b:=date.fromisoformat(a[-1][_l]))).days>200 or anchor and abs((b-date.fromisoformat(anchor)).days)>15 else None if(c:=next((r for r in a if abs((b-date.fromisoformat(r[_l])).days-365)<=15),None))is None else a[-1][_B]/c[_B]-1;prepayments=lambda facts,unit:None if not(c:={d:h for g,e in((_am,(_be,_bb,_ba,_bi,_bf,_bw,_bk,_bg)),(_K18,(_bp,)))for d in e if(h:=_li_stock(facts,d,unit,g))})else(f:=max(r[_u]for r in c.values()),at:={d:r[_I]for d,r in c.items()if r[_u]==f},b:=at.get(_be)or at.get(_bp)or at.get(_bw)or(at.get(_bb,0)+at.get(_ba,0)or at.get(_bk,0)+at.get(_bg,0)),a:=at.get(_bi,0)+at.get(_bf,0),{_I:b+a,_u:f,_aJ:a}if b+a>0 else None)[-1]
 _filed=lambda b:[{**q,_M:max(o[_M]for o in p)}for q,p in zip(b[_bu],b["operands"])]
 def _z(facts,sha,as_of):import sec_core_b33 as b33,v345_collect as offslot;_,d,a,_=b33._extract_quarter_series_guarded(facts);no=object();return{_E:[{_l:e,_A:r[_B],_M:r.get(_M)}for e,r in sorted(a.items())if r.get("unit")==d],_P:d,_aI:_an}if a else{_R:"NO_SERIES_GAAP"}if(c:=cp.try_call(lambda:offslot.extract_ifrs_companyfacts(facts,sha,report_day=as_of),no))is no else{_E:_filed(q[_bo]),_P:q["revenue_unit"],_aI:_an}if(q:=c["direct_quarterly"]).get(_ao)=="OK"else(g:=c.get("primary_currency"),b:=[r for r in c["annual_rows"]if r["unit"]==g],{_T:{_l:b[0][_l],_A:b[0][_B],_az:f[_B]},_P:g}if(f:=next((r for r in b if(date.fromisoformat(b[0][_l])-date.fromisoformat(r[_l])).days>=330),None))else{_R:q.get(_af)or'NO_SERIES_IFRS'})[-1]
-_price,_contiguous_quarters=lambda row,fx:{_aG:row[_K14],_O:row[_ad],_aD:row[_aY],_aQ:row.get(_av),_aL:bool(row.get("adr_ratio")),"fx":fx}if row and row.get(_bF)==_au and row.get(_aY)else None,lambda quarters:_run(quarters);_aa=lambda root,sym,fx,bars_cache:((a:=cp.safe_read_json(root/"data/cache/universe_prices/bars"/cp.bar_cache_name(sym),[]),bars_cache.__setitem__(sym,a)if bars_cache is not None and _C(a,list)else None)if(a:=bars_cache.get(sym)if bars_cache is not None else None)is None else None,{_aG:a[-1][1],_O:_N,_aD:b,_aQ:None,_aL:False,"fx":fx}if _C(a,list)and len(a)>=130 and len(b:=[[f"{r[0]//10000:04d}-{r[0]//100%100:02d}-{r[0]%100:02d}",round(r[1],4)]for r in a[::-1][:5*156:5][::-1]if _C(r,list)and len(r)>=2])>=26 else None)[-1]
+_price,_contiguous_quarters=lambda row,fx:{_aG:row[_K14],_O:row[_ad],_aD:row[_aY],_aQ:row.get(_av),_aL:bool(row.get("adr_ratio")),"fx":fx}if row and row.get(_bF)==_au and row.get(_aY)else None,lambda quarters:_run(quarters)
+def _aa(root, sym, fx, bars_cache):
+ a = bars_cache.get(sym) if bars_cache is not None else None
+ if a is None:
+  a = cp.safe_read_json(root / "data/cache/universe_prices/bars" / cp.bar_cache_name(sym), [])
+  if bars_cache is not None and _C(a, list):
+   bars_cache[sym] = a
+ if not (_C(a, list) and len(a) >= 130):
+  return None
+ b = [[f"{r[0]//10000:04d}-{r[0]//100%100:02d}-{r[0]%100:02d}", round(r[1], 4)] for r in a[::-1][:5 * 156:5][::-1] if _C(r, list) and len(r) >= 2]
+ if len(b) < 26:
+  return None
+ mr = cp.market_record(sym) or {}
+ ccy = str(mr.get("quote_ccy") or mr.get("currency") or mr.get("ccy") or _N)
+ return {_aG: a[len(a) - 1][1], _O: ccy, _aD: b, _aQ: None, _aL: False, "fx": fx}
 def build_inputs(report,root,now,price_doc=None,fund=None,*,index=None,tw=None,load=None,parents=None,bars_cache=None):
- import core_primitives as active_pool,build_price_shards as t05,global_universe as nsf,publish_sealed_snapshot as v358_u4,v345_collect as offslot;root,m=Path(root),now.date();y={c[_S]:af["id"]for af in active_pool.layers_doc(root)["layers"]for c in af["capturers"]};index=index if index is not None else facts_index(root,now);o=collector_cache(root,now);ab={**{str(s).upper():b for s,b in(o.get("bases")or{}).items()if _C(b,dict)},**(report.get(_bo)or{})};h,t=o.get("reasons")or{},{r[_aM]:r for r in report.get("ranks",[])};ag=_try(lambda:load_cache(root/"data/cache/revenue_consensus_quarterly.json"),{});n=cp.parse_utc_iso((price_doc or{}).get("generated_at"),strict_z=True)if _C(price_doc,dict)else None;price_doc=price_doc if n is not None and timedelta(minutes=-5)<=now-n<=t05.MAX_CACHE_AGE else None;fx={c:v[_aR]for c,v in((price_doc or{}).get("fx")or{}).get("rates",{}).items()if _C(v,dict)and v.get(_aR)};tw=tw if tw is not None else _try(lambda:{str(s).upper():v for s,v in((offslot.load_fresh_cache(root,"nonsec_fundamentals",now,max_age_hours=336.)or{}).get(_at)or{}).get("tw",{}).items()},{});parents=parents if parents is not None else _try(lambda:v358_u4.adr_parents(root),{});ae,g={},{};i=[s for r in report["universe"]if"."in(s:=str(r[_aM]).upper())and not(fund or{}).get(s)]
+ import core_primitives as active_pool,build_price_shards as t05,global_universe as nsf,publish_sealed_snapshot as v358_u4,v345_collect as offslot;root,m=Path(root),now.date();y={c[_S]:af["id"]for af in active_pool.layers_doc(root)["layers"]for c in af["capturers"]};index=index if index is not None else facts_index(root,now);o=collector_cache(root,now);ab={**{str(s).upper():b for s,b in(o.get("bases")or{}).items()if _C(b,dict)},**(report.get(_bo)or{})};h,t=o.get("reasons")or{},{r[_aM]:r for r in report.get("ranks",[])};ag=_try(lambda:load_cache(root/"data/cache/revenue_consensus_quarterly.json"),{});n=cp.parse_utc_iso((price_doc or{}).get("generated_at"),strict_z=True)if _C(price_doc,dict)else None;price_doc=price_doc if n is not None and timedelta(minutes=-5)<=now-n<=t05.MAX_CACHE_AGE else None;fx={c:v[_aR]for c,v in((price_doc or{}).get("fx")or{}).get("rates",{}).items()if _C(v,dict)and v.get(_aR)};ns_p=_try(lambda:(offslot.load_fresh_cache(root,"nonsec_fundamentals",now,max_age_hours=336.,merge_shards=False)or{}).get(_at)or{},{});fmap={str(k).upper():str(v)[:10]for k,v in(ns_p.get("fetched_at")or{}).items()}if _C(ns_p,dict)else{};tw=tw if tw is not None else({str(s).upper():v for s,v in(ns_p.get("tw")or{}).items()}if _C(ns_p,dict)else{});parents=parents if parents is not None else _try(lambda:v358_u4.adr_parents(root),{});ae,g={},{};i=[s for r in report["universe"]if"."in(s:=str(r[_aM]).upper())]
  if i and(j:=nsf.open_runtime_store(root))is not None:
   try:g=nsf.pit_series(j,m.isoformat(),i)
   except Exception:g={}
@@ -144,17 +158,33 @@ def build_inputs(report,root,now,price_doc=None,fund=None,*,index=None,tw=None,l
    if l:=ab.get(f):w={q[_l]:q for q in a.get(_E,[])};w.update({q[_l]:q for q in _filed(l)});a.update(quarters=[w[k]for k in sorted(w)],quarters_kind=_an,yoy=l.get("yoy"),yoy_prev=l.get("yoy_prev"),rev_ccy=l["operands"][0][0]["unit"]);a.pop(_R,None)
    if not a.get(_E)and not a.get(_T)and f in t:r=t[f];a.update(annual={_l:r[_aT],_A:r["annual_revenue_usd"],_az:r["prior_annual_revenue_usd"]},rev_ccy=_N);a.pop(_R,None)
    if d and not a.get(_T)and len(_contiguous_quarters(a.get(_E)))<4 and(aa:=v358_u4.sec_annual(d))and re.fullmatch(r"[A-Z]{3}",aa[_O]):a.update(annual={k:aa[k]for k in(_l,_A,_az)},rev_ccy=aa[_O]);a.pop(_R,None)
-   e=(fund or{}).get(f)or g.get(f);qs,ai=(nsf.quarters(e),nsf.currency(e))if e else([],None)
+   e_f,e_g=(fund or{}).get(f),g.get(f)
+   e=nsf._pit_merge(e_g,e_f,m.isoformat(),fmap.get(f))if(e_g and e_f)else(e_f or e_g)
+   qs,ai=(nsf.quarters(e),nsf.currency(e))if e else([],None)
    # a 20-F filer reports to the SEC once a year: its newer quarters are the base, or "the next 12 months" would be less than the last ones
    if ai and len(_contiguous_quarters(qs))>=4 and len(_contiguous_quarters(a.get(_E)))<4 and(known:=a.get(_T)or(a.get(_E)or[None])[-1])and str(known.get(_l)or"")<qs[-1][_l]:[a.pop(k,None)for k in(_T,_E,"yoy","yoy_prev")];ai!=a.get(_P)and a.pop(_br,None)
    if not a.get(_E)and not a.get(_T)and e:
     ac=nsf.annual(e,False)
     if ai and(len(qs)>=4 or ac):a.update(rev_ccy=ai,**{_E:qs,_aI:_an}if len(qs)>=4 else{},**{_T:ac}if ac else{});a.pop(_R,None)
+   if e and ai:
+    if qs and not a.get(_E):a["all_quarters"]=qs
+    cs_e=nsf._ccy_guard(e,m.isoformat())[0]
+    ar_e=nsf._pit_rows(cs_e,"annualTotalRevenue",m.isoformat())or nsf._pit_rows(cs_e,"annualOperatingRevenue",m.isoformat())
+    if ar_e:a["ann_series"]=[[d0,float(v0)]for d0,v0 in ar_e if cp.pos_float(v0)]
+    qni=nsf._pit_rows(cs_e,"quarterlyNetIncome",m.isoformat())
+    ani=nsf._pit_rows(cs_e,"annualNetIncome",m.isoformat())
+    q4_ok=len(qni)>=4 and all(rt.QUARTER_GAP_DAYS[0]<=(_a(qni[k+1][0])-_a(qni[k][0])).days<=rt.QUARTER_GAP_DAYS[1]for k in range(len(qni)-4,len(qni)-1))and(not ani or qni[len(qni)-1][0]>=ani[len(ani)-1][0])
+    ni_v=sum(v0 for _,v0 in qni[-4:])if q4_ok else(ani[len(ani)-1][1]if ani else None)
+    if ni_v is not None and ni_v<=0:a["loss_making"]=True
+   if not a.get("loss_making")and f in t and(nim_v:=_num(t[f].get("net_income_margin")))is not None and nim_v<=0:a["loss_making"]=True
+   if not a.get("loss_making")and d:
+    ni_t=next((x for rs in _cands(d,"ni",True,unit=a.get(_P)or unit_of(d))if(x:=_ttm(rs,m.isoformat()))is not None and(m-_a(x[1])).days<=STALE_DAYS),None)
+    if ni_t is not None and ni_t[0]<=0:a["loss_making"]=True
    if an:=_try(lambda:v358_u4.yoy_alt(d,e,tw.get(f)or tw.get(parents.get(f,"")),m),None):a["yoy_alt"]=an
    if d and(ak:=inventory_yoy(d,m,(a.get(_E)or[{}])[-1].get(_l)or(a.get(_T)or{}).get(_l)))is not None:a["inv_yoy"]=ak
    if not a.get(_E)and not a.get(_T):a[_R]=h.get(f)or a.get(_R)or next((v for k,v in NO_SOURCE.items()if f.endswith(k)),"NO_PERIODIC_REVENUE_SOURCE")
    if _C(z:=ag.get(f),list)and z:a["consensus"]=z[-1]
-   if px:=_price(((price_doc or{}).get("symbols")or{}).get(f),fx)or(_aa(root,f,fx,bars_cache)if"."not in f else None):a[_K14]=px
+   if px:=_price(((price_doc or{}).get("symbols")or{}).get(f),fx)or _aa(root,f,fx,bars_cache):a[_K14]=px
   except Exception:a.setdefault(_R,"INPUT_ERROR")
   if f in pool:a["pool_yoy"]=pool[f]
   ae[f]=a
@@ -225,7 +255,35 @@ def order_ladder(inp,rev,as_of):
  if rev.get(_K):return{**out,_as:sig(rev[_as]),"m6":sig(rev["m6"]),_u:rev[_u],_ar:rev[_ar]}
  if rev.get(_ay)and rev.get("_f"):f=rev["_f"];return{**out,_as:sig(sum(f)),"m6":sig(f[0]+f[1]),_u:rev["_asof"],_ar:rev["_band"],"cap":True,"hd":rev[_ay]}
  return{_K:None,_af:str(rev.get(_af)or _aP),_aN:held+["L5:NO_REVENUE_BASE"]}
-adr_ratio,market_cap_usd=lambda symbol:(lambda row:cp.pos_float(row["ratio"])if row else None)(__import__("build_price_shards").load_adr_map().get(symbol.upper())),lambda inp:None if not _C(p:=inp.get(_K14),Mapping)else __import__("build_price_shards").compute_market_cap(_pos(p.get(_aG)),1. if p.get(_O)==_N else _pos((p.get("fx")or{}).get(p.get(_O))),{_av:p.get(_aQ),"basis":"common_shares"},adr_ratio=adr_ratio(str(inp.get(_S,"")))if p.get(_aL)else None)["market_cap_usd"];ps_now_usd,_closes=lambda inp,ttm_local:None if(a:=market_cap_usd(inp))is None or(fx:=1. if inp.get(_P)==_N else _pos(((inp.get(_K14)or{}).get("fx")or{}).get(inp.get(_P))))is None else a/(ttm_local*fx),lambda inp:sorted((d,c)for a,b in(inp.get(_K14).get(_aD)or[]if _C(inp.get(_K14),Mapping)else[])if(d:=_el_day(a))and(c:=_pos(b)));ps_relative,_pct=lambda inp,ttm_now,min_samples=PS_MIN_SAMPLES:(lambda closes,run:a if closes and len(run)>=4 and len(a:=[c/sum(kn[-4:])/(closes[-1][1]/ttm_now)for d,c in closes if len(kn:=[v for e,v in run if(d-e).days>=FILING_LAG_DAYS])>=4])>=min_samples else None)(_closes(inp)[-PS_WEEKS:],[(_el_day(q[_l]),q[_A])for q in _run(inp.get(_E))]),lambda xs,q:(lambda s,k:s[math.floor(k)]+(s[math.ceil(k)]-s[math.floor(k)])*(k-math.floor(k)))(sorted(xs),(len(xs)-1)*q/100);ps_percentile=lambda inp,ttm_now:[round(100*sum(r<=1 for r in a)/len(a)),len(a)]if(a:=ps_relative(inp,ttm_now,PS_FACT_MIN))else None;price_percentile=lambda inp:[round(100*sum(c<=a[-1]for c in a)/len(a)),len(a)]if len(a:=[c for _,c in _closes(inp)][-PS_WEEKS:])>=PS_FACT_MIN else None;_ab=lambda inp:(sum(q[_A]for q in a[-4:]),a[-1][_l])if len(a:=_run(inp.get(_E)))>=4 else(c,d.isoformat())if _C(b:=inp.get(_T),Mapping)and(c:=_pos(b.get(_A)))is not None and(d:=_el_day(b.get(_l)))is not None else None
+adr_ratio,market_cap_usd=lambda symbol:(lambda row:cp.pos_float(row["ratio"])if row else None)(__import__("build_price_shards").load_adr_map().get(symbol.upper())),lambda inp:None if not _C(p:=inp.get(_K14),Mapping)else __import__("build_price_shards").compute_market_cap(_pos(p.get(_aG)),1. if p.get(_O)==_N else _pos((p.get("fx")or{}).get(p.get(_O))),{_av:p.get(_aQ),"basis":"common_shares"},adr_ratio=adr_ratio(str(inp.get(_S,"")))if p.get(_aL)else None)["market_cap_usd"];ps_now_usd,_closes=lambda inp,ttm_local:None if(a:=market_cap_usd(inp))is None or(fx:=1. if inp.get(_P)==_N else _pos(((inp.get(_K14)or{}).get("fx")or{}).get(inp.get(_P))))is None else a/(ttm_local*fx),lambda inp:sorted((d,c)for a,b in(inp.get(_K14).get(_aD)or[]if _C(inp.get(_K14),Mapping)else[])if(d:=_el_day(a))and(c:=_pos(b)))
+def ps_relative(inp, ttm_now, min_samples=PS_MIN_SAMPLES):
+ closes = _closes(inp)[-PS_WEEKS:]
+ raw_q = inp.get(_E) or inp.get("all_quarters")
+ qmap = {d0: v0 for q in (raw_q if _C(raw_q, list) else ()) if _C(q, Mapping) and (d0 := _el_day(q.get(_l))) and (v0 := _pos(q.get(_A)))}
+ q_all = sorted(qmap.items())
+ anns = [(_el_day(r[0]), _pos(r[1])) for r in (inp.get("ann_series") or ()) if _C(r, (list, tuple)) and len(r) == 2]
+ anns = [(d0, v0) for d0, v0 in anns if d0 and v0]
+ if not closes or not _pos(ttm_now) or (len(q_all) < 4 and not anns):
+  return None
+ px_now = closes[len(closes) - 1][1]
+ out = []
+ for d, c in closes:
+  kn = [(e, v) for e, v in q_all if (d - e).days >= FILING_LAG_DAYS][-4:]
+  if len(kn) == 4 and all(rt.QUARTER_GAP_DAYS[0] <= (kn[i + 1][0] - kn[i][0]).days <= rt.QUARTER_GAP_DAYS[1] for i in range(3)):
+   s4 = sum(v for _, v in kn)
+  elif anns:
+   ann_hit = [row for row in anns if 75 <= (d - row[0]).days <= 460]
+   if not ann_hit:
+    continue
+   ann_d, ann_v = ann_hit[len(ann_hit) - 1]
+   ka = [v for e, v in q_all if 0 < (e - ann_d).days <= 380 and (d - e).days >= FILING_LAG_DAYS][:3]
+   s4 = sum(ka) + (4 - len(ka)) * (ann_v / 4.0)
+  else:
+   continue
+  if s4 > 0:
+   out.append(c / s4 / (px_now / ttm_now))
+ return out if len(out) >= min_samples else None
+_pct=lambda xs,q:(lambda s,k:s[math.floor(k)]+(s[math.ceil(k)]-s[math.floor(k)])*(k-math.floor(k)))(sorted(xs),(len(xs)-1)*q/100);ps_percentile=lambda inp,ttm_now:[round(100*sum(r<=1 for r in a)/len(a)),len(a)]if(a:=ps_relative(inp,ttm_now,PS_FACT_MIN))else None;price_percentile=lambda inp:[round(100*sum(c<=a[-1]for c in a)/len(a)),len(a)]if len(a:=[c for _,c in _closes(inp)][-PS_WEEKS:])>=PS_FACT_MIN else None;_ab=lambda inp:(sum(q[_A]for q in a[-4:]),a[-1][_l])if len(a:=_run(inp.get(_E)))>=4 else(c,d.isoformat())if _C(b:=inp.get(_T),Mapping)and(c:=_pos(b.get(_A)))is not None and(d:=_el_day(b.get(_l)))is not None else None
 def peer_estimate(name,inp,cohorts):
  d=fact_yoy(inp);newest=_latest_yoy(inp)
  # a year down 74% beside a newest quarter up 54% is a filing error (Comfort Systems, December 2026), not a trend to carry on
@@ -244,11 +302,13 @@ def price_estimate(inp,rev,px):
  if not f or not d:return None
  b,sr=sum(f)/sum(d),_v(inp)[2]
  ps_rel=ps_relative(inp,sum(d))
+ loss=bool(inp.get("loss_making"))
+ dmf=lambda m:_dm(min(m,1.))if loss else _dm(m)
  if px.get("v")==_au and ps_rel:
-  g=[sig((b*_dm(_pct(ps_rel,q))*sr-1)*100)for q in(25,50,75)]
+  g=[sig((b*dmf(_pct(ps_rel,q))*sr-1)*100)for q in(25,50,75)]
   if PX_BASE_RANGE[0]<=g[1]<=PX_BASE_RANGE[1]and g[2]-g[0]<=PX_SPREAD_MAX and g[2]-g[0]<abs(g[1]):return["A",g[1],g[0],g[2]]
  kind,m="B",1.
- if rev.get(_ay)and ps_rel and(m50:=_pct(ps_rel,50))<1.:kind,m="A",m50
+ if ps_rel and(m50:=_pct(ps_rel,50))<1.:kind,m="A",m50
  bp=sig((b*m*sr-1)*100)
  if not PX_BASE_RANGE[0]<=bp<=PX_BASE_RANGE[1]:return None
  c=(rev.get(_ar)or rev.get("_band")or{}).get(_ah)

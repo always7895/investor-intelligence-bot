@@ -2,7 +2,44 @@
 // The numbers are in config/option-ideas-v1.json; scripts/option_ideas.py applies the same steps to the sealed chains.
 import rules from "../../../config/option-ideas-v1.json";
 import { divider, footnote, LINE_THEME as T, BOLD, noticeBanner, railTitle, rowBox, uiBox, uiText } from "../line-messages";
-import { bnkCatalog, inRange, isFiniteNum, isRecord } from "./shared-kit";
+import { bnkCatalog, clampNum, inRange, isFiniteNum, isRecord, positiveNum } from "./shared-kit";
+
+const RF = 0.04;
+export function normCdf(x: any) {
+  if (x <= -8) return 0;
+  if (x >= 8) return 1;
+  const b2 = Math.abs(x), sq = b2 * b2;
+  let bh = b2, b3 = bh;
+  for (let d = 3; bh > b3 * Number.EPSILON; d += 2) { bh *= sq / d; b3 += bh; }
+  const bM = Math.exp(-sq / 2) / Math.sqrt(2 * Math.PI) * b3;
+  return clampNum(x < 0 ? 0.5 - bM : 0.5 + bM, 0, 1);
+}
+export function bsPriceDelta(spot: any, strike: any, P: any, a2: any, put: any, r = RF) {
+  if (!positiveNum(spot) || !positiveNum(strike) || !positiveNum(P) || !(a2 >= 0)) return null;
+  const bi = strike * Math.exp(-r * P);
+  if (a2 === 0) { const diff = put ? bi - spot : spot - bi; return [Math.max(diff, 0), diff > 0 ? 1 : diff === 0 ? 0.5 : 0]; }
+  const sc = a2 * Math.sqrt(P), d1 = (Math.log(spot / strike) + r * P) / sc + sc / 2, d2 = d1 - sc;
+  const ab = put ? bi * normCdf(-d2) - spot * normCdf(-d1) : spot * normCdf(d1) - bi * normCdf(d2);
+  const delta = normCdf(put ? -d1 : d1);
+  return isFiniteNum(ab) && isFiniteNum(delta) ? [Math.max(ab, 0), delta] : null;
+}
+export function impliedVol(ab: any, spot: any, strike: any, P: any, put: any, r = RF) {
+  const min = bsPriceDelta(spot, strike, P, 0, put, r)?.[0], max = put ? strike * Math.exp(-r * P) : spot;
+  if (min === void 0 || !(ab > min) || ab >= max) return null;
+  const f = (s: any) => (bsPriceDelta(spot, strike, P, s, put, r)?.[0] ?? Infinity) - ab, q = Math.sqrt(P);
+  let lo = 0, hi = 1;
+  while (f(hi) < 0) { lo = hi; hi *= 2; if (hi > 64) return null; }
+  let s = clampNum(Math.sqrt(2 * Math.PI / P) * ab / spot, Math.max(lo, hi / 1e6), hi);
+  for (let n = 0; n < 70; n++) {
+    const v = f(s); if (Math.abs(v) < 1e-9) return s;
+    if (v < 0) lo = s; else hi = s;
+    const d1 = (Math.log(spot / strike) + r * P) / (s * q) + s * q / 2;
+    const vg = spot * q * Math.exp(-d1 * d1 / 2) / 2.5066282746310002, h = v / vg;
+    const t = n < 6 && vg > 1e-12 ? s - h / (1 - h * d1 * (d1 - s * q) / (2 * s)) : NaN;
+    s = t > lo && t < hi ? t : (lo + hi) / 2;
+  }
+  return positiveNum(hi) ? s : null;
+}
 
 /** [strike, bid, ask, limit price, delta] of one contract. */
 export type IdeaLeg = [number, number, number, number, number];
@@ -137,9 +174,17 @@ export function ideaCards(quote: any, format: Format, notes: any[]): [string, an
   const until: [string, string] = ["到期", `${expiry}（${quote.quote_basis === "delayed" ? "" : "擷取時 "}${dte} 天）`];
   const line = ([strike, bid, ask, limit_price]: IdeaLeg, verb: string) => format.quote({ strike, bid, ask, limit_price }, verb);
   const far = (price: number) => percent(price / spot - 1);
+  const T = Math.max(Math.trunc(dte), 1) / 365;
+  const hv20 = positiveNum(quote.historical_volatility?.hv20) ? quote.historical_volatility.hv20 : null;
+  const legIv = (leg: IdeaLeg, put: boolean) => impliedVol((leg[1] + leg[2]) / 2, spot, leg[0], T, put);
   const cards: [string, any[], string][] = [];
   if (cover?.put) {
     const n = putNumbers(spot, cover.put);
+    const ivP = legIv(cover.put, true);
+    const volRow: [string, string, boolean?][] = ivP ? [[
+      "波動率定價",
+      `Put IV ${(ivP * 100).toFixed(1)}%${hv20 ? `｜IV/HV20 ${(ivP / hv20).toFixed(2)}倍（${ivP / hv20 >= 1.35 ? "偏貴" : ivP / hv20 <= 0.85 ? "偏便宜" : "合理"}）` : ""}`,
+    ]] : [];
     cards.push(["買 Put｜保護性賣權", [
       noticeBanner("info", `適合：有 100 股，怕 ${day} 前大跌`, IC.put_banner),
       ...notes,
@@ -150,6 +195,7 @@ export function ideaCards(quote: any, format: Format, notes: any[]): [string, an
         ["最大損失", `${money(n.loss)}（含成本）`, true],
         ["最大獲利", "無上限", true],
         ["損益兩平", `${money(n.breakEven)}（${far(n.breakEven)}）`, true],
+        ...volRow,
         until,
       ]),
       divider(), railTitle("報價"), uiText(line(cover.put, "買進"), "xs"),
@@ -158,6 +204,13 @@ export function ideaCards(quote: any, format: Format, notes: any[]): [string, an
   }
   if (spread?.buy) {
     const n = spreadNumbers(spread.buy, spread.sell);
+    const ivB = legIv(spread.buy, false), ivS = legIv(spread.sell, false);
+    const pop = ivB ? normCdf((Math.log(spot / n.breakEven) + (RF - 0.5 * ivB * ivB) * T) / (ivB * Math.sqrt(T))) : null;
+    const rr = n.loss > 0 ? n.gain / n.loss : null;
+    const extraRows: [string, string, boolean?][] = [
+      ...(rr !== null ? [["風報比與勝率", `最大賺賠比 ${rr.toFixed(2)} 倍${pop !== null ? `｜風險中立損平機率 ${Math.round(pop * 100)}%（BSM 近似，非真實勝率）` : ""}`] as [string, string]] : []),
+      ...(ivB && ivS ? [["波動率與 Skew", `買腿 IV ${(ivB * 100).toFixed(1)}%／賣腿 IV ${(ivS * 100).toFixed(1)}%（Skew ${((ivB - ivS) * 100 >= 0 ? "+" : "") + ((ivB - ivS) * 100).toFixed(1)}pp｜部分對沖 Vega）`] as [string, string]] : []),
+    ];
     cards.push(["買 Call｜多頭價差", [
       noticeBanner("info", `適合：看好 ${day} 前漲到 ${money(spread.sell[0])} 附近，只願賠掉成本`, IC.spread_banner),
       ...notes,
@@ -169,6 +222,7 @@ export function ideaCards(quote: any, format: Format, notes: any[]): [string, an
         ["最大損失", `${money(n.loss)}（就是成本）`, true],
         ["最大獲利", `${money(n.gain)}（到期漲過 ${money(spread.sell[0])}）`, true],
         ["損益兩平", `${money(n.breakEven)}（${far(n.breakEven)}）`, true],
+        ...extraRows,
         until,
       ]),
       divider(), railTitle("報價"), uiText(line(spread.buy, "買進"), "xs"), uiText(line(spread.sell, "賣出"), "xs"),

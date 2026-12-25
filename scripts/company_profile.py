@@ -32,36 +32,37 @@ STALE_DAYS = 550  # an annual report older than this no longer describes the com
 
 _CATALOG_FILE = ROOT / "config/bottleneck-search-catalog-v1.json"
 _CATALOG_DOC = cp.safe_read_json(_CATALOG_FILE) or {}
-globals().update(_CATALOG_DOC.get("profile_reasons") or {})
+_PR = _CATALOG_DOC.get("profile_reasons") or {}
+R_NO_FILING, R_PENDING, R_FETCH, R_OLD, R_NO_TOTAL, R_NO_SPLIT, R_LONG, R_REGION, R_NO_CUSTOMER, R_NO_CAPEX, R_SMALL_CAPEX, R_RIGHTS = (
+    _PR["R_NO_FILING"], _PR["R_PENDING"], _PR["R_FETCH"], _PR["R_OLD"], _PR["R_NO_TOTAL"], _PR["R_NO_SPLIT"],
+    _PR["R_LONG"], _PR["R_REGION"], _PR["R_NO_CUSTOMER"], _PR["R_NO_CAPEX"], _PR["R_SMALL_CAPEX"], _PR["R_RIGHTS"],
+)
 
+_PRX = _CATALOG_DOC.get("profile_regex") or {}
 REVENUE = tuple(dict.fromkeys(tag for _, tag in cp.REVENUE_TAGS))
-CAPEX = (*(tag for _, tag in cp.CAPEX_TAGS), "PaymentsToAcquireProductiveAssets", "PaymentsForProceedsFromProductiveAssets", "PaymentsToAcquireOtherPropertyPlantAndEquipment", "PaymentsForCapitalImprovements")
-AXES = ("EndMarketAxis", "ProductOrServiceAxis", "ProductsAndServicesAxis", "StatementBusinessSegmentsAxis", "SegmentsAxis")
-CONSOLIDATION = ("ConsolidationItemsAxis", "SegmentConsolidationItemsAxis")
+CAPEX = (*(tag for _, tag in cp.CAPEX_TAGS), *(_PRX.get("capex_extra") or ()))
+AXES = tuple(_PRX.get("axes") or ())
+CONSOLIDATION = tuple(_PRX.get("consolidation") or ())
 OTHER = "其他"
 ZH = dict(_CATALOG_DOC.get("profile_zh") or {})
 _PROFILE_RULES = _CATALOG_DOC.get("profile_rules") or {}
 GLOBAL_PROFILE_TTL_DAYS, GLOBAL_PROFILE_BUDGET = 30, 40
 _END_CUSTOMER_RULES = tuple(tuple(r) for r in _PROFILE_RULES.get("end_customer") or ())
 _BIZ_KEYWORDS = tuple(tuple(r) for r in _PROFILE_RULES.get("biz_keywords") or ())
-REGION = re.compile(r"(?:(?:americas?|north|south|latin|central|emea|europe\w*|asia\w*|pacific|japan|greater|china|korea|taiwan|international|domestic|"
-                    r"united|states|kingdom|canada|middle|east|west|africa|india|rest|of|world|the|and|u ?s|foreign|other)\s*)+", re.I)
-OTHER_NAME = re.compile(r"(?:all )?others?\b.*|product and service other|corporate.*|.*reconciling.*|.*non ?segment.*|.*eliminations?", re.I)
-NOT_A_NAME = set("revenue revenues net sales total segment segments reportable operating external from to of by the customer customers consolidated third party parties contracts with trade amount and".split())
-GENERIC = {"product", "products", "service", "services", "subscriptions and services", "product net"}
+REGION = re.compile(_PRX["region"], re.I)
+OTHER_NAME = re.compile(_PRX["other_name"], re.I)
+NOT_A_NAME = set(_PRX["not_a_name"].split())
+GENERIC = set(_PRX["generic"])
 
 NUMBER_WORDS = {w: i for i, w in enumerate("zero one two three four five six seven eight nine ten".split())} | {"fifteen": 15, "twenty": 20, "a single": 1, "single": 1}
-ZH_COUNT = {2: "兩", 3: "三", 5: "五", 10: "十", 20: "二十"}
-COUNT_WORD = r"(?:\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|fifteen|twenty)"
-VERB = r"(?:accounted for|accounting for|represented|representing|represents?|comprised|contributed|contributing|constituted|was|were|exceeded)"
-OF_REVENUE = r"(?:of|in) (?:(?:our|its|the|company[’']s|total|net|consolidated|annual|worldwide|aggregate|fiscal|year|\d{4}) )*(?:revenues?|net sales|sales)\b(?! (?:in|to|from|of|for) (?:the )?(?:[A-Z][a-z]+ )?segment)"
-PERCENT = r"(\d{1,3}(?:\.\d+)?)\s*(?:%|percent)"
+ZH_COUNT = {int(k): v for k, v in _PRX["zh_count"].items()}
+COUNT_WORD, VERB, OF_REVENUE, PERCENT = _PRX["count_word"], _PRX["verb"], _PRX["of_rev"], _PRX["percent"]
 NO_CUSTOMER = re.compile(r"\b(?:no|not have (?:any|a)|none of (?:our|its|the))\b(?! other)(?: [\w’'-]+){0,3} customers?\b[^.;]{0,90}?(?:" + PERCENT + r"|\b(ten) percent)[^.;]{0,30}? " + OF_REVENUE, re.I)
 GROUP = re.compile(r"\b(?:(?:top|largest) (?P<a>" + COUNT_WORD + r")|(?P<b>" + COUNT_WORD + r")(?: \(\d+\))? largest)\b[^.;%]{0,40}? customers\b", re.I)
 SINGLE = re.compile(r"\b(?:(?P<n>one|two|three|four|five|a single|single|a|an|another) (?:[\w’'-]+ ){0,4}?customers?|(?P<top>(?:our|its|the company[’']s) (?:single )?largest (?:end |direct )?customer))\b", re.I)
 CUSTOMER_COUNT = re.compile(r"\b(?:we|company) (?:had|have|has|served?|serves) (?:approximately |over |more than |about )?(\d[\d,]{1,8}) (?:\w+ ){0,1}customers\b|\b(?:over|approximately|more than) (\d[\d,]{1,8}) customers (?:purchased|used)", re.I)
-COMBINED = re.compile(r"\b(?:combined|aggregate|together|collectively|in total)\b", re.I)
-NOT_REVENUE = re.compile(r"receivable|purchases|suppliers?\b|vendors?\b", re.I)
+COMBINED = re.compile(_PRX["combined"], re.I)
+NOT_REVENUE = re.compile(_PRX["not_rev"], re.I)
 
 
 def words(member: str) -> str:
@@ -440,7 +441,14 @@ def statement_capex(series: dict | None, today: date) -> dict:
     if len(ends) >= 8 and _is_recent(ends[-1], today, 200) and all(75 <= (date.fromisoformat(b) - date.fromisoformat(a)).days <= 115 for a, b in zip(ends[-8:], ends[-7:])):
         sales = sum(revenue[e] for e in ends[-4:]) if all(e in revenue for e in ends[-4:]) else None
         return _change(sum(capex[e] for e in ends[-4:]), sum(capex[e] for e in ends[-8:-4]), sales, f"近四季至 {ends[-1][:7]}")
-    return _annual_change(rows("annualCapitalExpenditure"), rows("annualTotalRevenue"), today) or {"cx": None, "cxP": None, "cxR": R_NO_CAPEX}
+    ann_capex, ann_rev = rows("annualCapitalExpenditure"), rows("annualTotalRevenue")
+    if len(ends) >= 5 and _is_recent(ends[-1], today, 200):
+        latest = ends[-1]
+        prev = next((e for e in reversed(ends[:-1]) if abs((date.fromisoformat(latest) - date.fromisoformat(e)).days - 365) <= 25), None)
+        ann_end = max((e for e in ann_capex if _is_recent(e, today, STALE_DAYS)), default=None)
+        if prev and (ann_end is None or (date.fromisoformat(latest) - date.fromisoformat(ann_end)).days > 180):
+            return _change(capex[latest], capex[prev], revenue.get(latest), f"單季至 {latest[:7]}")
+    return _annual_change(ann_capex, ann_rev, today) or {"cx": None, "cxP": None, "cxR": R_NO_CAPEX}
 
 
 # ---------------------------------------------------------------- collection
@@ -565,7 +573,7 @@ def filing_fields(root: Path, row: dict | None, today: date) -> tuple[dict, dict
     return fields, filing, {"cu": sentence, "pr": [[n, round(v * 100, 2)] for n, v in parts], "url": f"https://www.sec.gov/Archives/edgar/data/{row['cik']}/{row['accn'].replace('-', '')}/{row['doc']}"}
 
 
-def load_statements(root: Path, symbols: list[str]) -> dict:
+def load_statements(root: Path, symbols: list[str], asof: str | None = None) -> dict:
     import global_universe as gu
     index = root / gu.NONSEC_STORE_REL / "latest.json"
     payload = (cp.safe_read_json(index) or {}).get("payload") or {}
@@ -575,6 +583,19 @@ def load_statements(root: Path, symbols: list[str]) -> dict:
     for market, wanted in markets.items():
         rows = gu.merge_nonsec_shards(index, payload, {market}).get("symbols") or {}
         out.update({s: rows[s] for s in wanted if s in rows})
+    fmap = {str(k).upper(): str(v)[:10] for k, v in (payload.get("fetched_at") or {}).items()}
+    day = asof or date.today().isoformat()
+    conn = gu.open_runtime_store(root)
+    if conn is not None:
+        try:
+            pit = gu.pit_series(conn, day, symbols)
+            for s in symbols:
+                if s in pit:
+                    out[s] = gu._pit_merge(pit.get(s), out.get(s), day, fmap.get(s))
+        except Exception:
+            pass
+        finally:
+            gu.close_safely(conn)
     return out
 
 
@@ -643,35 +664,70 @@ def refresh_global_profiles(root: Path, symbols: list[str], now: datetime, fetch
     return rows
 
 
-def _nonus_catalog_and_customers(root: Path) -> tuple[dict[str, str], dict[str, list[str]]]:
+def _load_macro_industries(root: Path) -> dict[str, str]:
+    doc = cp.safe_read_json(root / "config/industry-rotation-v1.json") or cp.safe_read_json(ROOT / "config/industry-rotation-v1.json") or {}
+    out = {}
+    for ind in doc.get("industries") or ():
+        nm = str(ind.get("name_zh") or "").strip() if isinstance(ind, dict) else ""
+        if not nm:
+            continue
+        for s in ind.get("global_peers") or ():
+            out.setdefault(str(s).upper(), nm)
+        for t in ind.get("tw_tickers") or ():
+            for sf in (".TW", ".TWO"):
+                out.setdefault(f"{str(t).upper()}{sf}", nm)
+    return out
+
+
+def _nonus_catalog_tiers(root: Path, today: date | None = None) -> tuple[dict[str, str], dict[str, list[str]], dict[str, list[str]]]:
     cat = _CATALOG_DOC
     zh_raw = (cp.safe_read_json(ROOT / "config/company-zh-names-v1.json") or {}).get("names") or ()
     zh_names = {**(_PROFILE_RULES.get("zh_aliases") or {}), **{str(r.get("symbol") or "").upper(): str(r.get("name_zh") or "").strip() for r in zh_raw if isinstance(r, dict) and r.get("symbol")}}
+    listings = (cp.safe_read_json(root / "config/option-adr-map-v1.json") or cp.safe_read_json(ROOT / "config/option-adr-map-v1.json") or {}).get("listings") or {}
+    twin = {}
+    for loc, info in listings.items():
+        if isinstance(info, dict) and info.get("adr"):
+            l_u, a_u = str(loc).upper(), str(info["adr"]).upper()
+            twin[l_u], twin[a_u] = a_u, l_u
     roles = {}
     for topic in cat.get("topics") or ():
         for entry in topic.get("leaders") or ():
             if isinstance(entry, list) and len(entry) >= 3 and entry[0] and entry[2]:
-                roles.setdefault(str(entry[0]).upper(), str(entry[2]).strip())
+                sym = str(entry[0]).upper()
+                roles.setdefault(sym, str(entry[2]).strip())
+                if sym in twin:
+                    roles.setdefault(twin[sym], str(entry[2]).strip())
     links = (cp.safe_read_json(ROOT / "config/supply-chain-lead-graph-v1.json") or {}).get("links") or ()
-    custs: dict[str, list[str]] = {}
+    day_s = (today or date.today()).isoformat()
+    confirmed, partners = {}, {}
     for lk in links:
-        if not isinstance(lk, dict) or lk.get("status") not in ("CONFIRMED", "CHANGED"):
+        if not isinstance(lk, dict):
+            continue
+        st = lk.get("status")
+        if st not in ("CONFIRMED", "CHANGED") or not cp.link_life(lk, day_s):
             continue
         dn, up = str(lk.get("downstream") or "").upper(), str(lk.get("upstream") or "").upper()
-        if dn and up:
-            up_zh = zh_names.get(up) or up
-            label_u = f"{up_zh}({up})" if up_zh != up and len(up_zh) <= 6 else up
-            if label_u not in custs.setdefault(dn, []):
-                custs[dn].append(label_u)
-    return roles, custs
+        if not (dn and up):
+            continue
+        up_zh = zh_names.get(up) or up
+        label_u = f"{up_zh}({up})" if up_zh != up and len(up_zh) <= 6 else up
+        bucket = confirmed if st == "CONFIRMED" else partners
+        for k in (dn, twin.get(dn)):
+            if k and label_u not in bucket.setdefault(k, []):
+                bucket[k].append(label_u)
+    return roles, confirmed, partners
 
 
-def nonus_profile_fields(symbol: str, g_row: dict | None, tw_biz: tuple[str, str] | None, role_zh: str | None, verified_custs: list[str] | None) -> dict | None:
+def _nonus_catalog_and_customers(root: Path, today: date | None = None) -> tuple[dict[str, str], dict[str, list[str]]]:
+    roles, confirmed, _ = _nonus_catalog_tiers(root, today)
+    return roles, confirmed
+
+
+def nonus_profile_fields(symbol: str, g_row: dict | None, tw_biz: tuple[str, str] | None, role_zh: str | None, verified_custs: list[str] | None, partner_custs: list[str] | None = None, id_ind: str | None = None) -> dict | None:
     """Build honest, source-labeled product & customer strings for non-US companies without SEC 10-K."""
     pr, cu = None, None
     summary = str((g_row or {}).get("sum") or "")
     ind = str((g_row or {}).get("ind") or "")
-    # 1. Product / core business priority: TW official OpenAPI > curated bottleneck role > Yahoo business summary > Yahoo industry
     if tw_biz:
         pr = _fit60(f"{tw_biz[0]}（{tw_biz[1]}）")
     elif role_zh:
@@ -684,9 +740,12 @@ def nonus_profile_fields(symbol: str, g_row: dict | None, tw_biz: tuple[str, str
             pr = _fit60(f"{label(ind)}（Yahoo 產業分類）")
     elif ind:
         pr = _fit60(f"{label(ind)}（Yahoo 產業分類）")
-    # 2. Customers priority: verified supply-chain filing links > Yahoo summary end-market customer group
+    elif id_ind:
+        pr = _fit60(f"{id_ind}（宏觀產業分類）")
     if verified_custs:
         cu = _fit60(f"供應鏈文件佐證客戶：{'、'.join(verified_custs[:3])}（未揭露占比）")
+    elif partner_custs:
+        cu = _fit60(f"公開文件技術合作／生態系夥伴：{'、'.join(partner_custs[:3])}（非具名占比客戶）")
     elif summary:
         hits = [zh for pat, zh in _END_CUSTOMER_RULES if re.search(pat, summary, re.I)]
         if hits:
@@ -713,23 +772,31 @@ def collect(root: Path, now: datetime, *, fetch=None, cache_dir: Path | None = N
     if fetch is None:
         fetch = offslot._j(root, offslot.SecRateLimiter(), offslot._r(), offslot.SEC_LOCK_WAIT_SECONDS)
     state = refresh_filings(root, filers, now, fetch, max_requests, stop)
-    nonus_no_sec = [s for s in names if "." in s and s not in filers]
+    nonus_no_sec = [s for s in names if "." in s and (s not in filers or not (state.get(s) or {}).get("accn"))]
     g_path = root / STORE / "global_profiles.json"
     use_global = enable_global or global_fetch is not None or g_path.is_file() or (root / "data/cache/free_sources").is_dir()
     g_rows = refresh_global_profiles(root, nonus_no_sec, now, fetch_info=global_fetch or _yahoo_asset_profile) if (enable_global or global_fetch is not None) else (
         dict((cp.safe_read_json(g_path) or {}).get("rows") or {}) if g_path.is_file() else {}
     )
     tw_biz = _load_tw_business(root) if use_global else {}
-    roles, verified_custs = _nonus_catalog_and_customers(root) if use_global else ({}, {})
+    id_inds = _load_macro_industries(root) if use_global else {}
+    roles, confirmed_custs, partner_custs = _nonus_catalog_tiers(root, now.date()) if use_global else ({}, {}, {})
     gated = offslot.rights_gate(root, "nonsec_fundamentals", now)
-    statements = {} if gated else load_statements(root, [s for s in names if "." in s])
+    statements = {} if gated else load_statements(root, [s for s in names if "." in s], now.date().isoformat())
     absent = R_NO_FILING if ciks else R_PENDING  # without the SEC ticker list nothing is known yet
     rows, evidence = {}, {}
     for symbol in names:
         if symbol in filers:
             fields, filing, proof = filing_fields(root, state.get(symbol), now.date())
+            if use_global and (("." in symbol and fields["pr"] is None) or fields["cu"] is None):
+                fb = nonus_profile_fields(symbol, g_rows.get(symbol) if "." in symbol else None, tw_biz.get(symbol) if "." in symbol else None, roles.get(symbol) if "." in symbol else None, confirmed_custs.get(symbol), partner_custs.get(symbol), id_inds.get(symbol) if "." in symbol else None)
+                if fb:
+                    if "." in symbol and fields["pr"] is None and fb["pr"]:
+                        fields = {**fields, "pr": fb["pr"], "prR": None}
+                    if fields["cu"] is None and fb["cu"]:
+                        fields = {**fields, "cu": fb["cu"], "cuR": None}
         else:
-            fallback = nonus_profile_fields(symbol, g_rows.get(symbol), tw_biz.get(symbol), roles.get(symbol), verified_custs.get(symbol)) if (use_global and "." in symbol) else None
+            fallback = nonus_profile_fields(symbol, g_rows.get(symbol), tw_biz.get(symbol), roles.get(symbol), confirmed_custs.get(symbol), partner_custs.get(symbol), id_inds.get(symbol)) if (use_global and "." in symbol) else None
             fields, filing, proof = (fallback or {"pr": None, "prR": absent, "cu": None, "cuR": absent, "src": None}), None, {}
         if "." not in symbol:
             capex = sec_capex(gu.read(cache.parent / "sec_pit", filers[symbol]) if symbol in filers else None, filing, now.date())
