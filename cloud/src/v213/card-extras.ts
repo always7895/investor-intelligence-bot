@@ -78,9 +78,9 @@ export function estimateLine(facts: any, price?: number | null, single = false):
 }
 
 const peText = (f: any) => (f?.pe != null ? `${f.pe} 倍` : f?.peR ?? "本輪未收錄");
-const yieldText = (f: any) => (f?.dy != null ? `${f.dy}%` : f?.dyR ?? "本輪未收錄");
+const yieldText = (f: any) => (f?.dy != null ? (f.dy === 0 ? "0%（未配息）" : `${f.dy}%`) : f?.dyR ?? "本輪未收錄");
 /** One line where the space is short: the large Top20 card and the sealed card of the other names. */
-export const valuationText = (f: any) => (f ? `本益比 ${peText(f)}｜殖利率 ${/查無/.test(f.dyR) ? "近一年未配發" : yieldText(f).replace("股利資料", "")}` : "");
+export const valuationText = (f: any) => (f ? `本益比 ${peText(f)}｜殖利率 ${f.dy === 0 ? "未配息" : /查無/.test(f.dyR) ? "近一年未配發" : yieldText(f).replace("股利資料", "")}` : "");
 
 /** [label, text] rows of the company card: valuation, next report, products, customers, expansion. */
 export function factRows(f: any): [string, string][] {

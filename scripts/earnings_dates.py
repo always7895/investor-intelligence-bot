@@ -13,7 +13,7 @@ import core_primitives as cp
 SCHEMA = "II_EARNINGS_DATES_V1"
 OUTPUT = "data/cache/earnings_dates_latest.json"
 QUOTE_URL = "https://query2.finance.yahoo.com/v7/finance/quote"
-FIELDS = "earningsTimestamp,earningsTimestampStart,earningsTimestampEnd,isEarningsDateEstimate,trailingAnnualDividendYield,currency,financialCurrency,gmtOffSetMilliseconds"
+FIELDS = "earningsTimestamp,earningsTimestampStart,earningsTimestampEnd,isEarningsDateEstimate,trailingAnnualDividendYield,dividendYield,trailingAnnualDividendRate,dividendRate,currency,financialCurrency,gmtOffSetMilliseconds"
 BATCH, MAX_NAMES = 200, 600
 DAILY_CALLS = 8  # the cookie and the crumb of a run cost up to 2 more; the budget is 10 a day
 FRESH_HOURS = 20
@@ -139,19 +139,54 @@ def update_yields(old, quotes, now):
     today = now.date()
     kept = {s: r for s, r in old.items() if isinstance(r, list) and len(r) == 3 and _day(r[1]) and (today - _day(r[1])).days <= YIELD_DAYS}
     for quote in quotes:
-        symbol, value = str(quote.get("symbol") or "").upper(), cp.finite_float(quote.get("trailingAnnualDividendYield"))
+        symbol = str(quote.get("symbol") or "").upper()
+        trail = cp.finite_float(quote.get("trailingAnnualDividendYield"))
+        fwd = cp.finite_float(quote.get("dividendYield"))
         currency = quote.get("currency")
         comparable = currency and currency == quote.get("financialCurrency") and not symbol.endswith(".L")
-        if symbol and comparable and value is not None and 0 < value <= 0.25:
-            kept[symbol] = [round(100 * value, 2), today.isoformat(), currency]
+        pct = None
+        if comparable:
+            if trail is not None:
+                pct = round(100 * trail, 2) if 0 < trail <= 0.25 else (round(fwd, 2) if trail == 0.0 and fwd is not None and 0 < fwd <= 25 else None)
+            elif fwd is not None and 0 <= fwd <= 25:
+                pct = round(fwd, 2)
+        if symbol and pct is not None:
+            kept[symbol] = [pct, today.isoformat(), currency]
         else:
             kept.pop(symbol, None)
     return kept
 
 
+def _tw_official_yields(root, now):
+    """Fresh cached TWSE/TPEx official dividend yields from global_free_sources (no network)."""
+    cache_dir = Path(root) / "data/cache/free_sources"
+    if not cache_dir.is_dir():
+        return {}
+    try:
+        import hashlib, global_free_sources as gfs
+        out, cutoff = {}, now.timestamp() - YIELD_DAYS * 86400
+        for src in ("twse", "tpex"):
+            url = gfs.SRC[src]["urls"]["valuation"]
+            fp = cache_dir / (hashlib.sha256(url.encode()).hexdigest()[:32] + ".bin")
+            if not fp.is_file() or fp.stat().st_mtime < cutoff:
+                continue
+            suffix = gfs.SRC[src]["suffix"]
+            for row in gfs._rows(fp.read_bytes()):
+                code = next((str(row[k]).strip() for k in gfs.CFG["taiwan_code_keys"] if row.get(k)), "")
+                raw = next((row[k] for x in gfs._g["valuation"]["yield_pct"] for k in row if str(k).strip().startswith(x)), None)
+                val = gfs._b(raw)
+                if code and val is not None and 0 <= val <= 25:
+                    out[code + suffix] = round(val, 2)
+        return out
+    except Exception:
+        return {}
+
+
 def dividend_yields(root, now):
     """For the seal: {symbol: dividend yield of the last twelve months in percent}."""
-    return {s: r[0] for s, r in update_yields(_read(root, OUTPUT).get("dividends") or {}, [], now).items()}
+    out = {s: r[0] for s, r in update_yields(_read(root, OUTPUT).get("dividends") or {}, [], now).items()}
+    out.update(_tw_official_yields(root, now))
+    return out
 
 
 def _yahoo(symbols):

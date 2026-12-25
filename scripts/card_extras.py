@@ -21,17 +21,13 @@ ORDER_SHARE_MIN = .2
 PE_MAX, TEXT_MAX, URL_MAX, EVENTS_SHOWN = 1000, 60, 160, 2
 BODY_MARGIN = 2000
 PROFILE_FILE = 'company_profile_latest.json'
+_CE_CFG = (cp.safe_read_json(Path(__file__).resolve().parents[1] / 'config/bottleneck-search-catalog-v1.json') or {}).get('card_extras_cfg') or {}
 RPO_TAG = 'RevenueRemainingPerformanceObligation'
-RPO_TAGS = (('us-gaap', RPO_TAG), ('ifrs-full', 'TransactionPriceAllocatedToTheRemainingPerformanceObligations'))
-PROFIT_TAGS = (('us-gaap', 'NetIncomeLoss'), ('ifrs-full', 'ProfitLossAttributableToOwnersOfParent'),
-               ('us-gaap', 'ProfitLoss'), ('ifrs-full', 'ProfitLoss'))
-DIVIDEND_TAGS = (('us-gaap', 'PaymentsOfDividendsCommonStock'), ('us-gaap', 'PaymentsOfDividends'),
-                 ('us-gaap', 'PaymentsOfOrdinaryDividends'),
-                 ('ifrs-full', 'DividendsPaidToEquityHoldersOfParentClassifiedAsFinancingActivities'),
-                 ('ifrs-full', 'DividendsPaidClassifiedAsFinancingActivities'))
-REASONS = {'ANCHOR_STALE': '最新財報已逾期', 'NO_REVENUE_BASE': '四季營收資料不足', 'NO_COHORT': '可比資料不足'}
-GROWTH_LABELS = {'YTD': '年度累計', 'TTM': '近四季', 'SEMI_ANNUAL_2H_BASIS': '半年', 'SEMI_TTM_BRIDGE': '近十二月',
-                 'TW_MONTHLY_HYBRID': '含月營收'}
+RPO_TAGS = tuple(tuple(r) for r in _CE_CFG.get('rpo_tags') or ())
+PROFIT_TAGS = tuple(tuple(r) for r in _CE_CFG.get('profit_tags') or ())
+DIVIDEND_TAGS = tuple(tuple(r) for r in _CE_CFG.get('dividend_tags') or ())
+REASONS = dict(_CE_CFG.get('reasons') or {})
+GROWTH_LABELS = dict(_CE_CFG.get('growth_labels') or {})
 NO_DIVIDEND, DIVIDEND_UNKNOWN = '近一年財報查無股利支出', '股利資料未取得'
 UNREAD_FILING = '重大事項公告，內容見原文（8-K）'
 HAN = re.compile('[一-鿿]')
@@ -188,6 +184,8 @@ def valuation(facts, series, cap_usd, fx, today):
 
 
 def market_yield(paid, quoted):
+    if quoted == 0.0 and paid is None:
+        return 0.0
     return quoted if quoted and not (paid and not .25 <= quoted / paid <= 4) else None
 
 
@@ -307,7 +305,7 @@ def compose(top20, cards, deep, report, root, now, prices, fund, *, index, tw=No
         row = estimates(blk, sum(base) if base else None, facts,
                         today, inputs[s].get('rev_ccy'), fx)
         row.update(valuation(facts, fund.get(s), ((quotes.get(s) or {}).get('q') or {}).get('mc'), fx, today))
-        if quoted := market_yield(row.get('dy'), yields.get(s)):
+        if (quoted := market_yield(row.get('dy'), yields.get(s))) is not None:
             row.update(dy=quoted, dyP=today.isoformat()[:7])
             row.pop('dyR', None)
         row.update(profile(profiles.get(s)))

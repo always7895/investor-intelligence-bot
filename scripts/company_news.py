@@ -19,11 +19,11 @@ RULES = 2  # raise when a matching rule changes: cached rows of older rules are 
 HEADLINE_MAX = 60
 EXCHANGE_TICKER = re.compile(r"\b(?i:NASDAQ|NYSE(?: American| Arca)?|CBOE|OTCQB|OTCQX|Other OTC|OTC Markets|OTC)\s*:\s*([A-Z][A-Z.\-]{0,7})(?![A-Za-z0-9])")
 FOREIGN_TICKER = re.compile(r"\b(Amsterdam|Paris|Copenhagen|Stockholm|Helsinki|Oslo|TSX)\s*:\s*([A-Z][A-Z.\-]{0,9})(?![A-Za-z0-9])")
-FOREIGN_SUFFIX = {"Amsterdam": ".AS", "Paris": ".PA", "Copenhagen": ".CO", "Stockholm": ".ST", "Helsinki": ".HE", "Oslo": ".OL", "TSX": ".TO"}
-# https://www.nasdaqtrader.com/Trader.aspx?id=TradeHaltCodes; volatility pauses are left out
-HALTS = {"T1": "等待公司發布重大消息", "T2": "公司重大消息發布中", "T12": "交易所要求公司補充說明", "H4": "未符合上市標準", "H9": "未按時申報財報", "H10": "SEC 下令暫停交易", "H11": "監管疑慮"}
+_NC = (cp.safe_read_json(Path(__file__).resolve().parents[1] / "config/bottleneck-search-catalog-v1.json") or {}).get("news_cfg") or {}
+FOREIGN_SUFFIX = dict(_NC.get("foreign_suffix") or {})
+HALTS = dict(_NC.get("halts") or {})
 HALTS_PAGE = "https://www.nasdaqtrader.com/trader.aspx?id=TradeHalts"
-GENERIC = frozenset("inc corp corporation ltd limited plc holdings holding group company the and international technologies technology pharmaceuticals therapeutics platforms systems energy global capital financial".split())
+GENERIC = frozenset(_NC.get("generic") or ())
 ZH_SUFFIX = re.compile(r"(?:-KY|-創|\*|投控|科技|技術|半導體|公司|集團)+$")
 
 

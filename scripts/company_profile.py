@@ -30,57 +30,20 @@ SUM_TOLERANCE = 0.02
 ANNUAL_FORMS = ("10-K", "20-F", "40-F")
 STALE_DAYS = 550  # an annual report older than this no longer describes the company
 
-R_NO_FILING = "沒有美國證管會年報，也沒有可自動讀取的官方部門與客戶資料"
-R_PENDING = "年報還沒讀取"
-R_FETCH = "年報讀取失敗，下次再試"
-R_OLD = "最近一份年報已超過 18 個月"
-R_NO_TOTAL = "年報沒有可讀的總營收標記"
-R_NO_SPLIT = "年報沒有加總等於總營收的產品或部門拆分"
-R_LONG = "部門名稱太長，卡片放不下"
-R_REGION = "公司只按地區劃分部門，沒有產品拆分"
-R_NO_CUSTOMER = "年報沒有寫出單一客戶占營收的比例或客戶家數"
-R_NO_CAPEX = "沒有兩個可比期間的資本支出"
-R_SMALL_CAPEX = "資本支出不到營收 0.5%，年增率沒有意義"
-R_RIGHTS = "資料來源的使用許可已過期"
+_CATALOG_FILE = ROOT / "config/bottleneck-search-catalog-v1.json"
+_CATALOG_DOC = cp.safe_read_json(_CATALOG_FILE) or {}
+globals().update(_CATALOG_DOC.get("profile_reasons") or {})
 
 REVENUE = tuple(dict.fromkeys(tag for _, tag in cp.REVENUE_TAGS))
 CAPEX = (*(tag for _, tag in cp.CAPEX_TAGS), "PaymentsToAcquireProductiveAssets", "PaymentsForProceedsFromProductiveAssets", "PaymentsToAcquireOtherPropertyPlantAndEquipment", "PaymentsForCapitalImprovements")
 AXES = ("EndMarketAxis", "ProductOrServiceAxis", "ProductsAndServicesAxis", "StatementBusinessSegmentsAxis", "SegmentsAxis")
 CONSOLIDATION = ("ConsolidationItemsAxis", "SegmentConsolidationItemsAxis")
 OTHER = "其他"
-# Product and segment names seen in the filings of card companies. Unknown names stay in English.
-ZH = {
-    "product": "產品", "products": "產品", "service": "服務", "services": "服務", "subscriptions and services": "訂閱與服務",
-    "data center": "資料中心", "datacenter": "資料中心", "edge": "終端裝置", "consumer": "消費性", "cloud": "雲端", "client devices": "用戶端裝置",
-    "telecom": "電信", "industrial defense": "工業與國防", "industrial": "工業", "communications": "通訊", "automotive": "車用",
-    "semiconductor systems": "半導體設備", "applied global services": "全球服務", "system": "設備", "systems": "系統",
-    "customer support and other": "客戶支援與其他",
-    "probe cards": "探針卡", "foundry logic": "晶圓代工與邏輯", "flash": "快閃記憶體", "commercial and industrial": "商業與工業", "infrastructure solutions": "基礎設施方案", "residential": "住宅",
-    "product excluding spares": "設備產品", "services and spares": "服務與備品", "semiconductor solutions": "半導體方案",
-    "infrastructure software": "基礎設施軟體", "wafer inspection": "晶圓檢測", "patterning": "圖案化量測",
-    "specialty semiconductor process": "特殊製程", "pcb and component inspection": "電路板與元件檢測",
-    "government": "政府", "government operating": "政府", "commercial": "商業", "advertising": "廣告", "software platform": "軟體平台", "apps": "應用程式",
-    "data center and communications": "資料中心與通訊", "datacenter and communications": "資料中心與通訊", "communications infrastructure": "通訊基礎設施",
-    "automotive industrial and others": "車用、工業與其他", "license": "授權", "license and other": "授權與其他", "product net": "產品",
-    "aerospace and defense": "航太與國防", "refining": "煉油", "renewables": "再生燃料", "marketing": "行銷", "lubricants and specialties": "潤滑油與特用品", "lubricants and specialty": "潤滑油與特用品",
-    "client": "用戶端裝置", "equipment": "設備", "industrial and defense": "工業與國防", "foundry and logic": "晶圓代工與邏輯", "customer support related revenue and other": "客戶支援與其他",
-    "electrical americas": "美洲電氣", "electrical global": "全球電氣", "aerospace": "航太", "vehicle": "車輛", "raw materials and others": "原料與其他", "underground and infrastructure": "地下管線與基礎設施", "electric power": "電力",
-    "client and gaming": "用戶端與遊戲", "embedded": "嵌入式", "compute": "運算", "networking": "網路", "gaming": "遊戲", "google services": "Google 服務", "google cloud": "Google 雲端",
-    "substrates": "基板", "raw materials and other": "原料與其他", "installation": "安裝", "electricity": "售電", "materials": "材料", "magnetics": "磁材",
-    "ball bonding equipment": "球焊設備", "wedge bonding equipment": "楔焊設備", "advanced solutions": "先進封裝方案", "aftermarket products and services aps": "售後產品與服務",
-    "ticketing and venue license fee": "票務與場地授權", "sponsorship and signage suite and advertising commission": "贊助、看板與包廂", "food beverage and merchandise": "餐飲與商品",
-    "arena licensing fees and other leasing": "場館授權與租賃", "aerospace and defense components": "航太與國防", "automotive components": "車用", "data center computing": "資料中心運算",
-    "medical industrial instrumentation": "醫療與工業儀器", "networking communication": "網路通訊", "technology": "設備銷售", "technology rentals": "設備租賃",
-    "image enhancement and maintenance services": "影像處理與維護", "finance income": "融資收入", "transportation fuels": "運輸燃料", "asphalt fuel oil and other": "瀝青與燃料油",
-    "crude oil": "原油", "transportation and logistic services": "運輸物流服務", "work truck attachments": "工程車配件", "work truck solutions": "工程車改裝", "royalty": "權利金", "milestone": "里程碑金",
-    "copper": "銅", "gold products and services": "金", "gold": "金", "nxe": "EUV", "exe": "High-NA EUV", "arf immersion": "ArF 浸潤式", "arf dry": "ArF 乾式", "metrology and inspection": "量測與檢測",
-    "advanced": "先進封裝", "mainstream": "主流封裝", "semiconductor test": "半導體測試", "product test": "產品測試", "robotics": "機器人", "components": "元件",
-    "systems and software": "系統與軟體", "parts": "零件", "communications and other": "通訊與其他", "service fees": "服務費", "sales of products": "產品",
-    "enclosures": "機櫃與外殼", "electrical and fastening solutions": "電氣與緊固方案", "data centers": "資料中心", "on highway applications": "公路車輛",
-    "heat transfer solutions": "熱傳方案", "heavy duty equipment": "重型設備", "hvac technologies": "空調技術",
-    "advanced protection and sensing": "防護與感測", "io t systems and connectivity": "物聯網系統與連線", "signal integrity": "訊號完整性",
-    "lubricants and specialty products": "潤滑油與特用品", "midstream": "中游運輸", "commercial aerospace": "民用航太",
-}
+ZH = dict(_CATALOG_DOC.get("profile_zh") or {})
+_PROFILE_RULES = _CATALOG_DOC.get("profile_rules") or {}
+GLOBAL_PROFILE_TTL_DAYS, GLOBAL_PROFILE_BUDGET = 30, 40
+_END_CUSTOMER_RULES = tuple(tuple(r) for r in _PROFILE_RULES.get("end_customer") or ())
+_BIZ_KEYWORDS = tuple(tuple(r) for r in _PROFILE_RULES.get("biz_keywords") or ())
 REGION = re.compile(r"(?:(?:americas?|north|south|latin|central|emea|europe\w*|asia\w*|pacific|japan|greater|china|korea|taiwan|international|domestic|"
                     r"united|states|kingdom|canada|middle|east|west|africa|india|rest|of|world|the|and|u ?s|foreign|other)\s*)+", re.I)
 OTHER_NAME = re.compile(r"(?:all )?others?\b.*|product and service other|corporate.*|.*reconciling.*|.*non ?segment.*|.*eliminations?", re.I)
@@ -615,7 +578,129 @@ def load_statements(root: Path, symbols: list[str]) -> dict:
     return out
 
 
-def collect(root: Path, now: datetime, *, fetch=None, cache_dir: Path | None = None, max_requests: int = DAILY_SEC_REQUESTS, stop=lambda: False, symbols: list[str] | None = None) -> dict:
+def _fit60(text: str) -> str:
+    text = re.sub(r"\s+", " ", str(text or "")).strip()
+    return text if len(text) <= MAX_TEXT else text[:MAX_TEXT - 1].rstrip() + "…"
+
+
+def _load_tw_business(root: Path) -> dict[str, tuple[str, str]]:
+    """Cached TWSE/TPEx official company profile (主要經營業務) from global_free_sources."""
+    cache_dir = root / "data/cache/free_sources"
+    if not cache_dir.is_dir():
+        return {}
+    try:
+        import hashlib, global_free_sources as gfs
+        out = {}
+        for src, src_zh in (("twse", "證交所資料"), ("tpex", "櫃買資料")):
+            url = gfs.SRC[src]["urls"]["profile"]
+            fp = cache_dir / (hashlib.sha256(url.encode()).hexdigest()[:32] + ".bin")
+            if not fp.is_file():
+                continue
+            suffix = gfs.SRC[src]["suffix"]
+            for row in gfs._rows(fp.read_bytes()):
+                code = next((str(row[k]).strip() for k in gfs.CFG["taiwan_code_keys"] if row.get(k)), "")
+                biz = str(row.get("主要經營業務") or row.get("MainBusiness") or "").strip()
+                if code and biz:
+                    out[code + suffix] = (biz, src_zh)
+        return out
+    except Exception:
+        return {}
+
+
+def _yahoo_asset_profile(symbol: str) -> dict | None:
+    import yfinance as yf
+    info = yf.Ticker(symbol).info or {}
+    summary = str(info.get("longBusinessSummary") or "").strip()
+    industry = str(info.get("industry") or "").strip()
+    sector = str(info.get("sector") or "").strip()
+    if not (summary or industry):
+        return None
+    return {"ind": industry[:80], "sec": sector[:40], "sum": summary[:420]}
+
+
+def refresh_global_profiles(root: Path, symbols: list[str], now: datetime, fetch_info=_yahoo_asset_profile, budget: int = GLOBAL_PROFILE_BUDGET) -> dict:
+    """Cache Yahoo assetProfile for non-US symbols without SEC filings (30-day TTL, bounded budget)."""
+    path = root / STORE / "global_profiles.json"
+    doc = cp.safe_read_json(path) if path.is_file() else {}
+    rows = dict((doc or {}).get("rows") or {})
+    today, day, used = now.date(), now.date().isoformat(), 0
+    for sym in symbols:
+        if used >= budget:
+            break
+        old = rows.get(sym) or {}
+        chk = cp.parse_iso_day(old.get("d"))
+        if chk and (today - chk).days < (RETRY_DAYS if old.get("err") else GLOBAL_PROFILE_TTL_DAYS):
+            continue
+        used += 1
+        try:
+            got = fetch_info(sym)
+            rows[sym] = {"d": day, **(got or {"err": "empty"})}
+        except Exception as exc:
+            rows[sym] = {**old, "d": day, "err": type(exc).__name__}
+    if used:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        cp.atomic_write_json(path, {"schema": "global-profiles-v1", "updated_at": day, "rows": rows})
+    return rows
+
+
+def _nonus_catalog_and_customers(root: Path) -> tuple[dict[str, str], dict[str, list[str]]]:
+    cat = _CATALOG_DOC
+    zh_raw = (cp.safe_read_json(ROOT / "config/company-zh-names-v1.json") or {}).get("names") or ()
+    zh_names = {**(_PROFILE_RULES.get("zh_aliases") or {}), **{str(r.get("symbol") or "").upper(): str(r.get("name_zh") or "").strip() for r in zh_raw if isinstance(r, dict) and r.get("symbol")}}
+    roles = {}
+    for topic in cat.get("topics") or ():
+        for entry in topic.get("leaders") or ():
+            if isinstance(entry, list) and len(entry) >= 3 and entry[0] and entry[2]:
+                roles.setdefault(str(entry[0]).upper(), str(entry[2]).strip())
+    links = (cp.safe_read_json(ROOT / "config/supply-chain-lead-graph-v1.json") or {}).get("links") or ()
+    custs: dict[str, list[str]] = {}
+    for lk in links:
+        if not isinstance(lk, dict) or lk.get("status") not in ("CONFIRMED", "CHANGED"):
+            continue
+        dn, up = str(lk.get("downstream") or "").upper(), str(lk.get("upstream") or "").upper()
+        if dn and up:
+            up_zh = zh_names.get(up) or up
+            label_u = f"{up_zh}({up})" if up_zh != up and len(up_zh) <= 6 else up
+            if label_u not in custs.setdefault(dn, []):
+                custs[dn].append(label_u)
+    return roles, custs
+
+
+def nonus_profile_fields(symbol: str, g_row: dict | None, tw_biz: tuple[str, str] | None, role_zh: str | None, verified_custs: list[str] | None) -> dict | None:
+    """Build honest, source-labeled product & customer strings for non-US companies without SEC 10-K."""
+    pr, cu = None, None
+    summary = str((g_row or {}).get("sum") or "")
+    ind = str((g_row or {}).get("ind") or "")
+    # 1. Product / core business priority: TW official OpenAPI > curated bottleneck role > Yahoo business summary > Yahoo industry
+    if tw_biz:
+        pr = _fit60(f"{tw_biz[0]}（{tw_biz[1]}）")
+    elif role_zh:
+        pr = _fit60(f"{role_zh}（瓶頸產業目錄）")
+    elif summary:
+        matched = next((zh for pat, zh in _BIZ_KEYWORDS if re.search(pat, summary, re.I)), None)
+        if matched:
+            pr = _fit60(f"{matched}（Yahoo 簡介）")
+        elif ind:
+            pr = _fit60(f"{label(ind)}（Yahoo 產業分類）")
+    elif ind:
+        pr = _fit60(f"{label(ind)}（Yahoo 產業分類）")
+    # 2. Customers priority: verified supply-chain filing links > Yahoo summary end-market customer group
+    if verified_custs:
+        cu = _fit60(f"供應鏈文件佐證客戶：{'、'.join(verified_custs[:3])}（未揭露占比）")
+    elif summary:
+        hits = [zh for pat, zh in _END_CUSTOMER_RULES if re.search(pat, summary, re.I)]
+        if hits:
+            cu = _fit60(f"主要服務{hits[0]}（Yahoo 簡介，未揭露占比）")
+    if not (pr or cu):
+        return None
+    return {
+        "pr": pr, "prR": None if pr else R_NO_FILING,
+        "cu": cu, "cuR": None if cu else "非美股未申報單一客戶占比",
+        "src": None,
+    }
+
+
+def collect(root: Path, now: datetime, *, fetch=None, cache_dir: Path | None = None, max_requests: int = DAILY_SEC_REQUESTS, stop=lambda: False, symbols: list[str] | None = None, enable_global: bool = False, global_fetch=None) -> dict:
     import global_universe as gu
     import v345_collect as offslot
     root = Path(root).resolve()
@@ -628,12 +713,24 @@ def collect(root: Path, now: datetime, *, fetch=None, cache_dir: Path | None = N
     if fetch is None:
         fetch = offslot._j(root, offslot.SecRateLimiter(), offslot._r(), offslot.SEC_LOCK_WAIT_SECONDS)
     state = refresh_filings(root, filers, now, fetch, max_requests, stop)
+    nonus_no_sec = [s for s in names if "." in s and s not in filers]
+    g_path = root / STORE / "global_profiles.json"
+    use_global = enable_global or global_fetch is not None or g_path.is_file() or (root / "data/cache/free_sources").is_dir()
+    g_rows = refresh_global_profiles(root, nonus_no_sec, now, fetch_info=global_fetch or _yahoo_asset_profile) if (enable_global or global_fetch is not None) else (
+        dict((cp.safe_read_json(g_path) or {}).get("rows") or {}) if g_path.is_file() else {}
+    )
+    tw_biz = _load_tw_business(root) if use_global else {}
+    roles, verified_custs = _nonus_catalog_and_customers(root) if use_global else ({}, {})
     gated = offslot.rights_gate(root, "nonsec_fundamentals", now)
     statements = {} if gated else load_statements(root, [s for s in names if "." in s])
     absent = R_NO_FILING if ciks else R_PENDING  # without the SEC ticker list nothing is known yet
     rows, evidence = {}, {}
     for symbol in names:
-        fields, filing, proof = filing_fields(root, state.get(symbol), now.date()) if symbol in filers else ({"pr": None, "prR": absent, "cu": None, "cuR": absent, "src": None}, None, {})
+        if symbol in filers:
+            fields, filing, proof = filing_fields(root, state.get(symbol), now.date())
+        else:
+            fallback = nonus_profile_fields(symbol, g_rows.get(symbol), tw_biz.get(symbol), roles.get(symbol), verified_custs.get(symbol)) if (use_global and "." in symbol) else None
+            fields, filing, proof = (fallback or {"pr": None, "prR": absent, "cu": None, "cuR": absent, "src": None}), None, {}
         if "." not in symbol:
             capex = sec_capex(gu.read(cache.parent / "sec_pit", filers[symbol]) if symbol in filers else None, filing, now.date())
         else:
@@ -666,7 +763,7 @@ def main(argv=None) -> int:
         print("SKIPPED_FRESH")
         return 0
     end = time.monotonic() + a.max_seconds
-    result = collect(a.runtime_root, datetime.now(timezone.utc), max_requests=a.max_requests, stop=lambda: time.monotonic() >= end)
+    result = collect(a.runtime_root, datetime.now(timezone.utc), max_requests=a.max_requests, stop=lambda: time.monotonic() >= end, enable_global=True)
     rows = result["rows"].values()
     print(json.dumps({"names": len(rows), **{k: sum(r[k] is not None for r in rows) for k in ("pr", "cu", "cx")}}))
     return 3 if refused(a.runtime_root) else 0  # the collector writes FAILED:3 to run.log

@@ -26,9 +26,9 @@ CLOSE_GRACE = timedelta(hours=8)
 TAIFEX_GRACE = timedelta(hours=16)
 CLOSED_SESSIONS = {"US": 0, "TAIWAN": 8, "KOREA": 5, "JAPAN": 5}
 CLOSED_SESSIONS_DEFAULT = 3
+_CAT = cp.safe_read_json(pathlib.Path(__file__).resolve().parents[1] / "config/bottleneck-search-catalog-v1.json") or {}
 RANK = {"ok": 0, "soon": 1, "stale": 2, "fail": 3}
-MARKET_ZH = {"US": "美股", "TAIWAN": "台股", "JAPAN": "日股", "KOREA": "韓股", "HK": "港股",
-             "SWEDEN": "瑞典", "EUROPE": "歐股", "UK": "英股", "CANADA": "加股"}
+MARKET_ZH = dict(_CAT.get("source_health_markets") or {})
 CACHE = "data/cache/"
 TAIFEX_FILES = CACHE + "taifex-options-eod-latest.json", "../local-observations/taifex/taifex-options-eod-latest.json"
 
@@ -283,33 +283,7 @@ CHECKS = (
     Check("選股計算", "選股計算", ("pool",), document(CACHE + "active_pool.json"), 8, "每小時"),
     Check("人工資料", "ADR", (), ratios, None, "每次發布前比對兩邊股價"),  # its own row: a review that ended must not hide a pool that stands still
 )
-# Which sources stop when a right in config runs out. "file:" covers a catalogue that cannot be read.
-RIGHTS = {
-    "yahoo_finance_daily_quotes": ("美股股價", "其他市場股價"),
-    "yahoo_finance_daily_prices": ("美股股價", "其他市場股價"),
-    "eu_ecb_fx_reference": ("匯率",),
-    "frankfurter_ecb_fx": ("匯率",),
-    "yahoo_finance_option_chain": ("期權",),
-    "nasdaq_public_option_chain": ("期權",),
-    "nasdaq_nordic_option_chain": ("期權",),
-    "asx_markitdigital_options": ("期權",),
-    "taifex_openapi_eod": ("期權",),
-    "yahoo_finance_earnings_trend": ("分析師預估",),
-    "yahoo_finance_fundamentals_timeseries": ("海外財報",),
-    "fss_dart_public_filings": ("海外財報",),
-    "fsa_edinet_public_filings": ("海外財報",),
-    "twse_openapi_public": ("台股月營收", "台股股價"),
-    "tpex_openapi_public": ("台股月營收", "台股股價"),
-    "wikidata_zh_labels": ("公司名稱",),
-    "bls_public_data_ppi": ("產業與總經",),
-    "afm_public_register": ("新聞與公告",),
-    "file:public-options-provider-candidates.json": ("期權",),
-    "file:public-prices-provider-candidates.json": ("美股股價", "其他市場股價"),
-    "file:public-data-provider-rights-v1.json": ("台股月營收", "海外財報", "分析師預估"),
-    "file:corporate-actions-v1.json": ("人工資料",),
-    "file:supply-chain-lead-graph-v1.json": ("人工資料",),
-    "file:bottleneck-search-catalog-v1.json": ("人工資料",),
-}
+RIGHTS = {k: tuple(v) for k, v in (_CAT.get("source_health_rights") or {}).items()}
 
 
 REVIEWS = {"supply_chain_links": "供應鏈連結複查", "bottleneck_leaders": "瓶頸主題名單複查"}
