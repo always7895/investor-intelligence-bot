@@ -52,34 +52,33 @@ class Keep(NamedTuple):
     root: str      # 'runtime' or 'install' (its parent)
     pattern: str   # glob below that root
     floor: float   # below this share of the last backup the live copy counts as damaged; 0 = it may shrink or vanish
-    why: str
 
 
 KEEP=(
-    Keep('runtime','data/cache/active_pool.json',.3,'pool members and the ranks they entered with'),
-    Keep('runtime','data/cache/active_pool_ledger.json',.5,'daily pool entries, exits and scores'),
-    Keep('runtime','data/cache/estimate_scorecard/*.json*',.9,'our own forecasts, frozen when they were made'),
-    Keep('runtime','data/cache/track_record.jsonl',.9,'every published Top20 with the prices and estimates of its day; cannot be rebuilt'),
-    Keep('runtime','data/cache/nonsec_fundamentals/latest.json*',.9,'when each name was fetched'),
-    Keep('runtime','data/cache/nonsec_fundamentals/shards/*.json',.9,'up to 20 quarters; the feed returns 5, and one round takes weeks'),
-    Keep('runtime','data/cache/nonus_revenue/latest.json*',.5,'monthly revenue; the feeds only show the last month'),
-    Keep('runtime','data/cache/tw_monthly_feeds/*.json',0,'last monthly feed of both Taiwan boards'),
-    Keep('runtime','data/cache/news_radar/heat/*.json',0,'news counts per day'),
-    Keep('runtime','data/cache/nonus_events_latest.json',0,'non-US exchange announcements'),
-    Keep('runtime','data/cache/source_marks_latest.json',0,'external source silence timers'),
-    Keep('runtime','data/cache/company_profile_latest.json',0,'products, customers and CapEx extracted from filings'),
-    Keep('runtime','data/cache/revenue_consensus_quarterly.json',0,'analyst consensus as of that day'),
-    Keep('runtime','data/cache/v21/order_timing/*.json',.9,'order schedules read out of filings by a tool that no longer exists'),
-    Keep('runtime','data/v342-options/options_carry_forward.json',0,'last good option chains'),
-    Keep('runtime','data/v342-macro/top5_history.json',0,'industry ranks per day'),
-    Keep('runtime','data/cache/kv-blob-ledger.json',0,'which blobs KV already holds'),
-    Keep('runtime','data/cache/*-kv-write-budget.json',0,'KV writes of the day'),
-    Keep('install','V342State/put-ledger.json',0,'KV writes of the day, all partitions'),
-    Keep('install','V342State/wrangler.v342.production.toml*',0,'Worker settings and KV namespace ids; no secrets'),
-    Keep('runtime','data/v342-publication/cadence-state.json',0,'slots already published'),
-    Keep('runtime',RUN_LOG,0,'operating history'),
-    Keep('runtime','data/v342-snapshots/.ranking-*.json',0,'which sealed run is live'),
-    Keep('runtime','data/v342-snapshots/<live>/*.json',0,'that sealed run; the next seal falls back to it'),
+    Keep('runtime','data/cache/active_pool.json',.3),
+    Keep('runtime','data/cache/active_pool_ledger.json',.5),
+    Keep('runtime','data/cache/estimate_scorecard/*.json*',.9),
+    Keep('runtime','data/cache/track_record.jsonl',.9),
+    Keep('runtime','data/cache/nonsec_fundamentals/latest.json*',.9),
+    Keep('runtime','data/cache/nonsec_fundamentals/shards/*.json',.9),
+    Keep('runtime','data/cache/nonus_revenue/latest.json*',.5),
+    Keep('runtime','data/cache/tw_monthly_feeds/*.json',0),
+    Keep('runtime','data/cache/news_radar/heat/*.json',0),
+    Keep('runtime','data/cache/nonus_events_latest.json',0),
+    Keep('runtime','data/cache/source_marks_latest.json',0),
+    Keep('runtime','data/cache/company_profile_latest.json',0),
+    Keep('runtime','data/cache/revenue_consensus_quarterly.json',0),
+    Keep('runtime','data/cache/v21/order_timing/*.json',.9),
+    Keep('runtime','data/v342-options/options_carry_forward.json',0),
+    Keep('runtime','data/v342-macro/top5_history.json',0),
+    Keep('runtime','data/cache/kv-blob-ledger.json',0),
+    Keep('runtime','data/cache/*-kv-write-budget.json',0),
+    Keep('install','V342State/put-ledger.json',0),
+    Keep('install','V342State/wrangler.v342.production.toml*',0),
+    Keep('runtime','data/v342-publication/cadence-state.json',0),
+    Keep('runtime',RUN_LOG,0),
+    Keep('runtime','data/v342-snapshots/.ranking-*.json',0),
+    Keep('runtime','data/v342-snapshots/<live>/*.json',0),
 )
 
 

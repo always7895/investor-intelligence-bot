@@ -487,7 +487,7 @@ def card_symbols(root: Path) -> list[str]:
     names = [r.get("ticker") for k in ("ranks", "universe") for r in report.get(k) or ()]
     names += [r.get("symbol") for k in ("global_top20", "members", "discovery_radar") for r in pool.get(k) or ()]
     names += [r.get("symbol") for r in (pool.get("bottleneck_watchlist") or ())[:20]]
-    return list(dict.fromkeys(str(n).upper() for n in names if n))
+    return list(dict.fromkeys(u for n in names if n and (u := str(n).strip().upper())))
 
 
 def latest_annual(submissions: dict) -> dict | None:

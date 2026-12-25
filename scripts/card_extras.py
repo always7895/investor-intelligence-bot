@@ -69,16 +69,16 @@ def _rpo_rows(facts, today=None):
     return best, unit
 
 
-def rpo_yoy(facts, today=None):
-    rows, _ = _rpo_rows(facts, today=today)
-    if len(rows) < 2:
+def rpo_yoy(facts, today=None, rows=None):
+    rows = _rpo_rows(facts, today=today)[0] if rows is None else rows
+    if len(rows) < 2 or cp.pos_float(rows[-1]['val']) is None:
         return None
     last = date.fromisoformat(rows[-1]['end'])
-    before = [r for r in rows[:-1] if abs((last - date.fromisoformat(r['end'])).days - 365) <= 45 and r['val'] > 0]
+    before = [r for r in rows[:-1] if abs((last - date.fromisoformat(r['end'])).days - 365) <= 45 and cp.pos_float(r['val']) is not None]
     if not before:
         return None
     prev = min(before, key=lambda r: abs((last - date.fromisoformat(r['end'])).days - 365))
-    return (rows[-1]['val'] / prev['val'] - 1) * 100
+    return cp.finite_float((rows[-1]['val'] / prev['val'] - 1) * 100)
 
 
 def estimates(block, ttm, facts, today=None, ttm_ccy=None, fx=None):
@@ -95,14 +95,15 @@ def estimates(block, ttm, facts, today=None, ttm_ccy=None, fx=None):
     else:
         out.update(r12=None, r12R=_reason(rev.get('reason')))
     base_ccy = ttm_ccy or rev.get('ccy') or orders.get('ccy')
+    ttm = cp.pos_float(ttm)
 
     def _share(amt, ccy):
-        if not (amt and ttm and ttm > 0):
+        if not (amt and ttm):
             return 0.
         if not base_ccy or not ccy or ccy == base_ccy:
-            return amt / ttm
+            return cp.finite_float(amt / ttm) or 0.
         u1, u0 = _usd(ccy, fx), _usd(base_ccy, fx)
-        return (amt * u1) / (ttm * u0) if u1 and u0 else 0.
+        return (cp.finite_float((amt * u1) / (ttm * u0)) or 0.) if u1 and u0 else 0.
 
     level, amount = orders.get('lv'), cp.pos_float(orders.get('m12'))
     rpo_rows, rpo_ccy = _rpo_rows(facts, today=today) if level in (4, 5) and ttm else ([], 'USD')
@@ -113,7 +114,7 @@ def estimates(block, ttm, facts, today=None, ttm_ccy=None, fx=None):
         out.update(o12=growth, oB='R', oA=[_whole(amount), orders['ccy']])
         if growth is None:
             out['o12R'] = '去年同期無訂單數可比'
-    elif rpo_fresh and _share(rpo_amt, rpo_ccy) >= ORDER_SHARE_MIN and (growth := _num(rpo_yoy(facts, today=today))) is not None:
+    elif rpo_fresh and _share(rpo_amt, rpo_ccy) >= ORDER_SHARE_MIN and (growth := _num(rpo_yoy(facts, today=today, rows=rpo_rows))) is not None:
         out.update(o12=growth, oB='R', oA=[_whole(rpo_amt), rpo_ccy])
     elif level == 5 and amount and ttm:
         implied = _num(li.sig((amount / ttm - 1) * 100)) if out['r12'] is None else out['r12']

@@ -124,6 +124,20 @@ def test_remaining_readme_and_rights_claims_are_mechanically_enforced():
     ]
     assert stock_list_hits == ["scripts/v345_collect.py"]
     assert "stockLists" not in (ROOT / "scripts/build_market_quotes_options.py").read_text(encoding="utf-8")
+    # 5. All pinned OPERATOR-DECISION-* IDs in rights review exist in config or Worker options admission code
+    rights_txt = (ROOT / "docs/PUBLIC_OPTIONS_PROVIDER_RIGHTS_REVIEW.md").read_text(encoding="utf-8")
+    pinned_ops = set(re.findall(r"OPERATOR-DECISION-[A-Z0-9-]+", rights_txt))
+    code_ops = set(re.findall(
+        r"OPERATOR-DECISION-[A-Z0-9-]+",
+        (ROOT / "config/public-data-provider-rights-v1.json").read_text(encoding="utf-8")
+        + (ROOT / "cloud/src/v213/options-products.ts").read_text(encoding="utf-8"),
+    ))
+    assert len(pinned_ops) == 6 and pinned_ops <= code_ops
+    # 6. .dev.vars.example declares core secrets referenced by README, and LINE pairing handler exists
+    dev_vars = (ROOT / "cloud/.dev.vars.example").read_text(encoding="utf-8")
+    for k in ("LINE_CHANNEL_SECRET", "LINE_CHANNEL_ACCESS_TOKEN", "TENANT_HASH_SECRET", "TENANT_DATA_ENCRYPTION_KEY", "V21_OWNER_PAIRING_CODE_HASH"):
+        assert f"{k}=" in dev_vars
+    assert "配對" in (ROOT / "cloud/src/v213/v342-line.ts").read_text(encoding="utf-8")
 
 
 # ---------------------------------------------------------------- release_notes.py

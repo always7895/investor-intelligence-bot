@@ -87,37 +87,50 @@ const twAutoHol = (iso: string, ms: number, w: number): boolean => {
   return twLny(ms) || fest(ms) || (w === 5 && fest(ms + DAY_MS)) || (w === 1 && fest(ms - DAY_MS));
 };
 
+const TW_DAY_CACHE = new Map<string, boolean>();
+const TAIFEX_EXP_CACHE = new Map<string, string | null>();
+const cachePut = <V>(m: Map<string, V>, k: string, v: V, max: number): V => {
+  if (m.size >= max) m.clear();
+  m.set(k, v);
+  return v;
+};
+
 export function isTwTradingDay(isoDay: string): boolean {
+  const hit = TW_DAY_CACHE.get(isoDay);
+  if (hit !== undefined) return hit;
   const ms = dayUtcMs(isoDay);
   if (ms === null) return false;
   const w = new Date(ms).getUTCDay();
-  if (w % 6 === 0) return false;
-  return !TW_HOL.has(isoDay) && (Number(isoDay.slice(0, 4)) < 2028 || !twAutoHol(isoDay, ms, w));
+  const ok = w % 6 !== 0 && !TW_HOL.has(isoDay) && (Number(isoDay.slice(0, 4)) < 2028 || !twAutoHol(isoDay, ms, w));
+  return cachePut(TW_DAY_CACHE, isoDay, ok, 4096);
 }
 
 /** Expiry of a TAIFEX contract month (with TW holiday rollover): 202701 = 3rd Wed, 202701W2 / F2 = 2nd Wed / Fri, TGO = 3rd-last business day. */
 export function taifexExpiry(month: string, code?: unknown): string | null {
+  const isTgo = typeof code === "string" && code.toUpperCase() === "TGO";
+  const ck = `${month}|${isTgo ? "T" : ""}`;
+  if (TAIFEX_EXP_CACHE.has(ck)) return TAIFEX_EXP_CACHE.get(ck)!;
   const m = /^(\d{4})(0[1-9]|1[0-2])(?:([WF])([1-5]))?$/.exec(month);
   if (!m) return null;
   const y = Number(m[1]), mo = Number(m[2]), w = m[3];
   let ms: number;
-  if (typeof code === "string" && code.toUpperCase() === "TGO" && !w) {
+  if (isTgo && !w) {
     let g = 1, q = 3, out = "";
     while (q) {
       out = day(Date.UTC(y, mo, --g));
       if (isTwTradingDay(out)) q--;
     }
-    return out;
+    return cachePut(TAIFEX_EXP_CACHE, ck, out, 2048);
   } else {
     const first = Date.UTC(y, mo - 1, 1);
     const wait = ((w === "F" ? 5 : 3) - new Date(first).getUTCDay() + 7) % 7;
     ms = first + (wait + 7 * (Number(m[4] ?? 3) - 1)) * DAY_MS;
-    if (w && new Date(ms).getUTCMonth() !== mo - 1) return null;
+    if (w && new Date(ms).getUTCMonth() !== mo - 1) return cachePut(TAIFEX_EXP_CACHE, ck, null, 2048);
   }
   let out = day(ms);
   while (!isTwTradingDay(out)) {
     ms += DAY_MS;
     out = day(ms);
   }
-  return out;
+  return cachePut(TAIFEX_EXP_CACHE, ck, out, 2048);
 }

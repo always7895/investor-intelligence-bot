@@ -176,8 +176,8 @@ _SR_SIG_ZH,_SR_FQ_ZH=_CAT['sr_sig_zh'],_CAT['sr_fq_zh'];_SR_DENY_PAT='成長分|
 _sr_usd=lambda v:f'${v/1e9:.1f}B'if v>=9995e5 else f'${v/1e6:.0f}M'if v>=9995e2 else f'${v/1e3:.0f}K'if v>=999.5 else f'${v:.0f}'
 _sr_cr=lambda m:'｜'.join([*(f'{lbl} {_sr_usd(v)}'for lbl,k in(('回購',_cp),('股利','dividends_ttm'),('SBC','sbc_ttm'))if(v:=finite_float(m.get(k)))is not None and v>=0),*((f"股數 {'0.0%'if(sr0:=round(sy*100,1))==0 else f'{sr0:+.1f}%'}",)if(sy:=finite_float(m.get(_cz)))is not None else())])or None
 def _sr_vg(m,mc=None):
- fcf,sbc,mc,gm=finite_float(m.get('fcf_ttm')),abs(finite_float(m.get('sbc_ttm'))or 0.),pos_float(mc if mc is not None else m.get('market_cap_usd')),finite_float(m.get(_K14));ow=None if fcf is None else fcf-sbc
- return'｜'.join([*([f"實質FCF {'-'if ow<0 else''}{_sr_usd(abs(ow))}"]if ow is not None else()),*([f'殖利率 {ow/mc*100:+.1f}%']if ow is not None and mc else()),*([f'毛利 {gm*100:.1f}%']if gm is not None and 0<gm<1 else())])or None
+ fcf,sbc,mc,gm=finite_float(m.get('fcf_ttm')),abs(finite_float(m.get('sbc_ttm'))or 0.),pos_float(mc if mc is not None else m.get('market_cap_usd')),finite_float(m.get(_K14));ow=None if fcf is None else fcf-sbc;yd=finite_float(ow/mc*100)if ow is not None and mc else None
+ return'｜'.join([*([f"實質FCF {'-'if ow<0 else''}{_sr_usd(abs(ow))}"]if ow is not None else()),*([f'殖利率 {yd:+.1f}%']if yd is not None and abs(yd)<1e4 else()),*([f'毛利 {gm*100:.1f}%']if gm is not None and 0<gm<1 else())])or None
 @_safe()
 def serenity_blocks(report,nonsec=None,mcaps=None):
  if not(ad:=cp.load(SCRATCH)):return None
