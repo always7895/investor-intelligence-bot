@@ -6,8 +6,8 @@ import {
 import { nextEarningsText } from "./earnings-note";
 import {
   bnkCatalog, formatTaipeiTimestamp, inInt, inRange, isFiniteNum, isPublicCitationUrl, isRealDay, isRecord, pctFmt,
-  positiveNum, shortAmt, strRange,
-} from "./shared-kit";
+  positiveNum, shortAmt, strRange,tF} from "./shared-kit";
+const CC:any=bnkCatalog.ts_ui.card_copy;
 
 type Rule = (value: any) => boolean;
 const words = (max: number): Rule => (v) => strRange(v, max) && v.trim().length > 0 && !/[\0-\x1f\x7f]/.test(v);
@@ -45,7 +45,7 @@ const isTrackRecord: Rule = (t) =>
   t.rows.length <= 6 && t.rows.every(isTrackRow) &&
   (t.p12 == null || (isRecord(t.p12) && inInt(t.p12.n, 0, 1e6) && words(12)(t.p12.status) && ["mae", "bias"].every((k) => t.p12[k] == null || percent(t.p12[k]))));
 
-const HEALTH_LABEL: Record<string, string> = { ok: "正常", soon: "即將到期", stale: "資料較舊", fail: "異常" };
+const HEALTH_LABEL: Record<string, string> = { ok: "正常", soon: CC.w0, stale: CC.w1, fail: "異常" };
 const isHealthRow: Rule = (r) =>
   Array.isArray(r) && (r.length === 3 || r.length === 4) && words(24)(r[0]) && Object.hasOwn(HEALTH_LABEL, r[1]) &&
   (r[2] === null || (typeof r[2] === "string" && /^\d{4}-\d\d-\d\dT\d\d:\d\dZ$/.test(r[2]) && Number.isFinite(Date.parse(r[2])))) &&
@@ -66,8 +66,8 @@ export function cleanExtras(body: any): void {
 
 const pct = (v: number) => pctFmt(v / 100, Math.abs(v) >= 100 ? 0 : 1, true);
 export const checkLevel = (score: number) => (score >= 70 ? "高" : score >= 50 ? "中" : "低");
-export const growthLabel = (facts: any) => facts?.yB ?? "最新季";
-export const ORDER_NOTE = "訂單估：「簽約」＝財報已簽約在手訂單（RPO）年增，其餘隨營收推估";
+export const growthLabel = (facts: any) => facts?.yB ?? CC.w3;
+export const ORDER_NOTE = CC.w2;
 
 export function estimateLine(facts: any, price?: number | null, single = false): string {
   const p12 = facts?.p12 ?? price;
@@ -77,27 +77,27 @@ export function estimateLine(facts: any, price?: number | null, single = false):
   return `12M 股價估 ${p12 == null ? "—" : pct(p12)}｜訂單估 ${orders}${why ? `（${why}）` : ""}`;
 }
 
-const peText = (f: any) => (f?.pe != null ? `${f.pe} 倍` : f?.peR ?? "本輪未收錄");
-const yieldText = (f: any) => (f?.dy != null ? (f.dy === 0 ? "0%（未配息）" : `${f.dy}%`) : f?.dyR ?? "本輪未收錄");
+const peText = (f: any) => (f?.pe != null ? `${f.pe} 倍` : f?.peR ?? CC.w4);
+const yieldText = (f: any) => (f?.dy != null ? (f.dy === 0 ? CC.w5 : `${f.dy}%`) : f?.dyR ?? CC.w4);
 /** One line where the space is short: the large Top20 card and the sealed card of the other names. */
-export const valuationText = (f: any) => (f ? `本益比 ${peText(f)}｜殖利率 ${f.dy === 0 ? "未配息" : /查無/.test(f.dyR) ? "近一年未配發" : yieldText(f).replace("股利資料", "")}` : "");
+export const valuationText = (f: any) => (f ? tF(CC.t6,peText(f),f.dy === 0 ? CC.w6 : /查無/.test(f.dyR) ? CC.w8 : yieldText(f).replace(CC.w9, "")) : "");
 
 /** [label, text] rows of the company card: valuation, next report, products, customers, expansion. */
 export function factRows(f: any): [string, string][] {
-  if (!f) return [["本輪未收錄", "本益比、殖利率、財報日、產品、客戶、擴廠"]];
+  if (!f) return [[CC.w4, CC.w7]];
   const rows: [string, string][] = [
-    ["本益比", peText(f) + (f.pe != null && f.peP ? `（近四季至 ${f.peP}）` : "")],
-    ["殖利率", yieldText(f) + (f.dy != null && f.dyP ? `（近一年至 ${f.dyP}）` : "")],
-    ["下次財報", nextEarningsText([f.ed, f.es])],
+    [CC.wh, peText(f) + (f.pe != null && f.peP ? tF(CC.t8,f.peP) : "")],
+    [CC.wk, yieldText(f) + (f.dy != null && f.dyP ? tF(CC.t9,f.dyP) : "")],
+    [CC.wa, nextEarningsText([f.ed, f.es])],
   ];
   const business: [string, string | undefined][] = [
     ["產品", f.pr ?? f.prR],
     ["客戶", f.cu ?? f.cuR],
-    ["擴廠", f.cx != null ? `資本支出年增 ${pct(f.cx)}${f.cxP ? `（${f.cxP}）` : ""}` : f.cxR],
+    ["擴廠", f.cx != null ? tF(CC.tm,pct(f.cx),f.cxP ? `（${f.cxP}）` : "") : f.cxR],
   ];
   const missing = business.filter(([, text]) => !text).map(([label]) => label);
   rows.push(...business.filter((r): r is [string, string] => Boolean(r[1])));
-  if (missing.length) rows.push(["本輪未收錄", missing.join("、")]);
+  if (missing.length) rows.push([CC.w4, missing.join("、")]);
   return rows;
 }
 
@@ -113,7 +113,7 @@ export const tagPill = (tag: string) =>
     { backgroundColor: TAG[tag]![0], cornerRadius: "xxl", paddingAll: "xs", width: "36px", height: "20px", flex: 0 });
 
 const labels = (codes: string) => codes.split(" ").map((c) => (bnkCatalog.sr_sig_zh as any)[c]);
-const BAD_NEWS = new Set<string>(["處置股分盤交易", "證交所注意股", ...labels(bnkCatalog.ts_ui.bad_news)]);
+const BAD_NEWS = new Set<string>([CC.wb, CC.wc, ...labels(bnkCatalog.ts_ui.bad_news)]);
 const PLAIN: Record<string, string> = bnkCatalog.ts_ui.plain_bad;
 
 export const signals = (check: any) => ({
@@ -129,11 +129,11 @@ export function signalRows(check: any): any[] {
   return rows.length
     ? rows.map(([tag, list]) => rowBox([tagPill(tag), uiText(list.join("、"), "xs", T.ink, { flex: 1, gravity: "center" })],
       { spacing: "md", alignItems: "center" }))
-    : [footnote("財報數字本輪沒有利多或利空訊號")];
+    : [footnote(CC.wd)];
 }
 
 const TONE: Record<string, string> = { "+": "利多", "-": "利空", "0": "中性" };
-const SOURCE_ZH: Record<string, string> = { TWSE: "證交所", TPEx: "櫃買中心", DART: "韓國 DART", AFM: "荷蘭 AFM", TDNET: "日本東證 TDnet", HKEX: "香港聯交所", ASX: "澳洲 ASX" };
+const SOURCE_ZH: Record<string, string> = { TWSE: CC.wn, TPEx: CC.we, DART: CC.wo, AFM: CC.wp, TDNET: CC.wf, HKEX: CC.wg, ASX: CC.wq, NASDAQ_EU: CC.d5_nasdaq_eu };
 
 export function withEvents(old: any[], facts: any): any[] {
   const rows: any[] = facts?.ev ?? [];
@@ -143,17 +143,17 @@ export function withEvents(old: any[], facts: any): any[] {
   return [
     ...old.filter((e) => !e.official && !(e.item && (e.tag === "利空" ? warned : days).has(e.date))),
     ...rows.map(([date, tone, text, source, url]) =>
-      ({ date, tag: TONE[tone], text, src: `來源：${SOURCE_ZH[source] ?? source} ${date}`, whole: true, ...(url ? { url } : {}) })),
+      ({ date, tag: TONE[tone], text, src: tF(CC.th,SOURCE_ZH[source] ?? source,date), whole: true, ...(url ? { url } : {}) })),
   ];
 }
 
-const NOTICE_SOURCE: Record<string, string> = { TW: "證交所", TWO: "櫃買中心", KS: "韓國 DART", KQ: "韓國 DART", AS: "荷蘭 AFM", T: "日本東證 TDnet", HK: "香港聯交所", AX: "澳洲 ASX" };
+const NOTICE_SOURCE: Record<string, string> = { TW: CC.wn, TWO: CC.we, KS: CC.wo, KQ: CC.wo, AS: CC.wp, T: CC.wf, HK: CC.wg, AX: CC.wq, ST: CC.d5_nasdaq_eu, CO: CC.d5_nasdaq_eu, HE: CC.d5_nasdaq_eu };
 export function noEventText(symbol: string, facts: any): string {
   if (facts?.evN) return facts.evN;
   const suffix = /\.([A-Z]+)$/.exec(symbol)?.[1];
-  if (!suffix) return "近期無已確認事件（來源：SEC 申報，非即時新聞）";
+  if (!suffix) return CC.wi;
   const source = NOTICE_SOURCE[suffix];
-  return !source ? "本市場未接公告來源" : facts ? `近 30 日未收到公告（來源：${source}）` : `本輪未收錄公告（來源：${source}）`;
+  return !source ? CC.wj : facts ? tF(CC.tk,source) : tF(CC.tl,source);
 }
 
 export function wideRow(rank: number, title: string, value: string, lines: string[], command: string): any {
@@ -176,41 +176,41 @@ const monthsLater = (day: string, n: number) => {
 };
 
 export function trackLine(tr: any): string {
-  if (!tr) return "選股成績：本輪封存未收錄";
+  if (!tr) return CC.wm;
   const done = tr.rows.find((r: any) => r.n > 0 && r.avg !== null);
   return done
-    ? `選股成績：入選後 ${months(done.h)} 個月平均 ${pct(done.avg)}${done.bench === null ? "" : `（全球基金 ACWI ${pct(done.bench)}）`}｜${done.status}，${done.n} 個名單日`
-    : `選股成績：自 ${tr.since} 起記錄，${monthsLater(tr.since, months(tr.rows[0].h))} 起才有滿期結果`;
+    ? tF(CC.ty,months(done.h),pct(done.avg),done.bench === null ? "" : tF(CC.t0,pct(done.bench)),done.status,done.n)
+    : tF(CC.tn,tr.since,monthsLater(tr.since, months(tr.rows[0].h)));
 }
 
 const trackDetail = (tr: any, r: any): [string, string][] => r.n > 0 && r.avg !== null
-  ? [[pct(r.avg), [r.bench === null ? "" : `全球基金 ACWI ${pct(r.bench)}`, r.spy == null ? "" : `美股 SPY ${pct(r.spy)}`,
-      r.win === null ? "" : `勝過全球基金的名單日 ${pctFmt(r.win / 100, 0)}`, `${r.status}，共 ${r.n} 個名單日`].filter(Boolean).join("｜")]]
-  : [["觀察中", `最早的名單 ${monthsLater(tr.since, months(r.h))} 才滿 ${months(r.h)} 個月`]];
+  ? [[pct(r.avg), [r.bench === null ? "" : tF(CC.to,pct(r.bench)), r.spy == null ? "" : tF(CC.tp,pct(r.spy)),
+      r.win === null ? "" : tF(CC.tq,pctFmt(r.win / 100, 0)), tF(CC.tr,r.status,r.n)].filter(Boolean).join("｜")]]
+  : [[CC.w14, tF(CC.ts,monthsLater(tr.since, months(r.h)),months(r.h))]];
 
 const accuracy = (tr: any) => {
   const p = tr.p12;
   return p?.n > 0 && p.mae != null
-    ? `平均誤差 ${p.mae} 個百分點${p.bias == null ? "" : p.bias === 0 ? "，整體無明顯偏誤" : `，整體${p.bias > 0 ? "高估" : "低估"} ${Math.abs(p.bias)} 個百分點`}（${p.status}，${p.n} 筆）`
-    : `第一批預估 ${monthsLater(tr.since, 12)} 才滿 12 個月，之前無法檢驗`;
+    ? tF(CC.t16,p.mae,p.bias == null ? "" : p.bias === 0 ? CC.wl : tF(CC.tz,p.bias > 0 ? "高估" : "低估",Math.abs(p.bias)),p.status,p.n)
+    : tF(CC.tt,monthsLater(tr.since, 12));
 };
 const TRACK_NOTE = bnkCatalog.ts_ui.track_note;
 
 export function trackRecordMessages(tr: any, text = false): any[] {
   if (!tr) return [{ type: "text", text: "選股成績：本輪封存未收錄這份紀錄，下一輪發布（台北 09:00／17:00／01:00）後再查。" }];
-  const rows = tr.rows.map((r: any) => [`入選後 ${months(r.h)} 個月`, ...trackDetail(tr, r)[0]!]) as [string, string, string][];
-  const scope = `自 ${tr.since} 起記錄，截至 ${tr.d}`;
-  if (text) return [{ type: "text", text: [`【選股成績｜全球 Top20】${scope}`, ...rows.map((r) => r.join("｜")), `12M 股價估準不準：${accuracy(tr)}`, TRACK_NOTE].join("\n") }];
-  return flexCarousel(shortAltText("選股成績｜全球 Top20 入選後的股價表現", tr.d), [bubble(
-    hdrBox([rowBox([chip("選股成績"), uiText("全球 Top20", "xs", T.headerMuted, { flex: 1, gravity: "center" })]), uiText("入選後的實際表現", "xl", T.headerText, BOLD), uiText(scope, "xs", T.headerMuted)]),
+  const rows = tr.rows.map((r: any) => [tF(CC.tu,months(r.h)), ...trackDetail(tr, r)[0]!]) as [string, string, string][];
+  const scope = tF(CC.tv,tr.since,tr.d);
+  if (text) return [{ type: "text", text: [tF(CC.tw,scope), ...rows.map((r) => r.join("｜")), tF(CC.tx,accuracy(tr)), TRACK_NOTE].join("\n") }];
+  return flexCarousel(shortAltText(CC.wy, tr.d), [bubble(
+    hdrBox([rowBox([chip(CC.wz), uiText(CC.w10, "xs", T.headerMuted, { flex: 1, gravity: "center" })]), uiText(CC.w11, "xl", T.headerText, BOLD), uiText(scope, "xs", T.headerMuted)]),
     paperBox([
       ...rows.map(([label, value, note]) => uiBox([
         rowBox([uiText(label, "sm", T.ink, { ...BOLD, flex: 3 }), uiText(value, "lg", signColor(value), { ...BOLD, align: "end", flex: 2 })]),
         footnote(note)], { spacing: "xs", backgroundColor: T.soft, cornerRadius: "md", paddingAll: "md" })),
-      uiBox([uiText("12M 股價估準不準", "sm", T.ink, BOLD), uiText(accuracy(tr), "xs")], { spacing: "xs" }),
+      uiBox([uiText(CC.w12, "sm", T.ink, BOLD), uiText(accuracy(tr), "xs")], { spacing: "xs" }),
       footnote(TRACK_NOTE),
     ]),
-    footBox([rowBox([detailsButton("Top20", "Top20"), menuAction("回選單", "選單")]), disclosureLine(["日收盤", "非投資建議"])]),
+    footBox([rowBox([detailsButton("Top20", "Top20"), menuAction(CC.w17, "選單")]), disclosureLine([CC.w18, CC.w13])]),
   )]);
 }
 
@@ -218,13 +218,13 @@ export function healthLines(hs: any, sealedAt: any): { title: string; bad: { tex
   if (!hs?.length) return null;
   const bad = hs.filter((r: any) => r[1] !== "ok"), good = hs.length - bad.length;
   return {
-    title: `資料來源｜截至 ${formatTaipeiTimestamp(sealedAt)}`,
+    title: tF(CC.t14,formatTaipeiTimestamp(sealedAt)),
     bad: bad.map(([source, status, last, why]: any) => ({
       tone: status,
-      text: [source, HEALTH_LABEL[status], why, status === "soon" ? "" : last ? `上次成功 ${formatTaipeiTimestamp(last).replace("（台北）", "")}` : "沒有成功紀錄"].filter(Boolean).join("｜"),
+      text: [source, HEALTH_LABEL[status], why, status === "soon" ? "" : last ? tF(CC.t15,formatTaipeiTimestamp(last).replace(CC.w1a, "")) : CC.w16].filter(Boolean).join("｜"),
     })),
-    rest: bad.length ? `其餘 ${good} 項正常` : `${hs.length} 項資料來源全部正常`,
-    notes: [...hs.filter((r: any) => r[1] === "ok" && r[3]).map((r: any) => `${r[0]}：${r[3]}`), "休市日沒有新收盤價，屬正常。"],
+    rest: bad.length ? tF(CC.t17,good) : tF(CC.t18,hs.length),
+    notes: [...hs.filter((r: any) => r[1] === "ok" && r[3]).map((r: any) => `${r[0]}：${r[3]}`), CC.w19],
   };
 }
 
@@ -232,7 +232,7 @@ const HOUR = 3_600_000, DAY = 24 * HOUR;
 
 export function sourceNews(rows: any[], sealedAt: any, book: any, now: number): { text: string; seen: any; told: any } {
   const seen = { ...book }, told = { ...book }, lines: string[] = [], over: string[] = [];
-  const time = (t: any) => formatTaipeiTimestamp(t).replace("（台北）", "");
+  const time = (t: any) => formatTaipeiTimestamp(t).replace(CC.w1a, "");
   let due = false, repair = false, review = false;
   for (const [source, status, last, why = ""] of rows) for (const key of [source, `${source}+`]) {
     const [since, before] = book[key] ?? [0, 0], hourly = source === "選股計算";
@@ -252,7 +252,7 @@ export function sourceNews(rows: any[], sealedAt: any, book: any, now: number): 
     }
   }
   const text = !due && !over.length ? "" : [
-    `【資料來源提醒】${formatTaipeiTimestamp(now)}`, ...lines, over.length ? `已恢復：${over.join("、")}` : "",
+    tF(CC.t1b,formatTaipeiTimestamp(now)), ...lines, over.length ? tF(CC.t1c,over.join("、")) : "",
     repair ? bnkCatalog.ts_ui.source_news_repair : "",
     review ? bnkCatalog.ts_ui.source_news_review : "",
   ].filter(Boolean).join("\n");

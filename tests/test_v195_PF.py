@@ -1,5 +1,6 @@
 """Speed patches of PF: each shortcut must give exactly what the slow path gave."""
 import json
+import os
 import random
 import sqlite3
 import sys
@@ -158,7 +159,10 @@ def test_delta_shard_reads_back_like_the_full_store(tmp_path):
         vc._MS.clear()
         old = vc._old_payload(tmp_path, "nonsec_fundamentals", now)
         assert old["symbols"] == want
-        sizes = {p.name: p.stat().st_mtime_ns for p in (index.parent / "shards").glob("?*.json")}
+        for p in (index.parent / "shards").glob("?*.json"):
+            t = p.stat().st_mtime_ns - 2_000_000_000
+            os.utime(p, ns=(t, t))
+        sizes = {p.name: (p.stat().st_mtime_ns, p.read_bytes()) for p in (index.parent / "shards").glob("?*.json")}
         new = dict(old["symbols"])
         for s in rng.sample(sorted(new), 6):
             new[s] = series()
@@ -167,7 +171,7 @@ def test_delta_shard_reads_back_like_the_full_store(tmp_path):
         removed = hour % 9 == 5 and new.pop(rng.choice(sorted(new)))
         want = dict(new)
         vc._write_nonsec_store(tmp_path, {"symbols": new}, old, now=now, max_age_hours=99, source_meta={})
-        changed = {p.name for p in (index.parent / "shards").glob("?*.json") if sizes.get(p.name) != p.stat().st_mtime_ns}
+        changed = {p.name for p in (index.parent / "shards").glob("?*.json") if sizes.get(p.name) != (p.stat().st_mtime_ns, p.read_bytes())}
         assert (changed == {"~delta.json"}) == (not removed)
         assert (index.parent / "shards/~delta.json").exists() == (not removed)
         payload = vc.load_fresh_cache(tmp_path, "nonsec_fundamentals", now, ignore_age=True, merge_shards=False)["payload"]

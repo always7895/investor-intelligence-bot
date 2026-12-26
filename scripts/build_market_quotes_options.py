@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 _Q=isinstance
 _k,_u,_aa,_ab,_ac,_ad,_af,_ag,_ah,_ai,_aj,_ak,_al,_am,_an,_ao,_ap,_aq,_ar,_as,_at,_au,_av,_aw,_ay,_az,_aA,_aB,_aC,_aD,_aE,_aF,_aG,_aH,_aJ,_aK,_aL,_aM,_aN,_aO,_aP,_aQ,_aR,_aS,_aT,_aU,_aV,_aW,_aX,_aY,_aZ,_ba,_bb,_bc,_bd,_be,_bf,_bh,_bi,_bj,_bk,_bl,_bm,_bn,_bo,_bp,_bs,_bt,_bu,_bv,_bw,_bx,_by,_bz,_bB,_bC,_bD,_bE,_bF,_bG,_bH,_bI,_bK,_bL,_bM,_bN,_bP,_bQ,_bR,_bS,_bT,_bU,_bV,_bW,_bX,_bY,_bZ,_ca,_cc,_cd,_K14,_K18,_U36,_U5,_U6,_U9='unavailable','strike','expiry','US','bid','ask','monthly','symbol','size','dte','STOCKHOLM','currency','strategies','READ_ERROR','weekly','volume','status','cycle','data','oi','OK','provider_id','suggestions','timestamp','UNKNOWN','read','computed','collar','USD','strategy_reasons','EMPTY_RESPONSE','delta_exact','assetClass','NO_EXPIRY','generated_at','delayed','healthy','schema','reason','rows','SEK','quote_observation','EXPIRY_LIST_ERROR','delta_basis','orderbookId','health','cycles','venue','delta','error','READ','rights_status','limit_price','NONSTANDARD','MALFORMED','two_sided','options','source','FAILED','kind','instrumentListing','middle_suggestion','annualized_yield','expirationDate','MALFORMED_ROWS','jurisdiction','NO_TWO_SIDED','underlyings','collection','underlying','lastPrice','CONFLICT','OPTIONS','carried','default','期權鏈讀取失敗','ticker','無 {low}-{high} 天到期的上市期權（Yahoo Finance 期權到期日清單）','yahoo_finance_option_chain','PUBLIC_RESPONSE_SIZE_LIMIT','v213-options-universe-v1','本次來源回應無可用之買權紀錄；是否上市未確認','historical_volatility','premium_per_contract','%Y-%m-%dT%H:%M:%SZ','US_LISTED_OPTIONS','NO_INST_FOUND','COVERED_CALL','monthly_rule','chain_health','contractSize','openInterest','delta_model','expirygroup','is_junction','multiplier','provenance','unfinished','fetched_at','source_url','quote_basis','quotes','state_entries','.ST','utf-8','last'
-import sys as _sys_p,pathlib as _pl_p;_sd_p=str(_pl_p.Path(__file__).resolve().parent);_sd_p in _sys_p.path or _sys_p.path.insert(0,_sd_p);import argparse,copy,json,math,os,re,sys,threading,time,urllib.parse,urllib.request;from datetime import date,datetime,timedelta,timezone;from decimal import ROUND_FLOOR,Decimal;from pathlib import Path;import core_primitives as cp,option_ideas,public_options_provider_gate as core;_4,_bg,_br,_cg,_cl,_dv,_fb,_fk,_jk=core.health_entry,re.compile,timezone.utc,core.req,core.atomic_write_json,re.fullmatch,core.iso_date,core.quote_limit_price,math.isfinite;_A=_b4=rules=_b8=core;from public_options_provider_gate import CARRIED_MAX_AGE_SECONDS,CARRIED_QUOTE_BASIS,MarketProductValidationError,has_two_sided_recommendations,validate_covered_call_cycle,validate_strategies;ROOT=Path(__file__).resolve().parents[1];OUTPUT=ROOT/'data/cache/market_quotes_options.json';BROAD=ROOT/'data/cache/options_universe.json';LAYERS=ROOT/'config/bottleneck-layers-v3.json';ADR_MAP=ROOT/'config/option-adr-map-v1.json';_i0='https://api.nasdaq.com/api/nordic/search?searchText={symbol}';_a0='https://api.nasdaq.com/api/nordic/instruments/{orderbook}/option-chain';_g0='https://api.nasdaq.com/api/screener/stocks?tableonly=true&download=true';_c8='https://api.nasdaq.com/api/quote/{symbol}/option-chain?assetclass=stocks&limit=5000&fromdate={start}&todate={end}&excode=oprac&callput=callput&money=all&type=all';_h3=22;_e1=12;_d4=7;_k1=7;_YS,_NS=threading.BoundedSemaphore(3),threading.BoundedSemaphore(4);_Y=20*60;_g4=.25;_b9=20;_e2=.5;_e0=[math.inf];_j1=threading.local();_CARRY=[None];_w={_an:rules.WEEKLY_DTE_BUCKET,_af:rules.MONTHLY_DTE_BUCKET};_b5=.15;_r=.2;_h1=.3;MIDDLE_DELTA=rules.MIDDLE_DELTA;_f7={'instrument_kind':'equity_option','publication_scope':'public_line_quote'};_F={_au:_bF,_bp:_ab,_aW:_bN,**_f7};_c3={_au:'nasdaq_nordic_option_chain',_bp:'SE',_aW:'NASDAQ_STOCKHOLM_OPTIONS',**_f7};_b1={_au:'nasdaq_public_option_chain',_bp:_ab,_aW:_bN,**_f7};_a2=_e3=_c2='operator_accepted_unlicensed';_Z=4;_d5='Nasdaq 報價日期過舊或無法確認';_j9=_bg(r"\bAS OF\s+([A-Za-z]{3,9})\.?\s+(\d{1,2}),?\s+(\d{4})(?=[\s)]|$)",re.I);_i4={n:num for num,names in enumerate((('JAN','JANUARY'),('FEB','FEBRUARY'),('MAR','MARCH'),('APR','APRIL'),('MAY',),('JUN','JUNE'),('JUL','JULY'),('AUG','AUGUST'),('SEP','SEPT','SEPTEMBER'),('OCT','OCTOBER'),('NOV','NOVEMBER'),('DEC','DECEMBER')),1)for n in names};_q=1;_n=10;SEK=_aP;_h5=object();_j5=object();_i1='Nasdaq Nordic option chain (exchange public web API, delayed)';_E='BLANK_FOLLOWS_UNDERLYING';_f8=_bg('^([A-Z0-9]{1,12}) ([0-3][0-9])([A-Z]{3})([0-9]{2}) ([0-9]{1,6}(?:\\.[0-9]{1,4})?)P$');_f4=_bg('^([A-Z0-9]{1,12}) ([0-3][0-9])([A-Z]{3})([0-9]{2}) ([0-9]{1,6}(?:\\.[0-9]{1,4})?)C$');_e8={n:i for i,n in enumerate(tuple('JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC'.split()),1)};_e9=_bg('(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?');_f3=32;_h4=Decimal(100);_e5='ABCDEFGHIJKL';_f1='MNOPQRSTUVWX';_G='Y';_c4='(?:0|[1-9][0-9]{0,5})(?:\\.[0-9]{1,4})?';_d6=_bg('(?:'+_c4+'|[1-9][0-9]{0,2},[0-9]{3}\\.[0-9]{1,4})');_d3=_bg('([0-9])([A-L])(?:([0-9]{2})'+_G+')?('+_c4+')');_f0=_bg('([0-9])([M-X])(?:([0-9]{2})'+_G+')?('+_c4+')');_a=core.is_positive;_l=core.is_two_sided;_g1=core.cent_exact;utc_now=core.utc_now;iso=core.iso_utc;_j7=core.parse_int;_R=lambda v:core.parse_float(v,strip_commas=True)
+import sys as _sys_p,pathlib as _pl_p;_sd_p=str(_pl_p.Path(__file__).resolve().parent);_sd_p in _sys_p.path or _sys_p.path.insert(0,_sd_p);import argparse,copy,json,math,os,re,sys,threading,time,urllib.parse,urllib.request;from concurrent.futures import ThreadPoolExecutor;from datetime import date,datetime,timedelta,timezone;from decimal import ROUND_FLOOR,Decimal;from pathlib import Path;import core_primitives as cp,option_ideas,public_options_provider_gate as core;_4,_bg,_br,_cg,_cl,_dv,_fb,_fk,_jk=core.health_entry,re.compile,timezone.utc,core.req,core.atomic_write_json,re.fullmatch,core.iso_date,core.quote_limit_price,math.isfinite;_A=_b4=rules=_b8=core;from public_options_provider_gate import CARRIED_MAX_AGE_SECONDS,CARRIED_QUOTE_BASIS,MarketProductValidationError,has_two_sided_recommendations,validate_covered_call_cycle,validate_strategies;ROOT=Path(__file__).resolve().parents[1];OUTPUT=ROOT/'data/cache/market_quotes_options.json';BROAD=ROOT/'data/cache/options_universe.json';LAYERS=ROOT/'config/bottleneck-layers-v3.json';ADR_MAP=ROOT/'config/option-adr-map-v1.json';_i0='https://api.nasdaq.com/api/nordic/search?searchText={symbol}';_a0='https://api.nasdaq.com/api/nordic/instruments/{orderbook}/option-chain';_g0='https://api.nasdaq.com/api/screener/stocks?tableonly=true&download=true';_c8='https://api.nasdaq.com/api/quote/{symbol}/option-chain?assetclass=stocks&limit=5000&fromdate={start}&todate={end}&excode=oprac&callput=callput&money=all&type=all';_h3=22;_e1=12;_d4=7;_k1=12;_NS=threading.BoundedSemaphore(6);_HVC={};_Y=20*60;_g4=.25;_b9=20;_e2=.5;_e0=[math.inf];_j1=threading.local();_CARRY=[None];_w={_an:rules.WEEKLY_DTE_BUCKET,_af:rules.MONTHLY_DTE_BUCKET};_b5=.15;_r=.2;_h1=.3;MIDDLE_DELTA=rules.MIDDLE_DELTA;_f7={'instrument_kind':'equity_option','publication_scope':'public_line_quote'};_F={_au:_bF,_bp:_ab,_aW:_bN,**_f7};_c3={_au:'nasdaq_nordic_option_chain',_bp:'SE',_aW:'NASDAQ_STOCKHOLM_OPTIONS',**_f7};_b1={_au:'nasdaq_public_option_chain',_bp:_ab,_aW:_bN,**_f7};_a2=_e3=_c2='operator_accepted_unlicensed';_Z=4;_d5='Nasdaq 報價日期過舊或無法確認';_j9=_bg(r"\bAS OF\s+([A-Za-z]{3,9})\.?\s+(\d{1,2}),?\s+(\d{4})(?=[\s)]|$)",re.I);_i4={n:num for num,names in enumerate((('JAN','JANUARY'),('FEB','FEBRUARY'),('MAR','MARCH'),('APR','APRIL'),('MAY',),('JUN','JUNE'),('JUL','JULY'),('AUG','AUGUST'),('SEP','SEPT','SEPTEMBER'),('OCT','OCTOBER'),('NOV','NOVEMBER'),('DEC','DECEMBER')),1)for n in names};_q=1;_n=10;SEK=_aP;_h5=object();_j5=object();_i1='Nasdaq Nordic option chain (exchange public web API, delayed)';_E='BLANK_FOLLOWS_UNDERLYING';_f8=_bg('^([A-Z0-9]{1,12}) ([0-3][0-9])([A-Z]{3})([0-9]{2}) ([0-9]{1,6}(?:\\.[0-9]{1,4})?)P$');_f4=_bg('^([A-Z0-9]{1,12}) ([0-3][0-9])([A-Z]{3})([0-9]{2}) ([0-9]{1,6}(?:\\.[0-9]{1,4})?)C$');_e8={n:i for i,n in enumerate(tuple('JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC'.split()),1)};_e9=_bg('(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?');_f3=32;_h4=Decimal(100);_e5='ABCDEFGHIJKL';_f1='MNOPQRSTUVWX';_G='Y';_c4='(?:0|[1-9][0-9]{0,5})(?:\\.[0-9]{1,4})?';_d6=_bg('(?:'+_c4+'|[1-9][0-9]{0,2},[0-9]{3}\\.[0-9]{1,4})');_d3=_bg('([0-9])([A-L])(?:([0-9]{2})'+_G+')?('+_c4+')');_f0=_bg('([0-9])([M-X])(?:([0-9]{2})'+_G+')?('+_c4+')');_a=core.is_positive;_l=core.is_two_sided;_g1=core.cent_exact;utc_now=core.utc_now;iso=core.iso_utc;_j7=core.parse_int;_R=lambda v:core.parse_float(v,strip_commas=True)
 def _sell_limit(b,a):return _fk(b,a,buy=False)if not(_l(b,a)and(d:=_rel_spread(b,a))>.2)else b if d>.4 else max(b,float((((c:=Decimal(str(b)))+Decimal('0.25')*(Decimal(str(a))-c))*_h4).to_integral_value(rounding=ROUND_FLOOR)/_h4))
 _j2=lambda b,a:_fk(b,a,buy=True);_rel_spread=lambda b,a:(a-b)/((a+b)/2);_k0=lambda r,a:(b:=r.get(_as))is None or _a(b)and b>=a
 def _filter_liquid(rows,currency):b=currency==SEK;a=[r for r in rows if _rel_spread(r[_ac],r[_ad])<=(.5 if b else.4)and r[_ac]>=(.1 if b else.05)and _k0(r,5)];return a or[r for r in rows if _rel_spread(r[_ac],r[_ad])<=.6 and r[_ac]>=.05 and _k0(r,1)]
@@ -41,7 +41,28 @@ def _bars_history(symbol,currency,cap,src,root):
   if currency!=(_aP if symbol.endswith(_U5)else _aC if'.'not in symbol else None):return
   b=[r for r in json.loads(p.read_bytes())if int(r[0])<cap.year*10000+cap.month*100+cap.day][-130:];a=[int(datetime.strptime(str(r[0]),'%Y%m%d').replace(hour=12,tzinfo=_br).timestamp())for r in b];return _b4.from_yahoo_chart(json.dumps({'chart':{'result':[{'meta':{_ag:symbol,_ak:currency,'instrumentType':'EQUITY','dataGranularity':'1d'},_aw:a,'indicators':{'adjclose':[{'adjclose':[r[2]for r in b]}]}}],_aY:None}}).encode(),symbol,currency,cap,src)
  return _try(c,None,(OSError,ValueError,TypeError,IndexError,KeyError,OverflowError))
-def load_historical_volatility(symbol,currency,stamp):return None if currency not in(_aC,_aP)or not _dv('[A-Z0-9][A-Z0-9.\\-]{0,31}',symbol)or'..'in symbol else _try(lambda:(b:=rules.exchange_date(rules.parse_utc_instant(stamp),_aj if currency==_aP else _ab),d:=f'https://query1.finance.yahoo.com/v8/finance/chart/{symbol}',c:=ROOT/'data/cache',h if(h:=next((v for a in(c/'yahoo/chart',c/'v3/yahoo/chart')for p in(a/symbol,a/(symbol+'.json'))if(v:=_try(lambda p=p:_b4.from_yahoo_chart(p.read_bytes(),symbol,currency,b,d)if not any(x.is_symlink()or hasattr(x,_bX)and x.is_junction()for x in(p,*p.parents))and p.is_file()and p.stat().st_size<=8*1024*1024 else None,None,OSError))is not None),None))is not None else e if(e:=_bars_history(symbol,currency,b,d,c))is not None else(f:=int(datetime(b.year,b.month,b.day,tzinfo=_br).timestamp()),g:=f'{d}?period1={f-120*86400}&period2={f}&interval=1d&events=div%2Csplits&includeAdjustedClose=true',_b4.from_yahoo_chart(_g2(g,a=8*1024*1024,b=_nq0),symbol,currency,b,g))[-1])[-1],None,(OSError,ValueError,TypeError,OverflowError,TimeoutError))
+def _hv_local(symbol,currency,b,d,c):
+ h=next((v for a in(c/'yahoo/chart',c/'v3/yahoo/chart')for p in(a/symbol,a/(symbol+'.json'))if(v:=_try(lambda p=p:_b4.from_yahoo_chart(p.read_bytes(),symbol,currency,b,d)if not any(x.is_symlink()or hasattr(x,_bX)and x.is_junction()for x in(p,*p.parents))and p.is_file()and p.stat().st_size<=8*1024*1024 else None,None,OSError))is not None),None)
+ return h if h is not None else _bars_history(symbol,currency,b,d,c)
+def _preload_hv(symbols,stamp):
+ c=ROOT/'data/cache';dt=rules.parse_utc_instant(stamp)
+ def one(s):
+  ccy=_aP if s.endswith(_U5)else _aC if'.'not in s else None
+  if ccy is None or not _dv('[A-Z0-9][A-Z0-9.\\-]{0,31}',s)or'..'in s:return
+  b=rules.exchange_date(dt,_aj if ccy==_aP else _ab);v=_hv_local(s,ccy,b,f'https://query1.finance.yahoo.com/v8/finance/chart/{s}',c)
+  if v is not None:_HVC[(s,ccy,b.isoformat())]=v
+ if symbols:
+  with ThreadPoolExecutor(max_workers=min(_k1,len(symbols)))as ex:list(ex.map(one,symbols))
+def load_historical_volatility(symbol,currency,stamp):
+ if currency not in(_aC,_aP)or not _dv('[A-Z0-9][A-Z0-9.\\-]{0,31}',symbol)or'..'in symbol:return None
+ def _run():
+  b=rules.exchange_date(rules.parse_utc_instant(stamp),_aj if currency==_aP else _ab);k=(symbol,currency,b.isoformat())
+  if k in _HVC:return _HVC[k]
+  d=f'https://query1.finance.yahoo.com/v8/finance/chart/{symbol}';c=ROOT/'data/cache'
+  if(h:=_hv_local(symbol,currency,b,d,c))is not None:return h
+  f=int(datetime(b.year,b.month,b.day,tzinfo=_br).timestamp());g=f'{d}?period1={f-120*86400}&period2={f}&interval=1d&events=div%2Csplits&includeAdjustedClose=true'
+  return _b4.from_yahoo_chart(_g2(g,a=8*1024*1024,b=_nq0),symbol,currency,b,g)
+ return _try(_run,None,(OSError,ValueError,TypeError,OverflowError,TimeoutError))
 _K=lambda a,b,currency,stamp:_try(lambda:None if a is None else a if _b4.valid_historical_volatility(a,b,currency,rules.exchange_date(rules.parse_utc_instant(stamp),_aj if currency==_aP else _ab))else None,None,(TypeError,ValueError))
 def universe():
  import core_primitives as active_pool;a=[];g=OSError,ValueError,KeyError,TypeError,IndexError
@@ -67,23 +88,23 @@ _d8=lambda i,a,c,h:(g:=rules.effective_days(h),e:=a[_ac],d:=a[_ad],f:=(e+d)/2 if
 def covered_call_tiers(rows,spot,dte,*,cent_exact_only=True,model=None,prepared=None,currency=_aC):
  if dte<0 or not(f:=_N(rows,spot,dte,j=False,h=model,c=prepared,a=cent_exact_only))or not(i:=_filter_liquid([r for r in f if r.get(_aF)is not None and r[_aF]<=_r],currency)):return[],None
  b=min(i,key=lambda r:(abs(r[_aF]-_b5),_rel_spread(r[_ac],r[_ad]),-r[_u]));c=_L(b,spot,dte,e=False,b=False);a=[_d8('HIGH_STRIKE',b,spot,dte)];d=None
- if h:=_filter_liquid([r for r in f if r[_u]<b[_u]and _L(r,spot,dte,e=False,b=False)>c],currency):e=min(h,key=lambda r:abs(r[_aF]-_h1));a.append(_d8('BALANCED',e,spot,dte));d=_d8('MIDDLE',g,spot,dte)if(g:=rules.pick_middle(h,b[_u],e[_u],spot))is not None else None
+ if h:=_filter_liquid([r for r in f if r[_u]<b[_u]and r.get(_aF)is not None and r[_aF]<=.4 and _L(r,spot,dte,e=False,b=False)>c],currency):e=min(h,key=lambda r:abs(r[_aF]-_h1));a.append(_d8('BALANCED',e,spot,dte));d=_d8('MIDDLE',g,spot,dte)if(g:=rules.pick_middle(h,b[_u],e[_u],spot))is not None else None
  return a,d
 _MZ=(cp.safe_read_json(ROOT/'config/bottleneck-search-catalog-v1.json')or{}).get('mqo_zh')or{};_j=lambda e,f,*,h,g=False,a=True:(b:='賣權'if h else'買權')and(_MZ['no_q'].format(b)if not e else _MZ['no_otm'].format(b)if not(i:=[r for r in e if _a(r.get(_u))and(r[_u]<f if h else r[_u]>f)])else _MZ['cent'].format(b)if not(d:=[r for r in i if not a or _g1(r[_u])])else _MZ['one'].format(b)if not any(_l(r.get(_ac),r.get(_ad))for r in d)and any(_a(r.get(_ac))and r.get(_ad)in(None,0)or _a(r.get(_ad))and r.get(_ac)in(None,0)for r in d)else _MZ['miss'].format(b,'買入 Ask'if g else'賣出 Bid')if not(c:=[r for r in d if _a(r.get(_ad if g else _ac))])else _MZ['bad'].format(b)if not any(_l(r.get(_ac),r.get(_ad))for r in c)else None);_a3=lambda c,f,d,*,b:[('CONSERVATIVE',a:=_h6(c,f)),*([('BALANCED',_h6(e,d))]if(e:=[r for r in c if(r[_u]>a[_u]if b else r[_u]<a[_u])])else[])];_c6=lambda j,d,i,*,a=True,l=None,f=None,x=_aC:([],'所選到期已過期，不提供現金擔保賣權建議')if i<0 else([],b)if(b:=_j(j,d,h=True,a=a))else next(([],b)if not e and b else([],f'所選到期價外賣權中，沒有 delta 絕對值介於 {k:.2f}–{h:.2f} 的履約價')if not(m:=[r for r in e if _i8(r,(k,h))])else([],_LQ.format('賣權'))if not(m:=_filter_liquid(m,x))else(n:=rules.effective_days(i),([{'role':o,**_k3(g,c:=_L(g,d,i,e=True,b=False)),_bL:round(c*100,2),'cash_required':round(g[_u]*100,2),_bm:round(c/g[_u]*365/n,6),'breakeven':round(g[_u]-c,4),'downside_buffer':round(1-g[_u]/d,6)}for o,g in _a3(m,k,h,b=True)],None))[-1]for e,b in[_N(j,d,i,j=True,h=l,c=f,d=True)]for k,h in[rules.CONSERVATIVE_DELTA_BAND])
 _LQ=_MZ['lq']
 def _i7(j,n,c,k,*,a=True,m=None,d=None,e=None,x=_aC):
- if k<0:return None,'所選到期已過期，不提供領口策略建議'
+ if k<0:return None,_MZ['w7']
  if f:=_j(n,c,h=True,g=True,a=a):return None,f
  g,(o,l)=rules.PROTECTIVE_PUT_DELTA_BAND,rules.CONSERVATIVE_DELTA_BAND
- if not(h:=_N(n,c,k,j=True,l=True,f=g,h=m,c=e)):return None,f'所選到期價外賣權中，沒有 delta 絕對值約 {rules.PROTECTIVE_PUT_DELTA:.2f}（{g[0]:.2f}–{g[1]:.2f}）的履約價'
+ if not(h:=_N(n,c,k,j=True,l=True,f=g,h=m,c=e)):return None,_MZ['f8'].format(rules.PROTECTIVE_PUT_DELTA,g[0],g[1])
  if not(h:=_filter_liquid(h,x)):return None,_LQ.format('賣權')
  if f:=_j(j,c,h=False,a=a):return None,f
- if not(q:=_N(j,c,k,j=False,f=(o,l),h=m,c=d)):return None,f'所選到期價外買權中，沒有 delta 介於 {o:.2f}–{l:.2f} 的履約價'
+ if not(q:=_N(j,c,k,j=False,f=(o,l),h=m,c=d)):return None,_MZ['f9'].format(o,l)
  if not(q:=_filter_liquid(q,x)):return None,_LQ.format('買權')
  i=_h6(h,rules.PROTECTIVE_PUT_DELTA);b=_k3(i,_L(i,c,k,e=True,b=True));items=[it for _,s in _a3(q,o,l,b=False)for t in(_k3(s,_L(s,c,k,e=False,b=False)),)for p in(round(t[_bb]-b[_bb],4),)for it in({'call':t,'net_premium_per_share':p,'max_loss_per_share':round(c-b[_u]-p,4),'max_gain_per_share':round(t[_u]-c+p,4),'break_even':round(c-p,4),'worst_case_net_per_share':round(t[_ac]-b[_ad],4)},)if it['max_gain_per_share']>0]
- if not items:return None,'所選到期無正向最大獲利之領口組合'
+ if not items:return None,_MZ['wa']
  return{'put':b,'items':[{'role':'BALANCED'if idx else'CONSERVATIVE',**it}for idx,it in enumerate(items)]},None
-_d2=lambda d,puts,c,dte,*,model=None,prepared_calls=None,prepared_puts=None,call_reason=None,put_reason=None,x=_aC:(lambda f,g,a,e:{'csp':{_av:f}if f else{_k:_diag((put_reason if not f and put_reason else g)or'')},_aB:a if a else{_k:_diag((put_reason if not a and put_reason else call_reason if not a and call_reason and(not prepared_calls)else e)or'')}})(*_c6(puts,c,dte,l=model,f=prepared_puts,x=x),*_i7(d,puts,c,dte,m=model,d=prepared_calls,e=prepared_puts,x=x));_b2=lambda c,f,g,a,*,e,b=None:f'{a} 到期已過期，不提供備兌買權建議'if g<0 else f'{a} 到期未取得可核驗買權報價，不提供備兌買權建議'if not c else _diag(f"{a}：{d}{(f'；{_W}'if not any((_l(r.get('bid'),r.get('ask'))for r in c))else'')}")if(d:=_j(c,f,h=False))else _diag(f"{a}：{b or'缺少可核驗的共同 Delta 模型'}；不提供備兌買權建議")if e is None else f'{a} 到期的價外買權中，沒有 Delta 不超過 {_r:.2f} 的履約價'
+_d2=lambda d,puts,c,dte,*,model=None,prepared_calls=None,prepared_puts=None,call_reason=None,put_reason=None,x=_aC:(lambda f,g,a,e:{'csp':{_av:f}if f else{_k:_diag((put_reason if not f and put_reason else g)or'')},_aB:a if a else{_k:_diag((put_reason if not a and put_reason else call_reason if not a and call_reason and(not prepared_calls)else e)or'')}})(*_c6(puts,c,dte,l=model,f=prepared_puts,x=x),*_i7(d,puts,c,dte,m=model,d=prepared_calls,e=prepared_puts,x=x));_b2=lambda c,f,g,a,*,e,b=None:_MZ['f3'].format(a) if g<0 else _MZ['fb'].format(a) if not c else _diag(f"{a}：{d}{(f'；{_W}'if not any((_l(r.get('bid'),r.get('ask'))for r in c))else'')}")if(d:=_j(c,f,h=False))else _diag(_MZ['f17'].format(a,b or'缺少可核驗的共同 Delta 模型'))if e is None else _MZ['fw'].format(a,_r)
 def _ideas(calls, puts, spot, days, currency, expiry, monthly_rule):
  """The two buy strategies go with the monthly contract, also when the weekly choice is that same contract."""
  day = date.fromisoformat(expiry)
@@ -94,9 +115,9 @@ def _C(a,b,d,c=(),*,k=True):
  j=[g for e in c for g in h(b,e)];m=[*(g for e in(a or{}).get('csp',{}).get(_av,())for g in h(d,e)),*(g for l in((a or{}).get(_aB,{}),)if'items'in l for g in h(d,l['put']))];j.extend(g for e in(a or{}).get(_aB,{}).get('items',())for g in h(b,e['call']));return j,m
 def _c7(t,n,u,m,s,*,h,x,p,r,q,y=None,z=None,i=None,w=None,l=None,f=None):
  j=_K(f,t,h,q);c=_A.calculate_side(s,m,u,j);g=_A.calculate_side(w or[],m,u,j,put=True);d,o=covered_call_tiers(s,m,u,prepared=c[_aA],currency=h);a=_d2(s,w,m,u,prepared_calls=c[_aA],prepared_puts=g[_aA],call_reason=c[_aN],put_reason=g[_aN],x=h)if w is not None and i is not None else None;e=''
- if not d and(e:=f'{n} 到期的價外買權中，沒有 Delta 不超過 {_r:.2f} 且流動性合格的履約價'if c[_aA]else _b2(s,m,u,n,e=None,b=c[_aN]or'本側缺少可核驗的有效雙邊期權腿'),a is None or all(_k in b for b in a.values()))[-1]:return{_k:e}if a is None else{_k:'本到期日三種期權策略均未符合條件；各策略拒絕原因分別列示',_aD:{'cc':_diag(e),'csp':_diag(a['csp'][_k]),_aB:_diag(a[_aB][_k])}}
+ if not d and(e:=_MZ['f18'].format(n,_r) if c[_aA]else _b2(s,m,u,n,e=None,b=c[_aN]or _MZ['w1f']),a is None or all(_k in b for b in a.values()))[-1]:return{_k:e}if a is None else{_k:_MZ['wi'],_aD:{'cc':_diag(e),'csp':_diag(a['csp'][_k]),_aB:_diag(a[_aB][_k])}}
  A,B=_C(a,c,g,[*d,*([o]if o is not None else[])],k=True);return{_bD:t,'strategy':_bQ,_aa:n,_ai:u,'spot':m,_ak:h,_bY:100,_K14:_aK,_aw:q,_bh:x,_bZ:p,_ba:r,_av:d,_bV:_A.cycle_model_wire(c,g,A,B),**({_al:{**({}if d else{'cc':{_k:e}}),**a,**_ideas(c,g,m,u,h,n,l)}}if a is not None else{}),**(i or{}),**{k:v for k,v in((_bl,o),('asof_date',y),('weekly_week',z),(_bR,l),(_bK,j))if v is not None}}
-_b6=lambda a,b,low,high:(lambda c:c.replace(f' {low}-{high} 天','本週或下週')if b==_an else c.replace(f' {low}-{high} 天','標準月選')if b==_af else c)(a.format(low=low,high=high));_d0=lambda a:{d for t in a if(d:=_try(lambda t=t:date.fromisoformat(str(t)),None,ValueError))is not None};_D=lambda a,today,stamp,venue:None if today is None else rules.select_weekly_expiry(_d0(a),today,expiry_day_open_now=rules.expiry_day_open(rules.parse_utc_instant(stamp),venue));_S=lambda a,today,stamp,venue,verified_monthly_expiries=():None if today is None else rules.select_monthly(_d0(a),today,expiry_day_open_now=rules.expiry_day_open(rules.parse_utc_instant(stamp),venue),verified_monthly_expiries=verified_monthly_expiries,venue=venue);_m=lambda b,e,d,f,a=():[c]if(c:=_S(b,e,d,f,a))else[];_g=lambda today,stamp,venue:next(([(b.isoformat(),c)]if c<=rules.MONTHLY_DTE_BUCKET[1]else[]for d in range(4)for e,a in(divmod(today.year*12+today.month-1+d,12),)for f in(rules.third_friday(e,a+1),)for b in(f if rules._close(f,venue)else f-timedelta(1),)for c in((b-today).days,)if c>0 or c==0 and rules.expiry_day_open(rules.parse_utc_instant(stamp),venue)),[]);_h=lambda a,b,c:f'最近標準月選 {t[0][0]} 未取得可核驗合約資料'if(t:=_g(a,b,c)if a is not None else[])else'最近標準月選未取得可核驗合約資料'
+_b6=lambda a,b,low,high:(lambda c:c.replace(f' {low}-{high} 天',_MZ['wy'])if b==_an else c.replace(f' {low}-{high} 天',_MZ['w19'])if b==_af else c)(a.format(low=low,high=high));_d0=lambda a:{d for t in a if(d:=_try(lambda t=t:date.fromisoformat(str(t)),None,ValueError))is not None};_D=lambda a,today,stamp,venue:None if today is None else rules.select_weekly_expiry(_d0(a),today,expiry_day_open_now=rules.expiry_day_open(rules.parse_utc_instant(stamp),venue));_S=lambda a,today,stamp,venue,verified_monthly_expiries=():None if today is None else rules.select_monthly(_d0(a),today,expiry_day_open_now=rules.expiry_day_open(rules.parse_utc_instant(stamp),venue),verified_monthly_expiries=verified_monthly_expiries,venue=venue);_m=lambda b,e,d,f,a=():[c]if(c:=_S(b,e,d,f,a))else[];_g=lambda today,stamp,venue:next(([(b.isoformat(),c)]if c<=rules.MONTHLY_DTE_BUCKET[1]else[]for d in range(4)for e,a in(divmod(today.year*12+today.month-1+d,12),)for f in(rules.third_friday(e,a+1),)for b in(f if rules._close(f,venue)else f-timedelta(1),)for c in((b-today).days,)if c>0 or c==0 and rules.expiry_day_open(rules.parse_utc_instant(stamp),venue)),[]);_h=lambda a,b,c:_MZ['f4'].format(t[0][0]) if(t:=_g(a,b,c)if a is not None else[])else _MZ['w5']
 def _a5(v,g,o,x,s,D,*,m,A,p,u,h,q,z=None,b=None):
  if not _a(g)or not o:return
  k={c.expiry.isoformat():c for c in o}
@@ -106,7 +127,7 @@ def _a5(v,g,o,x,s,D,*,m,A,p,u,h,q,z=None,b=None):
   f=_K(b,v,m,s);F=_A.calculate_side(i,g,y,f);G=_A.calculate_side(l,g,y,f,put=True);n=_d2(i,l,g,y,prepared_calls=F[_aA],prepared_puts=G[_aA],call_reason=F[_aN],put_reason=G[_aN],x=m);I,J=_C(n,F,G,k=False);n|=_ideas(F,G,g,y,m,a[_aa],j[_bR])
   if I or J or any(_k not in n[x]for x in option_ideas.NAMES):j[_bV]=_A.cycle_model_wire(F,G,I,J)
   if f is not None:j[_bK]=f
- else:n={E:{_k:'本輪來源未提供可核驗的賣權資料，無法判定賣權鏈是否缺漏'if z is None else'本輪來源缺少策略報價身分標記，無法核驗賣權策略'}for E in('csp',_aB)}
+ else:n={E:{_k:_MZ['wz'] if z is None else _MZ['w10']}for E in('csp',_aB)}
  j[_al]={'cc':{_k:q},**n};return j
 def _B(m,p,H,n,*,l,B,k,A,G,o=_ab,D=None,v=None,g=None,e=None,s=None,z=None,h=(),j=None):
  w={};a=[];J=D or p;u=_K(j,p,l,n);g=date.fromisoformat(m[0][_aa])-timedelta(days=int(m[0][_ai]))if g is None and m else g
@@ -117,7 +138,7 @@ def _B(m,p,H,n,*,l,B,k,A,G,o=_ab,D=None,v=None,g=None,e=None,s=None,z=None,h=(),
   if not q and b==_af and d is not None and z is not None and(y:=[r for r in z if r.get(_aa)==f and r.get(_ah)==100]):w[b]=_c7(p,f,(d.expiry-g).days,H,[],h=l,x=B,p=k,r=A,q=n,y=g.isoformat(),i=s,w=y,l=i,f=u);a.append(_4(o,J,b,_aZ,expiry=f,read=True,two_sided=any(_l(r.get(_ac),r.get(_ad))for r in y)));continue
   if not q:C,I=v(b,O,L)if v else(_b6(G,b,O,L),_aH);a.append(_4(o,J,b,I));w[b]={_k:_diag(f"{(f'最近標準月選 {f} 未取得可核驗合約資料'if d else _h(g,n,o))}；{C}"if b==_af else C)};continue
   F=q[0][_ai];c=q[0][_aa];E=[r for r in q if r[_ai]==F]
-  if not(x:=[r for r in E if _a(r.get(_u))and r.get(_ah)==100]):a.append(_4(o,J,b,'EMPTY',expiry=c));w[b]={_k:_diag(f'{c} 到期之上市買權無有效履約價')};continue
+  if not(x:=[r for r in E if _a(r.get(_u))and r.get(_ah)==100]):a.append(_4(o,J,b,'EMPTY',expiry=c));w[b]={_k:_diag(_MZ['f11'].format(c))};continue
   a.append(_4(o,J,b,_aZ,expiry=c,read=True,two_sided=any(_l(r.get(_ac),r.get(_ad))for r in x),eligible_rows=len(x)));w[b]=_c7(p,c,F,H,E,h=l,x=B,p=k,r=A,q=n,y=g.isoformat()if g else None,z=M,i=s,w=None if z is None else[r for r in z if r.get(_aa)==c and r.get(_ah)==100],l=i,f=u)
   if b==_af and d is not None and not w[b].get(_av):
    K=w[b].get(_al,{}).get('cc')if _Q(w[b].get(_al),dict)else None;N=(K.get(_k)if _Q(K,dict)else None)or w[b].get(_aD,{}).get('cc')or w[b].get(_k)
@@ -131,7 +152,7 @@ def _g8(c):
 _I=lambda a:next((d for c in('%B %d, %Y','%b %d, %Y','%Y-%m-%d')if(d:=_try(lambda f=c:datetime.strptime(b,f).date(),None,ValueError))is not None),None)if _Q(a,str)and 8<=len(b:=a.strip())<=40 else None;_x=lambda a:None if _Q(a,str)and(len(t:=a.strip())>32 or not _dv('\\$?(?:[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+)(?:\\.[0-9]{1,4})?',t))else _R(t.lstrip('$').replace(',','')if _Q(a,str)else a)
 def _i(a,c,b,d):
  if _k in a.get(_af,{}):
-  a[_af]={_k:_diag(f'{_h(c,b,d)}；補查讀取失敗；是否上市未確認')}
+  a[_af]={_k:_diag(_MZ['fj'].format(_h(c,b,d)))}
   for h in a.health:
    if h[_aq]==_af:h.update(status=_am,read=False,two_sided=False)
  return a
@@ -139,7 +160,7 @@ def _c0(c):a=_M(c);b=[]if a[_ar]['table'][_aO]is None else a[_ar]['table'][_aO];
 def nasdaq_us_options(symbol,spot,today,stamp,*,historical_volatility=None):
  E=min(w[0]for w in _w.values());B=max(w[1]for w in _w.values());A=urllib.parse.quote(symbol.replace('-','.').lower())
  try:x,z=_c0(_c8.format(symbol=A,start=(today+timedelta(days=E)).isoformat(),end=(today+timedelta(days=B)).isoformat()))
- except Exception:return CyclesResult({c:{_k:'Nasdaq 期權鏈讀取失敗'}for c in _w},health=[_4(_ab,symbol,c,_am)for c in _w])
+ except Exception:return CyclesResult({c:{_k:_MZ['w1a']}for c in _w},health=[_4(_ab,symbol,c,_am)for c in _w])
  p=rules.exchange_date(rules.parse_utc_instant(stamp),_ab)
  # Nasdaq dates its page with the new day before the open; the quotes are the last session's
  from build_price_shards import last_session;S=last_session(rules._T,rules._b0(rules.parse_utc_instant(stamp),_ab),_ab);k=lambda d:d is not None and d<=p and 0<=(today-d).days<=_Z
@@ -166,12 +187,12 @@ def nasdaq_us_options(symbol,spot,today,stamp,*,historical_volatility=None):
     if k(o):h(g,o,expected_expiry=f)
    except(ValueError,TypeError,KeyError,AttributeError,OSError):b=True;continue
    if any(r[_aa]==f for r in i+n):break
- if not i and not n:C='Nasdaq US 已回應鏈資料，但到期日／履約價／買賣欄位無法解析為經核驗標準契約（非證明未上市）'if a else'Nasdaq US 本次回應無期權鏈資料；是否上市未確認';u=CyclesResult({c:{_k:_diag(f"{_h(today,stamp,'US')}；{C}")if c==_af else C}for c in _w},health=[_4(_ab,symbol,c,'SOURCE_ROWS_NOT_TYPED'if a else _aE)for c in _w]);return _i(u,today,stamp,_ab)if b else u
- u=_B(i,symbol,spot,stamp,l=_aC,B='Nasdaq US option chain (public quote page API, delayed; Yahoo fallback)',k=f"https://www.nasdaq.com/market-activity/stocks/{symbol.replace('-','.').lower()}/option-chain",A=_c2,G='Nasdaq 無 {low}-{high} 天到期的上市期權',o=_ab,D=symbol,g=today,s=_b1,z=n if saw_put_side else None,j=historical_volatility)
+ if not i and not n:C=_MZ['wc'] if a else _MZ['wd'];u=CyclesResult({c:{_k:_diag(f"{_h(today,stamp,'US')}；{C}")if c==_af else C}for c in _w},health=[_4(_ab,symbol,c,'SOURCE_ROWS_NOT_TYPED'if a else _aE)for c in _w]);return _i(u,today,stamp,_ab)if b else u
+ u=_B(i,symbol,spot,stamp,l=_aC,B=_MZ['we'],k=f"https://www.nasdaq.com/market-activity/stocks/{symbol.replace('-','.').lower()}/option-chain",A=_c2,G=_MZ['wf'],o=_ab,D=symbol,g=today,s=_b1,z=n if saw_put_side else None,j=historical_volatility)
  for c in u.values():
   if _k not in c and c.get(_aa)in e:c['source_quote_date']=e[c[_aa]]
  return _i(u,today,stamp,_ab)if b else u
-_i3=lambda a,r=True:_Q(a,dict)and(_k in a and(not r or any(b in str(t)for t in(a.get(_k,''),*((a.get(_aD)or{}).values()if _Q(a.get(_aD),dict)else()))for b in('無有效雙邊報價','缺少有效')))or _k not in a and not a.get(_av)and _Q(q:=a.get(_aQ),dict)and q.get(_bj)==_bs)
+_i3=lambda a,r=True:_Q(a,dict)and(_k in a and(not r or any(b in str(t)for t in(a.get(_k,''),*((a.get(_aD)or{}).values()if _Q(a.get(_aD),dict)else()))for b in(_MZ['w1g'],_MZ['w1h'])))or _k not in a and not a.get(_av)and _Q(q:=a.get(_aQ),dict)and q.get(_bj)==_bs)
 def _j8(b,j,i,g,*,a=None):
  d=_try(lambda:_j4(b,j,i,g,d=a),lambda:CyclesResult({c:{_k:_bC}for c in _w},health=[_4(_ab,b,c,_am)for c in _w]));l=list(getattr(d,_aU,[])or[]);y={h.get(_aq)for h in l if h.get(_ap)==_aZ and h.get(_az)is True}
  if not(e:=[c for c in _w if _i3(d.get(c),c in y)]):return d if _Q(d,CyclesResult)else CyclesResult(d,health=l)
@@ -180,21 +201,21 @@ def _j8(b,j,i,g,*,a=None):
   k=m.get(c)or{_k:''};y_rd=c in y
   if _k not in k and(not _i3(k)or not y_rd):d[c]=k;f.extend(h for h in n if h.get(_aq)==c)
   elif y_rd:f.extend(h for h in l if h.get(_aq)==c)
-  else:f.extend(h for h in n if h.get(_aq)==c);d[c]={_k:'期權鏈讀取失敗（Yahoo 與 Nasdaq 備援）'}if any(h.get(_aq)==c and h.get(_ap)in(_am,_aR)for h in l)and any(h.get(_aq)==c and h.get(_ap)==_am for h in n)else{_k:str(k[_k])}
+  else:f.extend(h for h in n if h.get(_aq)==c);d[c]={_k:_MZ['w1b']}if any(h.get(_aq)==c and h.get(_ap)in(_am,_aR)for h in l)and any(h.get(_aq)==c and h.get(_ap)==_am for h in n)else{_k:str(k[_k])}
  return CyclesResult(d,health=f)
 # off-hours Yahoo zeroes live quotes, so an old two-sided row is a leftover (often pre-split) price
 _ghost=lambda a:(t:=getattr(a,'lastTradeDate',None))is not None and(utc_now()-t).days>14
 _d9,_d1=lambda table,*,expiry=None,dte=None,include_last=False:[{_u:float(b),_ac:_y(getattr(a,_ac,None)),_ad:_y(getattr(a,_ad,None)),'iv':_R(getattr(a,'impliedVolatility',None)),_as:_j7(getattr(a,_bU,None)),_ao:_j7(getattr(a,_ao,None)),**({_U9:_R(getattr(a,_bw,None))}if include_last else{}),**({_aa:expiry,_ai:dte,_ah:100}if expiry is not None else{})}for a in table.itertuples()if _a1(a)and not _ghost(a)and(b:=_R(getattr(a,_u,None)))is not None and _a(b)],lambda option_chain:_try(lambda:None if(t:=getattr(option_chain,'puts',None))is None else _d9(t))
 def _j4(e,E,j,o,*,d=None):
- with _YS:return _j40(e,E,j,o,d=d)
+ return _j40(e,E,j,o,d=d)
 def _j40(e,E,j,o,*,d=None):
  import yfinance as yf;u,h=y if(y:=getattr(_j1,'chain',None))and y[0].ticker==e else(yf.Ticker(e),None);v={};a=[]
  def chain(x):return h if h and h.calls is not None and any(x[2:].replace('-','')in str(s)for s in h.calls.contractSymbol[:1])else u.option_chain(x)
- I='Yahoo Finance option chain (unofficial, delayed)';D=f'https://finance.yahoo.com/quote/{e}/options'
+ I=_MZ['w1'];D=f'https://finance.yahoo.com/quote/{e}/options'
  try:w=u.options;f=list(w)if w is not None else[];b=False
  except Exception:f=[];b=True
  for c,(G,C)in _w.items():
-  if c==_an and(b or not f):a.append(_4(_ab,e,c,_aR if b else _aE));v[c]={_k:'Yahoo 週選到期日清單讀取失敗；是否上市尚無法驗證'if b else _b6(_bE,c,G,C)};continue
+  if c==_an and(b or not f):a.append(_4(_ab,e,c,_aR if b else _aE));v[c]={_k:_MZ['w12'] if b else _b6(_bE,c,G,C)};continue
   n=_D(f,j,o,_ab)if c==_an else None;L=[]if c==_an else _m(f,j,o,_ab);J=n.week if n else None;q=L[0].rule if L else None;g=[(n.expiry.isoformat(),(n.expiry-j).days)]if n else[]if c==_an else[(s.expiry.isoformat(),(s.expiry-j).days)for s in L]or _g(j,o,_ab)
   if not g:a.append(_4(_ab,e,c,_aH));v[c]={_k:_b6(_bE,c,G,C)};continue
   if c==_af:
@@ -205,12 +226,12 @@ def _j40(e,E,j,o,*,d=None):
      if(H:=_d1(p))is not None:t=True;k.extend({**r,_aa:x,_ai:B,_ah:100}for r in H)
     except Exception:A+=1;continue
    if not i and not k:F=any(_c9(r)and 0<=(date.fromisoformat(r)-j).days<=60 for r in f);N=_aR if b else _aE if not f else _aH if not F else _am if A>0 else _aE;a.append(_4(_ab,e,_af,N,expiry=None if N in(_aR,_aH)or not f else g[0][0]));v[_af]={_k:f"{_h(j,o,'US')}；{('Yahoo 到期日清單讀取失敗；已獨立補查標準月到期日但未取得可核驗合約'if b else'Yahoo 標準月選鏈無可驗證合約資料；已補查標準到期日但來源未回傳可核驗合約（不能推定未上市）')}"};continue
-   M=_B(i,e,E,o,l=_aC,B=I,k=D,A=_a2,G='Yahoo 交易所到期清單沒有最近標準月選',o=_ab,D=e,g=j,e=sorted({r[_aa]for r in i+k}),s=_F,z=k if t else None,j=d);v[_af]=M[_af];a.extend(h for h in M.health if h.get(_aq)==_af);continue
+   M=_B(i,e,E,o,l=_aC,B=I,k=D,A=_a2,G=_MZ['w13'],o=_ab,D=e,g=j,e=sorted({r[_aa]for r in i+k}),s=_F,z=k if t else None,j=d);v[_af]=M[_af];a.extend(h for h in M.health if h.get(_aq)==_af);continue
   l,K=g[0]
   try:m=chain(l);y=_d9(m.calls)
   except Exception:a.append(_4(_ab,e,c,_am,expiry=l));v[c]={_k:_bC};continue
   z=_d1(m)
-  if not y:a.append(_4(_ab,e,c,_aE,expiry=l));v[c]={_k:'Yahoo 本次有鏈回應但買權欄位／標準100股美元合約無法解析（非證明未上市）'}
+  if not y:a.append(_4(_ab,e,c,_aE,expiry=l));v[c]={_k:_MZ['wk']}
   else:a.append(_4(_ab,e,c,_aZ,expiry=l,read=True,two_sided=any(_l(r[_ac],r[_ad])for r in y),eligible_rows=len(y)));v[c]=_c7(e,l,K,E,y,h=_aC,x=I,p=f'{D}?date={l}',r=_a2,q=o,y=j.isoformat(),z=J,i=_F,w=z,l=q,f=d)
  # the time of fetching alone looks fresh through a weekend; the day of the quotes comes with the chain
  u_src=getattr(h,'underlying',None)or((m[1]if(m:=getattr(_j1,'meta',None))and m[0]==e else{})or{})
@@ -238,7 +259,7 @@ def _J(a,i,h,*,c):
  _,g,b=d;return _at if c else'CALL',{_aa:a[_bn],_ai:(g-h).days,_u:float(b),'ccy':_b3(a.get(_ak,_j5)),_ah:_i9(a.get(_bT)),_ac:_y(a.get('bidPrice'),_b7),_ad:_y(a.get('askPrice'),_b7),_as:_j7(a.get(_bU)),_ao:_j7(a.get(_ao)),**({}if c else{_U9:_b7(a.get(_bw)or a.get('lastSalePrice'))})}
 def _a7(d,k,g,h,l,o,n):
  if h is None and any(_e(r)or _e(r,h=True)for r in k):return d
- e={f[1].isoformat()for r in k if _Q(r,dict)and _Q(p:=r.get(_ag),str)and p.endswith('X')and(f:=_e({**r,_ag:p[:-1]}))is not None and(h is None or f[0]==h)and float(f[2])>l}-{c[_aa]for c in g if c[_u]>l};m=e|{c[_aa]for c in g};b='價外買權僅有原生代號帶X之系列，未核驗是否為調整後系列；不提供建議'
+ e={f[1].isoformat()for r in k if _Q(r,dict)and _Q(p:=r.get(_ag),str)and p.endswith('X')and(f:=_e({**r,_ag:p[:-1]}))is not None and(h is None or f[0]==h)and float(f[2])>l}-{c[_aa]for c in g if c[_u]>l};m=e|{c[_aa]for c in g};b=_MZ['w2']
  for j,a in d.items():
   if not((i:=(_D if j==_an else _S)(m,o,n,_aj))is None or i.expiry.isoformat()not in e or a.get(_av)):
    if _k in a:a[_k]=b
@@ -246,18 +267,18 @@ def _a7(d,k,g,h,l,o,n):
     a[_al]['cc']={_k:b}
     if _k in a[_al].get(_aB,{}):a[_al][_aB]={_k:b}
  return d
-def _a4(d,*,a=False):e=_M(_a0.format(orderbook=d));b=e[_ar][_bk][_aO];f=e.get('messages');c=_Q(f,dict)and f.get('code')==_bP;return(None,_bP if not b else _am,'Nasdaq Nordic 回應查無此標的期權商品；是否上市未確認'if not b else'Nasdaq Nordic 回應狀態與期權鏈內容矛盾，無法核驗')if a and c else(None,_am,'Nasdaq Nordic 期權鏈回應格式無效（讀取或解析失敗）')if not _Q(b:=[]if b is None and c else b,list)else(b,None,None)
+def _a4(d,*,a=False):e=_M(_a0.format(orderbook=d));b=e[_ar][_bk][_aO];f=e.get('messages');c=_Q(f,dict)and f.get('code')==_bP;return(None,_bP if not b else _am,_MZ['wl'] if not b else _MZ['wm'])if a and c else(None,_am,_MZ['wn'])if not _Q(b:=[]if b is None and c else b,list)else(b,None,None)
 def nordic_options(symbol,base,spot,today,stamp,orderbook=None,*,spot_currency=None,historical_volatility=None):
  F=base.replace('-',' ');f=_h5
  try:
   if not orderbook:P=_M(_i0.format(symbol=urllib.parse.quote(F)))[_ar]or[];O=next(i for g in P for i in g['instruments']if i.get(_aG)=='SHARES'and i.get(_ag,'').upper()==F.upper());orderbook=O[_aT];f=O.get(_ak)
   n,E,L=_a4(orderbook,a=True)
- except StopIteration:return _b(symbol,'UNDERLYING_NOT_FOUND','Nasdaq Nordic 回應未找到可核驗標的股票商品；是否上市未確認')
- except Exception:return _b(symbol,_am,'Nasdaq Nordic 期權鏈讀取或解析失敗')
+ except StopIteration:return _b(symbol,'UNDERLYING_NOT_FOUND',_MZ['wo'])
+ except Exception:return _b(symbol,_am,_MZ['wp'])
  if E:return _b(symbol,E,L or'')
  I=[_T(spot_currency)]+([]if f is _h5 else[_T(f)])
- if _bx in I:return _b(symbol,'UNDERLYING_CURRENCY_CONFLICT','標的報價或上市幣別與 SEK 不符；不推薦')
- if any(s!=_at for s in I):return _b(symbol,'UNDERLYING_CURRENCY_UNCONFIRMED','標的報價或上市幣別未確認為 SEK；不推薦')
+ if _bx in I:return _b(symbol,'UNDERLYING_CURRENCY_CONFLICT',_MZ['wg'])
+ if any(s!=_at for s in I):return _b(symbol,'UNDERLYING_CURRENCY_UNCONFIRMED',_MZ['wh'])
  j=False;b=False
  def z():
   if(H:=_a4(orderbook))[1]is None and H[0]is not None:return H[0]
@@ -276,12 +297,12 @@ def nordic_options(symbol,base,spot,today,stamp,orderbook=None,*,spot_currency=N
    S,V=_P(Z,v,today)
    if S=='CALL':a.append(V)
    o+=int(S==_bd)
- if not a:return _a7(_b(symbol,_bo,'Nasdaq Nordic 已回應買權列，但合約名稱／原生代號／履約價與到期日未能同時核驗；未解析者不可推定未上市'),n,a,v,spot,today,stamp)if o else _b(symbol,_aH,_bI)
+ if not a:return _a7(_b(symbol,_bo,_MZ['w14']),n,a,v,spot,today,stamp)if o else _b(symbol,_aH,_bI)
  l={e for e,_ in _g(today,stamp,_aj)}
  if not j and l and not _m([x[_aa]for x in a],today,stamp,_aj):
   if(q:=_try(z,None,(TypeError,ValueError,KeyError,AttributeError,OSError)))is None:b=True
   else:
-   if _a6([*n,*q])!=v:return _b(symbol,_bo,'Nasdaq Nordic 有互相衝突之合約根代號；同一標的訂單簿的跨次鏈回應未能同時核驗')
+   if _a6([*n,*q])!=v:return _b(symbol,_bo,_MZ['w15'])
    J={(x[_aa],x[_u])for x in a};K={(x[_aa],x[_u])for x in h}
    for sr in q:
     if _Q(vp:=_O(sr,v,today),dict)and vp[_aa]in l and(k:=(vp[_aa],vp[_u]))not in K:h.append(vp)or K.add(k)or(w:=True)
@@ -290,20 +311,19 @@ def nordic_options(symbol,base,spot,today,stamp,orderbook=None,*,spot_currency=N
  y=rules.expiry_day_open(rules.parse_utc_instant(stamp),_aj)
  def C(u,T,M):
   A=(_D if u==_an else _S)([c[_aa]for c in a],today,stamp,_aj);t=[c for c in a if A and c[_aa]==A.expiry.isoformat()];T,M=(0,(rules.weekly_window_end(today)-today).days)if u==_an else(T,M)
-  if t:U=[m for W,m in((any(c[_ah]==_bc for c in t),'合約單位非標準100股'),(any(c['ccy']==_bx for c in t),'合約幣別與 SEK 不符'),(any(c[_ah]==_ay or c['ccy']==_ay for c in t),'合約單位或幣別來源未確認'))if W];return f"本次回應有 {A.expiry.isoformat()}（{t[0]['dte']}天）{('週選'if u=='weekly'else'標準月選')}上市買權；{'、'.join(U)}，不推薦",'TERMS_REFUSED'
-  if o:return f"本次來源回應含無法解析之列；無法確認{('本週或下週'if u=='weekly'else'標準月選')}是否有買權",_bo
-  N=sorted({c[_aa]:c[_ai]for c in a if c[_ai]>=(0 if y else 1)}.items(),key=lambda i:(min(abs(i[1]-T),abs(i[1]-M))if u==_an else 0,i[1]))[:2];X='、'.join(f'{e}（{d}天）'for e,d in N);return f"本次回應有上市買權；{('所列到期不在本週或下週策略範圍'if u=='weekly'else'所列到期無標準月選（第三個星期五）')}"+(f'（最近到期 {X}）'if X else''),_aH
+  if t:U=[m for W,m in((any(c[_ah]==_bc for c in t),_MZ['w1c']),(any(c['ccy']==_bx for c in t),_MZ['w1d']),(any(c[_ah]==_ay or c['ccy']==_ay for c in t),_MZ['w1e']))if W];return _MZ['fq'].format(A.expiry.isoformat(),t[0]['dte'],'週選'if u=='weekly'else'標準月選','、'.join(U)),'TERMS_REFUSED'
+  if o:return _MZ['fr'].format('本週或下週'if u=='weekly'else'標準月選'),_bo
+  N=sorted({c[_aa]:c[_ai]for c in a if c[_ai]>=(0 if y else 1)}.items(),key=lambda i:(min(abs(i[1]-T),abs(i[1]-M))if u==_an else 0,i[1]))[:2];X='、'.join(f'{e}（{d}天）'for e,d in N);return _MZ['ft'].format('所列到期不在本週或下週策略範圍'if u=='weekly'else'所列到期無標準月選（第三個星期五）')+(f'（最近到期 {X}）'if X else''),_aH
  R=tuple('expiry dte strike bid ask oi volume'.split());G=lambda r:r['ccy']in(_at,_E)and r[_ah]==_at;Q=[{**{k:c[k]for k in R},_ah:100,_U9:c.get(_U9)}for c in a if G(c)];B=[{**{k:p[k]for k in R},_ah:100}for p in h if G(p)];D=_a7(_B(Q,symbol,spot,stamp,l=SEK,B=_i1,k=_a0.format(orderbook=orderbook),A=_e3,G='',o=_aj,D=symbol,v=C,g=today,e=[c[_aa]for c in a],s=_c3,z=B if w else None,j=historical_volatility),n,a,v,spot,today,stamp);return _i(D,today,stamp,_aj)if b else D
 _a8=lambda a:None if _Q(a,bool)or not _Q(a,(int,float))or not _jk(a)or a<=0 else _try(lambda:iso(datetime.fromtimestamp(a,_br)),None,(ValueError,OverflowError,OSError))
 def observe(symbol,today,stamp):
  import yfinance as yf;f=symbol.split('.')[0]if symbol.endswith(_U5)else symbol;t=yf.Ticker(symbol)
  # a US option response also holds the quote and the nearest chain; _j40 reuses both
  # shortcut: in the first 20 minutes after the open that quote can still be the opening price; read the chart instead if a slot ever runs then
- with _YS:
-  c=_try(t.option_chain)if'.'not in symbol else None;g=c and c.underlying or{}
-  # one failed read would cost the symbol the whole slot; a Ticker caches its failure, so ask a new one
-  for _ in 1,2:
-   if not _R(g.get('regularMarketPrice')):g=_try(yf.Ticker(symbol).get_history_metadata,{})
+ c=_try(t.option_chain)if'.'not in symbol else None;g=c and c.underlying or{}
+ # one failed read would cost the symbol the whole slot; a Ticker caches its failure, so ask a new one
+ for _ in 1,2:
+  if not _R(g.get('regularMarketPrice')):g=_try(yf.Ticker(symbol).get_history_metadata,{})
  _j1.chain=t,c;_j1.meta=symbol,g;price=_R(g.get('regularMarketPrice'))
  if not price:return
  a={_ag:symbol,'display':f,'price':price,_ak:g.get(_ak),'asof':_a8(g.get('regularMarketTime')),_cc:iso(utc_now()),_bh:'Yahoo Finance (unofficial, delayed)',_cd:f'https://finance.yahoo.com/quote/{symbol}'}
@@ -312,28 +332,30 @@ def observe(symbol,today,stamp):
  return h if h is not None else Observation(a,symbol,{})
 _g9=lambda symbol,today,stamp,a=math.inf:None if time.monotonic()>a else _try(lambda:observe(symbol,today,stamp))
 def collect(symbols,work,deadline):
- a=list(reversed(symbols));b={};d=threading.Lock()
+ if not symbols:return{}
+ b={};d=threading.Lock();q=list(reversed(symbols))
  def e():
   _j1.deadline=deadline
   try:
    while True:
     with d:
-     if not a or time.monotonic()>deadline:return
-     f=a.pop()
+     if not q or time.monotonic()>deadline:return
+     f=q.pop()
     g=work(f)
     with d:
      if time.monotonic()<=deadline:b[f]=g
   finally:
    if(s:=getattr(_j1,'nq',None))is not None:_try(s.close);_j1.nq=None
- c=[threading.Thread(target=e,name=f'observe-{i}',daemon=True)for i in range(min(_k1,len(symbols)))]
- for t in c:t.start()
- for t in c:t.join(None if math.isinf(deadline)else max(0.,deadline-time.monotonic()))
+ n=min(_k1,len(symbols))
+ with ThreadPoolExecutor(max_workers=n,thread_name_prefix='observe')as ex:
+  futs=[ex.submit(e)for _ in range(n)]
+  for fut in futs:fut.result(timeout=None if math.isinf(deadline)else max(0.,deadline-time.monotonic()))
  with d:return dict(b)
 def build(now,deadline_seconds=None):
  try:return _k2(now,_Y if deadline_seconds is None else deadline_seconds)
- finally:_e0[0]=math.inf;_SLOT[0]=False
+ finally:_e0[0]=math.inf;_SLOT[0]=False;_HVC.clear()
 def _k2(q,b):
- p=_CARRY[0];l=time.monotonic();i=_e0[0]=l+b;t=iso(q);_SLOT[0]=True;o=collect(['universe'],lambda _:_h9(q),l+b*_g4).get('universe')or _h0(q);d=[s for s in dict.fromkeys(universe()+list(o.get('se')or[])+list(o.get('us')or[])[:_h3])if s not in pending_deals()];j=collect(d,lambda s:_g9(s,rules.exchange_date(q,_aj if s.endswith(_U5)else _ab),t,i),i);n={};h={};c=[]
+ p=_CARRY[0];l=time.monotonic();i=_e0[0]=l+b;t=iso(q);_SLOT[0]=True;o=collect(['universe'],lambda _:_h9(q),l+b*_g4).get('universe')or _h0(q);d=[s for s in dict.fromkeys(universe()+list(o.get('se')or[])+list(o.get('us')or[])[:_h3])if s not in pending_deals()];_try(lambda:_preload_hv(d,t));j=collect(d,lambda s:_g9(s,rules.exchange_date(q,_aj if s.endswith(_U5)else _ab),t,i),i);n={};h={};c=[]
  for u in d:
   if(r:=j.get(u))is not None:
    n[u]=r[0]
@@ -345,8 +367,8 @@ def _k2(q,b):
   if(v:=g.get(_aW))in a:
    if(w:=g.get(_ap))in(_aR,_aE,_aH,_am,'EMPTY'):a[v].__setitem__(w.lower(),a[v][w.lower()]+1)
    if g.get(_az)and g.get(_aa):k=v,g[_bv],g[_aa];f[k]=f.get(k,False)or bool(g.get(_be))
- [a[v].__setitem__(_az,a[v][_az]+1)or a[v].__setitem__(_aL,a[v][_aL]+int(m))for(v,_,_),m in f.items()];return{_aM:'v213-market-observations-v2',_aJ:t,_K18:n,_bf:h,'note':'Delayed public observations; not an order, not a recommendation to trade.',_bu:{_bt:len(d),_ca:len(d)-len(j),'deadline_seconds':b,_bS:a}}
-_f2='v213-options-carry-v2';_g6='options_carry_forward.json';_j6='V213_OPTIONS_CARRY_STATE';_g5=8000000;PERIODS=_an,_af;_W='所選到期無有效雙邊報價';_V=_bF;_g3=_bg('^[A-Z0-9][A-Z0-9\\-]{0,15}$');_h2=frozenset(set('ticker strategy expiry dte spot currency multiplier quote_basis timestamp source provenance rights_status provider_id jurisdiction venue instrument_kind publication_scope suggestions middle_suggestion asof_date weekly_week monthly_rule strategies source_quote_date historical_volatility delta_model'.split()));_e4=_h2-set('middle_suggestion weekly_week monthly_rule strategies source_quote_date historical_volatility'.split());_g7=frozenset(set('role strike bid ask mid limit_price premium_per_contract period_yield annualized_yield upside_to_strike delta delta_basis iv oi volume spread_pct'.split()));_a9=lambda a=None:Path(b)if(b:=os.environ.get(_j6,'').strip())else(Path(a).parent if a is not None else ROOT/_ar/'cache')/_g6
+ [a[v].__setitem__(_az,a[v][_az]+1)or a[v].__setitem__(_aL,a[v][_aL]+int(m))for(v,_,_),m in f.items()];return{_aM:'v213-market-observations-v2',_aJ:t,_K18:n,_bf:h,'note':_MZ['w6'],_bu:{_bt:len(d),_ca:len(d)-len(j),'deadline_seconds':b,_bS:a}}
+_f2='v213-options-carry-v2';_g6='options_carry_forward.json';_j6='V213_OPTIONS_CARRY_STATE';_g5=8000000;PERIODS=_an,_af;_W=_MZ['w0'];_V=_bF;_g3=_bg('^[A-Z0-9][A-Z0-9\\-]{0,15}$');_h2=frozenset(set(_MZ['wu'].split()));_e4=_h2-set(_MZ['wv'].split());_g7=frozenset(set('role strike bid ask mid limit_price premium_per_contract period_yield annualized_yield upside_to_strike delta delta_basis iv oi volume spread_pct'.split()));_a9=lambda a=None:Path(b)if(b:=os.environ.get(_j6,'').strip())else(Path(a).parent if a is not None else ROOT/_ar/'cache')/_g6
 def _i2(b):
  if not _Q(b,dict)or not _e4<=set(b)<=_h2:return False
  a=b.get(_av);c=[*(a if _Q(a,list)else[]),*([b[_bl]]if _bl in b else[])];return(bool(c)or _Q(b.get(_al),dict))and all(_Q(i,dict)and set(i)==_g7 for i in c)

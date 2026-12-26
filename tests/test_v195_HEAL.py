@@ -2,6 +2,7 @@
 import json
 import os
 import random
+import shutil
 import sqlite3
 import ssl
 import subprocess
@@ -57,20 +58,54 @@ def fill(root, last_day, days, seed=195):
     store.close_safely(con)
 
 
-@pytest.fixture
-def live(tmp_path, monkeypatch):
-    """A production install as far as state_backup can tell, with its backup folder in tmp_path/second."""
-    root = tmp_path / "InvestorIntelligence" / "V213Runtime"
-    (root / "scripts").mkdir(parents=True)
-    write(root / sb.CONFIG, {"schema": "x", "target": str(tmp_path / "second"), "keep_newest": 3, "keep_months": 12, "max_total_mb": 2048, "min_free_mb": 1})
-    write(root / "data/cache/active_pool.json", {"members": []})
-    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
-    monkeypatch.setattr(sb, "OPERATION_MUTEXES", ("Local\\II_HEAL_" + tmp_path.name,))
-    fill(root, date(2026, 12, 16), 40)
-    con = store.connect(root / sb.DB)  # the write counters exist only for names written since they were introduced
+@pytest.fixture(scope="module")
+def _seed_templates(tmp_path_factory):
+    """Build the 60-company live DB and weekly+daily backup once per module; each test copies isolated files."""
+    base = tmp_path_factory.mktemp("heal_seed")
+    live_tpl = base / "live" / "InvestorIntelligence" / "V213Runtime"
+    (live_tpl / "scripts").mkdir(parents=True)
+    write(live_tpl / "data/cache/active_pool.json", {"members": []})
+    fill(live_tpl, date(2026, 12, 16), 40)
+    con = store.connect(live_tpl / sb.DB)
     with con:
         con.execute("DELETE FROM pit_rev WHERE symbol>'000010.KS'")
     con.close()
+    live_bytes = (live_tpl / sb.DB).read_bytes()
+
+    week_base = base / "week"
+    week_tpl = week_base / "InvestorIntelligence" / "V213Runtime"
+    shutil.copytree(live_tpl, week_tpl)
+    write(week_tpl / sb.CONFIG, {"schema": "x", "target": str(week_base / "second"), "keep_newest": 3, "keep_months": 12, "max_total_mb": 2048, "min_free_mb": 1})
+    prev_la = os.environ.get("LOCALAPPDATA")
+    prev_mx = sb.OPERATION_MUTEXES
+    os.environ["LOCALAPPDATA"] = str(week_base)
+    sb.OPERATION_MUTEXES = ("Local\\II_HEAL_SEED_" + week_base.name,)
+    try:
+        assert sb.run_daily(week_tpl, 600, NOW - timedelta(days=7), full=True).startswith("OK_mb=")
+        fill(week_tpl, date(2026, 12, 22), 5, seed=7)
+        assert sb.run_daily(week_tpl, 600, NOW - timedelta(days=1)).startswith("OK_mb=")
+    finally:
+        sb.OPERATION_MUTEXES = prev_mx
+        if prev_la is None:
+            os.environ.pop("LOCALAPPDATA", None)
+        else:
+            os.environ["LOCALAPPDATA"] = prev_la
+    return live_tpl, live_bytes, week_tpl, week_base / "second"
+
+
+_WEEK_CACHE = {}
+
+
+@pytest.fixture
+def live(tmp_path, monkeypatch, _seed_templates):
+    """A production install as far as state_backup can tell, with its backup folder in tmp_path/second."""
+    live_tpl, live_bytes, week_tpl, week_second = _seed_templates
+    root = tmp_path / "InvestorIntelligence" / "V213Runtime"
+    shutil.copytree(live_tpl, root)
+    write(root / sb.CONFIG, {"schema": "x", "target": str(tmp_path / "second"), "keep_newest": 3, "keep_months": 12, "max_total_mb": 2048, "min_free_mb": 1})
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
+    monkeypatch.setattr(sb, "OPERATION_MUTEXES", ("Local\\II_HEAL_" + tmp_path.name,))
+    _WEEK_CACHE[str(root)] = (live_bytes, week_tpl, week_second)
     return root
 
 
@@ -81,6 +116,27 @@ def log(root, phase="pit_repair"):
 
 def week(root):
     """Weekly copy of the 16th, six more days, daily backup of the 22nd, and prices of the 23rd that only the live database has."""
+    cached = _WEEK_CACHE.get(str(root))
+    if cached and (root / sb.DB).is_file() and (root / sb.DB).read_bytes() == cached[0]:
+        _, week_tpl, week_second = cached
+        shutil.copy2(week_tpl / sb.DB, root / sb.DB)
+        for tail in ("-wal", "-shm"):
+            p_src = Path(str(week_tpl / sb.DB) + tail)
+            p_dst = Path(str(root / sb.DB) + tail)
+            if p_src.is_file():
+                shutil.copy2(p_src, p_dst)
+            else:
+                p_dst.unlink(missing_ok=True)
+        dst_second = root.parents[1] / "second"
+        if dst_second.exists():
+            shutil.rmtree(dst_second)
+        shutil.copytree(week_second, dst_second)
+        log_src = week_tpl / "data/v342-publication/run.log"
+        if log_src.is_file():
+            log_dst = root / "data/v342-publication/run.log"
+            log_dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(log_src, log_dst)
+        return
     assert sb.run_daily(root, 600, NOW - timedelta(days=7), full=True).startswith("OK_mb=")
     fill(root, date(2026, 12, 22), 5, seed=7)
     assert sb.run_daily(root, 600, NOW - timedelta(days=1)).startswith("OK_mb=")
@@ -163,6 +219,14 @@ def test_a_healthy_database_is_never_replaced(live, monkeypatch):
     raw = path.read_bytes()
     kept = lambda: path.read_bytes() == raw and not (live / sb.DAMAGED).exists()
     assert not sb.repair(live, "wrong hint", 900, NOW) and kept() and log(live)[-1] == ["REFUSED", "HEALTHY"]
+    orig_connect = store.connect
+    def fast_ro_connect(p, *, readonly=False):
+        if not readonly:
+            return orig_connect(p, readonly=False)
+        c = sqlite3.connect(f"file:{Path(p).resolve().as_posix()}?mode=ro", uri=True, timeout=0.05)
+        c.execute("PRAGMA busy_timeout=50")
+        return c
+    monkeypatch.setattr(store, "connect", fast_ro_connect)
     holder = sqlite3.connect(path, isolation_level=None)
     holder.execute("PRAGMA locking_mode=EXCLUSIVE")
     holder.execute("BEGIN EXCLUSIVE")
@@ -171,6 +235,7 @@ def test_a_healthy_database_is_never_replaced(live, monkeypatch):
     assert not sb.repair(live, "locked", 900, NOW) and log(live)[-1] == ["REFUSED", "UNREADABLE"]
     holder.execute("ROLLBACK")
     holder.close()
+    monkeypatch.setattr(store, "connect", orig_connect)
     monkeypatch.setattr(sb, "REPAIR_SECONDS", -1)
     assert not sb.repair(live, "no time", -1, NOW) and log(live)[-1] == ["REFUSED", "UNREADABLE"] and kept()
 
@@ -392,7 +457,7 @@ def test_a_lost_database_write_is_not_reported_as_ok(live, monkeypatch):
     write(live / "data/cache/universe_prices/bars/000001.KS.json", [[20261222, 10.0, 10.0, 5000.0]])
     monkeypatch.setattr(collect, "rights_gate", lambda *a: [])
     monkeypatch.setattr("build_price_shards.bars_file", lambda folder, ticker: Path(folder) / f"{ticker}.json")
-    run = {"nonsec_fundamentals": lambda: collect.collect_nonsec_fundamentals(live, NOW, fetch=lambda url: b"", force=True),
+    run = {"nonsec_fundamentals": lambda: collect.collect_nonsec_fundamentals(live, NOW, fetch=lambda url: b"", force=True, sleep_fn=lambda _: None),
            "prices_fx": lambda: collect.collect_prices_fx_job(live, NOW, force=True, collect=lambda **k: prices)}
     assert {name: job()["status"] for name, job in run.items()} == {"nonsec_fundamentals": "PARTIAL", "prices_fx": "OK"}  # partial: the feeds answered nothing
     raw = (live / sb.DB).read_bytes()
@@ -577,9 +642,22 @@ def test_a_certificate_outside_its_dates_means_a_wrong_clock(monkeypatch, code, 
         assert v342_cycle._server_time() is None
 
 
+@pytest.fixture(scope="module")
+def _wrong_clock_runs(tmp_path_factory):
+    from concurrent.futures import ThreadPoolExecutor
+
+    def run_one(scenario):
+        work = tmp_path_factory.mktemp(scenario)
+        return subprocess.run([sys.executable, "-B", __file__, scenario, str(work)], capture_output=True, encoding="utf-8", errors="replace", timeout=900)
+
+    with ThreadPoolExecutor(2) as ex:
+        futs = {sc: ex.submit(run_one, sc) for sc in ("clock_wrong", "clock_recovery")}
+        return {sc: f.result() for sc, f in futs.items()}
+
+
 @pytest.mark.parametrize("scenario", ["clock_wrong", "clock_recovery"])
-def test_one_run_with_a_wrong_clock_never_stops_the_bot(tmp_path, scenario):
-    done = subprocess.run([sys.executable, "-B", __file__, scenario, str(tmp_path)], capture_output=True, encoding="utf-8", errors="replace", timeout=900)
+def test_one_run_with_a_wrong_clock_never_stops_the_bot(_wrong_clock_runs, scenario):
+    done = _wrong_clock_runs[scenario]
     assert done.returncode == 0, done.stderr[-3000:]
 
 

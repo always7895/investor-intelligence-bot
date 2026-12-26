@@ -58,7 +58,7 @@ Private LINE research bot on free public data. A Windows PC collects hourly and 
 
 - 臺灣證券交易所、證券櫃檯買賣中心、臺灣期貨交易所、經濟部開放資料（年度見各卡片的資料日期）：此開放資料依政府資料開放授權條款 (Open Government Data License) 進行公眾釋出，使用者於遵守本條款各項規定之前提下，得利用之。<https://data.gov.tw/license>
 - U.S. Bureau of Labor Statistics (PPI), retrieved at most 35 days before the card date: BLS.gov cannot vouch for the data or analyses derived from these data after the data have been retrieved from BLS.gov.
-- SEC EDGAR; FRED; U.S. Treasury; European Central Bank (FX); Wikidata (CC0); Wikipedia (CC BY-SA 4.0).
-- 公告與新聞 / notices & headlines (source on card): DART, AFM, TDnet, HKEX, ASX, Google News, 中央社, 自由時報, GlobeNewswire, PR Newswire, CNBC, Nasdaq。
+- SEC EDGAR; FRED; Eurostat; U.S. Treasury; European Central Bank (FX); Wikidata (CC0); Wikipedia (CC BY-SA 4.0).
+- 公告與新聞 / notices (source on card): DART, AFM, TDnet, HKEX, ASX, Google News, 中央社, 自由時報, GlobeNewswire, PR Newswire, CNBC, Nasdaq EU。
 - Yahoo Finance、Nasdaq、ASX 等未授予轉載權：[審查 / rights review](docs/PUBLIC_OPTIONS_PROVIDER_RIGHTS_REVIEW.md)。
 - 開發規則 / For agents: [AGENTS](AGENTS.md), [CLAUDE](CLAUDE.md).

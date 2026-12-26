@@ -18,7 +18,7 @@ NO_ANSWER_DAYS = 3
 _SCFG = (cp.safe_read_json(Path(__file__).resolve().parents[1] / "config/bottleneck-search-catalog-v1.json") or {}).get("silence_cfg") or {}
 CLOSED_DAYS = dict(_SCFG.get("closed_days") or {})
 PAUSE_DAYS = 10
-OTHER = tuple((int(d), p) for d, p in (_SCFG.get("other") or ()))
+OTHER = tuple((int(d), p) for d, p in (_SCFG.get("other") or ())) + ((45, "NASDAQ_EU"),)
 PRICE_ROW = {"US": "美股股價", "TAIWAN": "台股股價"}
 
 

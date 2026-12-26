@@ -481,6 +481,17 @@ class SortedBars(list):
  def insert(self,i,v):self._sorted_ok=False;return super().insert(i,v)
  sort=list.sort
 def load_bars(bars_dir,ticker):return _hn(lambda:[]if not _7(a:=D0(cp.read_shared(bars_file(bars_dir,ticker))),list)else SortedBars(a,sorted_ok=True)if(c:=0,bool(a)and all(type(b)is list and len(b)>=2 and type(b[0])is int and 19000101<=b[0]<=99991231 and b[0]>=c and[c:=b[0]]for b in a))[-1]else a,list,(OSError,ValueError))
+def load_bars_tail(path,n=30):
+ try:
+  p=Path(path);sz=p.stat().st_size;w=max(4096,130*n)
+  if sz>w:
+   with p.open('rb')as f:f.seek(sz-w);d=f.read()
+   i=len(d)
+   for _ in range(n):
+    if(i:=d.rfind(b'[',0,i))<1:break
+   if i>0 and _7(c:=D0(b'['+d[i:]),list)and len(c)>=n and all(_7(b,list)and len(b)>1 and type(b[0])is int for b in c):return c[-n:]
+  return a[-n:]if sz and _7(a:=D0(cp.read_shared(p)),list)else[]
+ except(OSError,ValueError):return[]
 _fetch_bars_with_meta=lambda ticker,fetch_fn,limiter,start,end,sleep_fn,now=None:(lambda a:parse_bars_with_meta(_m(_z.format(symbol=_qt(ticker),period1=a(start),period2=a(end)+86400),fetch_fn,limiter,e=sleep_fn)[0],now))(lambda d:int(datetime(d.year,d.month,d.day,tzinfo=_ac).timestamp()));fetch_bars=lambda ticker,fetch_fn,limiter,start,end,sleep_fn:_fetch_bars_with_meta(ticker,fetch_fn,limiter,start,end,sleep_fn)[0];_H=fetch_bars
 def liquidity(bars,asof):return None if not(a:=[b for b in bars if b[0]<=_Z(asof)])else(lambda c,vs:(lambda d:{'last':_b5(a[-1][0]).isoformat(),'px':a[-1][1],_aE:round(d,2),'n60':len(c),'price_ok':a[-1][1]>=_G,'dv_ok':len(c)>=_e and d>=_b,'tiers':{k:len(c)>=_e and d>=v for k,v in _d7.items()}})(statistics.median(vs)if vs else 0.))(a[-_d8:],[b[1]*b[3]for b in a[-_d8:]if b[3]is not None])
 def terminal_reason(recent,last_bar,today,sic=None):

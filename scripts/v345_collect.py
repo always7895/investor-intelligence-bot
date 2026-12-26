@@ -74,8 +74,8 @@ def _c7(g):
  c=D3(g);e=[_k5(b,'rpOwnerCik')for b in c.iter()if _c4(b.tag)=='reportingOwner'];a=[]
  for f in c.iter():
   b=f
-  if not _c4(b.tag)!='nonDerivativeTransaction':a.append({_bN:_a9(_k5(b,'transactionDate')),_cb:_k5(b,'transactionCode').upper(),_ar:_b8(_k5(b,'transactionShares')),_dV:_b8(_k5(b,'sharesOwnedFollowingTransaction')),_eF:_k5(b,'directOrIndirectOwnership').upper()})
- return{_K18:_k5(c,'issuerTradingSymbol').upper(),_aO:_k5(c,_ga),'owners':[d for d in e if d],_fJ:a}
+  if not _c4(b.tag)!='nonDerivativeTransaction':a.append({_bN:_a9(_k5(b,'transactionDate')),_cb:_k5(b,'transactionCode').upper(),_ar:_b8(_k5(b,'transactionShares')),_dV:_b8(_k5(b,'sharesOwnedFollowingTransaction')),_eF:_k5(b,'directOrIndirectOwnership').upper(),'px':_b8(_k5(b,'transactionPricePerShare'))})
+ return{_K18:_k5(c,'issuerTradingSymbol').upper(),_aO:_k5(c,_ga),'owners':[d for d in e if d],'title':_k5(c,'officerTitle'),'t10b5':_k5(c,'aff10b5One').lower()in('1','true'),_fJ:a}
 def _m2(a):
  for b in a:
   try:
@@ -510,6 +510,12 @@ def collect_nonsec_fundamentals(root,now,*,fetch=None,force=False,deadline=None,
  own=set(_try(lambda:active_pool.symbols(ah),[],Exception)) # a member's new quarter must not wait a week
  def _clean_fresh(sym):return not force and(ts:=af.get(sym))is not None and(dt:=_n(ts))is not None and 0<=(now-dt).total_seconds()<(1 if sym in own else 7)*86400 and('.'not in sym or not gu.nonsec_needs_repair(ae.get(sym),fetched_at_ts=ts,now=now,market=gu.market_code_of(sym)))or not force and(fa:=ak.get(sym))is not None and(fdt:=_n(fa))is not None and 0<=(now-fdt).total_seconds()<86400
  ac=0;aE={};an=[];aH=(now-timedelta(30)).strftime(_dI);aV=int((ax.get(_eb)or{}).get('nonsec_backfill_reserve',40));aP=max(1,au-aV)if any(len((ae.get(s)or{}).get(_bP)or())<6 for s in aq)else au;ak={str(k).upper():str(v)for k,v in(old.get('failed_at')or{}).items()if str(v)>=aH}
+ if ag is not None:
+  ds=[s.upper()for s in aq if not _clean_fresh(s)]
+  for ix in range(0,len(ds),200):
+   ch=ds[ix:ix+200]
+   for s in ch:aE[s]=set()
+   for s,m_,e_ in _try(lambda c=ch:ag.execute(f"SELECT DISTINCT symbol,metric,period_end FROM fundamentals_pit WHERE symbol IN ({','.join('?'*len(c))})",c).fetchall(),(),(gps.sqlite3.Error,)):aE[s].add((m_,e_))
  try:
   for sym in aq:
    if _clean_fresh(sym):continue
@@ -650,6 +656,22 @@ def sync_price_shards_to_pit(root,today=None,now=None,skip=()):
     x,_,e=k.partition('|');y=inv.get((m,k))or(k.replace('.','-')if m=='US'else k+(_bw if r[-1]in tp else _U5)if m=='TAIWAN'else e.replace('.','-').replace(' ','-')+eu.get(x,'?')if m=='EUROPE'else k.rstrip('.').replace('.','-').replace(' ','-')+'.L'if m=='UK'else k.replace(' ','-').rstrip('.')+{'JAPAN':'.T','HK':'.HK'}.get(m,'?'))
     if len(y)<=15 and set(y)<=t05._TICKER_OK and mc(y)[0]==m:rows.append((y,d,p,str(r[3]or mc(y)[1])))
  return{_i:_ab,_4:rows and _pit_write(root,lambda db:_pit_shard_rows(db,rows,str(_DI(t)-timedelta(10))))or 0,_eb:len(rows)}
+def consensus_13f(fetch,index,now,cusip_map=None,primary_positions=None):
+ fds=(_try(lambda:_i2(CUSIP_MAP),{})or{}).get('consensus_funds')or()
+ if not fds:return None
+ cm=load_cusip_map()if cusip_map is None else cusip_map;bt,mt={},[]
+ for p in primary_positions or():
+  if p.get(_ak)and(p.get(_bE)or 0)>0:bt.setdefault(p[_ak],set()).add('leopold')
+ for f in fds:
+  cid,fid=str(f.get('cik')or'').zfill(10),str(f.get('id')or'')
+  if not fid or cid==CIK:continue
+  try:
+   if not(h:=_y(_C(D0(fetch(f'https://data.sec.gov/submissions/CIK{cid}.json').decode())[_bh][_bK]),now.date())):continue
+   per=max(h);_,rs,_,(_,fl)=_a8(fetch,h[per],A=cid);tp=[x[_ak]for x in sorted(_h(rs,index,cm)[0].values(),key=lambda r:-r[_bS])if x.get(_ak)and(x.get(_bE)or 0)>0][:15]
+   for t in tp:bt.setdefault(t,set()).add(fid)
+   mt.append({'id':fid,'name':str(f.get('name')or fid),'style':str(f.get('style')or''),'period':per,'filed':fl,'top':tp[:8]})
+  except Exception:continue
+ return{'funds':mt,'overlap':{t:sorted(fs)for t,fs in sorted(bt.items())if len(fs)>=2}}if mt else None
 def collect_leopold_13f(root,now,*,fetch=None,force=False,deadline=None,clock_fn=_Tm,sleep_fn=time.sleep,max_rps=_g6):
  m=_a[_aB];e=_e2(root,_aB);c=e.with_name('leopold_13f_t10_attempt.json')
  if deadline is not None and deadline-clock_fn()<_c9:return{_k:_aB,_i:_bn}
@@ -660,6 +682,7 @@ def collect_leopold_13f(root,now,*,fetch=None,force=False,deadline=None,clock_fn
  except _ac:return{_k:_aB,_i:_aQ,_ag:d[_ag]}
  except Exception as n:return h({_k:_aB,_i:_fF,_cC:type(n).__name__,_ag:d[_ag]})
  if a.get(_cP)!='COMPLETE':return h({_k:_aB,_i:'PARTIAL_KEPT_PREVIOUS',_cP:a.get(_cP),_ag:d[_ag]})
+ if fetch is None and(cs:=_try(lambda:consensus_13f(_j(g,j,_r(),SEC_LOCK_WAIT_SECONDS,f=LEOPOLD_13F_MAX_REQUESTS,n='LEOPOLD_13F_BUDGET_EXHAUSTED',d=deadline,c=clock_fn,a=d),i,now,primary_positions=a.get(_co)))):a['consensus_13f']=cs
  c.unlink(missing_ok=True);atomic_write_bytes(e,json.dumps(a,ensure_ascii=False,allow_nan=False).encode());return{_k:_aB,_i:_ab,_bu:a['filing'][_bu],_ag:d[_ag]}
 _s0=lambda v:[str(r[0])for r in v.get('k8')or()if _7(r,(list,tuple))and r]+[str(r[1])for r in v.get('kl')or()if _7(r,(list,tuple))and len(r)>1]+[str(x[0])for k,x in((v.get(_bz)or{}).items()if _7(v.get(_bz),dict)else())if k!='b5'and _7(x,(list,tuple))and x]+[str(d)for d in((v.get(_bz)or{}).get('b5')or()if _7(v.get(_bz),dict)else())if _7(d,str)]
 def collect_sec_filings(root,now,*,fetch=None,limiter=None,max_rps=DEFAULT_SEC_RPS,lock_wait_seconds=SEC_LOCK_WAIT_SECONDS,deadline=None,clock_fn=_Tm,force=False,cache_dir=None):
@@ -803,7 +826,7 @@ def run_all(root,*,collectors=COLLECTOR_ORDER,now=None,sec_batch_size=_s,sec_max
  if _slot_busy(root,a,cadence.COLLECTOR_TASK_LIMIT_MINUTES):return{_bb:_dG,_eB:_iso(a),_dh:[],_am:0,_et:'SLOT_WINDOW_OVERLAP',_dR:0}
  j={_bp:collect_macro_industry,_cj:_f1,_cr:_k2,_aF:collect_identity_shards};l={_ay:lambda:collect_sec_companyfacts(root,a,batch_size=sec_batch_size,max_rps=sec_max_rps,deadline=b,clock_fn=clock_fn,force=force),_aK:lambda:_f0(root,a,T=force,D=b,C=clock_fn),_aI:lambda:collect_prices_fx_job(root,a,force=force,deadline=b,clock_fn=clock_fn),_av:lambda:collect_nonsec_fundamentals(root,a,force=force,deadline=b,clock_fn=clock_fn),_br:lambda:collect_tw_regulatory(root,a,force=force),_aB:lambda:collect_leopold_13f(root,a,force=force,deadline=b,clock_fn=clock_fn),_aW:lambda:collect_sec_filings(root,a,force=force,deadline=b,clock_fn=clock_fn,max_rps=sec_max_rps),_aX:lambda:_i5(root,a,force=force,deadline=b,clock_fn=clock_fn,max_rps=sec_max_rps),_ap:lambda:collect_universe_prices(root,a,deadline=b,clock_fn=clock_fn,max_rps=sec_max_rps),_aG:lambda:_g2(root,a,W=False,H=b,G=clock_fn,N=sec_max_rps)}
  T,n=_try(lambda:dict(_rj(_turns(root))),{}),0;save=lambda:_try(lambda:atomic_write_json(_turns(root),T),None,Exception)
- for c in(c for c in collectors if(_req(c in _a,f'UNKNOWN_COLLECTOR:{c}'),not(_w(i,a,clock_fn,b)and(d.append({_k:c,_i:_bn}),True)[-1]))[-1]if not((k:=rights_gate(root,c,a))and(d.append({_k:c,_i:_cO,_db:k}),True)[-1])):
+ for c in(c for c in collectors if(_req(c in _a,f'UNKNOWN_COLLECTOR:{c}'),not(_w(i,a,clock_fn,b)and(d.append({_k:c,_i:_bn}),True)[1]))[1]if not((k:=rights_gate(root,c,a))and(d.append({_k:c,_i:_cO,_db:k}),True)[1])):
   was,T[c]=T.get(c,''),_iso(a);n+=1;save()
   try:
    if c in _e9:p=_ss(lambda:j[c](root,a,force=force,runner=g),lambda:{_k:c,_i:_aQ},_ac)
@@ -1137,8 +1160,18 @@ def s1_order_rows(rows):
  for r in rows:
   if len(kept)<_h7 and(not r[5]or cp.s1_ask('order_sentence',{'sentence':r[5]},priority=3)!='NOT_ORDER'):kept.append(r[:5])
  return kept
+def form4_insider(rc,cik,td,get,pv=None):
+ sn=set((pv or{}).get('f4x')or[]);kp=[r for r in(pv or{}).get('f4')or[]if _7(r,list)and len(r)>=6 and(x:=_q1(str(r[0]),td))is not None and 0<=x<=30];o=[];dn=set(sn)
+ for _,fl,ac,dc,_ in sorted((r for r in _rows(rc)if r[0]in('4','4/A')and str(r[3]).lower().endswith('.xml')and(x:=_q1(r[1],td))is not None and 0<=x<=30),key=lambda r:(r[1],r[2]),reverse=1)[:4]:
+  aid=ac.replace('-','')
+  if aid in dn or not(pt:=_X(cik,ac,dc))or(rw:=_read(get,EDGAR+pt))is None:continue
+  dn.add(aid)
+  if not(ps:=_try(lambda:_c7(rw),None,(ET.ParseError,OSError,KeyError,ValueError,TypeError))):continue
+  for tx in ps.get(_fJ)or():
+   if tx[_cb]in('P','S')and tx[_ar]and tx[_ar]>0:o.append([tx[_bN]or fl,tx[_cb],round(tx[_ar],2),round(tx[_ar]*tx['px'],0)if tx.get('px')else None,int(bool(ps.get('t10b5'))),pt])
+ return sorted({(r[0],r[1],r[2],r[5]):r for r in kp+o}.values(),key=lambda r:(r[0],r[5]),reverse=1)[:6],sorted(dn&{a.replace('-','')for _,_,a,_,_ in _rows(rc)})
 def _m7(a,d,b,h,f=None,g=None,c=''):
- a,verdicts=drop_false_killers(a,d,b,h,(g or{}).get('kc')if(g or{}).get('pv')==_J else None);i,l=_r5(a,d,b,h,c,g);j={k:v for k,v in(('on',s1_order_rows(i)),('oq',i),('nx',l),('ma',_r3(a,d,b)),('k8',_s2(a,d,b)),('kl',killers_meta(a,d,b)),('kc',verdicts))if v};e=shelf_and_prospectus(a,d,b,h,g)
+ a,verdicts=drop_false_killers(a,d,b,h,(g or{}).get('kc')if(g or{}).get('pv')==_J else None);i,l=_r5(a,d,b,h,c,g);f4,f4x=form4_insider(a,d,b,h,g);j={k:v for k,v in(('on',s1_order_rows(i)),('oq',i),('nx',l),('f4',f4),('f4x',f4x),('ma',_r3(a,d,b)),('k8',_s2(a,d,b)),('kl',killers_meta(a,d,b)),('kc',verdicts))if v};e=shelf_and_prospectus(a,d,b,h,g)
  if docs:=e.pop('sp',None):j['sp']=docs
  said=[]
  if(e.get('p',[0,0,0])[2]and not e.get('s1')or e.get('sh')or _d8(f,a,d,b))and(q:=_h4(a,d,b,f,h,g,said)):

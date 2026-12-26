@@ -362,9 +362,13 @@ def test_collector_and_its_children_end_with_the_wrapper(tmp_path):
         finally:
             k.CloseHandle(ctypes.c_void_p(handle))
 
-    for seconds, code in ((600, "WRAPPER_GONE"), (1, "TASK_LIMIT")):
+    from concurrent.futures import ThreadPoolExecutor
+
+    def run_case(seconds, code):
+        sub = tmp_path / code
+        sub.mkdir(parents=True, exist_ok=True)
         p = subprocess.Popen(
-            [sys.executable, "-c", wrapper, collector, str(tmp_path), str(seconds)], stdout=subprocess.PIPE, text=True
+            [sys.executable, "-c", wrapper, collector, str(sub), str(seconds)], stdout=subprocess.PIPE, text=True
         )
         try:
             pids = [int(p.stdout.readline()), int(p.stdout.readline())]
@@ -373,14 +377,19 @@ def test_collector_and_its_children_end_with_the_wrapper(tmp_path):
                 p.kill()
             end = time.monotonic() + 60
             while any(map(alive, pids)) and time.monotonic() < end:
-                time.sleep(0.2)
+                time.sleep(0.05)
             assert not any(map(alive, pids))
         finally:
             p.kill()
             p.stdout.close()
             p.wait()
-        log = (tmp_path / "data/v342-publication/run.log").read_text().splitlines()
+        log = (sub / "data/v342-publication/run.log").read_text().splitlines()
         assert log[-1].split("\t")[1:] == ["offslot", "FAILED", code]
+
+    with ThreadPoolExecutor(2) as ex:
+        futs = [ex.submit(run_case, seconds, code) for seconds, code in ((600, "WRAPPER_GONE"), (1, "TASK_LIMIT"))]
+        for fut in futs:
+            fut.result()
 
 
 # ---- property tests for fixes of earlier versions that no test covered (bugs-b #0, #3, #4, #9)

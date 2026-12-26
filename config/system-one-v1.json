@@ -200,6 +200,40 @@
     "UNCLEAR": "The headline does not show it."
    },
    "note": "Off: too few real headlines to measure."
+  },
+  "pricing_power_sentence": {
+   "enabled": false,
+   "version": 1,
+   "max_chars": 500,
+   "threshold": 0.95,
+   "alone": {},
+   "harmful": [
+    "OVERSUPPLY_CUT"
+   ],
+   "instructions": "A sentence from an issuer filing or release describing product pricing, allocation, or supply conditions. What does it state?",
+   "criteria": {
+    "TIGHT_PRICING": "States price increases, allocation limits, sold-out capacity, extended lead times, or firm pricing power.",
+    "OVERSUPPLY_CUT": "States price cuts, excess inventory, discounting, demand softness, or utilization cuts due to oversupply.",
+    "NEUTRAL": "Routine commentary without clear pricing power or oversupply evidence."
+   },
+   "note": "Off pending >= 40 labelled cases with >= 97% measured precision and zero harmful false negatives."
+  },
+  "capex_discipline_sentence": {
+   "enabled": false,
+   "version": 1,
+   "max_chars": 500,
+   "threshold": 0.95,
+   "alone": {},
+   "harmful": [
+    "DILUTIVE_MA"
+   ],
+   "instructions": "A sentence from an issuer filing describing capital expenditure or an acquisition. How is capital allocation characterized?",
+   "criteria": {
+    "BACKED_CAPEX": "States capacity expansion backed by customer prepayments, long-term supply agreements, or high-return internal cash flow.",
+    "DILUTIVE_MA": "States debt-funded or share-dilutive acquisition, goodwill-heavy deal, or speculative expansion without contracted demand.",
+    "NEUTRAL": "Routine capital expenditure or corporate update without clear capital-discipline signal."
+   },
+   "note": "Off pending >= 40 labelled cases with >= 97% measured precision and zero harmful false negatives."
   }
  }
 }

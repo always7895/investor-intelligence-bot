@@ -498,42 +498,32 @@ def refresh_filings(root: Path, symbols: dict, now: datetime, fetch, budget: int
     store = root / STORE
     state = cp.safe_read_json(store / "state.json") or {}
     day, today = now.date().isoformat(), now.date()
-    if state.get("day") != day:
-        state = {**state, "day": day, "requests": 0}
+    if state.get("day") != day: state = {**state, "day": day, "requests": 0}
     rows = state.setdefault("rows", {})
-
     def spend(url: str) -> bytes:
-        if state["requests"] >= budget or stop():
-            raise TimeoutError("SEC_BUDGET")
+        if state["requests"] >= budget or stop(): raise TimeoutError("SEC_BUDGET")
         state["requests"] += 1
         body = fetch(url)
         cp.req(body.strip(), "SEC_EMPTY_ANSWER")
         return body
-
-    due = lambda row: not row.get("checked") or (today - date.fromisoformat(row["checked"])).days >= (RETRY_DAYS if row.get("error") else RECHECK_DAYS) or bool(row.get("accn")) and not row.get("error") and stored(root, row["accn"]) is None
-    for symbol, cik in sorted(symbols.items(), key=lambda x: (rows.get(x[0]) or {}).get("checked") or ""):
-        row = rows.get(symbol) or {}
-        if row.get("cik") != cik:
-            row = {"cik": cik}
-        if not due(row):
-            continue
+    due = lambda r: not r.get("checked") or (today - date.fromisoformat(r["checked"])).days >= (RETRY_DAYS if r.get("error") else RECHECK_DAYS) or bool(r.get("accn")) and not r.get("error") and stored(root, r["accn"]) is None
+    for sym, cik in sorted(symbols.items(), key=lambda x: (rows.get(x[0]) or {}).get("checked") or ""):
+        row = rows.get(sym) or {}
+        if row.get("cik") != cik: row = {"cik": cik}
+        if not due(row): continue
         try:
-            answer = json.loads(spend(f"https://data.sec.gov/submissions/CIK{cik:010d}.json"))
-            cp.req(int(answer.get("cik", -1)) == cik and "recent" in answer.get("filings", {}), "SEC_SUBMISSIONS_CIK_MISMATCH")
-            filing = latest_annual(answer)
-            if filing and stored(root, filing["accn"]) is None:
-                cp.atomic_write_json(store / f"{filing['accn']}.json", read_filing(cik, filing, spend))
-            rows[symbol] = {"cik": cik, "checked": day, **(filing or {})}
-        except TimeoutError as error:
-            if str(error) == "SEC_BUDGET":
-                break
-            rows[symbol] = {**row, "checked": day, "error": "TimeoutError"}
-        except policy.SecLockBusy:
-            break  # a publication is reading the SEC now
-        except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
-            rows[symbol] = {**row, "checked": day, "error": type(error).__name__}
-            if isinstance(error, urllib.error.HTTPError) and error.code in (403, 429):
-                break
+            ans = json.loads(spend(f"https://data.sec.gov/submissions/CIK{cik:010d}.json"))
+            cp.req(int(ans.get("cik", -1)) == cik and "recent" in ans.get("filings", {}), "SEC_SUBMISSIONS_CIK_MISMATCH")
+            fl = latest_annual(ans)
+            if fl and stored(root, fl["accn"]) is None: cp.atomic_write_json(store / f"{fl['accn']}.json", read_filing(cik, fl, spend))
+            rows[sym] = {"cik": cik, "checked": day, **(fl or {})}
+        except TimeoutError as e:
+            if str(e) == "SEC_BUDGET": break
+            rows[sym] = {**row, "checked": day, "error": "TimeoutError"}
+        except policy.SecLockBusy: break
+        except (OSError, ValueError, KeyError, TypeError, AttributeError) as e:
+            rows[sym] = {**row, "checked": day, "error": type(e).__name__}
+            if isinstance(e, urllib.error.HTTPError) and e.code in (403, 429): break
         finally:
             store.mkdir(parents=True, exist_ok=True)
             cp.atomic_write_json(store / "state.json", state)
@@ -541,124 +531,90 @@ def refresh_filings(root: Path, symbols: dict, now: datetime, fetch, budget: int
 
 
 def refused(root: Path) -> bool:
-    """Every company tried today failed: the SEC blocks us or is down."""
-    state = cp.safe_read_json(root / STORE / "state.json") or {}
-    today = [r for r in (state.get("rows") or {}).values() if r.get("checked") == state.get("day")]
-    return bool(today) and all(r.get("error") for r in today)
+    st = cp.safe_read_json(root / STORE / "state.json") or {}
+    td = [r for r in (st.get("rows") or {}).values() if r.get("checked") == st.get("day")]
+    return bool(td) and all(r.get("error") for r in td)
 
 
 def filing_fields(root: Path, row: dict | None, today: date) -> tuple[dict, dict | None, dict]:
-    """(card fields, parsed filing, evidence)"""
     empty = lambda reason: ({"pr": None, "prR": reason, "cu": None, "cuR": reason, "src": None}, None, {})
-    if not row:
-        return empty(R_PENDING)
-    if not row.get("accn"):
-        return empty(R_FETCH if row.get("error") else R_NO_FILING)
-    filing = stored(root, row["accn"])
-    if not filing:
-        return empty(R_FETCH if row.get("error") else R_PENDING)
-    if not filing["end"]:
-        return empty(R_NO_TOTAL)
-    if not _is_recent(filing["end"], today, STALE_DAYS):
-        return empty(R_OLD)
-    source = f"（{row['form']} {'FY' + str(filing['fy']) if filing['fy'] else '年度至 ' + filing['end'][:7]}）"
-    parts, reason = revenue_parts(filing)
-    split = split_text(parts, source) if parts else None
-    customer, sentence = customer_text(filing)
-    fields = {
-        "pr": split, "prR": None if split else reason or R_LONG,
-        "cu": customer + source if customer and len(customer + source) <= MAX_TEXT else customer, "cuR": None if customer else R_NO_CUSTOMER,
-        "src": row["accn"],
-    }
-    return fields, filing, {"cu": sentence, "pr": [[n, round(v * 100, 2)] for n, v in parts], "url": f"https://www.sec.gov/Archives/edgar/data/{row['cik']}/{row['accn'].replace('-', '')}/{row['doc']}"}
+    if not row: return empty(R_PENDING)
+    if not row.get("accn"): return empty(R_FETCH if row.get("error") else R_NO_FILING)
+    fl = stored(root, row["accn"])
+    if not fl: return empty(R_FETCH if row.get("error") else R_PENDING)
+    if not fl["end"]: return empty(R_NO_TOTAL)
+    if not _is_recent(fl["end"], today, STALE_DAYS): return empty(R_OLD)
+    src = f"（{row['form']} {'FY' + str(fl['fy']) if fl['fy'] else '年度至 ' + fl['end'][:7]}）"
+    parts, reason = revenue_parts(fl)
+    split = split_text(parts, src) if parts else None
+    cust, sent = customer_text(fl)
+    return {"pr": split, "prR": None if split else reason or R_LONG, "cu": cust + src if cust and len(cust + src) <= MAX_TEXT else cust, "cuR": None if cust else R_NO_CUSTOMER, "src": row["accn"]}, fl, {"cu": sent, "pr": [[n, round(v * 100, 2)] for n, v in parts], "url": f"https://www.sec.gov/Archives/edgar/data/{row['cik']}/{row['accn'].replace('-', '')}/{row['doc']}"}
 
 
 def load_statements(root: Path, symbols: list[str], asof: str | None = None) -> dict:
     import global_universe as gu
-    index = root / gu.NONSEC_STORE_REL / "latest.json"
-    payload = (cp.safe_read_json(index) or {}).get("payload") or {}
-    markets, out = {}, {}
-    for symbol in symbols:
-        markets.setdefault((cp.market_record(symbol) or {}).get("code"), []).append(symbol)
-    for market, wanted in markets.items():
-        rows = gu.merge_nonsec_shards(index, payload, {market}).get("symbols") or {}
-        out.update({s: rows[s] for s in wanted if s in rows})
-    fmap = {str(k).upper(): str(v)[:10] for k, v in (payload.get("fetched_at") or {}).items()}
-    day = asof or date.today().isoformat()
-    conn = gu.open_runtime_store(root)
+    idx = root / gu.NONSEC_STORE_REL / "latest.json"
+    pl = (cp.safe_read_json(idx) or {}).get("payload") or {}
+    mk, out = {}, {}
+    for s in symbols: mk.setdefault((cp.market_record(s) or {}).get("code"), []).append(s)
+    for m, ws in mk.items():
+        rs = gu.merge_nonsec_shards(idx, pl, {m}).get("symbols") or {}
+        out.update({s: rs[s] for s in ws if s in rs})
+    fmap = {str(k).upper(): str(v)[:10] for k, v in (pl.get("fetched_at") or {}).items()}
+    day, conn = asof or date.today().isoformat(), gu.open_runtime_store(root)
     if conn is not None:
         try:
-            pit = gu.pit_series(conn, day, symbols)
-            for s in symbols:
-                if s in pit:
-                    out[s] = gu._pit_merge(pit.get(s), out.get(s), day, fmap.get(s))
-        except Exception:
-            pass
-        finally:
-            gu.close_safely(conn)
+            for s, p in gu.pit_series(conn, day, symbols).items(): out[s] = gu._pit_merge(p, out.get(s), day, fmap.get(s))
+        except Exception: pass
+        finally: gu.close_safely(conn)
     return out
 
 
+    # Non-US helper: business summary & verified supply-chain customer labels
 def _fit60(text: str) -> str:
     text = re.sub(r"\s+", " ", str(text or "")).strip()
     return text if len(text) <= MAX_TEXT else text[:MAX_TEXT - 1].rstrip() + "…"
 
 
 def _load_tw_business(root: Path) -> dict[str, tuple[str, str]]:
-    """Cached TWSE/TPEx official company profile (主要經營業務) from global_free_sources."""
     cache_dir = root / "data/cache/free_sources"
-    if not cache_dir.is_dir():
-        return {}
+    if not cache_dir.is_dir(): return {}
     try:
         import hashlib, global_free_sources as gfs
         out = {}
         for src, src_zh in (("twse", "證交所資料"), ("tpex", "櫃買資料")):
-            url = gfs.SRC[src]["urls"]["profile"]
-            fp = cache_dir / (hashlib.sha256(url.encode()).hexdigest()[:32] + ".bin")
-            if not fp.is_file():
-                continue
-            suffix = gfs.SRC[src]["suffix"]
+            fp = cache_dir / (hashlib.sha256(gfs.SRC[src]["urls"]["profile"].encode()).hexdigest()[:32] + ".bin")
+            if not fp.is_file(): continue
+            sf = gfs.SRC[src]["suffix"]
             for row in gfs._rows(fp.read_bytes()):
                 code = next((str(row[k]).strip() for k in gfs.CFG["taiwan_code_keys"] if row.get(k)), "")
                 biz = str(row.get("主要經營業務") or row.get("MainBusiness") or "").strip()
-                if code and biz:
-                    out[code + suffix] = (biz, src_zh)
+                if code and biz: out[code + sf] = (biz, src_zh)
         return out
-    except Exception:
-        return {}
+    except Exception: return {}
 
 
 def _yahoo_asset_profile(symbol: str) -> dict | None:
     import yfinance as yf
     info = yf.Ticker(symbol).info or {}
-    summary = str(info.get("longBusinessSummary") or "").strip()
-    industry = str(info.get("industry") or "").strip()
-    sector = str(info.get("sector") or "").strip()
-    if not (summary or industry):
-        return None
-    return {"ind": industry[:80], "sec": sector[:40], "sum": summary[:420]}
+    s, i, sec = str(info.get("longBusinessSummary") or "").strip(), str(info.get("industry") or "").strip(), str(info.get("sector") or "").strip()
+    return {"ind": i[:80], "sec": sec[:40], "sum": s[:420]} if (s or i) else None
 
 
 def refresh_global_profiles(root: Path, symbols: list[str], now: datetime, fetch_info=_yahoo_asset_profile, budget: int = GLOBAL_PROFILE_BUDGET) -> dict:
-    """Cache Yahoo assetProfile for non-US symbols without SEC filings (30-day TTL, bounded budget)."""
+    from concurrent.futures import ThreadPoolExecutor
     path = root / STORE / "global_profiles.json"
-    doc = cp.safe_read_json(path) if path.is_file() else {}
-    rows = dict((doc or {}).get("rows") or {})
-    today, day, used = now.date(), now.date().isoformat(), 0
-    for sym in symbols:
-        if used >= budget:
-            break
-        old = rows.get(sym) or {}
-        chk = cp.parse_iso_day(old.get("d"))
-        if chk and (today - chk).days < (RETRY_DAYS if old.get("err") else GLOBAL_PROFILE_TTL_DAYS):
-            continue
-        used += 1
-        try:
-            got = fetch_info(sym)
-            rows[sym] = {"d": day, **(got or {"err": "empty"})}
-        except Exception as exc:
-            rows[sym] = {**old, "d": day, "err": type(exc).__name__}
-    if used:
+    rows = dict(((cp.safe_read_json(path) if path.is_file() else {}) or {}).get("rows") or {})
+    today, day = now.date(), now.date().isoformat()
+    todo = [s for s in symbols if not ((c := cp.parse_iso_day((rows.get(s) or {}).get("d"))) and (today - c).days < (RETRY_DAYS if (rows.get(s) or {}).get("err") else GLOBAL_PROFILE_TTL_DAYS))][:budget]
+    def _one(s: str):
+        try: return s, fetch_info(s), None
+        except Exception as e: return s, None, type(e).__name__
+    with ThreadPoolExecutor(max_workers=max(1, min(6, len(todo)))) as ex:
+        res = list(ex.map(_one, todo)) if len(todo) > 1 else [_one(s) for s in todo]
+    for s, got, err in res:
+        rows[s] = {**(rows.get(s) or {}), "d": day, "err": err} if err else {"d": day, **(got or {"err": "empty"})}
+    if todo:
         path.parent.mkdir(parents=True, exist_ok=True)
         cp.atomic_write_json(path, {"schema": "global-profiles-v1", "updated_at": day, "rows": rows})
     return rows
@@ -669,148 +625,101 @@ def _load_macro_industries(root: Path) -> dict[str, str]:
     out = {}
     for ind in doc.get("industries") or ():
         nm = str(ind.get("name_zh") or "").strip() if isinstance(ind, dict) else ""
-        if not nm:
-            continue
-        for s in ind.get("global_peers") or ():
-            out.setdefault(str(s).upper(), nm)
+        if not nm: continue
+        for s in ind.get("global_peers") or (): out.setdefault(str(s).upper(), nm)
         for t in ind.get("tw_tickers") or ():
-            for sf in (".TW", ".TWO"):
-                out.setdefault(f"{str(t).upper()}{sf}", nm)
+            for sf in (".TW", ".TWO"): out.setdefault(f"{str(t).upper()}{sf}", nm)
     return out
 
 
 def _nonus_catalog_tiers(root: Path, today: date | None = None) -> tuple[dict[str, str], dict[str, list[str]], dict[str, list[str]]]:
-    cat = _CATALOG_DOC
     zh_raw = (cp.safe_read_json(ROOT / "config/company-zh-names-v1.json") or {}).get("names") or ()
     zh_names = {**(_PROFILE_RULES.get("zh_aliases") or {}), **{str(r.get("symbol") or "").upper(): str(r.get("name_zh") or "").strip() for r in zh_raw if isinstance(r, dict) and r.get("symbol")}}
     listings = (cp.safe_read_json(root / "config/option-adr-map-v1.json") or cp.safe_read_json(ROOT / "config/option-adr-map-v1.json") or {}).get("listings") or {}
     twin = {}
     for loc, info in listings.items():
         if isinstance(info, dict) and info.get("adr"):
-            l_u, a_u = str(loc).upper(), str(info["adr"]).upper()
-            twin[l_u], twin[a_u] = a_u, l_u
+            lu, au = str(loc).upper(), str(info["adr"]).upper()
+            twin[lu], twin[au] = au, lu
     roles = {}
-    for topic in cat.get("topics") or ():
-        for entry in topic.get("leaders") or ():
-            if isinstance(entry, list) and len(entry) >= 3 and entry[0] and entry[2]:
-                sym = str(entry[0]).upper()
-                roles.setdefault(sym, str(entry[2]).strip())
-                if sym in twin:
-                    roles.setdefault(twin[sym], str(entry[2]).strip())
-    links = (cp.safe_read_json(ROOT / "config/supply-chain-lead-graph-v1.json") or {}).get("links") or ()
-    day_s = (today or date.today()).isoformat()
-    confirmed, partners = {}, {}
-    for lk in links:
-        if not isinstance(lk, dict):
-            continue
-        st = lk.get("status")
-        if st not in ("CONFIRMED", "CHANGED") or not cp.link_life(lk, day_s):
-            continue
+    for topic in _CATALOG_DOC.get("topics") or ():
+        for e in topic.get("leaders") or ():
+            if isinstance(e, list) and len(e) >= 3 and e[0] and e[2]:
+                sym = str(e[0]).upper()
+                roles.setdefault(sym, str(e[2]).strip())
+                if sym in twin: roles.setdefault(twin[sym], str(e[2]).strip())
+    day_s, confirmed, partners = (today or date.today()).isoformat(), {}, {}
+    for lk in (cp.safe_read_json(ROOT / "config/supply-chain-lead-graph-v1.json") or {}).get("links") or ():
+        if not isinstance(lk, dict) or lk.get("status") not in ("CONFIRMED", "CHANGED") or not cp.link_life(lk, day_s): continue
         dn, up = str(lk.get("downstream") or "").upper(), str(lk.get("upstream") or "").upper()
-        if not (dn and up):
-            continue
-        up_zh = zh_names.get(up) or up
-        label_u = f"{up_zh}({up})" if up_zh != up and len(up_zh) <= 6 else up
-        bucket = confirmed if st == "CONFIRMED" else partners
+        if not (dn and up): continue
+        uz = zh_names.get(up) or up
+        lu = f"{uz}({up})" if uz != up and len(uz) <= 6 else up
+        bk = confirmed if lk.get("status") == "CONFIRMED" else partners
         for k in (dn, twin.get(dn)):
-            if k and label_u not in bucket.setdefault(k, []):
-                bucket[k].append(label_u)
+            if k and lu not in bk.setdefault(k, []): bk[k].append(lu)
     return roles, confirmed, partners
 
 
 def _nonus_catalog_and_customers(root: Path, today: date | None = None) -> tuple[dict[str, str], dict[str, list[str]]]:
-    roles, confirmed, _ = _nonus_catalog_tiers(root, today)
-    return roles, confirmed
+    r, c, _ = _nonus_catalog_tiers(root, today)
+    return r, c
 
 
 def nonus_profile_fields(symbol: str, g_row: dict | None, tw_biz: tuple[str, str] | None, role_zh: str | None, verified_custs: list[str] | None, partner_custs: list[str] | None = None, id_ind: str | None = None) -> dict | None:
-    """Build honest, source-labeled product & customer strings for non-US companies without SEC 10-K."""
-    pr, cu = None, None
-    summary = str((g_row or {}).get("sum") or "")
-    ind = str((g_row or {}).get("ind") or "")
-    if tw_biz:
-        pr = _fit60(f"{tw_biz[0]}（{tw_biz[1]}）")
-    elif role_zh:
-        pr = _fit60(f"{role_zh}（瓶頸產業目錄）")
-    elif summary:
-        matched = next((zh for pat, zh in _BIZ_KEYWORDS if re.search(pat, summary, re.I)), None)
-        if matched:
-            pr = _fit60(f"{matched}（Yahoo 簡介）")
-        elif ind:
-            pr = _fit60(f"{label(ind)}（Yahoo 產業分類）")
-    elif ind:
-        pr = _fit60(f"{label(ind)}（Yahoo 產業分類）")
-    elif id_ind:
-        pr = _fit60(f"{id_ind}（宏觀產業分類）")
-    if verified_custs:
-        cu = _fit60(f"供應鏈文件佐證客戶：{'、'.join(verified_custs[:3])}（未揭露占比）")
-    elif partner_custs:
-        cu = _fit60(f"公開文件技術合作／生態系夥伴：{'、'.join(partner_custs[:3])}（非具名占比客戶）")
-    elif summary:
-        hits = [zh for pat, zh in _END_CUSTOMER_RULES if re.search(pat, summary, re.I)]
-        if hits:
-            cu = _fit60(f"主要服務{hits[0]}（Yahoo 簡介，未揭露占比）")
-    if not (pr or cu):
-        return None
-    return {
-        "pr": pr, "prR": None if pr else R_NO_FILING,
-        "cu": cu, "cuR": None if cu else "非美股未申報單一客戶占比",
-        "src": None,
-    }
+    pr = cu = None
+    sm, ind = str((g_row or {}).get("sum") or ""), str((g_row or {}).get("ind") or "")
+    if tw_biz: pr = _fit60(f"{tw_biz[0]}（{tw_biz[1]}）")
+    elif role_zh: pr = _fit60(f"{role_zh}（瓶頸產業目錄）")
+    elif sm:
+        m = next((zh for pat, zh in _BIZ_KEYWORDS if re.search(pat, sm, re.I)), None)
+        pr = _fit60(f"{m}（Yahoo 簡介）") if m else (_fit60(f"{label(ind)}（Yahoo 產業分類）") if ind else None)
+    elif ind: pr = _fit60(f"{label(ind)}（Yahoo 產業分類）")
+    elif id_ind: pr = _fit60(f"{id_ind}（宏觀產業分類）")
+    if verified_custs: cu = _fit60(f"供應鏈文件佐證客戶：{'、'.join(verified_custs[:3])}（未揭露占比）")
+    elif partner_custs: cu = _fit60(f"公開文件技術合作／生態系夥伴：{'、'.join(partner_custs[:3])}（非具名占比客戶）")
+    elif sm and (h := [zh for pat, zh in _END_CUSTOMER_RULES if re.search(pat, sm, re.I)]): cu = _fit60(f"主要服務{h[0]}（Yahoo 簡介，未揭露占比）")
+    return {"pr": pr, "prR": None if pr else R_NO_FILING, "cu": cu, "cuR": None if cu else "非美股未申報單一客戶占比", "src": None} if (pr or cu) else None
 
 
 def collect(root: Path, now: datetime, *, fetch=None, cache_dir: Path | None = None, max_requests: int = DAILY_SEC_REQUESTS, stop=lambda: False, symbols: list[str] | None = None, enable_global: bool = False, global_fetch=None) -> dict:
-    import global_universe as gu
-    import v345_collect as offslot
+    import global_universe as gu, v345_collect as offslot
     root = Path(root).resolve()
     cache = Path(cache_dir) if cache_dir else offslot.companyfacts_cache_dir(root)
     names = symbols or card_symbols(root)
-    directory = cp.safe_read_json(cache / "company_tickers.json") or {}
-    ciks = {str(r.get("ticker")).upper(): int(r["cik_str"]) for r in directory.values() if isinstance(r, dict) and r.get("cik_str")}
+    ciks = {str(r.get("ticker")).upper(): int(r["cik_str"]) for r in (cp.safe_read_json(cache / "company_tickers.json") or {}).values() if isinstance(r, dict) and r.get("cik_str")}
     listings = (cp.safe_read_json(root / "config/option-adr-map-v1.json") or {}).get("listings") or {}
     filers = {s: ciks[t] for s in names if (t := s if "." not in s else str((listings.get(s) or {}).get("adr") or "")) in ciks}
-    if fetch is None:
-        fetch = offslot._j(root, offslot.SecRateLimiter(), offslot._r(), offslot.SEC_LOCK_WAIT_SECONDS)
+    fetch = fetch or offslot._j(root, offslot.SecRateLimiter(), offslot._r(), offslot.SEC_LOCK_WAIT_SECONDS)
     state = refresh_filings(root, filers, now, fetch, max_requests, stop)
     nonus_no_sec = [s for s in names if "." in s and (s not in filers or not (state.get(s) or {}).get("accn"))]
     g_path = root / STORE / "global_profiles.json"
-    use_global = enable_global or global_fetch is not None or g_path.is_file() or (root / "data/cache/free_sources").is_dir()
-    g_rows = refresh_global_profiles(root, nonus_no_sec, now, fetch_info=global_fetch or _yahoo_asset_profile) if (enable_global or global_fetch is not None) else (
-        dict((cp.safe_read_json(g_path) or {}).get("rows") or {}) if g_path.is_file() else {}
-    )
-    tw_biz = _load_tw_business(root) if use_global else {}
-    id_inds = _load_macro_industries(root) if use_global else {}
-    roles, confirmed_custs, partner_custs = _nonus_catalog_tiers(root, now.date()) if use_global else ({}, {}, {})
+    use_g = enable_global or global_fetch is not None or g_path.is_file() or (root / "data/cache/free_sources").is_dir()
+    g_rows = refresh_global_profiles(root, nonus_no_sec, now, fetch_info=global_fetch or _yahoo_asset_profile) if (enable_global or global_fetch is not None) else (dict((cp.safe_read_json(g_path) or {}).get("rows") or {}) if g_path.is_file() else {})
+    tw_biz, id_inds = (_load_tw_business(root), _load_macro_industries(root)) if use_g else ({}, {})
+    roles, c_cust, p_cust = _nonus_catalog_tiers(root, now.date()) if use_g else ({}, {}, {})
     gated = offslot.rights_gate(root, "nonsec_fundamentals", now)
-    statements = {} if gated else load_statements(root, [s for s in names if "." in s], now.date().isoformat())
-    absent = R_NO_FILING if ciks else R_PENDING  # without the SEC ticker list nothing is known yet
-    rows, evidence = {}, {}
-    for symbol in names:
-        if symbol in filers:
-            fields, filing, proof = filing_fields(root, state.get(symbol), now.date())
-            if use_global and (("." in symbol and fields["pr"] is None) or fields["cu"] is None):
-                fb = nonus_profile_fields(symbol, g_rows.get(symbol) if "." in symbol else None, tw_biz.get(symbol) if "." in symbol else None, roles.get(symbol) if "." in symbol else None, confirmed_custs.get(symbol), partner_custs.get(symbol), id_inds.get(symbol) if "." in symbol else None)
+    stmts = {} if gated else load_statements(root, [s for s in names if "." in s], now.date().isoformat())
+    absent, rows, ev = R_NO_FILING if ciks else R_PENDING, {}, {}
+    for s in names:
+        if s in filers:
+            fields, fl, proof = filing_fields(root, state.get(s), now.date())
+            if use_g and (("." in s and fields["pr"] is None) or fields["cu"] is None):
+                fb = nonus_profile_fields(s, g_rows.get(s) if "." in s else None, tw_biz.get(s) if "." in s else None, roles.get(s) if "." in s else None, c_cust.get(s), p_cust.get(s), id_inds.get(s) if "." in s else None)
                 if fb:
-                    if "." in symbol and fields["pr"] is None and fb["pr"]:
-                        fields = {**fields, "pr": fb["pr"], "prR": None}
-                    if fields["cu"] is None and fb["cu"]:
-                        fields = {**fields, "cu": fb["cu"], "cuR": None}
+                    if "." in s and fields["pr"] is None and fb["pr"]: fields = {**fields, "pr": fb["pr"], "prR": None}
+                    if fields["cu"] is None and fb["cu"]: fields = {**fields, "cu": fb["cu"], "cuR": None}
         else:
-            fallback = nonus_profile_fields(symbol, g_rows.get(symbol), tw_biz.get(symbol), roles.get(symbol), confirmed_custs.get(symbol), partner_custs.get(symbol), id_inds.get(symbol)) if (use_global and "." in symbol) else None
-            fields, filing, proof = (fallback or {"pr": None, "prR": absent, "cu": None, "cuR": absent, "src": None}), None, {}
-        if "." not in symbol:
-            capex = sec_capex(gu.read(cache.parent / "sec_pit", filers[symbol]) if symbol in filers else None, filing, now.date())
-        else:
-            capex = {"cx": None, "cxP": None, "cxR": R_RIGHTS} if gated else statement_capex(statements.get(symbol), now.date())
-        rows[symbol] = {**fields, **capex}
-        if proof:
-            evidence[symbol] = proof
-    old = cp.safe_read_json(root / OUTPUT) or {}
-    blocked = refused(root)
-    gen_at = old["generated_at"] if blocked and isinstance(old.get("generated_at"), str) else now.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    result = {"schema": SCHEMA, "generated_at": gen_at, "complete": bool(ciks) and not blocked and all((state.get(s) or {}).get("checked") for s in filers), "rows": rows, "evidence": evidence}
-    cp.atomic_write_json(root / OUTPUT, result)
-    return result
+            fb = nonus_profile_fields(s, g_rows.get(s), tw_biz.get(s), roles.get(s), c_cust.get(s), p_cust.get(s), id_inds.get(s)) if (use_g and "." in s) else None
+            fields, fl, proof = fb or {"pr": None, "prR": absent, "cu": None, "cuR": absent, "src": None}, None, {}
+        cx = sec_capex(gu.read(cache.parent / "sec_pit", filers[s]) if s in filers else None, fl, now.date()) if "." not in s else ({"cx": None, "cxP": None, "cxR": R_RIGHTS} if gated else statement_capex(stmts.get(s), now.date()))
+        rows[s] = {**fields, **cx}
+        if proof: ev[s] = proof
+    old, blk = cp.safe_read_json(root / OUTPUT) or {}, refused(root)
+    gen = old["generated_at"] if blk and isinstance(old.get("generated_at"), str) else now.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    res = {"schema": SCHEMA, "generated_at": gen, "complete": bool(ciks) and not blk and all((state.get(s) or {}).get("checked") for s in filers), "rows": rows, "evidence": ev}
+    cp.atomic_write_json(root / OUTPUT, res)
+    return res
 
 
 def is_fresh(old: dict, names: list[str], now: datetime, hours: float) -> bool:

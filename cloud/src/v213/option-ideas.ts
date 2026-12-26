@@ -2,7 +2,7 @@
 // The numbers are in config/option-ideas-v1.json; scripts/option_ideas.py applies the same steps to the sealed chains.
 import rules from "../../../config/option-ideas-v1.json";
 import { divider, footnote, LINE_THEME as T, BOLD, noticeBanner, railTitle, rowBox, uiBox, uiText } from "../line-messages";
-import { bnkCatalog, clampNum, inRange, isFiniteNum, isRecord, positiveNum } from "./shared-kit";
+import { bnkCatalog, clampNum, inRange, isFiniteNum, isRecord, positiveNum,tF} from "./shared-kit";
 
 const RF = 0.04;
 export function normCdf(x: any) {
@@ -75,11 +75,20 @@ const closest = (rows: any[], key: (row: any) => [number, number, number]) => [.
 export function chooseIdeas(calls: ChainLeg[], puts: ChainLeg[], spot: number, days: number, tools: Tools): Record<string, any> {
   const none = (rule: string) => ({ unavailable: rule });
   if (days < rules.min_days) return { protective_put: none("days"), bull_call_spread: none("days") };
-  const covers = usable(puts, PUT.delta, true, tools);
-  const cheap = typeof covers === "string" ? [] : covers.filter((l: any) => tools.buy(l) <= PUT.max_cost_of_price * spot + EPS);
+  const sCache = new Map<string, boolean>(), mTools: Tools = {
+    ...tools,
+    sure: (l, put) => {
+      const k = `${put ? "P" : "C"}:${l.strike}:${l.bid}:${l.ask}`;
+      let v = sCache.get(k);
+      if (v === undefined) sCache.set(k, v = tools.sure(l, put));
+      return v;
+    },
+  };
+  const covers = usable(puts, PUT.delta, true, mTools);
+  const cheap = typeof covers === "string" ? [] : covers.filter((l: any) => mTools.buy(l) <= PUT.max_cost_of_price * spot + EPS);
   const put = closest(cheap, (l) => [Math.abs(l.delta - PUT.target), l.strike, 0]);
-  const buys = usable(calls, SPREAD.buy_delta, false, tools);
-  const sells = usable(calls, SPREAD.sell_delta, false, tools);
+  const buys = usable(calls, SPREAD.buy_delta, false, mTools);
+  const sells = usable(calls, SPREAD.sell_delta, false, mTools);
   const stopped = [buys, sells].find((legs) => typeof legs === "string");
   const pairs = stopped ? [] : buys.flatMap((b: any) => sells
     .filter((s: any) => {
@@ -141,6 +150,15 @@ const fmt = (s: string | undefined, vars: Record<string, string>) =>
   s ? Object.entries(vars).reduce((a, [k, v]) => a.replace(`{${k}}`, v), s) : undefined;
 export const IDEA_TITLES: Record<string, string> = IC.titles;
 
+export const cspBuffettGuard = (ctx: any): string | null => {
+  if (!isRecord(ctx)) return null;
+  const F = isFiniteNum, r: string[] = [], rf: string[] = Array.isArray(ctx.rf) ? ctx.rf : [], has = (p: RegExp) => rf.some((x) => p.test(x));
+  if ((F(ctx.ownerFcfm) && ctx.ownerFcfm < 0) || (F(ctx.fcfm) && ctx.fcfm < 0) || has(/SBC|自由現金流|失血|FCF_BURN|SBC_MASKED/)) r.push(IC.w1);
+  if ((F(ctx.ni) && ctx.ni < 0) || has(/虧損|NET_LOSS/)) r.push(IC.w2);
+  if ((F(ctx.intCov) && ctx.intCov < 2 && (!F(ctx.netCash) || ctx.netCash < 0)) || (F(ctx.ndEbit) && ctx.ndEbit > 3) || has(/利息|槓桿|INTEREST_COVERAGE/)) r.push(IC.w3);
+  return r.length ? tF(IC.d5_csp_warn, r.join("、")) : null;
+};
+
 /** Which rule failed, in words; null when the idea exists. */
 export const ideaReason = (name: string, block: any): string | null => {
   const rule = block?.unavailable;
@@ -148,7 +166,7 @@ export const ideaReason = (name: string, block: any): string | null => {
   const vars: Record<string, string> = name === "protective_put"
     ? { band: band(PUT.delta), pct: pct(PUT.max_cost_of_price) }
     : { buy: band(SPREAD.buy_delta), sell: band(SPREAD.sell_delta), pct: pct(SPREAD.max_cost_of_width) };
-  return fmt(IC.why[name]?.[rule], vars) ?? fmt(IC.why_both[rule], { min_days: String(rules.min_days) }) ?? rule ?? "封存資料未提供此策略的篩選結果";
+  return fmt(IC.why[name]?.[rule], vars) ?? fmt(IC.why_both[rule], { min_days: String(rules.min_days) }) ?? rule ?? IC.w0;
 };
 
 type Format = { money: (value: number) => string; quote: (leg: any, verb: string) => string; percent: (value: number) => string };
@@ -162,8 +180,8 @@ const table = (rows: [string, string, boolean?][]) => uiBox(rows.map(([label, va
 export const ideaOverview = (quote: any, format: Format): [string, string][] => IDEA_NAMES.map((name) => {
   const block = quote.strategies?.[name], why = ideaReason(name, block);
   if (why) return [IDEA_TITLES[name]!, `無：${why}`];
-  if (block.put) return [IDEA_TITLES[name]!, `買 Put ${format.money(block.put[0])}｜一口 ${format.money(putNumbers(quote.spot, block.put).cost)}`];
-  return [IDEA_TITLES[name]!, `${format.money(block.buy[0])}／${format.money(block.sell[0])}｜一口 ${format.money(spreadNumbers(block.buy, block.sell).cost)}`];
+  if (block.put) return [IDEA_TITLES[name]!, tF(IC.t2,format.money(block.put[0]),format.money(putNumbers(quote.spot, block.put).cost))];
+  return [IDEA_TITLES[name]!, tF(IC.t3,format.money(block.buy[0]),format.money(block.sell[0]),format.money(spreadNumbers(block.buy, block.sell).cost))];
 });
 
 /** [title, body, risk line] of every idea that exists. `notes` are shown on each card (earnings before the expiry). */
@@ -171,7 +189,7 @@ export function ideaCards(quote: any, format: Format, notes: any[]): [string, an
   const { spot, expiry, dte } = quote, { money, percent } = format;
   const { protective_put: cover, bull_call_spread: spread } = quote.strategies ?? {};
   const day = `${Number(expiry.slice(5, 7))}/${Number(expiry.slice(8, 10))}`;
-  const until: [string, string] = ["到期", `${expiry}（${quote.quote_basis === "delayed" ? "" : "擷取時 "}${dte} 天）`];
+  const until: [string, string] = ["到期", tF(IC.t4,expiry,quote.quote_basis === "delayed" ? "" : IC.w4,dte)];
   const line = ([strike, bid, ask, limit_price]: IdeaLeg, verb: string) => format.quote({ strike, bid, ask, limit_price }, verb);
   const far = (price: number) => percent(price / spot - 1);
   const T = Math.max(Math.trunc(dte), 1) / 365;
@@ -182,24 +200,24 @@ export function ideaCards(quote: any, format: Format, notes: any[]): [string, an
     const n = putNumbers(spot, cover.put);
     const ivP = legIv(cover.put, true);
     const volRow: [string, string, boolean?][] = ivP ? [[
-      "波動率定價",
+      IC.w5,
       `Put IV ${(ivP * 100).toFixed(1)}%${hv20 ? `｜IV/HV20 ${(ivP / hv20).toFixed(2)}倍（${ivP / hv20 >= 1.35 ? "偏貴" : ivP / hv20 <= 0.85 ? "偏便宜" : "合理"}）` : ""}`,
     ]] : [];
-    cards.push(["買 Put｜保護性賣權", [
-      noticeBanner("info", `適合：有 100 股，怕 ${day} 前大跌`, IC.put_banner),
+    cards.push([IC.w6, [
+      noticeBanner("info", tF(IC.t7,day), IC.put_banner),
       ...notes,
       table([
-        ["買進賣權", `履約價 ${money(cover.put[0])}（${far(cover.put[0])}）`, true],
+        [IC.w8, tF(IC.t9,money(cover.put[0]),far(cover.put[0])), true],
         ["限價", `${money(cover.put[3])}／股`, true],
-        ["總成本", `${money(n.cost)}／口`, true],
-        ["最大損失", `${money(n.loss)}（含成本）`, true],
-        ["最大獲利", "無上限", true],
-        ["損益兩平", `${money(n.breakEven)}（${far(n.breakEven)}）`, true],
+        [IC.w7, `${money(n.cost)}／口`, true],
+        [IC.wc, tF(IC.td,money(n.loss)), true],
+        [IC.we, IC.w9, true],
+        [IC.wf, `${money(n.breakEven)}（${far(n.breakEven)}）`, true],
         ...volRow,
         until,
       ]),
       divider(), railTitle("報價"), uiText(line(cover.put, "買進"), "xs"),
-      footnote(`挑選：Delta ${band(PUT.delta)} 中最接近 ${PUT.target}（本檔 ${cover.put[4].toFixed(2)}），成本不超過股價 ${pct(PUT.max_cost_of_price)}；最大損失以現價持股計；流動性與限價規則同其他策略`),
+      footnote(tF(IC.tg,band(PUT.delta),PUT.target,cover.put[4].toFixed(2),pct(PUT.max_cost_of_price))),
     ], IC.put_risk]);
   }
   if (spread?.buy) {
@@ -208,25 +226,25 @@ export function ideaCards(quote: any, format: Format, notes: any[]): [string, an
     const pop = ivB ? normCdf((Math.log(spot / n.breakEven) + (RF - 0.5 * ivB * ivB) * T) / (ivB * Math.sqrt(T))) : null;
     const rr = n.loss > 0 ? n.gain / n.loss : null;
     const extraRows: [string, string, boolean?][] = [
-      ...(rr !== null ? [["風報比與勝率", `最大賺賠比 ${rr.toFixed(2)} 倍${pop !== null ? `｜風險中立損平機率 ${Math.round(pop * 100)}%（BSM 近似，非真實勝率）` : ""}`] as [string, string]] : []),
-      ...(ivB && ivS ? [["波動率與 Skew", `買腿 IV ${(ivB * 100).toFixed(1)}%／賣腿 IV ${(ivS * 100).toFixed(1)}%（Skew ${((ivB - ivS) * 100 >= 0 ? "+" : "") + ((ivB - ivS) * 100).toFixed(1)}pp｜部分對沖 Vega）`] as [string, string]] : []),
+      ...(rr !== null ? [[IC.wh, tF(IC.tc,rr.toFixed(2),pop !== null ? tF(IC.t0,Math.round(pop * 100)) : "")] as [string, string]] : []),
+      ...(ivB && ivS ? [[IC.wi, tF(IC.tj,(ivB * 100).toFixed(1),(ivS * 100).toFixed(1),((ivB - ivS) * 100 >= 0 ? "+" : "") + ((ivB - ivS) * 100).toFixed(1))] as [string, string]] : []),
     ];
-    cards.push(["買 Call｜多頭價差", [
-      noticeBanner("info", `適合：看好 ${day} 前漲到 ${money(spread.sell[0])} 附近，只願賠掉成本`, IC.spread_banner),
+    cards.push([IC.wk, [
+      noticeBanner("info", tF(IC.tl,day,money(spread.sell[0])), IC.spread_banner),
       ...notes,
       table([
-        ["買進買權", `履約價 ${money(spread.buy[0])}（${far(spread.buy[0])}）`, true],
-        ["賣出買權", `履約價 ${money(spread.sell[0])}（${far(spread.sell[0])}）`, true],
-        ["淨限價", `${money(n.debit)}／股（兩腿一起下單）`, true],
-        ["總成本", `${money(n.cost)}／口`, true],
-        ["最大損失", `${money(n.loss)}（就是成本）`, true],
-        ["最大獲利", `${money(n.gain)}（到期漲過 ${money(spread.sell[0])}）`, true],
-        ["損益兩平", `${money(n.breakEven)}（${far(n.breakEven)}）`, true],
+        [IC.wm, tF(IC.t9,money(spread.buy[0]),far(spread.buy[0])), true],
+        [IC.wn, tF(IC.t9,money(spread.sell[0]),far(spread.sell[0])), true],
+        [IC.wd, tF(IC.to,money(n.debit)), true],
+        [IC.w7, `${money(n.cost)}／口`, true],
+        [IC.wc, tF(IC.tp,money(n.loss)), true],
+        [IC.we, tF(IC.tq,money(n.gain),money(spread.sell[0])), true],
+        [IC.wf, `${money(n.breakEven)}（${far(n.breakEven)}）`, true],
         ...extraRows,
         until,
       ]),
       divider(), railTitle("報價"), uiText(line(spread.buy, "買進"), "xs"), uiText(line(spread.sell, "賣出"), "xs"),
-      footnote(`挑選：買進 Delta ${band(SPREAD.buy_delta)}、賣出 Delta ${band(SPREAD.sell_delta)}，最接近 ${SPREAD.buy_target.toFixed(2)}／${SPREAD.sell_target}（本組 ${spread.buy[4].toFixed(2)}／${spread.sell[4].toFixed(2)}）；淨成本不超過履約價差 ${pct(SPREAD.max_cost_of_width)}`),
+      footnote(tF(IC.tr,band(SPREAD.buy_delta),band(SPREAD.sell_delta),SPREAD.buy_target.toFixed(2),SPREAD.sell_target,spread.buy[4].toFixed(2),spread.sell[4].toFixed(2),pct(SPREAD.max_cost_of_width))),
     ], IC.spread_risk]);
   }
   return cards;

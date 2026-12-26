@@ -33,7 +33,7 @@ def main():
    print(f"Error refreshing {d}: {exc}");c+=1
   k=0
  print(f"CONSENSUS_REFRESH symbols={len(e)} refreshed={ok} unusable={b} failed={c} carry_forward={cf}");return 0 if c==0 else 1
-FORMS=frozenset({"10-K","10-K/A","10-Q","10-Q/A","20-F","40-F","6-K","6-K/A","20-F/A","40-F/A"});_XT=(cp.safe_read_json(ROOT/_a6/"bottleneck-search-catalog-v1.json")or{}).get("xbrl_tags")or{};TAGS={**{k:tuple(v)for k,v in(_XT.get("gaap")or{}).items()},"debt_part":tuple(t for a,t in cp.LTD_TAGS[1:]if a==_am),"ie":tuple(t for a,t in cp.IE_TAGS if a==_am),"fl":tuple(t for a,t in cp.FL_TAGS if a==_am)};IFRS_TAGS={**{k:tuple(v)for k,v in(_XT.get("ifrs")or{}).items()},"ie":tuple(t for a,t in cp.IE_TAGS if a==_K18),"fl":tuple(t for a,t in cp.FL_TAGS if a==_K18)};KEYS,MERGE_KEYS,TAX_CAP,TAX_DEFAULT,STALE_DAYS,PREPAY_TTL_DAYS,TTM_SAME_PERIOD_DAYS,TTM_ALIGN_DAYS=(_aF,"roe","dr","nde",_ag,"fm","rc","r2","pc","gm"),frozenset({_ai}),.4,.21,800,400,7,100;_a=functools.lru_cache(maxsize=4096)(date.fromisoformat);_near,_fy,_same,_all=lambda a,b,days:abs((a-b).days)<=days,lambda r:350<=(_a(r[_l])-_a(r[_J])).days<=380,lambda*ends:(max(ds:=[_a(e)for e in ends])-min(ds)).days<=TTM_SAME_PERIOD_DAYS,lambda reason,r2:{k:r2 if k=="r2"else reason for k in KEYS}
+FORMS=frozenset({"10-K","10-K/A","10-Q","10-Q/A","20-F","40-F","6-K","6-K/A","20-F/A","40-F/A"});_XT=(cp.safe_read_json(ROOT/_a6/"bottleneck-search-catalog-v1.json")or{}).get("xbrl_tags")or{};TAGS={**{k:tuple(v)for k,v in(_XT.get("gaap")or{}).items()},"debt_part":tuple(t for a,t in cp.LTD_TAGS[1:]if a==_am),"ie":tuple(t for a,t in cp.IE_TAGS if a==_am),"fl":tuple(t for a,t in cp.FL_TAGS if a==_am),"sbc":tuple(t for a,t in cp.SBC_TAGS if a==_am)};IFRS_TAGS={**{k:tuple(v)for k,v in(_XT.get("ifrs")or{}).items()},"ie":tuple(t for a,t in cp.IE_TAGS if a==_K18),"fl":tuple(t for a,t in cp.FL_TAGS if a==_K18),"sbc":tuple(t for a,t in cp.SBC_TAGS if a==_K18)};KEYS,MERGE_KEYS,TAX_CAP,TAX_DEFAULT,STALE_DAYS,PREPAY_TTL_DAYS,TTM_SAME_PERIOD_DAYS,TTM_ALIGN_DAYS=(_aF,"roe","dr","nde",_ag,"fm","rc","r2","pc","gm"),frozenset({_ai}),.4,.21,800,400,7,100;_a=functools.lru_cache(maxsize=4096)(date.fromisoformat);_near,_fy,_same,_all=lambda a,b,days:abs((a-b).days)<=days,lambda r:350<=(_a(r[_l])-_a(r[_J])).days<=380,lambda*ends:(max(ds:=[_a(e)for e in ends])-min(ds)).days<=TTM_SAME_PERIOD_DAYS,lambda reason,r2:{k:r2 if k=="r2"else reason for k in KEYS}
 def unit_of(facts):
  a={}
  for i,f in(_am,TAGS[_G]),(_K18,IFRS_TAGS[_G]):
@@ -68,7 +68,7 @@ def _y(facts,price_row,today,prepay=None,*,unit=None):
  if not(ac:=next(iter(n(_a4,False)),None)):return _all("NO_BALANCE_SHEET",c["r2"])
  y=max(ac,key=lambda r:r[_l]);h,ai=y[_l],str(y.get(_M))
  if(today-_a(h)).days>STALE_DAYS:return _all("FACTS_STALE",c["r2"])
- a={k:w(k,h)for k in(_G,"oi","gp",_ak,"pre","tax","ni","da",_L,_ai,"fl")};b=lambda k:None if a[k]is None else a[k][0];eq,af=at("eq",h),at("cash",h)or 0.;ae=_debt(n,h)or 0.;s=lambda v,d=h,f=ai:[v,d,f];oi,e,mm=b("oi"),b(_G),"TTM_PERIOD_MISMATCH";ie=w("ie",h)
+ a={k:w(k,h)for k in(_G,"oi","gp",_ak,"pre","tax","ni","da",_L,_ai,"fl","sbc")};b=lambda k:None if a[k]is None else a[k][0];eq,af=at("eq",h),at("cash",h)or 0.;ae=_debt(n,h)or 0.;s=lambda v,d=h,f=ai:[v,d,f];oi,e,mm=b("oi"),b(_G),"TTM_PERIOD_MISMATCH";ie=w("ie",h)
  # interest that no tagged debt can explain means the debt is untagged, not zero
  no_debt=bool(ie and oi and ie[0]>max(INTEREST_MATERIAL*abs(oi),MAX_INTEREST_RATE*ae))
  if oi is None:c[_aF]=c["nde"]="NO_OPERATING_INCOME_TTM"
@@ -76,7 +76,7 @@ def _y(facts,price_row,today,prepay=None,*,unit=None):
  c["roe"]="NO_NET_INCOME_TTM"if b("ni")is None else"NO_EQUITY"if eq is None else mm if not _same(a["ni"][1],h)else"EQUITY_NONPOSITIVE"if eq<=0 else s(round(b("ni")/eq*100,1));o,x=at("liab",h),at(_a5,h);o=o if o is not None else None if eq is None else y[_B]-(x if x is not None else eq);c["dr"]="NO_LIABILITIES"if o is None else"ASSETS_NONPOSITIVE"if y[_B]<=0 else s(round(o/y[_B]*100,1))
  if b(_L)is None or b(_ai)is None or not _same(a[_L][1],a[_ai][1]):c[_ag]=c["fm"]="NO_CFO_TTM"if b(_L)is None else"NO_CAPEX_TAG"if b(_ai)is None else mm
  else:
-  ad=b("fl")if a["fl"]is not None and _same(a[_L][1],a["fl"][1])else None;j=bool(e and e>0 and _same(a[_L][1],a[_G][1]));ab=max(0.,abs(ad)-.05*e)if ad is not None and e and e>0 else 0.;f=b(_L)-b(_ai)-ab
+  ad=b("fl")if a["fl"]is not None and _same(a[_L][1],a["fl"][1])else None;sb=abs(b("sbc"))if a["sbc"]is not None and _same(a[_L][1],a["sbc"][1])else 0.;j=bool(e and e>0 and _same(a[_L][1],a[_G][1]));ab=max(0.,abs(ad)-.05*e)if ad is not None and e and e>0 else 0.;f=b(_L)-b(_ai)-ab-sb
   if j and f>e:c[_ag]=c["fm"]="FCF_EXCEEDS_REVENUE"
   else:c[_ag]=s(round(f),a[_L][1],a[_L][2]);c["fm"]=_aH if not e or e<=0 else mm if not _same(a[_L][1],a[_G][1])else s(round(f/e*100,1),a[_L][1],a[_L][2])
  z=[p for rs in n(_G,True)if(p:=_fy_pair(rs))is not None];i=next((p for p in z if(today-_a(p[0][_l])).days<=STALE_DAYS),None);c["rc"]=("REVENUE_FY_STALE"if z else"REVENUE_HISTORY_UNDER_2Y")if i is None else"REVENUE_NONPOSITIVE"if i[0][_B]<=0 or i[1][_B]<=0 else[round(((i[0][_B]/i[1][_B])**.5-1)*100,1),i[0][_l],str(i[0].get(_M))];g=None if not prepay else w(_G,prepay[_u],prepay[_u]);c["pc"]="NO_PREPAYMENTS"if not prepay else"PREPAY_STALE"if(today-_a(prepay[_u])).days>PREPAY_TTL_DAYS else _aH if not e or e<=0 else mm if g is None or not _same(prepay[_u],g[1])else _aH if g[0]<=0 else"PREPAY_NEGLIGIBLE"if round(prepay[_I]/g[0]*100,1)==0 else[round(prepay[_I]/g[0]*100,1),prepay[_u],g[2]];q="gp"if b("gp")is not None else _ak;l=b("gp")if q=="gp"else None if b(_ak)is None else(e or 0)-b(_ak);aa=b(_ak)is not None and b(_ak)>0;c["gm"]=_bn if l is None else _aH if not e or e<=0 else mm if not _same(a[q][1],a[_G][1])else"GM_OUT_OF_RANGE"if abs(l/e*100)>1000 else _bn if q=="gp"and cp.is_synthetic_full_gm(l,e,aa)else s(round(l/e*100,1),a[q][1],a[q][2]);return{k:c[k]for k in KEYS}
@@ -115,7 +115,7 @@ def facts_index(root,now):
  b=a.load_fresh_cache(rt,"sec_companyfacts",now,max_age_hours=30*24.);c={}
  df={*cp.try_call(lambda:os.listdir(f),(),OSError)};dp={*cp.try_call(lambda:os.listdir(pd),(),OSError)}
  for e,d in((b or{}).get(_at)or{}).get("ciks",{}).items():
-  n1,n2=f"CIK{e}.json",f"CIK{e}.json.gz";fp=f/n1 if n1 in df else pd/n2 if n2 in dp else f/n1
+  n1,n2=f"CIK{e}.json",f"CIK{e}.json.gz";fp=pd/n2 if n2 in dp else f/n1
   for t in d.get("tickers")or[]:c.setdefault(str(t).upper(),(e,fp))
  t2c={}
  for tp in tpaths:
@@ -125,10 +125,10 @@ def facts_index(root,now):
  for k,v in recs.items()if _C(recs,Mapping)else():
   if _C(v,Mapping)and v.get("t")and str(k).isdigit():t2c.setdefault(str(v["t"]).upper(),int(k))
  for tk,ci in t2c.items():
-  if tk in c and((p0:=c[tk][1]).parent==f and p0.name in df or p0.parent==pd and p0.name in dp):continue
+  if tk in c and((p0:=c[tk][1]).parent==pd and p0.name in dp or p0.parent==f and p0.name in df):continue
   n1,n2=f"CIK{ci:010d}.json",f"CIK{ci:010d}.json.gz"
-  if n1 in df:c[tk]=f"{ci:010d}",f/n1
-  elif n2 in dp:c[tk]=f"{ci:010d}",pd/n2
+  if n2 in dp:c[tk]=f"{ci:010d}",pd/n2
+  elif n1 in df:c[tk]=f"{ci:010d}",f/n1
  if len(_FI_CACHE)>=8:_FI_CACHE.clear()
  _FI_CACHE[key]=c;return dict(c)
 collector_cache=lambda root,now:(a:=__import__("v345_collect"),b:=a.load_fresh_cache(root,"nonus_revenue",now,max_age_hours=96.),b[_at]if b and _C(b.get(_at),dict)else{})[-1];_instants,_li_stock=lambda facts,tag,unit=_N,instant=True,taxonomy=_am:(lambda best:([best.__setitem__(r[_l],r)for r in((((facts.get(_aj)or{}).get(taxonomy)or{}).get(tag)or{}).get("units")or{}).get(unit)or[]if _C(r,dict)and r.get(_l)and(_J not in r)==instant and cp.pos_float(r.get(_B))is not None and(r[_l]not in best or str(r.get(_M))>=str(best[r[_l]].get(_M)))],[best[k]for k in sorted(best)])[1])({}),lambda facts,tag,unit=_N,taxonomy=_am:None if not(a:=_instants(facts,tag,unit,taxonomy=taxonomy))else{_I:a[-1][_B],_u:a[-1][_l],**({_az:a[-2][_B]}if len(a)>1 else{})};inventory_yoy=lambda facts,as_of,anchor=None:None if not(a:=_instants(facts,"InventoryNet"))or(as_of-(b:=date.fromisoformat(a[-1][_l]))).days>200 or anchor and abs((b-date.fromisoformat(anchor)).days)>15 else None if(c:=next((r for r in a if abs((b-date.fromisoformat(r[_l])).days-365)<=15),None))is None else a[-1][_B]/c[_B]-1;prepayments=lambda facts,unit:None if not(c:={d:h for g,e in((_am,(_be,_bb,_ba,_bi,_bf,_bw,_bk,_bg)),(_K18,(_bp,)))for d in e if(h:=_li_stock(facts,d,unit,g))})else(f:=max(r[_u]for r in c.values()),at:={d:r[_I]for d,r in c.items()if r[_u]==f},b:=at.get(_be)or at.get(_bp)or at.get(_bw)or(at.get(_bb,0)+at.get(_ba,0)or at.get(_bk,0)+at.get(_bg,0)),a:=at.get(_bi,0)+at.get(_bf,0),{_I:b+a,_u:f,_aJ:a}if b+a>0 else None)[-1]
