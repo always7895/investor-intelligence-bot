@@ -370,11 +370,11 @@ def fetch_treasury_yields(as_of=None):
  return None
 FRED_CSV_URL="https://fred.stlouisfed.org/graph/fredgraph.csv?id={series}"
 def parse_fred_csv(raw,as_of=None):
- as_of=as_of or date.today();rows=[]
+ as_of=as_of or date.today();rows={}
  for r in csv.reader(io.StringIO(raw.decode("utf-8-sig"))):
   if len(r)<2 or not(d:=cp.parse_iso_day(r[0].strip()))or d>as_of:continue
-  if(v:=cp.finite_float(r[1].strip(),allow_str=True))is not None:rows.append((d,v))
- return sorted(rows)
+  if(v:=cp.finite_float(r[1].strip(),allow_str=True))is not None:rows[d]=v
+ return sorted(rows.items())
 def fetch_fred_macro(as_of=None):
  as_of=as_of or date.today();out={}
  for sid in("BAMLH0A0HYM2","IPG3344S"):

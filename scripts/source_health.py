@@ -68,18 +68,35 @@ def _parts(shard):
     return [day for rows in parts.values() if len(rows) * 50 >= len(shard["rows"]) and (day := _newest_day(rows))]
 
 
+_HS_CACHE = None
+
+
+def _rjson_cached(path):
+    if _HS_CACHE is None:
+        return cp.rjson(path)
+    k = ("r", str(path))
+    if k not in _HS_CACHE:
+        _HS_CACHE[k] = cp.rjson(path)
+    return _HS_CACHE[k]
+
+
 def _shard(root, market):
-    shard = cp.rjson(root / CACHE / "price_shards_latest.json")["shards"].get(market)
-    return json.loads(shard) if isinstance(shard, str) else shard
+    s = _rjson_cached(root / CACHE / "price_shards_latest.json")["shards"].get(market)
+    return json.loads(s) if isinstance(s, str) else s
 
 
 def _taiwan_days(root):
+    k = ("tw", str(root))
+    if _HS_CACHE is not None and k in _HS_CACHE:
+        return _HS_CACHE[k]
     days, conn = _parts(_shard(root, "TAIWAN")), store.open_runtime_store(root)
     try:
         for symbol in ("2330.TW", "6488.TWO") if conn else ():
             days += cp.try_do(lambda: [cp.parse_iso_day(r[0]) for r in store.prices_asof(conn, symbol, "9999", 20)], [])
     finally:
         store.close_safely(conn)
+    if _HS_CACHE is not None:
+        _HS_CACHE[k] = days
     return days
 
 
@@ -99,10 +116,15 @@ def _on_time(payload, group, when, now):
 def cached(name, check=None, group="all"):
     """A collector cache of v345_collect; its loader verifies the checksum."""
     def read(root, now):
-        path = collect.cache_path(root, name)
-        doc = collect.load_fresh_cache(root, name, now, ignore_age=True, merge_shards=False)
+        k = ("cache", str(root), name)
+        if _HS_CACHE is not None and k in _HS_CACHE:
+            doc = _HS_CACHE[k]
+        else:
+            doc = collect.load_fresh_cache(root, name, now, ignore_age=True, merge_shards=False)
+            if _HS_CACHE is not None:
+                _HS_CACHE[k] = doc
         if doc is None:
-            _time(cp.rjson(path)["collected_at"], now)
+            _time(_rjson_cached(collect.cache_path(root, name))["collected_at"], now)
             raise ValueError("CHECKSUM")
         when = _time(doc["collected_at"], now)
         if check and (reason := check(doc["payload"], now)):
@@ -373,20 +395,25 @@ def quiet(root, now):
 
 
 def hs(root, now):
+    global _HS_CACHE
     root = pathlib.Path(root)
-    lines, worst = run_lines(root, now), {}
-    for check in CHECKS:
-        status, when, reason = _judge(check, root, now, lines)
-        if reason and check.part != check.source and not reason.startswith(tuple(MARKET_ZH.values())):
-            reason = f"{check.part}：{reason}"
-        # equal status: the row with a reason, then the oldest success
-        key = -RANK[status], not reason, when or datetime.min.replace(tzinfo=timezone.utc)
-        if check.source not in worst or key < worst[check.source][0]:
-            worst[check.source] = key, status, when, reason
-    if __import__("state_backup").is_production(root):  # the cloud standby has no second drive
-        worst["主機"] = None, *cp.try_do(lambda: computer(root, now), ("fail", None, "檔案讀不到"), Exception)
-    ends = cp.try_do(lambda: expiries(root, now.date()), {}, Exception)
-    silent = cp.try_do(lambda: quiet(root, now), {}, Exception)
+    prev, _HS_CACHE = _HS_CACHE, {}
+    try:
+        lines, worst = run_lines(root, now), {}
+        for check in CHECKS:
+            status, when, reason = _judge(check, root, now, lines)
+            if reason and check.part != check.source and not reason.startswith(tuple(MARKET_ZH.values())):
+                reason = f"{check.part}：{reason}"
+            # equal status: the row with a reason, then the oldest success
+            key = -RANK[status], not reason, when or datetime.min.replace(tzinfo=timezone.utc)
+            if check.source not in worst or key < worst[check.source][0]:
+                worst[check.source] = key, status, when, reason
+        if __import__("state_backup").is_production(root):  # the cloud standby has no second drive
+            worst["主機"] = None, *cp.try_do(lambda: computer(root, now), ("fail", None, "檔案讀不到"), Exception)
+        ends = cp.try_do(lambda: expiries(root, now.date()), {}, Exception)
+        silent = cp.try_do(lambda: quiet(root, now), {}, Exception)
+    finally:
+        _HS_CACHE = prev
     rows = []
     for source, (_, status, when, reason) in worst.items():
         for found in (ends, silent):

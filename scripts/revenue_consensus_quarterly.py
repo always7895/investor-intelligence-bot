@@ -104,24 +104,33 @@ def build(universe,index,prices,today,load=None,fund=None,*,root=None):
   c[b]=row
  return c
 NO_SOURCE={".KS":_bm,".KQ":_bm,".T":"JP_EDINET_KEY_MISSING",".TW":_bc,".TWO":_bc}
+_FI_CACHE={}
+def _fi_sig(paths):return tuple((s.st_mtime_ns,s.st_size)if(s:=cp.try_call(p.stat,None,OSError))else None for p in paths)
 def facts_index(root,now):
- import os,v345_collect as a;rt=Path(root);cf=a.companyfacts_cache_dir(rt);f=cf/"ciks";pd=cf.parent/"sec_pit";b=a.load_fresh_cache(rt,"sec_companyfacts",now,max_age_hours=30*24.);c={};D={p:{*cp.try_call(lambda:os.listdir(p),(),OSError)}for p in(f,pd)};ok=lambda p:p.name in D[p.parent] # listings instead of 24,000 is_file calls
+ import os,v345_collect as a;rt=Path(root);cf=a.companyfacts_cache_dir(rt);f=cf/"ciks";pd=cf.parent/"sec_pit"
+ tpaths=(rt/"data/cache/v21/company_tickers_exchange.json",cf/_bd,cf/"company_tickers.json")
+ su_p=rt/"data/cache/sec_universe/latest.json";cf_p=a.cache_path(rt,"sec_companyfacts")
+ key=(str(rt.resolve()),now.date().isoformat(),_fi_sig((cf_p,su_p,f,pd,*tpaths)))
+ if(hit:=_FI_CACHE.get(key))is not None:return dict(hit)
+ b=a.load_fresh_cache(rt,"sec_companyfacts",now,max_age_hours=30*24.);c={}
+ df={*cp.try_call(lambda:os.listdir(f),(),OSError)};dp={*cp.try_call(lambda:os.listdir(pd),(),OSError)}
  for e,d in((b or{}).get(_at)or{}).get("ciks",{}).items():
-  p1,p2=f/f"CIK{e}.json",pd/f"CIK{e}.json.gz";fp=p1 if ok(p1)else p2 if ok(p2)else p1
+  n1,n2=f"CIK{e}.json",f"CIK{e}.json.gz";fp=f/n1 if n1 in df else pd/n2 if n2 in dp else f/n1
   for t in d.get("tickers")or[]:c.setdefault(str(t).upper(),(e,fp))
  t2c={}
- for tp in rt/"data/cache/v21/company_tickers_exchange.json",cf/_bd,cf/"company_tickers.json":
+ for tp in tpaths:
   if tp.is_file():
    for c0,t0,_,_ in cp.try_call(lambda p=tp:cp.iter_sec_tickers(cp.rjson(p)),(),(OSError,ValueError,KeyError,TypeError)):t2c.setdefault(t0.upper(),c0)
- su=cp.safe_read_json(rt/"data/cache/sec_universe/latest.json",{});recs=(su.get(_at)if _C(su,Mapping)and _C(su.get(_at),Mapping)else su).get("records")if _C(su,Mapping)else None
+ su=cp.safe_read_json(su_p,{});recs=(su.get(_at)if _C(su,Mapping)and _C(su.get(_at),Mapping)else su).get("records")if _C(su,Mapping)else None
  for k,v in recs.items()if _C(recs,Mapping)else():
   if _C(v,Mapping)and v.get("t")and str(k).isdigit():t2c.setdefault(str(v["t"]).upper(),int(k))
  for tk,ci in t2c.items():
-  if tk in c and ok(c[tk][1]):continue
-  cs=f"{ci:010d}"
-  for cand in f/f"CIK{cs}.json",pd/f"CIK{cs}.json.gz":
-   if ok(cand):c[tk]=cs,cand;break
- return c
+  if tk in c and((p0:=c[tk][1]).parent==f and p0.name in df or p0.parent==pd and p0.name in dp):continue
+  n1,n2=f"CIK{ci:010d}.json",f"CIK{ci:010d}.json.gz"
+  if n1 in df:c[tk]=f"{ci:010d}",f/n1
+  elif n2 in dp:c[tk]=f"{ci:010d}",pd/n2
+ if len(_FI_CACHE)>=8:_FI_CACHE.clear()
+ _FI_CACHE[key]=c;return dict(c)
 collector_cache=lambda root,now:(a:=__import__("v345_collect"),b:=a.load_fresh_cache(root,"nonus_revenue",now,max_age_hours=96.),b[_at]if b and _C(b.get(_at),dict)else{})[-1];_instants,_li_stock=lambda facts,tag,unit=_N,instant=True,taxonomy=_am:(lambda best:([best.__setitem__(r[_l],r)for r in((((facts.get(_aj)or{}).get(taxonomy)or{}).get(tag)or{}).get("units")or{}).get(unit)or[]if _C(r,dict)and r.get(_l)and(_J not in r)==instant and cp.pos_float(r.get(_B))is not None and(r[_l]not in best or str(r.get(_M))>=str(best[r[_l]].get(_M)))],[best[k]for k in sorted(best)])[1])({}),lambda facts,tag,unit=_N,taxonomy=_am:None if not(a:=_instants(facts,tag,unit,taxonomy=taxonomy))else{_I:a[-1][_B],_u:a[-1][_l],**({_az:a[-2][_B]}if len(a)>1 else{})};inventory_yoy=lambda facts,as_of,anchor=None:None if not(a:=_instants(facts,"InventoryNet"))or(as_of-(b:=date.fromisoformat(a[-1][_l]))).days>200 or anchor and abs((b-date.fromisoformat(anchor)).days)>15 else None if(c:=next((r for r in a if abs((b-date.fromisoformat(r[_l])).days-365)<=15),None))is None else a[-1][_B]/c[_B]-1;prepayments=lambda facts,unit:None if not(c:={d:h for g,e in((_am,(_be,_bb,_ba,_bi,_bf,_bw,_bk,_bg)),(_K18,(_bp,)))for d in e if(h:=_li_stock(facts,d,unit,g))})else(f:=max(r[_u]for r in c.values()),at:={d:r[_I]for d,r in c.items()if r[_u]==f},b:=at.get(_be)or at.get(_bp)or at.get(_bw)or(at.get(_bb,0)+at.get(_ba,0)or at.get(_bk,0)+at.get(_bg,0)),a:=at.get(_bi,0)+at.get(_bf,0),{_I:b+a,_u:f,_aJ:a}if b+a>0 else None)[-1]
 _filed=lambda b:[{**q,_M:max(o[_M]for o in p)}for q,p in zip(b[_bu],b["operands"])]
 def _z(facts,sha,as_of):import sec_core_b33 as b33,v345_collect as offslot;_,d,a,_=b33._extract_quarter_series_guarded(facts);no=object();return{_E:[{_l:e,_A:r[_B],_M:r.get(_M)}for e,r in sorted(a.items())if r.get("unit")==d],_P:d,_aI:_an}if a else{_R:"NO_SERIES_GAAP"}if(c:=cp.try_call(lambda:offslot.extract_ifrs_companyfacts(facts,sha,report_day=as_of),no))is no else{_E:_filed(q[_bo]),_P:q["revenue_unit"],_aI:_an}if(q:=c["direct_quarterly"]).get(_ao)=="OK"else(g:=c.get("primary_currency"),b:=[r for r in c["annual_rows"]if r["unit"]==g],{_T:{_l:b[0][_l],_A:b[0][_B],_az:f[_B]},_P:g}if(f:=next((r for r in b if(date.fromisoformat(b[0][_l])-date.fromisoformat(r[_l])).days>=330),None))else{_R:q.get(_af)or'NO_SERIES_IFRS'})[-1]

@@ -138,6 +138,20 @@ def test_remaining_readme_and_rights_claims_are_mechanically_enforced():
     for k in ("LINE_CHANNEL_SECRET", "LINE_CHANNEL_ACCESS_TOKEN", "TENANT_HASH_SECRET", "TENANT_DATA_ENCRYPTION_KEY", "V21_OWNER_PAIRING_CODE_HASH"):
         assert f"{k}=" in dev_vars
     assert "配對" in (ROOT / "cloud/src/v213/v342-line.ts").read_text(encoding="utf-8")
+    # 7. v19.5.13 mechanized contracts: nonus_events <-> card-extras 1:1 parity, silence 45d coverage, budget reserve, denylist closure
+    import nonus_events as ne
+    import source_silence as ss
+    ce_ts = (ROOT / "cloud/src/v213/card-extras.ts").read_text(encoding="utf-8")
+    for sfx, src in ne.SOURCE_OF.items():
+        assert f"{src}:" in ce_ts and f"{sfx.lstrip('.')}:" in ce_ts, (sfx, src)
+    pause45 = " ".join(p for d, p in ss.OTHER if d >= 45)
+    for src in ("DART", "TDNET", "HKEX", "ASX"):
+        assert src in pause45, src
+    assert ne.REQUESTS_PER_DAY - ne.COMPANY_STOP_AT >= 12
+    deny_words = json.loads((ROOT / "config/denylist-v1.json").read_text(encoding="utf-8"))["words"]
+    gl_ts = (ROOT / "cloud/src/v213/global-live.ts").read_text(encoding="utf-8")
+    m_news = re.search(r'sectionHead\("最新官方公告與全球新聞[^)]+\)', gl_ts)
+    assert m_news and not any(re.search(w, m_news.group(0), re.I) for w in deny_words)
 
 
 # ---------------------------------------------------------------- release_notes.py

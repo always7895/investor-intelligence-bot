@@ -79,14 +79,14 @@ canonical_day=lambda val:parse_iso_day(val)is not None
 def finite_float(val,*,allow_str=False):
  tv=type(val)
  if tv is float:return val if math.isfinite(val)else None
- if tv is int:return float(val)
+ if tv is int and val.bit_length()<1024:return float(val)
  if val is None or _C(val,bool)or not allow_str and not _C(val,(int,float)):return None
  try:return x if math.isfinite(x:=float(val))else None
  except(TypeError,ValueError,OverflowError):return None
 def pos_float(val,*,allow_str=False):
  tv=type(val)
  if tv is float:return val if val>0. and math.isfinite(val)else None
- if tv is int:return float(val)if val>0 else None
+ if tv is int and val.bit_length()<1024:return float(val)if val>0 else None
  return x if(x:=finite_float(val,allow_str=allow_str))is not None and x>0. else None
 def is_synthetic_full_gm(gp_val,rev_val,has_cost):
  if has_cost:return False

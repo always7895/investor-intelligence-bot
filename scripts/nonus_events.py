@@ -220,9 +220,10 @@ def _ok_url(u, prefix, fallback):
 
 
 def tdnet_rows(raw):
-    items = (json.loads(raw.decode("utf-8", "replace")) or {}).get("items") or []
+    doc = json.loads(raw.decode("utf-8", "replace"))
+    items = doc.get("items") if isinstance(doc, dict) else None
     out = []
-    for it in items:
+    for it in items if isinstance(items, list) else ():
         td = it.get("Tdnet") if isinstance(it, dict) else None
         if not isinstance(td, dict):
             continue
@@ -257,9 +258,11 @@ def hkex_rows(raw):
 
 
 def asx_rows(raw):
-    items = ((json.loads(raw.decode("utf-8", "replace")) or {}).get("data") or {}).get("items") or []
+    doc = json.loads(raw.decode("utf-8", "replace"))
+    data = doc.get("data") if isinstance(doc, dict) else None
+    items = data.get("items") if isinstance(data, dict) else None
     out = []
-    for it in items:
+    for it in items if isinstance(items, list) else ():
         if not isinstance(it, dict):
             continue
         day, title = str(it.get("date") or "")[:10], str(it.get("headline") or it.get("header") or "").strip()
@@ -498,10 +501,28 @@ def card_note(doc, symbol, now):
     if now - when > timedelta(days=4):
         return f"公告來源自 {when.date().isoformat()} 起未更新"
     # the Taiwan exchanges list one day at a time: the card may only speak for the days read so far
-    first, exchange = min((r[0] for rows in doc["rows"].values() for r in rows if r[3] == source), default=""), {"TWSE": "證交所", "TPEx": "櫃買中心"}.get(source)
-    if exchange and not doc["rows"].get(symbol) and first > (now.date() - timedelta(days=KEEP_DAYS - 2)).isoformat():
-        return f"自 {first} 起未收到公告（來源：{exchange}）"
+    exchange = {"TWSE": "證交所", "TPEx": "櫃買中心"}.get(source)
+    if exchange and not doc["rows"].get(symbol):
+        first = _earliest_by_source(doc).get(source, "")
+        if first > (now.date() - timedelta(days=KEEP_DAYS - 2)).isoformat():
+            return f"自 {first} 起未收到公告（來源：{exchange}）"
     return None
+
+
+_FIRST_CACHE = [None, 0, {}]
+
+
+def _earliest_by_source(doc):
+    rd = doc.get("rows") or {}
+    if _FIRST_CACHE[0] is rd and _FIRST_CACHE[1] == len(rd):
+        return _FIRST_CACHE[2]
+    out = {}
+    for rs in rd.values():
+        for r in rs:
+            if len(r) >= 4 and (r[3] not in out or r[0] < out[r[3]]):
+                out[r[3]] = r[0]
+    _FIRST_CACHE[:] = [rd, len(rd), out]
+    return out
 
 
 def seal_events(root, now, limit=2):
