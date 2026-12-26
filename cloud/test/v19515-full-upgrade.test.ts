@@ -4,11 +4,11 @@ import {
   asxCard,
   fetchLiveGlobalEquity,
   liveOptionCycle,
+  liveSignals,
   resolveGlobalOptionsLive,
   scoreEdgeSerenity,
   taifexCard,
 } from "../src/v213/global-live";
-import { liveSignals } from "../src/v213/live-signals";
 import { formatFredLine, v342MacroLineAnswer } from "../src/v213/macro-products";
 import { bsPriceDelta, chooseIdeas, cspBuffettGuard } from "../src/v213/option-ideas";
 import { buildCoveredCallMessages } from "../src/v213/options-products";

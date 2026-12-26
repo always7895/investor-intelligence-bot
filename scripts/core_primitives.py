@@ -1,7 +1,7 @@
 from __future__ import annotations
 _C=isinstance
-_l,_n,_u,_v,_x,_y,_z,_A,_B,_E,_G,_I,_J,_K,_L,_M,_N,_O,_P,_R,_S,_T,_V,_W,_aa,_ab,_ac,_ad,_af,_ag,_ai,_aj,_ak,_al,_am,_an,_ao,_ap,_aq,_ar,_as,_at,_au,_av,_aw,_ay,_az,_aA,_aC,_aD,_aE,_aF,_aG,_aH,_aI,_aJ,_aK,_aL,_aM,_aN,_aO,_aP,_aQ,_aR,_aS,_aT,_aU,_aV,_aW,_aX,_aY,_aZ,_a0,_a2,_a3,_a4,_a5,_a7,_a8,_a9,_ba,_bb,_bc,_be,_bg,_K14,_K18='end','us-gaap','start','val','filed','ifrs-full','vision_vl','utf-8','symbol','mode','reasoner','choice','base_url','probabilities','answers','type','derived','unit','noul','standalone_deterministic','model','capturers','status','engine','members','score','confidence','layers','scores','application/json','127.0.0.1','criteria','instructions','verdict','enabled','ram_gb','cached','role','data','%Y-%m-%dT%H:%M:%SZ','piccolo_model_dir','revenue_quarters','piccolo_server','piccolo_python','source_sha256','disk_installs','nemotron_gguf','llama_server','generated_at','quarter_end','waiting_tw','cpu_cores','yoy_prev','hardware','cfg_path','name_zh','venues','Accept','reason','ticker','NVIDIA-Nemotron-3.5-Decision-8B-Q4_K_M','ContractWithCustomerLiability','InvestorIntelligence/Models','CUDA_VISIBLE_DEVICES','dual_complementary','PAYLOAD_TOO_LARGE','single_piccolo_vl','sec_core_reserve','canonical_suffix','InterestExpense','DeferredRevenue','discovery_radar','single_nemotron','annual_minus_9m','FILE_TOO_LARGE','waiting_global','card_complete','/proc/meminfo','Content-Type','URL_REFUSED','GrossProfit','6m_minus_q2','User-Agent','chain_rank','其他細分產業','revenue','operands'
-import atexit,base64,calendar,ctypes,email.utils,functools,gc,gzip,hashlib,io,ipaddress,json,math,os,platform,re,shutil,socket,sqlite3,ssl,stat,subprocess,tempfile,threading,time,urllib.error,urllib.parse,urllib.request,xml.etree.ElementTree as ET,zlib
+_l,_u,_v,_x,_y,_z,_A,_B,_E,_G,_I,_J,_K,_L,_M,_N,_O,_P,_R,_S,_T,_V,_W,_aa,_ab,_ac,_ad,_af,_ag,_ai,_aj,_ak,_al,_am,_an,_ao,_ap,_aq,_ar,_as,_at,_au,_av,_aw,_ay,_az,_aA,_aC,_aD,_aE,_aF,_aG,_aH,_aI,_aJ,_aK,_aL,_aM,_aN,_aO,_aQ,_aR,_aS,_aT,_aU,_aV,_aW,_aZ,_a0,_a2,_a3,_a4,_a5,_a7,_a8,_a9,_bb,_bc,_be,_bg,_K14,_K18='end','start','val','filed','ifrs-full','vision_vl','utf-8','symbol','mode','reasoner','choice','base_url','probabilities','answers','type','derived','unit','noul','standalone_deterministic','model','capturers','status','engine','members','score','confidence','layers','scores','application/json','127.0.0.1','criteria','instructions','verdict','enabled','ram_gb','cached','role','data','%Y-%m-%dT%H:%M:%SZ','piccolo_model_dir','revenue_quarters','piccolo_server','piccolo_python','source_sha256','disk_installs','nemotron_gguf','llama_server','generated_at','quarter_end','waiting_tw','cpu_cores','yoy_prev','hardware','cfg_path','name_zh','venues','Accept','reason','ticker','NVIDIA-Nemotron-3.5-Decision-8B-Q4_K_M','InvestorIntelligence/Models','CUDA_VISIBLE_DEVICES','dual_complementary','PAYLOAD_TOO_LARGE','single_piccolo_vl','sec_core_reserve','canonical_suffix','discovery_radar','single_nemotron','annual_minus_9m','FILE_TOO_LARGE','waiting_global','card_complete','/proc/meminfo','Content-Type','URL_REFUSED','6m_minus_q2','User-Agent','chain_rank','其他細分產業','revenue','operands'
+import atexit,calendar,ctypes,email.utils,functools,gc,gzip,hashlib,io,ipaddress,json,math,os,platform,re,shutil,socket,sqlite3,ssl,stat,subprocess,tempfile,threading,time,urllib.error,urllib.parse,urllib.request,xml.etree.ElementTree as ET,zlib
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import suppress
 from datetime import date,datetime,timedelta,timezone
@@ -72,7 +72,6 @@ def _k(val):
 parse_iso_day=lambda val,_get=_DAY_CACHE.get:None if not _C(val,str)else _cache_day(val)if(dt:=_get(val,_MISSING))is _MISSING else dt
 _day_ord=lambda val,_get=_ORD_CACHE.get:o if(o:=_get(val))is not None else _k(val)
 def _us_holidays(y):
- # NYSE/Nasdaq full-day closures; Saturday Jan 1 has no observed closure (nyse.com calendar 2028)
  a=y%19;b,c=divmod(y,100);h=(19*a+b-b//4-(b-(b+8)//25+1)//3+15)%30;l=(32+2*(b%4)+2*(c//4)-h-c%4)%7;q=h+l-7*((a+11*h+22*l)//451)+114
  return{date(y,q//31,q%31+1)-timedelta(2),*(d+timedelta((d.weekday()==6)-(d.weekday()==5 and m>1))for m,n in((1,1),(6,19),(7,4),(12,25))if m!=6 or y>2021 for d in[date(y,m,n)]),*(d+timedelta((w-d.weekday())%7)for m,n,w in((1,15,0),(2,15,0),(5,25,0),(9,1,0),(11,22,3))for d in[date(y,m,n)])}
 canonical_day=lambda val:parse_iso_day(val)is not None
@@ -110,7 +109,6 @@ def read_bounded_bytes(path,max_bytes,*,check_reparse=False,err=_a3):
  if check_reparse:assert_no_reparse(path,err=err)
  req(path.stat().st_size<=max_bytes and len(a:=path.read_bytes())<=max_bytes,err);return a
 read_json=lambda path,*,max_bytes=None,strict_dup=False,check_reparse=False,err=_a3:json.loads((read_bounded_bytes(path,max_bytes,check_reparse=check_reparse,err=err)if max_bytes is not None else path.read_bytes()).decode(),object_pairs_hook=_no_dup_pairs if strict_dup else None)
-# Windows refuses a read for a moment while another process replaces or scans the file; giving up at once would look like missing data
 read_shared=lambda path:https_fetch_retry(lambda p:Path(p).read_bytes(),path,pauses=(.04,)*5,retry_exc=PermissionError)
 safe_read_json=lambda path,default=None,*,encoding=_A:try_call(lambda:loads_quiet(read_shared(path).decode(encoding)),default,(OSError,ValueError,UnicodeError))
 def stat_memo(path,cache,cap,load,default=None):
@@ -124,7 +122,6 @@ def atomic_write_bytes(path,raw,*,fsync_dir=True):
  path.parent.mkdir(parents=True,exist_ok=True);a:str|None=None
  try:
   with tempfile.NamedTemporaryFile(mode="wb",dir=str(path.parent),prefix=f".{path.name}.{os.getpid()}.{threading.get_ident()}.",suffix=".tmp",delete=False)as fh:a=fh.name;fh.write(raw);fh.flush();os.fsync(fh.fileno())
-  # held by a Windows reader
   https_fetch_retry(lambda p:os.replace(a,p),path,pauses=(.04,)*5,retry_exc=PermissionError);a=None
   if fsync_dir and hasattr(os,"O_RDONLY"):
    with suppress(OSError):
@@ -134,9 +131,7 @@ def atomic_write_bytes(path,raw,*,fsync_dir=True):
  finally:
   if a is not None:
    with suppress(OSError):Path(a).unlink()
-# power loss leaves full-length all-NUL files
 nul_file=lambda path:bool(b:=try_call(path.read_bytes,b"",OSError))and not b.strip(b"\0")
-# not if missing or locked
 corrupt_json=lambda p:(b:=try_call(p.read_bytes))is not None and not _C(try_call(lambda:json.loads(b)),dict)
 atomic_write_json=lambda path,val,*,ensure_ascii=False,indent=None,newline=False,allow_nan=False,fsync_dir=True:atomic_write_bytes(path,canon_bytes(val,ensure_ascii=ensure_ascii,indent=indent,newline=newline,allow_nan=allow_nan),fsync_dir=fsync_dir)
 atomic_write_gzip_json=lambda path,val,*,compresslevel=6,mtime=0,ensure_ascii=False,allow_nan=False,fsync_dir=False:atomic_write_bytes(path,gzip.compress(json.dumps(val,separators=(",",":"),ensure_ascii=ensure_ascii,allow_nan=allow_nan).encode(),compresslevel,mtime=mtime),fsync_dir=fsync_dir)
@@ -176,14 +171,20 @@ class _i:
  def __enter__(self):return self
  def __exit__(self,*exc):return False
  def read(self,size=-1):a,self._data=self._data,b"";return a
-def open_nasdaq(request,timeout=None,max_bytes=NASDAQ_MAX_BYTES):
- from curl_cffi import requests as curl_requests;a=curl_requests.get(request.full_url,impersonate="chrome",timeout=timeout,allow_redirects=False,stream=True,headers=dict(request.header_items()))
- try:
-  if a.status_code>=300:raise urllib.error.HTTPError(request.full_url,a.status_code,"HTTP error",None,None)
-  b=bytearray()
-  for c in a.iter_content(chunk_size=65536):b+=c;req(len(b)<=max_bytes,"PUBLIC_RESPONSE_SIZE_LIMIT")
-  return _i(bytes(b))
- finally:a.close()
+_TL=threading.local()
+def open_nasdaq(request,timeout=None,max_bytes=None,*,retry_429=False):
+ lim=NASDAQ_MAX_BYTES if max_bytes is None else max_bytes
+ s=getattr(_TL,"nq",None)
+ if s is None:from curl_cffi import requests as curl_requests;s=_TL.nq=curl_requests.Session(impersonate="chrome")
+ for w in((.5,0.)if retry_429 else(0.,)):
+  a=s.get(request.full_url,timeout=timeout,allow_redirects=False,stream=True,headers=dict(request.header_items()))
+  try:
+   if a.status_code==429 and w:time.sleep(w);continue
+   if a.status_code>=300:raise urllib.error.HTTPError(request.full_url,a.status_code,"HTTP error",None,None)
+   b=bytearray()
+   for c in a.iter_content(chunk_size=65536):b+=c;req(len(b)<=lim,"PUBLIC_RESPONSE_SIZE_LIMIT")
+   return _i(bytes(b))
+  finally:a.close()
 _h=lambda h:bool(h)and h!="localhost"and not h.endswith(".localhost")and(ip.is_global if(ip:=try_call(lambda:ipaddress.ip_address(h),None,ValueError))is not None else":"not in h and not re.fullmatch(r"(?:0x[0-9a-f]*|\d+)(?:\.(?:0x[0-9a-f]*|\d+)){0,3}",h))
 class SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
  def redirect_request(self,r,fp,code,msg,hdrs,newurl):
@@ -191,12 +192,10 @@ class SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
   if b is not None and a!=(urlsplit(r.full_url).hostname or"").lower().rstrip("."):
    for h in"Origin","Referer","Authorization","Cookie":b.remove_header(h)
   return b
-# Python sees only the roots Windows has installed so far, and Windows adds one when a browser meets it. certifi has all of them
 _SSL_CTX=ssl.create_default_context();try_call(lambda:_SSL_CTX.load_verify_locations(__import__("certifi").where()));_SSL_CTX.set_alpn_protocols(["http/1.1"]);_SAFE_OPENER=urllib.request.build_opener(SafeRedirectHandler,urllib.request.HTTPSHandler(context=_SSL_CTX))
 opener_for=lambda url:open_nasdaq if urllib.parse.urlsplit(url).hostname=="api.nasdaq.com"else _SAFE_OPENER.open
 LSE_API="https://apidata.londonstockexchange.com/search/v1/query"
 def lse_post(url,user_agent,*,timeout=120.):
- """The equities of one London market (#markets=MAIN or AIM), 500 a page. The instruments come first, then each once more as a document of its issuer."""
  a=[]
  for n in range(0,5000,500):
   f={k:{"filterType":"set","values":[v]}for k,v in(("typology","Equity"),("marketCode",url.split("#markets=",1)[1]))}
@@ -232,8 +231,6 @@ def _b(rows):
   else:i+=1
  return rows
 def _drop_mistagged_years(rows):
- """A 10-Q that files last year's quarter under the dates of the whole year (Comfort Systems, 2026-04-23: 1.83B for 2025 instead of 9.10B).
- Such values are 0.11 to 0.28 of the annual report's figure; true recasts (discontinued operations) are 0.65 to 1.1 and stay."""
  if not 350<=_day_ord(rows[0]["end"])-_day_ord(rows[0]["start"])<=385:return rows
  year=[r for r in rows if str(r.get("form")).startswith(("10-K","20-F","40-F"))]
  if not year:return rows
@@ -274,25 +271,34 @@ def scan_unit_quarter_buckets(rows,unit):
   elif 350<=h<=385:i.append(e)
  return d,j,g,i,a
 def unit_slip(nine_months,year):
- """The nine-month row was filed in thousands or millions: scaled up it is a normal part of the year (PLXS 0.74, TYGO 0.71). A tiny real figure is not (FDMT 1.40, DTIL 1.75)."""
  return any(.25<=nine_months*k/year<=1. for k in(1e3,1e6))if nine_months>0 and year>0 else False
 derive_q4_candidates=lambda series,annual,nine_month,conflicted_ends,unit:{a[_l]:d for o in(_day_ord,)for a in _b(list(annual))if(b:=[r for r in nine_month.values()if r[_l]not in conflicted_ends and abs(o(r[_u])-o(a[_u]))<=5 and 81<=o(a[_l])-o(r[_l])<=105 and not unit_slip(r[_v],a[_v])])and a[_l]not in conflicted_ends and(a[_l]not in series or series[a[_l]].get(_N)==_a2)and valid_filed_fact(d:={**a,_v:a[_v]-(c:=b[0]if len(b)==1 else max(b,key=lambda r:(r[_u]==a[_u],fact_revision_key(r))))[_v],_O:unit,_N:_a2,_u:date.fromordinal(o(c[_l])+1).isoformat(),_x:max(a[_x],c[_x]),_K18:[fact_operand(a,unit),fact_operand(c,unit)]})}
 derive_q1_candidates=lambda series,six_month,conflicted_ends,unit:{b:d for o in(_day_ord,)for a in _b(list(six_month.values()))if a[_l]not in conflicted_ends and(q2:=series.get(a[_l]))and not q2.get(_N)and 80<=o(q2[_l])-o(q2[_u])<=105 and 80<=(c:=o(q2[_u])-1)-o(a[_u])<=105 and(b:=date.fromordinal(c).isoformat())not in conflicted_ends and(b not in series or series[b].get(_N)==_bb)and valid_filed_fact(d:={**a,_u:a[_u],_l:b,_x:max(a[_x],q2[_x]),_v:a[_v]-q2[_v],_O:unit,_N:_bb,_K18:[fact_operand(a,unit),fact_operand(q2,unit)]})}
 derive_q2_q3_candidates=lambda series,six_month,nine_month,conflicted_ends,unit:{a[_l]:g for o in(_day_ord,)for f,a,c in((k,y,sh)for k,h,sh in(("6m_minus_q1",six_month,list(series.values())),("9m_minus_6m",nine_month,list(six_month.values())))for y in _b(list(h.values())))if(e:=a[_l])not in conflicted_ends and(e not in series or series[e].get(_N))and(d:=[r for r in c if not r.get(_N)and r[_l]not in conflicted_ends and abs(o(r[_u])-o(a[_u]))<=5 and 81<=o(e)-o(r[_l])<=105])and valid_filed_fact(g:={**a,_u:date.fromordinal(o((b:=max(d,key=lambda r:(r[_u]==a[_u],fact_revision_key(r))))[_l])+1).isoformat(),_v:a[_v]-b[_v],_O:unit,_N:f,_x:max(a[_x],b[_x]),_K18:[fact_operand(a,unit),fact_operand(b,unit)]})}
 ttm_sum=lambda series,upto=None,max_lag_days=None:sum(float(series[k][_v])for k in c)if len(c:=sorted(e for e in series if upto is None or e<=upto)[-4:])==4 and(max_lag_days is None or upto is None or _day_ord(upto)-_day_ord(c[-1])<=max_lag_days)and all(65<=_day_ord(b)-_day_ord(a)<=125 for a,b in zip(c,c[1:]))else None
 def ttm_daily(series,end,prior_end):
- """Theorem 66: (TTM now, TTM prior) with the prior rescaled to the current day count when all 8 quarters span 80..105 days and each 4Q window 350..380 days, so a 53-week year shows no phantom growth.""";now,pri=ttm_sum(series,end),ttm_sum(series,prior_end)
+ now,pri=ttm_sum(series,end),ttm_sum(series,prior_end)
  if now is None or pri is None:return now,pri
  sp=lambda e:[_day_ord(series[k][_l])-_day_ord(series[k][_u])+1 if parse_iso_day(series[k].get(_u))else 0 for k in sorted(x for x in series if x<=e)[-4:]];a,b=sp(end),sp(prior_end);return(now,pri*sum(a)/sum(b))if all(80<=x<=105 for x in a+b)and 350<=sum(a)<=380 and 350<=sum(b)<=380 else(now,pri)
 yoy_ratio=lambda cur,prior:finite_float(c/p-1.)if(c:=finite_float(cur))is not None and(p:=finite_float(prior))is not None and p>0 else None
 gross_margin_from=lambda rev,gross,cost=None:finite_float(gp/r)if(r:=finite_float(rev))is not None and r>0 and(gp:=g if(g:=finite_float(gross))is not None else r-c if(c:=finite_float(cost))is not None else None)is not None else None
+_PY_CAT_CACHE={}
+def py_cat(section=None):
+ p=Path(__file__).resolve().parents[1]/"config/py-catalog-v1.json"
+ try:st=p.stat();sig=(st.st_mtime_ns,st.st_size)
+ except OSError:raise RuntimeError("PY_CATALOG_MISSING")from None
+ if _PY_CAT_CACHE.get("sig")!=sig:
+  data=safe_read_json(p)
+  if not isinstance(data,dict)or not data:raise RuntimeError("PY_CATALOG_INVALID")
+  _PY_CAT_CACHE["sig"],_PY_CAT_CACHE["data"]=sig,data
+ d=_PY_CAT_CACHE["data"];return d if section is None else d[section]
 _CXT=(safe_read_json(Path(__file__).resolve().parents[1]/"config/bottleneck-search-catalog-v1.json")or{}).get("core_xbrl_tags")or{}
 _cxl=lambda k:[(a,b)for a,b in(_CXT.get("lists")or{}).get(k,())]
 REVENUE_TAGS,GROSS_TAGS,COST_TAGS,RPO_TAGS,SHARES_TAGS,NI_TAGS,OI_TAGS,CFO_TAGS,CAPEX_TAGS,CASH_TAGS,AR_TAGS,INV_TAGS,IE_TAGS,STD_TAGS,LTD_TAGS,LTD_TOTAL_TAGS,STI_TAGS,RCF_TAGS,GW_TAGS,TA_TAGS,SBC_TAGS,AMORT_TAGS,DA_TAGS,DR_TAGS,EQ_TAGS,INTANG_TAGS,NI_DISC_TAGS,NI_CONT_TAGS,CFO_DISC_TAGS,FV_GAIN_TAGS,SPLIT_TAGS,FL_TAGS,II_TAGS=(_cxl("REVENUE_TAGS"),_cxl("GROSS_TAGS"),_cxl("COST_TAGS"),_cxl("RPO_TAGS"),_cxl("SHARES_TAGS"),_cxl("NI_TAGS"),_cxl("OI_TAGS"),_cxl("CFO_TAGS"),_cxl("CAPEX_TAGS"),_cxl("CASH_TAGS"),_cxl("AR_TAGS"),_cxl("INV_TAGS"),_cxl("IE_TAGS"),_cxl("STD_TAGS"),_cxl("LTD_TAGS"),_cxl("LTD_TOTAL_TAGS"),_cxl("STI_TAGS"),_cxl("RCF_TAGS"),_cxl("GW_TAGS"),_cxl("TA_TAGS"),_cxl("SBC_TAGS"),_cxl("AMORT_TAGS"),_cxl("DA_TAGS"),_cxl("DR_TAGS"),_cxl("EQ_TAGS"),_cxl("INTANG_TAGS"),_cxl("NI_DISC_TAGS"),_cxl("NI_CONT_TAGS"),_cxl("CFO_DISC_TAGS"),_cxl("FV_GAIN_TAGS"),_cxl("SPLIT_TAGS"),_cxl("FL_TAGS"),_cxl("II_TAGS"))
 DILUTED_SHARES_TAG,ACQUIREE_TAG=tuple((_CXT.get("tuples")or{}).get("DILUTED_SHARES_TAG",())),tuple((_CXT.get("tuples")or{}).get("ACQUIREE_TAG",()))
 ACQ_SPEND_TAGS=tuple((a,b)for a,b in(_CXT.get("acq_spend")or()))
 DR_SPLIT=[[(a,b)for a,b in grp]for grp in(_CXT.get("dr_split")or())]
-_ug=lambda*ts:[(_n,t)for t in ts]
+_ug=lambda*ts:[('us-gaap',t)for t in ts]
 ltd_resolve=lambda noncurrent,total,std:noncurrent if noncurrent is not None else None if total is None else max(0.,total-(std or 0.))
 QUALITY_TAGS=tuple(REVENUE_TAGS+GROSS_TAGS+NI_TAGS+[ACQUIREE_TAG,*ACQ_SPEND_TAGS]+OI_TAGS+CFO_TAGS+CAPEX_TAGS+CASH_TAGS+AR_TAGS+INV_TAGS+IE_TAGS+STD_TAGS+LTD_TAGS+LTD_TOTAL_TAGS+STI_TAGS+RCF_TAGS+GW_TAGS+TA_TAGS+SBC_TAGS+DA_TAGS+DR_TAGS+EQ_TAGS+INTANG_TAGS+sum(DR_SPLIT,[])+NI_DISC_TAGS+NI_CONT_TAGS+CFO_DISC_TAGS+FV_GAIN_TAGS+RPO_TAGS+FL_TAGS+II_TAGS)
 PIT_CONCEPTS=frozenset([(a,b)for a,b in(_CXT.get("pit_extra")or())]+list(QUALITY_TAGS)+SPLIT_TAGS)
@@ -335,7 +341,6 @@ def validate_basis(basis,report_day=None):
 build=lambda fund,report_day,basis=None:validate_basis(basis if basis is not None else(fund or{}).get("revenue_trend_basis"),report_day)
 LEAD_GRAPH_REL,LINK_HALF_DAYS,LINK_OFF_DAYS=Path("config")/"supply-chain-lead-graph-v1.json",400,550
 def link_life(link,day):
- """Share of its weight that a supply-chain link still passes on: nothing without a document, half when its last check is old, then nothing."""
  checked,today=parse_iso_day(link.get("checked")or link.get("verified_asof")),parse_iso_day(day)
  if link.get("status")=="UNSUPPORTED"or checked is None or today is None:return 0.
  age=(today-checked).days;return 1. if age<=LINK_HALF_DAYS else .5 if age<=LINK_OFF_DAYS else 0.
@@ -401,10 +406,9 @@ def ltm_from_ytd(pit,tag_name,series,*,signed=False):
  return None
 utc_stamp=lambda:datetime.now(timezone.utc).strftime(_ar)
 def pool_stale(doc,now,h=8):
- """The time of the last good pool when it is late, else None. An hourly run without new closes rewrites the same session: a new file, an old list."""
  d=doc if _C(doc,dict)else{};p=parse_utc_iso(str(d.get(_aC)or''));a=parse_iso_day(d.get('asof'))
  if p is None or not timedelta(0)<=now-p<=timedelta(hours=h):return str(d.get(_aC)or d.get('asof')or f'{now:%Y-%m-%d}')[:16]
- return f'{a}T21:00'if a and(now.date()-a).days>6 else None # Thursday to Wednesday morning, a holiday on Friday included, is 6 days
+ return f'{a}T21:00'if a and(now.date()-a).days>6 else None
 def price_target_symbols(root,layers_path=None):
  r,o=Path(root),list(symbols(root,layers_path))
  for g in _j(r,layers_path).get(_ad)or():
@@ -471,7 +475,7 @@ def detect_system_one(root=None,*,force_refresh=False):
   for u in ek[2],ek[3],*ek[4].split(","),*(f"http://127.0.0.1:{p}"for p in _S1_PORTS),*(v[_J]for v in _S1_SPAWNED.values()):
    if(b:=_loopback_base(u))and b not in cs and b not in _S1_BAD:cs.append(b)
   with ThreadPoolExecutor(max_workers=8)as ex:es=[x for x in ex.map(lambda b:try_call(lambda:_probe_s1_base(b)),cs)if x is not None]
-  es=[e for i,e in enumerate(es)if e[_S]not in[x[_S]for x in es[:i]]]  # one model behind two ports is not a consensus
+  es=[e for i,e in enumerate(es)if e[_S]not in[x[_S]for x in es[:i]]]
   re0=next((e for e in es if e[_J]==_loopback_base(ek[2])),None)or next((e for e in es if e[_ap]==_G),None);ve0=next((e for e in es if e[_J]==_loopback_base(ek[3])),None)or next((e for e in es if e[_ap]==_z),None);md=("multi_complementary"if len(es)>2 else _aS if len(es)>1 else next((v for t,v in(("nemotron",_a0),("piccolo",_aU))if t in es[0][_S].lower()),"single_"+es[0][_ap]))if es else _R;res={_am:bool(re0 or ve0),_E:md,_G:re0,_z:ve0,"engines":es,_ay:inst,_aH:hw}
  with _S1_LOCK:_S1_MEMO[ek]=tm,res
  return dict(res)
@@ -525,7 +529,6 @@ def _s1_cache_db(root,fn,heal=False):
    if heal:_s1_db_close();[Path(f"{dbp}{x}").unlink(True)for x in("","-wal","-shm")]
    if _S1_DB[0]!=str(dbp):_s1_db_close();c=sqlite3.connect(str(dbp),timeout=5.,check_same_thread=False);_S1_DB[:]=[str(dbp),c];c.executescript("PRAGMA journal_mode=WAL;PRAGMA synchronous=NORMAL;PRAGMA busy_timeout=5000;CREATE TABLE IF NOT EXISTS s1_decisions (k TEXT PRIMARY KEY, mode TEXT NOT NULL, val TEXT NOT NULL, ts INTEGER NOT NULL);CREATE TABLE IF NOT EXISTS s1_questions (k TEXT PRIMARY KEY, kind TEXT NOT NULL, version INTEGER NOT NULL, state TEXT NOT NULL, priority INTEGER NOT NULL, added INTEGER NOT NULL, seen INTEGER NOT NULL, status TEXT NOT NULL DEFAULT 'WAIT', answer TEXT, answers TEXT NOT NULL DEFAULT '{}', tries INTEGER NOT NULL DEFAULT 0, retry_at INTEGER NOT NULL DEFAULT 0, done INTEGER)")
    return fn(_S1_DB[1])
- # rebuild once if corrupt, not locked
  except Exception as e:_s1_db_close();return _s1_cache_db(root,fn,True)if type(e)is sqlite3.DatabaseError and not heal else None
 def _s1_db_close():
  with suppress(Exception):_S1_DB[1].close()
@@ -549,7 +552,6 @@ def _call_s1_engine(eng,payload,meta,*,has_images=False,timeout=15.,budget_clamp
  body=compact_json({**payload,_S:eng[_S]}).encode();hdrs={_a8:_ag,_aL:_ag,**({"TypeSafe-Danger-Zone-Images":"true"}if has_images else{})}
  try:raw=within(_LOOPBACK_OPENER.open(urllib.request.Request(f"{b}/v1/systemone",data=body,method="POST",headers=hdrs),timeout=timeout),lambda r:read_bounded_stream(r,1048576))
  except Exception as x:
-  # one timeout/connection failure (or no such endpoint) trips this engine for the whole process; vision engine: text trips only #t, images need 2 #
   if not budget_clamped and getattr(x,"code",0)in(0,404,405):
    with _S1_LOCK:_S1_BAD.add(b+"#"*(b+"#"not in _S1_BAD)if has_images else b+"#t"*bool(eng.get("supports_vision")));_S1_MEMO.clear()
   return None
@@ -606,7 +608,6 @@ def combine_system_one_answers(a_pri,a_sec,meta,weight_primary=.6):
   elif _af in a1 and _af in a2:out[qid]=_ss({k:round(min(1.,max(0.,w1*a1[_af][k]+w2*a2[_af][k])),6)for k in keys})
   else:out[qid]=a1
  return out
-# cross_check OK requires >=2 agreeing engines
 _s1_st=lambda am,x:"REVIEW_NEEDED"if x and any(v.get(_M)!=_ab and v.get("agreement")is not True for v in am.values())else"OK"
 def system_one_decide(state,questions,*,instructions="",root=None,fallback=None,cross_check=False,assets=None,allow_spawn=False,timeout=15.,_det=None,_nocache=False):
  fb=lambda r="STANDALONE_FALLBACK":{_V:"FALLBACK",_E:_R,_W:_R,_aM:r,_L:fallback()if callable(fallback)else fallback or{}};nq,C=_normalize_s1_questions(questions,instructions)
@@ -614,7 +615,6 @@ def system_one_decide(state,questions,*,instructions="",root=None,fallback=None,
  hi=bool(assets);ck=None if _nocache or"1"in(os.getenv("B33_NO_MODEL"),os.getenv("B37_OFFLINE_NO_NETWORK"))else sha256_hex(canon_bytes({"v":2,"s":state,"q":nq,"x":bool(cross_check),**({"a":{str(k):sha256_hex(compact_json(v).encode())for k,v in assets.items()}}if hi else{})}))
  if(hit:=_s1_cache_get(ck,root,_ao))is not None:return{**hit,_V:_s1_st(hit[_L],cross_check)}
  if os.getenv("II_S1_CACHE_ONLY")=="1":return fb("CACHE_ONLY_MISS")
- # 45s image limit; 20s text budget
  if not hi and _S1_SPENT[0]>19.:return fb("BUDGET_EXHAUSTED")
  det=_det or ensure_system_one_live(_z if hi else"any",root=root,allow_spawn=allow_spawn)
  if not det[_am]:return fb(det.get(_aM)or"NO_ENGINE_ONLINE")
@@ -623,7 +623,6 @@ def system_one_decide(state,questions,*,instructions="",root=None,fallback=None,
  for e in None if hi else det[_G],det[_z],*det.get("engines",()):
   if e and e[_J]not in _S1_BAD and(e is det[_z]or e.get("supports_vision")if hi else e[_J]+"#t"not in _S1_BAD):A.setdefault(e[_J],e)
  A,t0=list(A.values()),time.monotonic();B=lambda:20.-_S1_SPENT[0]-time.monotonic()+t0
- # lone-engine cross-check caches per engine
  if cross_check and ck and len(A)==1 and(hit:=_s1_cache_get(f"{ck}|{A[0][_S]}",root,det[_E])):return{**hit,_V:_s1_st(hit[_L],1),"dual_consensus":False}
  def ask(e):t,c=(max(timeout,45.),99.)if hi else(max(timeout,25.)if cross_check and e is not A[0]else timeout,B());return _call_s1_engine(e,pl,C,has_images=hi,timeout=min(t,max(.05,c)),**{"budget_clamped":True}if not hi and c<t else{})
  if cross_check and len(A)>1:
@@ -638,7 +637,6 @@ def system_one_decide(state,questions,*,instructions="",root=None,fallback=None,
  fa,n=rs[0][1],len(rs)
  for k in range(1,n):fa=combine_system_one_answers(fa,rs[k][1],C,(.6+.4*(k-1)/(n-1))/(.6+.4*k/(n-1)))
  ue="+".join(e[_S]for e,_ in rs);_s1_cache_put(ck and(ck if n>1 or not cross_check else f"{ck}|{ue}"),ue,fa,root);return{_V:_s1_st(fa,cross_check),_ao:False,_E:det[_E],_W:ue,"dual_consensus":n>1,_L:fa}
-# System One questions: callers ask and get a stored answer or None; the off-slot drain asks the engines later.
 S1_CONFIG=Path(__file__).resolve().parent.parent/"config"/"system-one-v1.json"
 S1_QUEUE_MAX,S1_ROWS_MAX,S1_KEEP_DAYS,S1_TRIES_MAX=2000,20000,180,3
 S1_SPAWN_FREE_GB=24.
@@ -648,7 +646,6 @@ def s1_kinds(path=S1_CONFIG):
     return read_json(Path(path),max_bytes=200000,strict_dup=True)["kinds"]
 
 def s1_text(text,limit):
-    """Plain filing text without its item heading, defined-term brackets and boilerplate; a long text keeps its start and its end."""
     text=re.sub(r"[\s\u200b]+"," ",str(text))
     text=re.sub(r"^\W*item\s*\d\.\d\d.{0,230}(?:Transfer of Listing|Sheet Arrangement|Direct Financial Obligation|Bankruptcy or Receivership|Listing Rule or Standard)\W*","",text,flags=re.I)
     text=re.split(r"(?:Cautionary (?:Note|Statement)|Forward[- ]Looking Statements)",text,flags=re.I)[0]or text
@@ -657,14 +654,12 @@ def s1_text(text,limit):
     return text if len(text)<=limit else text[:head]+" ... "+text[-(limit-head):]
 
 def _s1_question(kind,state):
-    """(kind config, trimmed state, content key), or None when the kind is unknown or switched off."""
     cfg=s1_kinds().get(kind)
     if not cfg or not cfg["enabled"]:return None
     state={k:s1_text(v,cfg["max_chars"])if _C(v,str)else v for k,v in state.items()}
     return cfg,state,sha256_hex(canon_bytes({"kind":kind,"version":cfg["version"],"state":state}))
 
 def s1_key(kind,state):
-    """Store this beside a text that is read only once; s1_answer finds the answer later without the text."""
     return(try_call(lambda:_s1_question(kind,state))or(None,)*3)[2]
 
 def _s1_look(key,root,question=None,priority=5):
@@ -680,7 +675,6 @@ def _s1_look(key,root,question=None,priority=5):
     return try_call(lambda:_s1_cache_db(root,look))
 
 def s1_ask(kind,state,*,priority=5,root=None):
-    """The accepted answer (a label of the kind) or None. An open question is queued; lower priority numbers are asked first. Never waits for an engine, never raises."""
     question=try_call(lambda:_s1_question(kind,state))
     if question is None:return None
     cfg,state,key=question
@@ -689,7 +683,6 @@ def s1_ask(kind,state,*,priority=5,root=None):
 s1_answer=lambda key,*,root=None:_s1_look(key,root)
 
 def s1_verdict(cfg,answers):
-    """(status, answer) from {engine role: {label: probability}}. Two engines must agree above the threshold; one alone counts only where its own threshold is set."""
     tops={role:max(p,key=p.get)for role,p in answers.items()}
     if len(tops)==2:
         labels=set(tops.values())
@@ -711,7 +704,6 @@ def _s1_prune(con):
     con.commit()
 
 def s1_drain(root,seconds,*,clock=time.monotonic):
-    """Ask the engines the queued questions until the time is used; starts the project's own Nemotron only when no reasoner runs, and stops only that one."""
     end=clock()+seconds;out={"asked":0,"accepted":0,"review":0,"failed":0,"queue":0,"engines":{}}
     waiting="SELECT k,kind,state,answers,tries FROM s1_questions WHERE status='WAIT' AND retry_at<=? ORDER BY priority,added"
     rows=_s1_cache_db(root,lambda con:(_s1_prune(con),con.execute(waiting,(int(time.time()),)).fetchall())[1])
@@ -747,9 +739,7 @@ def s1_drain(root,seconds,*,clock=time.monotonic):
         shutdown_spawned_system_one()
     out["queue"]=_s1_cache_db(root,lambda con:con.execute("SELECT COUNT(*)FROM s1_questions WHERE status='WAIT'").fetchone()[0])or 0
     return out
-# The PC runs many other programs. At normal priority a pool run of 90 s took over 10 minutes and was cut off (2026-12-23).
 ABOVE_NORMAL=getattr(subprocess,'ABOVE_NORMAL_PRIORITY_CLASS',0)
 def raise_priority():
- """Children do not inherit this class, so every child is started with ABOVE_NORMAL as well."""
  if os.name=='nt':
   k=ctypes.WinDLL('kernel32');k.GetCurrentProcess.restype=ctypes.c_void_p;k.SetPriorityClass(ctypes.c_void_p(k.GetCurrentProcess()),ABOVE_NORMAL)

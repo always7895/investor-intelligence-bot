@@ -1,12 +1,3 @@
-"""Official company announcements outside the US, one short row each, for the company cards.
-
-Sources: TWSE and TPEx daily material-information lists (all companies), Korea FSS DART company RSS and the Dutch AFM
-inside-information register (pool companies only). Every other market has no free source that permits this use, and is
-exported in `no_source` so that a card can say so.
-
-Output data/cache/nonus_events_latest.json, `rows`: {"2330.TW": [["2026-12-22", "+|-|0", text, "TWSE", url], ...]}.
-The tone comes only from the closed tables below; whatever they do not name is "0".
-"""
 from __future__ import annotations
 
 import argparse
@@ -24,45 +15,45 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import core_primitives as cp  # noqa: E402
+_PC=cp.py_cat()
 
 SCHEMA = "nonus-events-v1"
 OUTPUT = "data/cache/nonus_events_latest.json"
 KEEP_DAYS, KEEP_ROWS, TEXT_MAX = 30, 5, 60
 MAX_AGE_DAYS = 7
-REQUESTS_PER_DAY, COMPANY_STOP_AT, KR_PER_RUN = 90, 78, 2  # reserve 12/day for TWSE/TPEx/AFM exchange lists
+REQUESTS_PER_DAY, COMPANY_STOP_AT, KR_PER_RUN = 90, 78, 2
 KR_STOP_AT = COMPANY_STOP_AT
 MAX_BYTES = 12_000_000
-NO_SOURCE = "本市場未接公告來源"
-AGENT = "Mozilla/5.0 (compatible; public-data-reader/1.0)"
+NO_SOURCE = _PC['sgl']
+AGENT = _PC['sgm']
 _CATALOG_DOC = cp.safe_read_json(Path(__file__).resolve().parents[1] / "config/bottleneck-search-catalog-v1.json") or {}
 _NE_CFG = _CATALOG_DOC.get("nonus_events_cfg") or {}
-HOSTS = (*(_NE_CFG.get("hosts") or ()), "api.news.eu.nasdaq.com")
+HOSTS = (*(_NE_CFG.get("hosts") or ()), _PC['sgp'])
 TW_URLS = {k: tuple(v) for k, v in (_NE_CFG.get("tw_urls") or {}).items()}
 _U = _NE_CFG.get("urls") or {}
 TW_LINK, DART_SEARCH, DART_RSS, AFM_CSV, AFM_LINK = _U["tw_link"], _U["dart_search"], _U["dart_rss"], _U["afm_csv"], _U["afm_link"]
 TDNET_URL, HKEX_STOCKS_URL, HKEX_SEARCH_URL, ASX_ANN_URL = _U["tdnet"], _U["hkex_stocks"], _U["hkex_search"], _U["asx"]
-NASDAQ_EU_URL = "https://api.news.eu.nasdaq.com/news/query.action?type=json&showAttachments=false&showCnsSpecific=true&showCompany=true&countResults=false&globalGroup=exchangeNotice&globalName=NordicMainMarkets&displayLanguage=en&limit=40&start=0&dir=DESC"
-NASDAQ_EU_LINK = "https://view.news.eu.nasdaq.com/"
+NASDAQ_EU_URL = _PC['sgn'].replace("limit=40", "limit=100")
+NASDAQ_EU_LINK = _PC['sgo']
 SOURCE_OF = {**(_NE_CFG.get("source_of") or {}), ".ST": "NASDAQ_EU", ".CO": "NASDAQ_EU", ".HE": "NASDAQ_EU"}
 RIGHTS = {k: tuple(v) for k, v in (_NE_CFG.get("rights") or {}).items()}
 AFM_REVIEWED, AFM_REVIEW_ENDS = "2026-12-23", "2027-12-23"
 _compile_rules = lambda key: [(t, re.compile(m, re.I), re.compile(n, re.I)) for t, m, n in (_NE_CFG.get(key) or ())]
 TDNET_RULES, HKEX_RULES, ASX_RULES = _compile_rules("tdnet_rules"), _compile_rules("hkex_rules"), _compile_rules("asx_rules")
-NASDAQ_EU_RULES = [("+", re.compile(r"\b(?:buy-?backs?|repurchases?|contracts?|orders?|raises?\s+(?:guidance|outlook)|record\s+revenue|upgrade)\b", re.I), re.compile(r"\b(?:cancel|terminat|withdraw|halt)\b", re.I)), ("-", re.compile(r"\b(?:profit\s+warning|downgrade|suspension|trading\s+halt|impairment|capital\s+rais|rights\s+issue|default)\b", re.I), re.compile(r"\b(?:resum|lift|clarif)\b", re.I))]
+NASDAQ_EU_RULES = [("+", re.compile(_PC['sgz'], re.I), re.compile(_PC['sh0'], re.I)), ("-", re.compile(_PC['sh1'], re.I), re.compile(_PC['sh2'], re.I))]
 
-TW_NEVER = re.compile("更正|澄清|撤銷|取消|駁回|報導|傳聞")
+TW_NEVER = re.compile(_PC['sgq'])
 TW_RULES = [(tone, rule, tuple(clauses) if clauses else None, re.compile(must), re.compile(never))
             for tone, rule, clauses, must, never in (_CATALOG_DOC.get("tw_rules") or ())]
-TW_BUYBACK, TW_BUYBACK_GOAL = re.compile("董事會.*買回|買回.*董事會"), re.compile(r"買回股份目的[:：]\s*維護公司信用及股東權益")
+TW_BUYBACK, TW_BUYBACK_GOAL = re.compile(_PC['sgt']), re.compile(_PC['sgu'])
 KR_FORMS = {k: tuple(v) for k, v in (_CATALOG_DOC.get("kr_forms") or {}).items()}
 KR_SUFFIXES = tuple(tuple(r) for r in (_NE_CFG.get("kr_suffixes") or ()))
-KR_SUBSIDIARY = re.compile(r"\((자회사|종속회사)의주요경영사항\)")
-AFM_BUYBACK = re.compile(r"(?i)\b(share|stock)\s+(repurchase|buy-?\s?back)|repurchase program")
+KR_SUBSIDIARY = re.compile(_PC['sgr'])
+AFM_BUYBACK = re.compile(_PC['sgs'])
 LEGAL_FORMS = set(_NE_CFG.get("legal_forms") or ())
 
 
 def cut(text, limit=TEXT_MAX):
-    """Shorten to `limit` UTF-16 units (what the Worker counts), never inside a character."""
     text = " ".join(text.split())
     if len(text.encode("utf-16-le")) <= 2 * limit:
         return text
@@ -72,7 +63,6 @@ def cut(text, limit=TEXT_MAX):
 
 
 def tw_subject(raw):
-    # Filings carry character references and Kangxi radicals that look like, but are not, the normal characters.
     text = html.unescape(str(raw or "")).replace("\r", "").replace("\n", "")
     return "".join(unicodedata.normalize("NFKC", c) if "\u2e80" <= c <= "\u2fdf" else c for c in text).strip()
 
@@ -92,8 +82,8 @@ def tw_rows(raw, source):
     data = json.loads(raw.decode("utf-8-sig"))
     cp.req(isinstance(data, list) and data, "TW_LIST_EMPTY")
     for item in data:
-        item = {str(k).strip(): v for k, v in item.items()}  # TWSE really names the column "主旨 "
-        code, day = str(item.get("公司代號") or item.get("SecuritiesCompanyCode") or ""), str(item.get("發言日期") or "")
+        item = {str(k).strip(): v for k, v in item.items()}
+        code, day = str(item.get("公司代號") or item.get(_PC['s3r']) or ""), str(item.get("發言日期") or "")
         subject = tw_subject(item.get("主旨"))
         date = cp.parse_iso_day(f"{int(day[:3]) + 1911}-{day[3:5]}-{day[5:]}") if re.fullmatch(r"\d{7}", day) else None
         if not (re.fullmatch(r"\d{4,6}[A-Z]?", code) and date and subject):
@@ -108,18 +98,16 @@ def tw_rows(raw, source):
 
 
 def kr_text(title):
-    """(tone, Chinese text) of one DART form name."""
-    fixed = "정정]" in title  # a correction can also shrink the contract, so it carries no tone
+    fixed = "정정]" in title
     form = re.sub(r"\s", "", re.sub(r"\[[^\]]*\]", "", title)).replace("·", "ㆍ")
-    form = re.sub(r"^주요사항보고서\((.*?결정)\)", r"\1", form)
+    form = re.sub(_PC['sgv'], r"\1", form)
     subsidiary = bool(KR_SUBSIDIARY.search(form))
     form = KR_SUBSIDIARY.sub("", form).replace("(자율공시)", "")
     known, suffix_zh = KR_FORMS.get(form), ""
     if known is None and (known := KR_FORMS.get(form.split("(")[0])):
-        # The bracket narrows the form; only the halt and the disclosure forms keep their meaning with one.
-        known = known if form.startswith("불성실공시법인지정") else ("0", known[1])
-        if form.startswith("주권매매거래정지(상장폐지"):
-            known = ("-", "因下市事由停止交易")
+        known = known if form.startswith(_PC['sh7']) else ("0", known[1])
+        if form.startswith(_PC['sh3']):
+            known = ("-", _PC['sh8'])
     if known is None:
         for cand in (form, form.split("(")[0]):
             for suf, zh in KR_SUFFIXES:
@@ -129,7 +117,7 @@ def kr_text(title):
             if known is not None:
                 break
     if known is None:
-        return "0", cut("韓文公告：" + form)
+        return "0", cut(_PC['sh9'] + form)
     return "0" if fixed else known[0], cut(("子公司" if subsidiary else "") + known[1] + suffix_zh + ("（更正）" if fixed else ""))
 
 
@@ -141,14 +129,13 @@ def kr_rows(raw, corp):
     for item in feed.findall("./channel/item"):
         link, when = item.findtext("link", ""), cp.parse_utc_flex(item.findtext("pubDate", ""))
         form = item.findtext("title", "").partition(" - ")[2]
-        cp.req(re.fullmatch(r"https://dart\.fss\.or\.kr/api/link\.jsp\?rcpNo=\d{14}", link) and when and form, "DART_ITEM_INVALID")
+        cp.req(re.fullmatch(_PC['sg6'], link) and when and form, "DART_ITEM_INVALID")
         rows.append([(when + timedelta(hours=9)).date().isoformat(), *kr_text(form), "DART", link])
     return sorted(rows, key=lambda r: r[0], reverse=True)
 
 
 def kr_corp(raw, code):
-    """DART's own company number for one stock code; None unless the page shows exactly that code."""
-    hits = re.findall(r"select\('(\d{8})'\)[\s\S]*?<td>\s*(\w{6})\s*</td>", raw.decode("utf-8", "replace"))
+    hits = re.findall(_PC['sgw'], raw.decode("utf-8", "replace"))
     match = {corp for corp, shown in hits if shown == code}
     return match.pop() if len(match) == 1 else None
 
@@ -168,27 +155,25 @@ def afm_rows(raw, names):
     table = [[r[0], r[1], ";".join(r[2:])] for r in csv.reader(io.StringIO(raw.decode("cp1252", "replace")), delimiter=";") if len(r) >= 3]
     cp.req(len(table) > 1000 and table[0][0].lstrip("\ufeff") == "Publicatie datum", "AFM_FORMAT_CHANGED")
     iss = {n: name_words(n) for _, n, _ in table[1:]}
-    return {s: sorted([[st[:10], "0", "買回自家股票公告" if AFM_BUYBACK.search(t := re.sub(r"\?(?=\d)", "", ti)) else cut("英文公告：" + t), "AFM", AFM_LINK] for st, i, ti in table[1:] if i in h and cp.parse_iso_day(st[:10])], key=lambda r: r[0], reverse=True) if (h := _match_issuer(iss, nm)) else None for s, nm in names.items()}
+    return {s: sorted([[st[:10], "0", _PC['shd'] if AFM_BUYBACK.search(t := re.sub(r"\?(?=\d)", "", ti)) else cut("英文公告：" + t), "AFM", AFM_LINK] for st, i, ti in table[1:] if i in h and cp.parse_iso_day(st[:10])], key=lambda r: r[0], reverse=True) if (h := _match_issuer(iss, nm)) else None for s, nm in names.items()}
 
 
 def shorten(rows, limit):
-    """At most `limit` of these newest-first rows, in the same order; rows without a tone are dropped first."""
     kept = sorted(range(len(rows)), key=lambda i: rows[i][1] == "0")[:limit]
     return [rows[i] for i in sorted(kept)]
 
 
 def merge(old, new, today):
-    """Newest first, one row per day and text, at most KEEP_ROWS; upgrades cached raw KR titles on read."""
     first, rows = (today - timedelta(days=KEEP_DAYS)).isoformat(), {}
     for row in [*new, *old]:
-        if first <= row[0] <= (today + timedelta(days=1)).isoformat():  # Asia is a day ahead of UTC
-            if len(row) >= 4 and row[3] == "DART" and isinstance(row[2], str) and row[2].startswith("韓文公告："):
+        if first <= row[0] <= (today + timedelta(days=1)).isoformat():
+            if len(row) >= 4 and row[3] == "DART" and isinstance(row[2], str) and row[2].startswith(_PC['sh9']):
                 row = [row[0], *kr_text(row[2][5:]), *row[3:]]
             rows.setdefault((row[0], row[2]), row)
     return shorten(sorted(rows.values(), key=lambda r: r[0], reverse=True), KEEP_ROWS)
 
 
-CARDS, WAITING = ("global_top20", "members"), ("discovery_radar", "bottleneck_watchlist", "waiting_global")
+CARDS, WAITING = ("global_top20", "members"), (_PC['s2g'], _PC['s2h'], "waiting_global")
 
 
 def pool_symbols(root, suffixes, parts=CARDS + WAITING):
@@ -197,14 +182,36 @@ def pool_symbols(root, suffixes, parts=CARDS + WAITING):
     return [s for s in dict.fromkeys(symbols) if s.endswith(suffixes)]
 
 
-def listed_names(root, symbols, venues=("EURONEXT AMSTERDAM",)):
-    """Exchange names from the identity directory that the project already keeps."""
+_SFX_VENUE = {".ST": ("NASDAQ STOCKHOLM",), ".CO": ("NASDAQ COPENHAGEN",), ".HE": ("NASDAQ HELSINKI",), ".AS": (_PC['sgx'],)}
+_norm_code = lambda c: re.sub(r"[\s-]+", " ", str(c or "").strip().upper())
+
+
+def listed_names(root, symbols, venues=(_PC['sgx'],)):
     if not symbols:
         return {}
     shards = (cp.safe_read_json(root / "data/cache/identity_shards_latest.json", {}) or {}).get("symbol_shards") or {}
-    codes = {s.rsplit(".", 1)[0]: s for s in symbols}
-    return {codes[r[0]]: r[4] for shard in shards.values() for r in shard.get("rows") or ()
-            if r[0] in codes and any(str(r[1]).startswith(v) for v in venues)}
+    by_sfx = {}
+    for s in symbols:
+        code, _, sfx = s.rpartition(".")
+        sfx_dot = f".{sfx}" if sfx else ""
+        by_sfx.setdefault(sfx_dot, {})[_norm_code(code or s)] = s
+    out = {}
+    for shard in shards.values():
+        for r in shard.get("rows") or ():
+            if not isinstance(r, list) or len(r) < 5:
+                continue
+            v_up = str(r[1] or "").upper()
+            if not any(v_up.startswith(v.upper()) for v in venues):
+                continue
+            nc = _norm_code(r[0])
+            for sfx_dot, cmap in by_sfx.items():
+                if nc not in cmap:
+                    continue
+                v_req = _SFX_VENUE.get(sfx_dot)
+                if v_req and not any(v_up.startswith(x.upper()) for x in v_req):
+                    continue
+                out[cmap[nc]] = r[4]
+    return out
 
 
 def _rule_tone(title, rules):
@@ -218,13 +225,15 @@ def _ok_url(u, prefix, fallback):
 
 def tdnet_rows(raw):
     doc = json.loads(raw.decode("utf-8", "replace"))
+    items = doc.get("items") if isinstance(doc, dict) else None
+    if not isinstance(items, list): return []
     out = []
-    for it in (doc.get("items") if isinstance(doc, dict) else None) or ():
+    for it in items:
         td = it.get("Tdnet") if isinstance(it, dict) else None
         if not isinstance(td, dict): continue
         day, title, link = str(td.get("pubdate") or "")[:10], str(td.get("title") or "").strip(), str(td.get("document_url") or "")
-        if link.startswith("https://webapi.yanoshin.jp/rd.php?https://www.release.tdnet.info/"): link = link.split("?", 1)[1]
-        if cp.parse_iso_day(day) and title: out.append([day, _rule_tone(title, TDNET_RULES), cut("日文開示：" + title), "TDNET", _ok_url(link, "https://www.release.tdnet.info/", "https://www.release.tdnet.info/")])
+        if link.startswith(_PC['sh4']): link = link.split("?", 1)[1]
+        if cp.parse_iso_day(day) and title: out.append([day, _rule_tone(title, TDNET_RULES), cut("日文開示：" + title), "TDNET", _ok_url(link, _PC['shb'], _PC['shb'])])
     return sorted(out, key=lambda r: r[0], reverse=True)
 
 
@@ -236,18 +245,19 @@ def hkex_rows(raw):
     out = []
     for it in parsed or ():
         if not isinstance(it, dict): continue
-        m = re.match(r"(\d{2})/(\d{2})/(\d{4})", str(it.get("DATE_TIME") or ""))
+        m = re.match(_PC['sh5'], str(it.get("DATE_TIME") or ""))
         title = html.unescape(re.sub(r"<[^>]+>", " ", str(it.get("TITLE") or it.get("SHORT_TEXT") or ""))).strip()
         if not (m and title): continue
         day, link = f"{m[3]}-{m[2]}-{m[1]}", str(it.get("FILE_LINK") or "")
-        if cp.parse_iso_day(day): out.append([day, _rule_tone(title, HKEX_RULES), cut(title), "HKEX", _ok_url("https://www1.hkexnews.hk" + link if link.startswith("/") else "", "https://www1.hkexnews.hk/", "https://www1.hkexnews.hk/")])
+        if cp.parse_iso_day(day): out.append([day, _rule_tone(title, HKEX_RULES), cut(title), "HKEX", _ok_url(_PC['shh'] + link if link.startswith("/") else "", _PC['shc'], _PC['shc'])])
     return sorted(out, key=lambda r: r[0], reverse=True)
 
 
 def asx_rows(raw):
     doc = json.loads(raw.decode("utf-8", "replace"))
-    items = ((doc.get("data") or {}).get("items") if isinstance(doc, dict) and isinstance(doc.get("data"), dict) else None) or ()
-    return sorted([[d, _rule_tone(t, ASX_RULES), cut(t), "ASX", _ok_url(str(it.get("url") or ""), "https://", "https://www.asx.com.au/")] for it in items if isinstance(it, dict) and cp.parse_iso_day(d := str(it.get("date") or "")[:10]) and (t := str(it.get("headline") or it.get("header") or "").strip())], key=lambda r: r[0], reverse=True)
+    items = (doc.get("data") or {}).get("items") if isinstance(doc, dict) and isinstance(doc.get("data"), dict) else None
+    if not isinstance(items, list): return []
+    return sorted([[d, _rule_tone(t, ASX_RULES), cut(t), "ASX", _ok_url(str(it.get("url") or ""), "https://", _PC['sha'])] for it in items if isinstance(it, dict) and cp.parse_iso_day(d := str(it.get("date") or "")[:10]) and (t := str(it.get("headline") or it.get("header") or "").strip())], key=lambda r: r[0], reverse=True)
 
 
 def nasdaq_eu_rows(raw, names):
@@ -255,7 +265,7 @@ def nasdaq_eu_rows(raw, names):
     items = (doc.get("results") or {}).get("item") if isinstance(doc, dict) else None
     cp.req(isinstance(items, list), "NASDAQ_EU_FORMAT_CHANGED")
     iss = {s: name_words(s) for it in items if isinstance(it, dict) and (s := str(it.get("company") or "").strip())}
-    return {s: sorted([[d, _rule_tone(t, NASDAQ_EU_RULES), cut(t), "NASDAQ_EU", _ok_url(str(it.get("messageUrl") or ""), "https://", NASDAQ_EU_LINK)] for it in items if isinstance(it, dict) and str(it.get("company") or "").strip() in h and cp.parse_iso_day(d := str(it.get("releaseTime") or "")[:10]) and (t := str(it.get("headline") or "").strip())], key=lambda r: r[0], reverse=True) if (h := _match_issuer(iss, nm)) else None for s, nm in names.items()}
+    return {s: sorted([[d, _rule_tone(t, NASDAQ_EU_RULES), cut(t), "NASDAQ_EU", _ok_url(str(it.get("messageUrl") or ""), NASDAQ_EU_LINK, NASDAQ_EU_LINK)] for it in items if isinstance(it, dict) and str(it.get("company") or "").strip() in h and cp.parse_iso_day(d := str(it.get("releaseTime") or "")[:10]) and (t := str(it.get("headline") or "").strip())], key=lambda r: r[0], reverse=True) if (h := _match_issuer(iss, nm)) else None for s, nm in names.items()}
 
 
 def admitted(root, now):
@@ -264,8 +274,8 @@ def admitted(root, now):
     day_s = now.date().isoformat()
     rev = {"AFM", "TDNET", "HKEX", "ASX", "NASDAQ_EU"} if AFM_REVIEWED <= day_s <= AFM_REVIEW_ENDS else set()
     return rev | {source for source, (provider, place, venue) in RIGHTS.items() if gate.public_data_source_admission(
-        {"provider_id": provider, "jurisdiction": place, "venue": venue, "data_kind": "exchange_notice_metadata",
-         "publication_scope": "public_line_display"}, policy) is None}
+        {"provider_id": provider, "jurisdiction": place, "venue": venue, "data_kind": _PC['shf'],
+         _PC['she']: _PC['shg']}, policy) is None}
 
 
 def load(root):
@@ -274,7 +284,6 @@ def load(root):
 
 
 def collect(root, now, fetch, *, allowed, sleep=time.sleep):
-    """One polite pass. Returns (document, number of requests, failed sources)."""
     doc, today, stamp = load(root), now.date(), cp.utc_iso(now)
     rows, sources = dict(doc.get("rows") or {}), dict(doc.get("sources") or {})
     companies, budget = dict(doc.get("companies") or {}), doc.get("budget") or {}
@@ -298,7 +307,7 @@ def collect(root, now, fetch, *, allowed, sleep=time.sleep):
         try:
             entry.update(status="OK", at=stamp, n=work())
             entry.pop("reason", None)
-        except Exception as error:  # one broken source must not stop the others
+        except Exception as error:
             entry.update(status="FAIL", reason=str(error)[:80] or type(error).__name__)
             failed.append(source)
         sources[source] = entry
@@ -320,7 +329,8 @@ def collect(root, now, fetch, *, allowed, sleep=time.sleep):
         if not names: return 0
         found = fn(get(url), names)
         for s, new in found.items():
-            if new is not None: rows[s], companies[s] = merge(rows.get(s, []), new, today), {"at": stamp}
+            companies[s] = {"at": stamp}
+            if new is not None: rows[s] = merge(rows.get(s, []), new, today)
         return sum(len(n or ()) for n in found.values())
 
     def korea(symbol):
@@ -336,7 +346,7 @@ def collect(root, now, fetch, *, allowed, sleep=time.sleep):
         if due(source, 6):
             attempt(source, lambda: taiwan(source))
     if due("AFM", 20):
-        attempt("AFM", lambda: batch_feed((".AS",), ("EURONEXT AMSTERDAM",), AFM_CSV, afm_rows))
+        attempt("AFM", lambda: batch_feed((".AS",), (_PC['sgx'],), AFM_CSV, afm_rows))
     if due("NASDAQ_EU", 12):
         attempt("NASDAQ_EU", lambda: batch_feed((".ST", ".CO", ".HE"), ("NASDAQ ",), NASDAQ_EU_URL, nasdaq_eu_rows))
 
@@ -415,13 +425,12 @@ def collect(root, now, fetch, *, allowed, sleep=time.sleep):
 
 
 def run(root, now=None, fetch=None, sleep=time.sleep):
-    """Collector entry: never raises; returns OK, SKIPPED_FRESH or FAILED:<why>."""
     root, now = Path(root), now or cp.utc_now()
     try:
         fetch = fetch or cp.make_https_getter(allowed_hosts=HOSTS, headers={"User-Agent": AGENT}, timeout=30.0, max_bytes=MAX_BYTES)
         allowed = admitted(root, now)
         if not allowed:
-            return "FAILED:RIGHTS_NOT_ADMITTED"
+            return _PC['sh6']
         doc, requests, failed = collect(root, now, fetch, allowed=allowed, sleep=sleep)
         if not requests and load(root) and not failed:
             return "SKIPPED_FRESH"
@@ -437,29 +446,26 @@ def fresh(doc, now):
 
 
 def card_events(doc, symbol, now, limit=2):
-    """Rows for one card, newest first; good or bad news goes before neutral news when there is no room for both."""
     rows = merge(doc["rows"].get(symbol.upper(), []), [], now.date()) if fresh(doc, now) else []
     return shorten(rows, limit)
 
 
 def card_note(doc, symbol, now):
-    """Why the card shows no announcement: None = the source was read and had none (or the company files with the SEC)."""
     symbol = symbol.upper()
     suffix = symbol[symbol.rfind("."):] if "." in symbol else ""
     if suffix not in cp._markets() or not suffix:
         return None
     if not fresh(doc, now):
-        return "公告資料未更新" if suffix in SOURCE_OF else NO_SOURCE
+        return _PC['s4w'] if suffix in SOURCE_OF else NO_SOURCE
     if suffix in doc.get("no_source", ()):
         return NO_SOURCE
     source = SOURCE_OF[suffix]
     entry = doc["companies"].get(symbol, {}) if source in ("DART", "AFM", "TDNET", "HKEX", "ASX", "NASDAQ_EU") else doc["sources"].get(source, {})
     when = cp.parse_utc_iso(entry.get("at"))
     if when is None:
-        return "尚未查詢本公司公告"
+        return _PC['sgy']
     if now - when > timedelta(days=4):
         return f"公告來源自 {when.date().isoformat()} 起未更新"
-    # the Taiwan exchanges list one day at a time: the card may only speak for the days read so far
     exchange = {"TWSE": "證交所", "TPEx": "櫃買中心"}.get(source)
     if exchange and not doc["rows"].get(symbol):
         first = _earliest_by_source(doc).get(source, "")
@@ -485,7 +491,6 @@ def _earliest_by_source(doc):
 
 
 def seal_events(root, now, limit=2):
-    """{symbol: [[date, text, None, 0], ...]} in the row form of v342_sec_seal.events()."""
     doc, label = load(root), {"+": "利多：", "-": "利空：", "0": ""}
     if not fresh(doc, now):
         return {}

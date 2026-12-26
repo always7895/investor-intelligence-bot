@@ -3,8 +3,7 @@
 import { describe, expect, it, vi } from "vitest";
 import catalog from "../../config/bottleneck-search-catalog-v1.json";
 import { assertLineMessages } from "../src/line-messages";
-import { aliasSymbol, buildLiveGlobalCompanyMessages, fetchLiveGlobalEquity, parseChart, resolveGlobalOptionsLive, serenityQuickScreen, taifexEodSummary } from "../src/v213/global-live";
-import { grade } from "../src/v213/live-signals";
+import { aliasSymbol, buildLiveGlobalCompanyMessages, fetchLiveGlobalEquity, grade, parseChart, resolveGlobalOptionsLive, serenityQuickScreen, taifexEodSummary } from "../src/v213/global-live";
 import { suffixOf } from "../src/v213/v348-lookup";
 import { MemoryKv, fakeFetch, rng, stubCaches, textOf, yahooAuth } from "./test-harness";
 

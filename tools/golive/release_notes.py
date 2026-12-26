@@ -1,6 +1,4 @@
 #!/usr/bin/env python3
-"""GitHub release notes in Chinese and English: a hand-written summary plus the commit subjects since the last tag.
-Nothing is written when a line holds a private path, an e-mail address, a workers.dev address or a secret."""
 import argparse
 import re
 import subprocess
@@ -33,7 +31,6 @@ def bilingual(summary):
 def commits(repo, rev):
     def git(*args):
         return subprocess.run(["git", "-C", str(repo), *args], capture_output=True, check=True, encoding="utf-8").stdout
-    # rev^: the notes stay the same after the new tag sits on rev itself
     tag = git("describe", "--tags", "--abbrev=0", "--match", "v*", rev + "^").strip()
     return tag, [line.split("\t", 1) for line in git("log", "--no-merges", "--format=%h%x09%s", f"{tag}..{rev}").splitlines()]
 
@@ -71,7 +68,6 @@ def main(argv=None):
         print("RELEASE NOTES REFUSED no v* tag before this commit, or git failed", file=sys.stderr)
         return 1
     lines = [(f"summary line {number}", text) for number, text in enumerate(summary.splitlines(), 1)] + [(f"commit {commit}", subject) for commit, subject in log]
-    # the place is printed, never the text itself
     problems = [f"{place}: {rule}" for place, text in lines for rule in private(text)]
     if not bilingual(summary):
         problems.append("summary: needs one part in Chinese and one in English")

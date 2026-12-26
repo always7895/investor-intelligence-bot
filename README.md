@@ -35,7 +35,7 @@
 
 ## 發布、回復、檢查
 
-正式環境須維護者授權。每支腳本都有 `Get-Help` 或 `--help`。
+每支腳本都有 `Get-Help` 或 `--help`。
 
 - 發布：`tools\golive\release.ps1`，加 `-DryRun` 只列出步驟；發布說明由 `tools\golive\release_notes.py` 產生。
 - 回復：`tools\golive\rollback.ps1`，同樣先 `-DryRun`。不可只回復 Worker。
@@ -45,10 +45,6 @@
 ## English
 
 Private LINE research bot on free public data. A Windows PC collects hourly and publishes at 01, 09 and 17 UTC; a Cloudflare Worker answers. **Research only, not investment advice.** Data can be late, missing or wrong. No broker, no orders. The screening rules are this project's reading of public articles, not statements or recommendations by Serenity or Leopold Aschenbrenner.
-
-**Install** (64-bit Windows only; Cloudflare account and LINE channel needed): download the zip (all code and scripts) and its `.manifest.json` from Releases into one folder and unpack the zip into a new folder beside them; set the user variable `SEC_CONTACT_EMAIL`; run `powershell -NoProfile -ExecutionPolicy Bypass -File tools\golive\v342.ps1 -Mode Bootstrap` (every `.ps1` this way); fill a copy of the Worker template and set the secrets named in `cloud/.dev.vars.example` with `npx wrangler secret put`; run `v342.ps1 -Mode Install -DryRun`, then without `-DryRun`, then the printed `worker_deploy` command; point the LINE webhook to `/webhook` of the Worker and send `配對 <code>`. The zip is bound to the maintainer's KV: for another account change the namespace id in the three files named above and build your own package.
-
-**Release / roll back**: `release.ps1`, `rollback.ps1` in `tools\golive`, each with `-DryRun` first (`Get-Help <script> -Full`); production needs the maintainer's authorization. **Check**: `python scripts/security_check.py`.
 
 ## 安全回報 / Security
 
@@ -61,4 +57,3 @@ Private LINE research bot on free public data. A Windows PC collects hourly and 
 - SEC EDGAR; FRED; Eurostat; U.S. Treasury; European Central Bank (FX); Wikidata (CC0); Wikipedia (CC BY-SA 4.0).
 - 公告與新聞 / notices (source on card): DART, AFM, TDnet, HKEX, ASX, Google News, 中央社, 自由時報, GlobeNewswire, PR Newswire, CNBC, Nasdaq EU。
 - Yahoo Finance、Nasdaq、ASX 等未授予轉載權：[審查 / rights review](docs/PUBLIC_OPTIONS_PROVIDER_RIGHTS_REVIEW.md)。
-- 開發規則 / For agents: [AGENTS](AGENTS.md), [CLAUDE](CLAUDE.md).

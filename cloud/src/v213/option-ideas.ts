@@ -1,5 +1,3 @@
-// Two buy strategies with a limited loss on the monthly contract: protective put and bull call spread.
-// The numbers are in config/option-ideas-v1.json; scripts/option_ideas.py applies the same steps to the sealed chains.
 import rules from "../../../config/option-ideas-v1.json";
 import { divider, footnote, LINE_THEME as T, BOLD, noticeBanner, railTitle, rowBox, uiBox, uiText } from "../line-messages";
 import { bnkCatalog, clampNum, inRange, isFiniteNum, isRecord, positiveNum,tF} from "./shared-kit";
@@ -41,14 +39,13 @@ export function impliedVol(ab: any, spot: any, strike: any, P: any, put: any, r 
   return positiveNum(hi) ? s : null;
 }
 
-/** [strike, bid, ask, limit price, delta] of one contract. */
-export type IdeaLeg = [number, number, number, number, number];
+type IdeaLeg = [number, number, number, number, number];
 type ChainLeg = { strike: number; bid: number; ask: number; delta: number };
 type Tools = {
   liquid: (legs: any[]) => any[];
   sell: (leg: any) => number;
   buy: (leg: any) => number;
-  sure: (leg: any, put: boolean) => boolean; // the bid and the ask must give nearly the same delta
+  sure: (leg: any, put: boolean) => boolean;
 };
 
 const PUT = rules.protective_put;
@@ -56,7 +53,6 @@ const SPREAD = rules.bull_call_spread;
 export const IDEA_NAMES = ["protective_put", "bull_call_spread"] as const;
 const EPS = 1e-9;
 
-/** Legs inside the delta band that pass the liquidity rule, or the name of the rule that stopped them. */
 const usable = (legs: ChainLeg[], band: number[], put: boolean, tools: Tools): any => {
   if (!legs.length) return "quote";
   const inside = legs.filter((l) => l.delta >= band[0]! && l.delta <= band[1]! && tools.sure(l, put));
@@ -66,7 +62,6 @@ const usable = (legs: ChainLeg[], band: number[], put: boolean, tools: Tools): a
 };
 
 const wire = (leg: ChainLeg, limit: number): IdeaLeg => [leg.strike, leg.bid, leg.ask, limit, leg.delta];
-/** The row with the smallest key; the later numbers break ties. */
 const closest = (rows: any[], key: (row: any) => [number, number, number]) => [...rows].sort((a, b) => {
   const x = key(a), y = key(b);
   return x[0] - y[0] || x[1] - y[1] || x[2] - y[2];
@@ -75,12 +70,12 @@ const closest = (rows: any[], key: (row: any) => [number, number, number]) => [.
 export function chooseIdeas(calls: ChainLeg[], puts: ChainLeg[], spot: number, days: number, tools: Tools): Record<string, any> {
   const none = (rule: string) => ({ unavailable: rule });
   if (days < rules.min_days) return { protective_put: none("days"), bull_call_spread: none("days") };
-  const sCache = new Map<string, boolean>(), mTools: Tools = {
+  const cCache = new WeakMap<object, boolean>(), pCache = new WeakMap<object, boolean>(), mTools: Tools = {
     ...tools,
     sure: (l, put) => {
-      const k = `${put ? "P" : "C"}:${l.strike}:${l.bid}:${l.ask}`;
-      let v = sCache.get(k);
-      if (v === undefined) sCache.set(k, v = tools.sure(l, put));
+      const m = put ? pCache : cCache;
+      let v = m.get(l);
+      if (v === undefined) m.set(l, v = tools.sure(l, put));
       return v;
     },
   };
@@ -112,7 +107,6 @@ const legOk = (leg: any, spot: number, put: boolean) => {
   return strike > 0 && (put ? strike < spot : strike > spot) && bid > 0 && bid <= limit && limit <= ask && inRange(delta, 0, 1);
 };
 
-/** The two blocks of a sealed or live quote; a block that is not plausible is withheld, a missing one stays missing. */
 export function readIdeas(strategies: any, spot: number, refused: string): Record<string, any> {
   const good = {
     protective_put: (b: any) => legOk(b.put, spot, true),
@@ -132,12 +126,10 @@ export function readIdeas(strategies: any, spot: number, refused: string): Recor
 
 const cents = (value: number) => Math.round(value * 100) / 100;
 
-/** Own 100 shares at today's price and buy one put. All amounts are for one contract (100 shares). */
 export const putNumbers = (spot: number, [strike, , , limit]: IdeaLeg) => ({
   cost: cents(limit * 100), loss: cents((spot - strike + limit) * 100), breakEven: spot + limit,
 });
 
-/** Buy the lower call and sell the higher one. The cost is the most that can be lost. */
 export const spreadNumbers = ([low, , , paid]: IdeaLeg, [high, , , received]: IdeaLeg) => {
   const debit = cents(paid - received);
   return { debit, cost: cents(debit * 100), loss: cents(debit * 100), gain: cents((high - low - debit) * 100), breakEven: cents(low + debit) };
@@ -148,18 +140,20 @@ const pct = (value: number) => `${Math.round(value * 100)}%`;
 const band = (range: number[]) => range.map((v) => v.toFixed(2)).join("–");
 const fmt = (s: string | undefined, vars: Record<string, string>) =>
   s ? Object.entries(vars).reduce((a, [k, v]) => a.replace(`{${k}}`, v), s) : undefined;
-export const IDEA_TITLES: Record<string, string> = IC.titles;
+const IDEA_TITLES: Record<string, string> = IC.titles;
 
 export const cspBuffettGuard = (ctx: any): string | null => {
   if (!isRecord(ctx)) return null;
-  const F = isFiniteNum, r: string[] = [], rf: string[] = Array.isArray(ctx.rf) ? ctx.rf : [], has = (p: RegExp) => rf.some((x) => p.test(x));
-  if ((F(ctx.ownerFcfm) && ctx.ownerFcfm < 0) || (F(ctx.fcfm) && ctx.fcfm < 0) || has(/SBC|自由現金流|失血|FCF_BURN|SBC_MASKED/)) r.push(IC.w1);
-  if ((F(ctx.ni) && ctx.ni < 0) || has(/虧損|NET_LOSS/)) r.push(IC.w2);
-  if ((F(ctx.intCov) && ctx.intCov < 2 && (!F(ctx.netCash) || ctx.netCash < 0)) || (F(ctx.ndEbit) && ctx.ndEbit > 3) || has(/利息|槓桿|INTEREST_COVERAGE/)) r.push(IC.w3);
-  return r.length ? tF(IC.d5_csp_warn, r.join("、")) : null;
+  const F = isFiniteNum, r: string[] = [], rf = Array.isArray(ctx.rf) ? ctx.rf : [], has = (p: RegExp) => rf.some((x: any) => typeof x === "string" && p.test(x));
+  if ((F(ctx.ownerFcfm) && ctx.ownerFcfm < 0) || (F(ctx.fcfm) && ctx.fcfm < 0) || has(/SBC|自由現金流|失血|FCF_BURN|SBC_MASKED/i)) r.push(IC.w1);
+  if ((F(ctx.ni) && ctx.ni < 0) || has(/虧損|NET_LOSS/i)) r.push(IC.w2);
+  if ((F(ctx.intCov) && ctx.intCov < 2 && !positiveNum(ctx.netCash)) || (F(ctx.ndEbit) && ctx.ndEbit > 3) || has(/利息|槓桿|INTEREST_COVERAGE/i)) r.push(IC.w3);
+  const mac = (F(ctx.vixRatio) && ctx.vixRatio > 1) || (F(ctx.hyOas) && ctx.hyOas >= 4.5)
+    ? "宏觀警示：VIX 期限倒掛或高收益利差走闊，裸賣 CSP 易遭跳空穿價，宜改採 Collar 或價差鎖住下檔。" : null;
+  const base = r.length ? tF(IC.d5_csp_warn, r.join("、")) : null;
+  return base && mac ? `${base} ${mac}` : base ?? mac;
 };
 
-/** Which rule failed, in words; null when the idea exists. */
 export const ideaReason = (name: string, block: any): string | null => {
   const rule = block?.unavailable;
   if (block && rule === undefined) return null;
@@ -176,7 +170,6 @@ const table = (rows: [string, string, boolean?][]) => uiBox(rows.map(([label, va
   uiText(value, "xs", T.ink, { flex: 5, align: "end", ...(strong ? BOLD : {}) }),
 ])), { backgroundColor: T.soft, cornerRadius: "md", paddingAll: "md", spacing: "sm" });
 
-/** One line per idea for the overview: name and what it costs, or why there is none. */
 export const ideaOverview = (quote: any, format: Format): [string, string][] => IDEA_NAMES.map((name) => {
   const block = quote.strategies?.[name], why = ideaReason(name, block);
   if (why) return [IDEA_TITLES[name]!, `無：${why}`];
@@ -184,7 +177,6 @@ export const ideaOverview = (quote: any, format: Format): [string, string][] => 
   return [IDEA_TITLES[name]!, tF(IC.t3,format.money(block.buy[0]),format.money(block.sell[0]),format.money(spreadNumbers(block.buy, block.sell).cost))];
 });
 
-/** [title, body, risk line] of every idea that exists. `notes` are shown on each card (earnings before the expiry). */
 export function ideaCards(quote: any, format: Format, notes: any[]): [string, any[], string][] {
   const { spot, expiry, dte } = quote, { money, percent } = format;
   const { protective_put: cover, bull_call_spread: spread } = quote.strategies ?? {};

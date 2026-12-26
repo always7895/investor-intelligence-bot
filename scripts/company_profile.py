@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-"""Company profile for cards: revenue by product, customer concentration, and CapEx change."""
 from __future__ import annotations
 
 import argparse
@@ -14,13 +13,14 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import core_primitives as cp  # noqa: E402
+_PC=cp.py_cat()
 import ranking_write_policy as policy  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
-SCHEMA = "company-profile-v1"
+SCHEMA = _PC['s58']
 PARSER = 2
 OUTPUT = "data/cache/company_profile_latest.json"
-STORE = "data/cache/company_profile"
+STORE = _PC['s59']
 REPORT = "data/v342-sec-core/output/v342-sec-growth-report.json"
 DAILY_SEC_REQUESTS = 60
 RECHECK_DAYS = 7
@@ -28,7 +28,7 @@ RETRY_DAYS = 1
 MAX_TEXT = 60
 SUM_TOLERANCE = 0.02
 ANNUAL_FORMS = ("10-K", "20-F", "40-F")
-STALE_DAYS = 550  # an annual report older than this no longer describes the company
+STALE_DAYS = 550
 
 _CATALOG_FILE = ROOT / "config/bottleneck-search-catalog-v1.json"
 _CATALOG_DOC = cp.safe_read_json(_CATALOG_FILE) or {}
@@ -54,24 +54,23 @@ OTHER_NAME = re.compile(_PRX["other_name"], re.I)
 NOT_A_NAME = set(_PRX["not_a_name"].split())
 GENERIC = set(_PRX["generic"])
 
-NUMBER_WORDS = {w: i for i, w in enumerate("zero one two three four five six seven eight nine ten".split())} | {"fifteen": 15, "twenty": 20, "a single": 1, "single": 1}
+NUMBER_WORDS = {w: i for i, w in enumerate(_PC['s6e'].split())} | {"fifteen": 15, "twenty": 20, "a single": 1, "single": 1}
 ZH_COUNT = {int(k): v for k, v in _PRX["zh_count"].items()}
 COUNT_WORD, VERB, OF_REVENUE, PERCENT = _PRX["count_word"], _PRX["verb"], _PRX["of_rev"], _PRX["percent"]
-NO_CUSTOMER = re.compile(r"\b(?:no|not have (?:any|a)|none of (?:our|its|the))\b(?! other)(?: [\w’'-]+){0,3} customers?\b[^.;]{0,90}?(?:" + PERCENT + r"|\b(ten) percent)[^.;]{0,30}? " + OF_REVENUE, re.I)
-GROUP = re.compile(r"\b(?:(?:top|largest) (?P<a>" + COUNT_WORD + r")|(?P<b>" + COUNT_WORD + r")(?: \(\d+\))? largest)\b[^.;%]{0,40}? customers\b", re.I)
-SINGLE = re.compile(r"\b(?:(?P<n>one|two|three|four|five|a single|single|a|an|another) (?:[\w’'-]+ ){0,4}?customers?|(?P<top>(?:our|its|the company[’']s) (?:single )?largest (?:end |direct )?customer))\b", re.I)
-CUSTOMER_COUNT = re.compile(r"\b(?:we|company) (?:had|have|has|served?|serves) (?:approximately |over |more than |about )?(\d[\d,]{1,8}) (?:\w+ ){0,1}customers\b|\b(?:over|approximately|more than) (\d[\d,]{1,8}) customers (?:purchased|used)", re.I)
+NO_CUSTOMER = re.compile(_PC['s60'] + PERCENT + _PC['s5p'] + OF_REVENUE, re.I)
+GROUP = re.compile(_PC['s6a'] + COUNT_WORD + r")|(?P<b>" + COUNT_WORD + _PC['s5c'], re.I)
+SINGLE = re.compile(_PC['s5a'], re.I)
+CUSTOMER_COUNT = re.compile(_PC['s5b'], re.I)
 COMBINED = re.compile(_PRX["combined"], re.I)
 NOT_REVENUE = re.compile(_PRX["not_rev"], re.I)
 
 
 def words(member: str) -> str:
-    """'amat:SemiconductorSystemsSegmentMember' -> 'Semiconductor Systems'"""
     name = re.sub(r"(?:Member)+$", "", member.split(":")[-1])
-    short = re.sub(r"(?<=\w)(?:ReportableSegment|OperatingSegment|Segments?|ProductsGroup|ProductGroup|ProductSales|Products|Revenues?|Sales)$", "", name)
+    short = re.sub(_PC['s5d'], "", name)
     name = name if short.endswith("Of") else short
-    name = re.sub(r"(?<=[a-z0-9])(?=[A-Z][A-Za-z])|(?<=[A-Z])(?=[A-Z][a-z])", " ", name)
-    return re.sub(r"(?<=[a-z]{4})and(?= )", " and", name).strip()  # 'Commercialand Industrial'
+    name = re.sub(_PC['s5e'], " ", name)
+    return re.sub(_PC['s61'], " and", name).strip()
 
 
 def row_label(doc: str, position: int) -> str:
@@ -79,26 +78,23 @@ def row_label(doc: str, position: int) -> str:
     if start < 0 or "</tr" in doc[start:position]:
         return ""
     cells = (re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]*>", "", c))).strip() for c in re.split(r"</t[dh]\s*>", doc[start:position], flags=re.I)[:-1])
-    text = re.sub(r"\s*\([\w ]{1,3}\)\s*$|[:*]+$", "", next((c for c in cells if c), ""))
-    text = re.sub(r"^(?:total|(?:net )?sales|revenues?)(?: of| from|\s*[-–:])?\s+|\s+(?:segment )?(?:total|(?:net )?sales|revenues?)$", "", text, flags=re.I)
+    text = re.sub(_PC['s5f'], "", next((c for c in cells if c), ""))
+    text = re.sub(_PC['s5g'], "", text, flags=re.I)
     tokens = set(re.findall(r"[a-z]+", text.lower()))
-    return "" if not tokens - NOT_A_NAME or len(text) > 70 or re.search(r"\d{3}|inter-?segment|eliminat", text, re.I) else text[:1].upper() + text[1:]
+    return "" if not tokens - NOT_A_NAME or len(text) > 70 or re.search(_PC['s62'], text, re.I) else text[:1].upper() + text[1:]
 
 
 def label(name: str) -> str:
-    """Card name of a member or of a visible row label."""
     if OTHER_NAME.fullmatch(name):
         return OTHER
     plain = re.sub(r"[^\w ]+", " ", name.lower().replace("&", " and ")).replace("  ", " ").strip()
-    short = re.sub(r" (?:segments?|products?|(?:net )?(?:revenues?|sales))$", "", plain)
+    short = re.sub(_PC['s5h'], "", plain)
     return ZH.get(plain) or ZH.get(short) or name
 
 
 def is_region(name: str) -> bool:
     return REGION.fullmatch(name) is not None
 
-
-# ---------------------------------------------------------------- reading one filing
 
 def _number(body: str, attrs: dict) -> float | None:
     text = re.sub(r"<[^>]+>", "", body).replace(",", "").strip()
@@ -113,9 +109,9 @@ def _number(body: str, attrs: dict) -> float | None:
 
 def _contexts(doc: str) -> dict:
     out = {}
-    for m in re.finditer(r'<(?:\w+:)?context\b[^>]*\bid="([^"]+)"[^>]*>(.*?)</(?:\w+:)?context>', doc, re.S):
-        dates = {k: v for k, v in re.findall(r"<(?:\w+:)?(startDate|endDate|instant)>\s*(\d{4}-\d\d-\d\d)", m[2])}
-        dims = {a.split(":")[-1]: member for a, member in re.findall(r'<(?:\w+:)?explicitMember\b[^>]*\bdimension="([^"]+)"[^>]*>\s*([^<\s]+)', m[2])}
+    for m in re.finditer(_PC['s5i'], doc, re.S):
+        dates = {k: v for k, v in re.findall(_PC['s6b'], m[2])}
+        dims = {a.split(":")[-1]: member for a, member in re.findall(_PC['s6c'], m[2])}
         out[m[1]] = (dates.get("startDate"), dates.get("endDate") or dates.get("instant"), dims, "typedMember" in m[2])
     return out
 
@@ -126,17 +122,17 @@ def _full_year(start: str | None, end: str | None) -> bool:
 
 
 def sentences(doc: str) -> list[str]:
-    doc = re.sub(r"<ix:header\b.*?</ix:header>|<(?:script|style)\b.*?</(?:script|style)>", " ", doc, flags=re.S | re.I)
+    doc = re.sub(_PC['s5j'], " ", doc, flags=re.S | re.I)
     doc = re.sub(r"</t[dh]\s*>", " | ", doc, flags=re.I)
     doc = re.sub(r"</tr\s*>", "\x03\n", doc, flags=re.I)
-    doc = re.sub(r"</(?:p|div|li|h\d)\s*>|<br\b[^>]*>", "\n", doc, flags=re.I)
+    doc = re.sub(_PC['s5k'], "\n", doc, flags=re.I)
     doc = html.unescape(re.sub(r"<[^>]+>", "", doc))
     lines, buffer = [], ""
     for line in doc.split("\n"):
         line = re.sub(r"[\s\u200b]+", " ", line).strip(" |")
         if not line.strip("\x03 "):
             continue
-        joins = buffer and not re.search(r"[.:;!?\x03][”\"')]*$", buffer) and re.match(r"[a-z\d%(,\x01]", line)
+        joins = buffer and not re.search(_PC['s6d'], buffer) and re.match(r"[a-z\d%(,\x01]", line)
         if joins:
             buffer += " " + line
         else:
@@ -145,7 +141,7 @@ def sentences(doc: str) -> list[str]:
     lines.append(buffer)
     out = []
     for line in lines:
-        out += re.split(r"(?<=[a-z\d)”\"%\]]\.)\s+(?=[A-Z“])", line.replace("\x03", "").strip())
+        out += re.split(_PC['s5q'], line.replace("\x03", "").strip())
     return [s for s in out if s]
 
 
@@ -155,30 +151,30 @@ def parse_filing(raw: bytes) -> dict:
     facts, marks = [], []
 
     def mark(m: re.Match) -> str:
-        attrs = dict(re.findall(r'([\w:]+)="([^"]*)"', m[1]))
+        attrs = dict(re.findall(_PC['s63'], m[1]))
         concept, context = attrs.get("name", "").split(":")[-1], contexts.get(attrs.get("contextRef", ""))
         if context is None:
             return m[0]
         value = _number(m[2], attrs)
-        if concept.startswith("ConcentrationRiskPercentage"):
+        if concept.startswith(_PC['s5r']):
             marks.append((value, context))
             return f"\x01{len(marks) - 1}\x02{m[2]}"
         if value is not None and (concept in REVENUE or concept in CAPEX) and _full_year(*context[:2]) and not context[3]:
             facts.append((concept, context[1], context[2], value, attrs.get("unitRef"), m.start()))
         return m[2]
 
-    source, doc = doc, re.sub(r"<ix:nonFraction\b([^>]*)>(.*?)</ix:nonFraction>", mark, doc, flags=re.S)
+    source, doc = doc, re.sub(_PC['s5s'], mark, doc, flags=re.S)
     units = [unit for concept, _, _, _, unit, _ in facts if concept in REVENUE]
-    unit = max(units, key=units.count, default=None)  # a 20-F may add a convenience column in dollars
+    unit = max(units, key=units.count, default=None)
     places, facts = [f[5] for f in facts if f[4] == unit], [f[:4] for f in facts if f[4] == unit]
     ends = [end for concept, end, dims, _ in facts if concept in REVENUE and not dims]
     end = max(ends, default=None)
-    focus = re.search(r'name="dei:DocumentFiscalYearFocus"[^>]*>(?:<[^>]*>)*\s*(\d{4})', doc)
+    focus = re.search(_PC['s5l'], doc)
     year = int(focus[1]) if focus else None
     if end and year not in (int(end[:4]), int(end[:4]) - 1):
-        year = None  # some filers tag last year's focus by mistake
+        year = None
     years = {str(y) for y in (year, end and int(end[:4])) if y}
-    names = {}  # filers sometimes tag a row with the wrong member (MACOM FY2026), so the visible row name wins
+    names = {}
     for (concept, e, dims, _), place in zip(facts, places):
         members = [m for a, m in dims.items() if a in AXES]
         if concept in REVENUE and e == end and len(members) == 1 and set(dims) <= {*AXES, *CONSOLIDATION} and members[0] not in names and (text := row_label(source, place)):
@@ -186,7 +182,7 @@ def parse_filing(raw: bytes) -> dict:
     kept = []
     for s in dict.fromkeys(sentences(doc)):
         ids = [int(i) for i in re.findall("\x01(\\d+)\x02", s)]
-        tagged = [[round(value * 100, 2), context[2].get("MajorCustomersAxis")] for value, context in (marks[i] for i in ids)
+        tagged = [[round(value * 100, 2), context[2].get(_PC['s5v'])] for value, context in (marks[i] for i in ids)
                   if value is not None and context[1] == end and _full_year(*context[:2]) and _single_customer_fact(context[2])]
         plain = re.sub(r"\x01\d+\x02", "", s)
         if tagged or (len(plain) <= 1200 and re.search("customer", plain, re.I) and re.search(PERCENT + "|ten percent|" + CUSTOMER_COUNT.pattern, plain, re.I)):
@@ -201,21 +197,19 @@ def parse_filing(raw: bytes) -> dict:
 
 
 def _single_customer_fact(dims: dict) -> bool:
-    if set(dims) != {"ConcentrationRiskByBenchmarkAxis", "ConcentrationRiskByTypeAxis", "MajorCustomersAxis"}:
+    if set(dims) != {_PC['s5t'], _PC['s5u'], _PC['s5v']}:
         return False
-    member = words(dims["MajorCustomersAxis"])
-    return (dims["ConcentrationRiskByTypeAxis"].endswith("CustomerConcentrationRiskMember")
-            and re.search("Revenue|Sales", dims["ConcentrationRiskByBenchmarkAxis"]) is not None
-            and re.search(r"Customers\b|Distributors\b|Resellers\b|Entities\b|Agencies\b|\bTop\b|\b(?:Two|Three|Four|Five|Six|Seven|Eight|Nine|Ten)\b.*Customer", member) is None and not is_region(member))
+    member = words(dims[_PC['s5v']])
+    return (dims[_PC['s5u']].endswith(_PC['s5w'])
+            and re.search("Revenue|Sales", dims[_PC['s5t']]) is not None
+            and re.search(_PC['s64'], member) is None and not is_region(member))
 
-
-# ---------------------------------------------------------------- texts for the card
 
 def _runs(items: list, total: float) -> list:
     values = [v for _, v in items]
     blocks = [(a, b, sum(values[a:b])) for a in range(len(items)) for b in range(a + 2, len(items) + 1)]
     subtotals = {i for i, v in enumerate(values) for a, b, block in blocks if not a <= i < b and abs(block - v) <= 0.001 * v}
-    best, rank = [], (False, 0)  # a run that is exactly the total beats a longer one that is only close to it
+    best, rank = [], (False, 0)
     for rows in (items, [x for i, x in enumerate(items) if i not in subtotals]):
         for i in range(len(rows)):
             for j in range(i + 2, len(rows) + 1):
@@ -227,7 +221,6 @@ def _runs(items: list, total: float) -> list:
 
 
 def revenue_parts(filing: dict) -> tuple[list, str | None]:
-    """([(name, share)], None) or ([], reason). Shares are of total revenue and add up to it within 2%."""
     totals = {c: v for c, dims, v in reversed(filing["revenue"]) if not dims}
     concept = next((c for c in REVENUE if totals.get(c, 0) > 0), None)
     if concept is None:
@@ -240,7 +233,7 @@ def revenue_parts(filing: dict) -> tuple[list, str | None]:
             for c, dims, value in sorted(filing["revenue"], key=lambda f: f[0] != concept):
                 level = next((dims[a] for a in CONSOLIDATION if a in dims), None)
                 keys = set(dims) - set(CONSOLIDATION)
-                if segments_only and level is not None and keys <= {axis} and (not keys) != level.endswith("OperatingSegmentsMember") or not segments_only and level is None and keys == {axis}:
+                if segments_only and level is not None and keys <= {axis} and (not keys) != level.endswith(_PC['s6h']) or not segments_only and level is None and keys == {axis}:
                     items.setdefault(dims.get(axis, level), value)
             order = {dims.get(axis) or next((dims[a] for a in CONSOLIDATION if a in dims), None): i for i, (_, dims, _) in reversed(list(enumerate(filing["revenue"])))}
             run = _runs([(m, v) for m, v in sorted(items.items(), key=lambda x: order[x[0]]) if v > 0], total)
@@ -265,13 +258,12 @@ def split_text(parts: list, source: str) -> str | None:
         shown = [p for p in (*named[:keep], (OTHER, rest)) if p[1] >= 0.005]
         for width in (99, 12):
             text = "、".join(f"{n if len(n) <= width else n[:width].rstrip() + '…'} {v * 100:.0f}%" for n, v in shown) + source
-            if len(shown) <= 4 and len(text) <= MAX_TEXT and len(set(re.findall(r"(?:^|、)(.*?) \d", text))) == len(shown):
+            if len(shown) <= 4 and len(text) <= MAX_TEXT and len(set(re.findall(_PC['s6i'], text))) == len(shown):
                 return text
     return None
 
 
 def _first_period(text: str, years: set) -> str | None:
-    """The part of a sentence that speaks about the latest fiscal year only, or None when that is not certain."""
     found = [(m.start(), m.end(), m[0]) for m in re.finditer(r"\b20\d\d\b", text)]
     if not any(y in years for _, _, y in found):
         return None
@@ -284,22 +276,21 @@ def _first_period(text: str, years: set) -> str | None:
     if len(shares) == len(listed) and (shares[0] > found[-1][0] or shares[-1] < found[0][0]):
         end = shares[0] + re.match(PERCENT, text[shares[0]:]).end()
         rest = re.search(OF_REVENUE, text, re.I)
-        return text[:end] + " " + (rest[0] if rest else "")  # "in 2025, 2024 and 2023 ... 28%, 46% and 18% of revenue"
+        return text[:end] + " " + (rest[0] if rest else "")
     cut = next(i for i, y in enumerate(listed) if y not in years)
     leading = [p for p in shares if p < found[0][0]]
     if len(leading) == 1 or leading and [p for p in shares if found[cut - 1][1] < p < found[cut][0]]:
-        return text[:found[cut - 1][1]]  # "one customer 22.9% in fiscal 2025, two customers 33.5% in fiscal 2024"
+        return text[:found[cut - 1][1]]
     return None
 
 
 def customer_text(filing: dict) -> tuple[str | None, str | None]:
-    """(text without its source, sentence of the filing that states the number)"""
     years = set(filing["years"])
     singles, none, group, count = {}, None, None, None
     for item in filing["customers"]:
         s = item["s"]
         if NOT_REVENUE.search(s) and not re.search(OF_REVENUE, s, re.I):
-            continue  # a receivables sentence tagged as revenue by mistake
+            continue
         for share, member in item.get("t", ()):
             if 0 < share <= 100 and share > singles.get(member, (0,))[0] and re.search(rf"(?<![\d.]){share:g}(?:\.0)?(?!\d)", s):
                 singles[member] = (share, False, s)
@@ -356,31 +347,27 @@ def customer_text(filing: dict) -> tuple[str | None, str | None]:
 
 
 def _single_shares(part: str) -> list:
-    """[(percent, is a lower bound)] for 'one customer accounted for 17% of revenue' and its plural forms, else []."""
     shares = [float(x) for x in re.findall(PERCENT, part) if 0 < float(x) <= 100]
     named = list(SINGLE.finditer(part))
     if not named or not shares or COMBINED.search(part):
         return []
-    n = sum(1 if m["top"] else NUMBER_WORDS.get(m["n"].lower(), 1) for m in named)  # "one ... 22% and another ... 14%"
+    n = sum(1 if m["top"] else NUMBER_WORDS.get(m["n"].lower(), 1) for m in named)
     verb = re.search(VERB, part[named[0].end():], re.I)
     each = n > 1 and len(shares) == 1 and re.search(r"\beach\b", part)
     if len(shares) != n and not each or not verb or verb.start() > 60:
         return []
-    above = re.search(r"(?:more than|over|greater than|at least|exceed\w*)\s+(?:approximately )?" + PERCENT + "|" + PERCENT + r" or (?:more|greater)", part, re.I) is not None
+    above = re.search(_PC['s6f'] + PERCENT + "|" + PERCENT + _PC['s65'], part, re.I) is not None
     return [(x, above) for x in (shares * n if each else shares)]
 
 
 def _none_covers(s: str, m: re.Match, years: set) -> bool:
-    """'no customer above 10% in 2024' must not be read as this year's fact."""
     near = re.findall(r"\b20\d\d\b", s)
     if set(near) <= years:
         return True
     before = re.findall(r"\b20\d\d\b", s[:m.start()])
     after = re.findall(r"\b20\d\d\b", s[m.start():])
-    return bool(years & set(after or before)) and re.search(r"\b(?:one|two|three|four) (?:[\w-]+ ){0,4}customers?\b", s, re.I) is None
+    return bool(years & set(after or before)) and re.search(_PC['s66'], s, re.I) is None
 
-
-# ---------------------------------------------------------------- CapEx
 
 def _change(now: float, before: float, revenue: float | None, period: str) -> dict:
     now, before = abs(now), abs(before)
@@ -396,14 +383,12 @@ def _is_recent(end: str, today: date, days: int) -> bool:
 
 
 def _annual_change(rows: dict, revenue: dict, today: date) -> dict | None:
-    """rows: {period end: value}; the newest year against the year before it."""
     end = max((e for e in rows if _is_recent(e, today, STALE_DAYS)), default=None)
     before = end and next((e for e in rows if 350 <= (date.fromisoformat(end) - date.fromisoformat(e)).days <= 380), None)
     return _change(rows[end], rows[before], revenue.get(end), f"年度至 {end[:7]}") if before else None
 
 
 def sec_capex(facts: dict | None, filing: dict | None, today: date) -> dict:
-    """Trailing four quarters from the company-facts record the pool already keeps, else the last fiscal year."""
     import bottleneck_top20_v3 as top
     import dynamic_pool as pool
     if facts:
@@ -419,7 +404,7 @@ def sec_capex(facts: dict | None, filing: dict | None, today: date) -> dict:
             for r in sorted(pool._j(facts, rtax, rtag), key=lambda r: str(r.get("filed"))):
                 if _full_year(r.get("start"), r.get("end")) and cp.pos_float(r.get("val")):
                     ann_rev.setdefault(r["end"], float(r["val"]))
-        for tax, tag in (*cp.CAPEX_TAGS, ("us-gaap", "PaymentsToAcquireProductiveAssets")):
+        for tax, tag in (*cp.CAPEX_TAGS, ("us-gaap", _PC['s67'])):
             annual = {r["end"]: r["val"] for r in sorted(pool._j(facts, tax, tag), key=lambda r: str(r.get("filed"))) if _full_year(r.get("start"), r.get("end"))}
             if found := _annual_change(annual, ann_rev, today):
                 return found
@@ -432,7 +417,6 @@ def sec_capex(facts: dict | None, filing: dict | None, today: date) -> dict:
 
 
 def statement_capex(series: dict | None, today: date) -> dict:
-    """Same for a non-US name from the collected statement series (outflows are negative there)."""
     import global_universe as gu
     asof = today.isoformat()
     rows = lambda key: dict(gu._pit_rows(series or {}, key, asof))
@@ -451,19 +435,17 @@ def statement_capex(series: dict | None, today: date) -> dict:
     return _annual_change(ann_capex, ann_rev, today) or {"cx": None, "cxP": None, "cxR": R_NO_CAPEX}
 
 
-# ---------------------------------------------------------------- collection
-
 def card_symbols(root: Path) -> list[str]:
     report, pool = cp.safe_read_json(root / REPORT) or {}, cp.safe_read_json(root / cp.POOL_REL) or {}
     names = [r.get("ticker") for k in ("ranks", "universe") for r in report.get(k) or ()]
-    names += [r.get("symbol") for k in ("global_top20", "members", "discovery_radar") for r in pool.get(k) or ()]
-    names += [r.get("symbol") for r in (pool.get("bottleneck_watchlist") or ())[:20]]
+    names += [r.get("symbol") for k in ("global_top20", "members", _PC['s2g']) for r in pool.get(k) or ()]
+    names += [r.get("symbol") for r in (pool.get(_PC['s2h']) or ())[:20]]
     return list(dict.fromkeys(u for n in names if n and (u := str(n).strip().upper())))
 
 
 def latest_annual(submissions: dict) -> dict | None:
     recent = (submissions.get("filings") or {}).get("recent") or {}
-    rows = zip(*(recent.get(k) or [] for k in ("form", "accessionNumber", "primaryDocument", "filingDate", "reportDate")))
+    rows = zip(*(recent.get(k) or [] for k in ("form", _PC['se'], _PC['sf'], "filingDate", "reportDate")))
     best = max((r for r in rows if r[0] in ANNUAL_FORMS and r[2]), key=lambda r: r[3], default=None)
     return dict(zip(("form", "accn", "doc", "filed", "period"), best)) if best else None
 
@@ -472,14 +454,14 @@ def read_filing(cik: int, filing: dict, fetch) -> dict:
     base = f"https://www.sec.gov/Archives/edgar/data/{cik}/{filing['accn'].replace('-', '')}/"
     main = fetch(base + filing["doc"])
     parsed = parse_filing(main)
-    if parsed["end"] is None:  # a 40-F keeps its statements in an exhibit
+    if parsed["end"] is None:
         items = json.loads(fetch(base + "index.json"))["directory"]["item"]
         names = sorted(((int(i.get("size") or 0), i["name"]) for i in items if str(i.get("name", "")).lower().endswith((".htm", ".html")) and i["name"] != filing["doc"]), reverse=True)
         for _, name in names[:3]:
-            exhibit = parse_filing(main + fetch(base + _file_name(name)))  # the parts of one filing share their contexts
+            exhibit = parse_filing(main + fetch(base + _file_name(name)))
             if exhibit["end"]:
                 return exhibit
-        cp.req(re.search(rb"<(?:\w+:)?context\b", main), "SEC_FILING_WITHOUT_XBRL")  # a notice page would be kept for good
+        cp.req(re.search(rb"<(?:\w+:)?context\b", main), "SEC_FILING_WITHOUT_XBRL")
     return parsed
 
 
@@ -489,7 +471,6 @@ def _file_name(name: str) -> str:
 
 
 def stored(root: Path, accession: str) -> dict | None:
-    """The kept extract of one filing; one made by an older parser is read again."""
     filing = cp.safe_read_json(root / STORE / f"{accession}.json")
     return filing if isinstance(filing, dict) and filing.get("v") == PARSER else None
 
@@ -570,14 +551,13 @@ def load_statements(root: Path, symbols: list[str], asof: str | None = None) -> 
     return out
 
 
-    # Non-US helper: business summary & verified supply-chain customer labels
 def _fit60(text: str) -> str:
     text = re.sub(r"\s+", " ", str(text or "")).strip()
     return text if len(text) <= MAX_TEXT else text[:MAX_TEXT - 1].rstrip() + "…"
 
 
 def _load_tw_business(root: Path) -> dict[str, tuple[str, str]]:
-    cache_dir = root / "data/cache/free_sources"
+    cache_dir = root / _PC['s5m']
     if not cache_dir.is_dir(): return {}
     try:
         import hashlib, global_free_sources as gfs
@@ -587,8 +567,8 @@ def _load_tw_business(root: Path) -> dict[str, tuple[str, str]]:
             if not fp.is_file(): continue
             sf = gfs.SRC[src]["suffix"]
             for row in gfs._rows(fp.read_bytes()):
-                code = next((str(row[k]).strip() for k in gfs.CFG["taiwan_code_keys"] if row.get(k)), "")
-                biz = str(row.get("主要經營業務") or row.get("MainBusiness") or "").strip()
+                code = next((str(row[k]).strip() for k in gfs.CFG[_PC['s6j']] if row.get(k)), "")
+                biz = str(row.get(_PC['s6k']) or row.get("MainBusiness") or "").strip()
                 if code and biz: out[code + sf] = (biz, src_zh)
         return out
     except Exception: return {}
@@ -597,7 +577,7 @@ def _load_tw_business(root: Path) -> dict[str, tuple[str, str]]:
 def _yahoo_asset_profile(symbol: str) -> dict | None:
     import yfinance as yf
     info = yf.Ticker(symbol).info or {}
-    s, i, sec = str(info.get("longBusinessSummary") or "").strip(), str(info.get("industry") or "").strip(), str(info.get("sector") or "").strip()
+    s, i, sec = str(info.get(_PC['s6g']) or "").strip(), str(info.get("industry") or "").strip(), str(info.get("sector") or "").strip()
     return {"ind": i[:80], "sec": sec[:40], "sum": s[:420]} if (s or i) else None
 
 
@@ -616,7 +596,7 @@ def refresh_global_profiles(root: Path, symbols: list[str], now: datetime, fetch
         rows[s] = {**(rows.get(s) or {}), "d": day, "err": err} if err else {"d": day, **(got or {"err": "empty"})}
     if todo:
         path.parent.mkdir(parents=True, exist_ok=True)
-        cp.atomic_write_json(path, {"schema": "global-profiles-v1", "updated_at": day, "rows": rows})
+        cp.atomic_write_json(path, {"schema": _PC['s68'], "updated_at": day, "rows": rows})
     return rows
 
 
@@ -679,7 +659,7 @@ def nonus_profile_fields(symbol: str, g_row: dict | None, tw_biz: tuple[str, str
     if verified_custs: cu = _fit60(f"供應鏈文件佐證客戶：{'、'.join(verified_custs[:3])}（未揭露占比）")
     elif partner_custs: cu = _fit60(f"公開文件技術合作／生態系夥伴：{'、'.join(partner_custs[:3])}（非具名占比客戶）")
     elif sm and (h := [zh for pat, zh in _END_CUSTOMER_RULES if re.search(pat, sm, re.I)]): cu = _fit60(f"主要服務{h[0]}（Yahoo 簡介，未揭露占比）")
-    return {"pr": pr, "prR": None if pr else R_NO_FILING, "cu": cu, "cuR": None if cu else "非美股未申報單一客戶占比", "src": None} if (pr or cu) else None
+    return {"pr": pr, "prR": None if pr else R_NO_FILING, "cu": cu, "cuR": None if cu else _PC['s69'], "src": None} if (pr or cu) else None
 
 
 def collect(root: Path, now: datetime, *, fetch=None, cache_dir: Path | None = None, max_requests: int = DAILY_SEC_REQUESTS, stop=lambda: False, symbols: list[str] | None = None, enable_global: bool = False, global_fetch=None) -> dict:
@@ -694,11 +674,11 @@ def collect(root: Path, now: datetime, *, fetch=None, cache_dir: Path | None = N
     state = refresh_filings(root, filers, now, fetch, max_requests, stop)
     nonus_no_sec = [s for s in names if "." in s and (s not in filers or not (state.get(s) or {}).get("accn"))]
     g_path = root / STORE / "global_profiles.json"
-    use_g = enable_global or global_fetch is not None or g_path.is_file() or (root / "data/cache/free_sources").is_dir()
+    use_g = enable_global or global_fetch is not None or g_path.is_file() or (root / _PC['s5m']).is_dir()
     g_rows = refresh_global_profiles(root, nonus_no_sec, now, fetch_info=global_fetch or _yahoo_asset_profile) if (enable_global or global_fetch is not None) else (dict((cp.safe_read_json(g_path) or {}).get("rows") or {}) if g_path.is_file() else {})
     tw_biz, id_inds = (_load_tw_business(root), _load_macro_industries(root)) if use_g else ({}, {})
     roles, c_cust, p_cust = _nonus_catalog_tiers(root, now.date()) if use_g else ({}, {}, {})
-    gated = offslot.rights_gate(root, "nonsec_fundamentals", now)
+    gated = offslot.rights_gate(root, _PC['s5n'], now)
     stmts = {} if gated else load_statements(root, [s for s in names if "." in s], now.date().isoformat())
     absent, rows, ev = R_NO_FILING if ciks else R_PENDING, {}, {}
     for s in names:
@@ -716,7 +696,7 @@ def collect(root: Path, now: datetime, *, fetch=None, cache_dir: Path | None = N
         rows[s] = {**fields, **cx}
         if proof: ev[s] = proof
     old, blk = cp.safe_read_json(root / OUTPUT) or {}, refused(root)
-    gen = old["generated_at"] if blk and isinstance(old.get("generated_at"), str) else now.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    gen = old["generated_at"] if blk and isinstance(old.get("generated_at"), str) else now.astimezone(timezone.utc).strftime(_PC['s5x'])
     res = {"schema": SCHEMA, "generated_at": gen, "complete": bool(ciks) and not blk and all((state.get(s) or {}).get("checked") for s in filers), "rows": rows, "evidence": ev}
     cp.atomic_write_json(root / OUTPUT, res)
     return res
@@ -730,9 +710,9 @@ def is_fresh(old: dict, names: list[str], now: datetime, hours: float) -> bool:
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--runtime-root", type=Path, default=ROOT)
-    p.add_argument("--max-requests", type=int, default=DAILY_SEC_REQUESTS, help="SEC requests per UTC day")
+    p.add_argument("--max-requests", type=int, default=DAILY_SEC_REQUESTS, help=_PC['s5y'])
     p.add_argument("--max-seconds", type=float, default=600.0)
-    p.add_argument("--max-age-hours", type=float, default=0.0, help="do nothing when the output is complete, younger than this and has every card name")
+    p.add_argument(_PC['s5o'], type=float, default=0.0, help=_PC['s5z'])
     a = p.parse_args(argv)
     old = cp.safe_read_json(a.runtime_root / OUTPUT) or {}
     if is_fresh(old, card_symbols(a.runtime_root), datetime.now(timezone.utc), a.max_age_hours):
@@ -742,7 +722,7 @@ def main(argv=None) -> int:
     result = collect(a.runtime_root, datetime.now(timezone.utc), max_requests=a.max_requests, stop=lambda: time.monotonic() >= end, enable_global=True)
     rows = result["rows"].values()
     print(json.dumps({"names": len(rows), **{k: sum(r[k] is not None for r in rows) for k in ("pr", "cu", "cx")}}))
-    return 3 if refused(a.runtime_root) else 0  # the collector writes FAILED:3 to run.log
+    return 3 if refused(a.runtime_root) else 0
 
 
 if __name__ == "__main__":

@@ -1,15 +1,11 @@
 #!/usr/bin/env python3
-"""Delete this project's own old files. Lists only by default; --apply deletes.
-
-Runs once a day from v345_collect.main and at the end of an install. Two prunes stay with their collector, because
-it edits the matching in-memory ledger in the same step: Cache/sec_companyfacts (4 GB, 30 days) and the bar files of
-names no roster lists (30 days)."""
 import argparse,ctypes,json,os,re,shutil,sqlite3,stat,subprocess,sys,tempfile,time,uuid
 from datetime import datetime,timezone
 from pathlib import Path
 from typing import NamedTuple
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 import core_primitives as cp,ranking_write_policy as carry,v342_cadence as cadence
+_PC=cp.py_cat()
 
 DAY=86400.
 MB=1<<20
@@ -20,26 +16,23 @@ HEX='[0-9a-f]{32}'
 
 
 class Rule(NamedTuple):
-    key: str      # class name in run.log
-    root: str     # which allow-listed root
-    folder: str   # folder below the root, may hold a wildcard
-    name: str     # full match on the entry name
-    keep: int     # newest entries that always stay
-    days: float   # older than this goes
-    max_mb: float # then the oldest go until the class fits
+    key: str
+    root: str
+    folder: str
+    name: str
+    keep: int
+    days: float
+    max_mb: float
     why: str
 
 
 INF=float('inf')
-# Never add data/cache/track_record.jsonl: it is the only copy of what we published.
 _RCFG=(cp.safe_read_json(Path(__file__).resolve().parents[1]/'config/bottleneck-search-catalog-v1.json')or{}).get('retention_cfg')or{}
 RULES=tuple(Rule(k,rt,fd,nm,kp,dy,INF if mx is None else mx,wy)for k,rt,fd,nm,kp,dy,mx,wy in _RCFG.get('rules',()))
 
-# database, statements that shrink it. No query uses the two indexes, and no bar older than the three years a card draws is read.
 DATABASES=tuple((k,rt,rel,tuple(stmts))for k,rt,rel,stmts in _RCFG.get('databases',()))
 
-# Marked for NTFS compression: the thousands of JSON files here take 60-70% less room, each from its next write on.
-COMPRESSED=(('install','Cache/sec_companyfacts/ciks'),('runtime','data/cache/universe_prices/bars'))
+COMPRESSED=(('install',_PC['slm']),('runtime',_PC['sb1']))
 
 
 def is_link(entry):
@@ -47,7 +40,6 @@ def is_link(entry):
 
 
 def roots(runtime):
-    """The folders this script may touch. Raises unless `runtime` is an installed runtime of ours."""
     runtime=Path(os.path.abspath(runtime))
     cp.assert_no_reparse(runtime,check_file=False,err='RETENTION_ROOT_REFUSED')
     install=runtime.parent
@@ -55,8 +47,7 @@ def roots(runtime):
         raise ValueError('RETENTION_ROOT_REFUSED')
     found={'runtime':runtime,'install':install,'backups':install.with_name(install.name+'-Backups')}
     local=os.environ.get('LOCALAPPDATA')
-    # the per-user folders belong to the production install, not to a sandbox copy of it
-    if local and os.path.normcase(install)==os.path.normcase(os.path.abspath(Path(local)/'InvestorIntelligence')):
+    if local and os.path.normcase(install)==os.path.normcase(os.path.abspath(Path(local)/_PC['sls'])):
         found.update(temp=Path(tempfile.gettempdir()),home=Path.home())
         if os.environ.get('APPDATA'):
             found['appdata']=Path(os.environ['APPDATA'])
@@ -64,7 +55,7 @@ def roots(runtime):
 
 
 def complete_runtime(path):
-    return all((path/name).is_file() for name in('scripts/v342_cycle.py','config/v342-publication-cadence.json','data/v342-publication/run.log'))
+    return all((path/name).is_file() for name in('scripts/v342_cycle.py','config/v342-publication-cadence.json',_PC['slp']))
 
 
 def complete_backup(path):
@@ -75,18 +66,15 @@ COMPLETE={'previous':complete_runtime,'backups':complete_backup}
 
 
 def version_of(path):
-    """Version of a runtime, or of the runtime inside an install backup."""
     return next((v for p in(path,path/'runtime') if (v:=cp.safe_read_json(p/'config/v342-publication-cadence.json',{}).get('version'))),None)
 
 
 def last_used(rule,path):
-    """A moved or copied runtime keeps the folder time of its own install, so its last log line dates it."""
-    log={'previous':path/'data/v342-publication/run.log','backups':path/'BACKUP-COMPLETE.json'}.get(rule.key)
+    log={'previous':path/_PC['slp'],'backups':path/'BACKUP-COMPLETE.json'}.get(rule.key)
     return (log if log and log.is_file() else path).stat().st_mtime
 
 
 def protected(rule,base,folder):
-    """Names that stay whatever their age. None means it cannot be decided, so nothing of the class goes."""
     if rule.key=='snapshots':
         names=set()
         try:
@@ -94,20 +82,19 @@ def protected(rule,base,folder):
                 if (folder/pointer).exists():
                     run=json.loads((folder/pointer).read_text('utf-8'))['run_id']
                     objects=json.loads((folder/run/'objects.json').read_text('utf-8'))
-                    names|={run,*(m[1] for k in objects if (m:=re.match(r'snapshot:(\d{8}T\d{6}Z-[0-9a-f]{12}):',k)))}
+                    names|={run,*(m[1] for k in objects if (m:=re.match(_PC['slu'],k)))}
                     names.add(json.loads(objects.get(f'snapshot:{run}:{carry.SEALED_MANIFEST_KEY}') or '{}').get('core_run_id'))
         except(OSError,ValueError,KeyError,TypeError):
             return None
         return names
     if rule.key=='v3_facts':
         cache=base.parent/'Cache'
-        newer=lambda path:any(p.is_file() and p.stat().st_mtime>path.stat().st_mtime for p in(cache/'sec_companyfacts/ciks'/path.name,cache/'sec_pit'/(path.name+'.gz')))
+        newer=lambda path:any(p.is_file() and p.stat().st_mtime>path.stat().st_mtime for p in(cache/_PC['s4j']/path.name,cache/'sec_pit'/(path.name+'.gz')))
         return {path.name for path in folder.iterdir() if not newer(path)}
     return set()
 
 
 def plan(rule,base,now,strict=False,running=None):
-    """Paths of one class that should go, oldest last."""
     days=max(1.,rule.days/4) if strict and rule.days>1 else rule.days
     keep=min(rule.keep,10) if strict else rule.keep
     items,safe=[],set()
@@ -127,7 +114,6 @@ def plan(rule,base,now,strict=False,running=None):
     broken=[(when,p) for when,p in items if complete and not complete(p)]
     items=[i for i in items if i not in broken]
     if rule.key=='backups':
-        # after a repair or a second try of a release the newest copy holds the running version, and that is no way back
         safe|=set([p.name for _,p in items if version_of(p) not in(None,running)][:1])
     gone,total=[],0
     for n,(when,path) in enumerate(items):
@@ -139,7 +125,6 @@ def plan(rule,base,now,strict=False,running=None):
         else:
             total+=size
     if items:
-        # an unfinished backup may be the one an install is writing now, and any other folder there is not ours
         ours=lambda p:rule.key=='previous' or (p/'quiesce/PRE-COMPLETE.json').is_file() or (p/'BACKUP-COMPLETE.json').is_file()
         gone+=[p for when,p in broken if now-when>2*DAY and ours(p)]
     return gone
@@ -157,7 +142,6 @@ def tree_bytes(path):
 
 
 def remove(path,stop):
-    """Delete a file or a tree without following links; returns the bytes freed."""
     if path.is_dir() and not is_link(path):
         freed=0
         with os.scandir(path) as entries:
@@ -181,16 +165,11 @@ def remove(path,stop):
 
 def delete(rule,path,stop):
     if rule.key in COMPLETE or rule.key=='staging':
-        # a rename is atomic and fails while anything inside is open, so no half-deleted copy can pass for a rollback base
         path=path.rename(path.with_name('V342.trash.'+uuid.uuid4().hex))
     return remove(Path('\\\\?\\'+str(path)) if os.name=='nt' else path,stop)
 
 
 def compact(path,statements,last_mb,stop):
-    """When the file has grown 25% since the last time, run `statements` and rewrite it without its holes.
-
-    The copy is synced before it replaces the original, so a power cut leaves one of the two whole. A writer that is
-    connected, or that wrote in between, keeps the original. Returns (bytes freed, size now in MB)."""
     before=path.stat().st_size
     if before<max(COMPACT_MIN_BYTES,1.25*last_mb*MB) or shutil.disk_usage(path.parent).free<2*before:
         return 0,last_mb
@@ -204,13 +183,13 @@ def compact(path,statements,last_mb,stop):
             con.execute(sql)
         con.commit()
         copy.unlink(missing_ok=True)
-        mode=con.execute('PRAGMA journal_mode=DELETE').fetchone()
+        mode=con.execute(_PC['slq']).fetchone()
         if not mode or str(mode[0]).lower()!='delete' or wal.exists():
             return 0,last_mb
         start=stamp()
         con.execute('VACUUM INTO ?',(str(copy),))
         with sqlite3.connect(copy) as check:
-            good=check.execute('PRAGMA quick_check(1)').fetchone()==('ok',)
+            good=check.execute(_PC['slt']).fetchone()==('ok',)
         check.close()
         con.close()
         with copy.open('r+b') as f:
@@ -219,7 +198,7 @@ def compact(path,statements,last_mb,stop):
             return 0,last_mb
         os.replace(copy,path)
         with sqlite3.connect(path,timeout=5) as c2:
-            c2.execute('PRAGMA journal_mode=WAL')
+            c2.execute(_PC['sa5'])
         size=path.stat().st_size
         return before-size,-(-size//MB)
     finally:
@@ -228,7 +207,6 @@ def compact(path,statements,last_mb,stop):
 
 
 def mutex_busy(name):
-    """True while another process holds the named mutex; an unreadable one counts as held."""
     if os.name!='nt':
         return False
     k=ctypes.WinDLL('kernel32')
@@ -246,15 +224,13 @@ def mutex_busy(name):
 
 
 def busy(runtime,now,minutes,in_collector):
-    """Why nothing may be deleted now, or ''."""
     import v345_collect
-    if cadence.overlaps_slot(now,minutes) or v345_collect._in_flight(runtime,now) or mutex_busy(r'Global\InvestorIntelligence_V213_R75_OPERATION') or mutex_busy(r'Local\InvestorIntelligence_V213_R75_OPERATION'):
+    if cadence.overlaps_slot(now,minutes) or v345_collect._in_flight(runtime,now) or mutex_busy(_PC['sln']) or mutex_busy(_PC['slo']):
         return 'PUBLICATION'
-    return '' if in_collector or not mutex_busy(r'Global\InvestorIntelligenceV345OffslotCollect') else 'COLLECTOR'
+    return '' if in_collector or not mutex_busy(_PC['slr']) else 'COLLECTOR'
 
 
 def run(runtime,*,apply=False,in_collector=False,daily=False,seconds=900.,now=None,echo=print):
-    """Apply every rule. Returns {class: bytes freed (or, in a dry run, bytes that would go)}."""
     where=roots(runtime)
     runtime=where['runtime']
     now=now or datetime.now(timezone.utc)
@@ -265,7 +241,6 @@ def run(runtime,*,apply=False,in_collector=False,daily=False,seconds=900.,now=No
     end=time.monotonic()+seconds
     checked=[time.monotonic(),'']
     def stop():
-        # a publication may start by hand at any time
         if not checked[1] and time.monotonic()-checked[0]>5:
             checked[:]=time.monotonic(),busy(runtime,datetime.now(timezone.utc),1,in_collector)
         return bool(checked[1]) or time.monotonic()>end
@@ -317,7 +292,6 @@ def run(runtime,*,apply=False,in_collector=False,daily=False,seconds=900.,now=No
         except(OSError,ValueError,subprocess.SubprocessError):
             failed+=1
     if apply:
-        # cut short: the next hourly run goes on
         cp.atomic_write_json(runtime/STATE,{'day':'' if stop() else str(now.date()),'db_mb':sizes})
         parts=[f'{k}={v//MB}' for k,v in sorted(freed.items(),key=lambda i:-i[1]) if v>=MB]
         line=f'mb={sum(freed.values())//MB}'+(f'.failed={failed}' if failed else '')

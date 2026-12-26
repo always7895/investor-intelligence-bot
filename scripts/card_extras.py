@@ -8,6 +8,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import core_primitives as cp
+_PC=cp.py_cat()
 import earnings_dates
 import global_universe as gu
 import nonus_events
@@ -22,14 +23,14 @@ PE_MAX, TEXT_MAX, URL_MAX, EVENTS_SHOWN = 1000, 60, 160, 2
 BODY_MARGIN = 2000
 PROFILE_FILE = 'company_profile_latest.json'
 _CE_CFG = (cp.safe_read_json(Path(__file__).resolve().parents[1] / 'config/bottleneck-search-catalog-v1.json') or {}).get('card_extras_cfg') or {}
-RPO_TAG = 'RevenueRemainingPerformanceObligation'
+RPO_TAG = _PC['s4l']
 RPO_TAGS = tuple(tuple(r) for r in _CE_CFG.get('rpo_tags') or ())
 PROFIT_TAGS = tuple(tuple(r) for r in _CE_CFG.get('profit_tags') or ())
 DIVIDEND_TAGS = tuple(tuple(r) for r in _CE_CFG.get('dividend_tags') or ())
 REASONS = dict(_CE_CFG.get('reasons') or {})
 GROWTH_LABELS = dict(_CE_CFG.get('growth_labels') or {})
-NO_DIVIDEND, DIVIDEND_UNKNOWN = '近一年財報查無股利支出', '股利資料未取得'
-UNREAD_FILING = '重大事項公告，內容見原文（8-K）'
+NO_DIVIDEND, DIVIDEND_UNKNOWN = _PC['s4n'], _PC['s4o']
+UNREAD_FILING = _PC['s4m']
 HAN = re.compile('[一-鿿]')
 
 
@@ -40,7 +41,7 @@ def _num(value, digits=1):
 
 def _reason(code):
     code = str(code or '')
-    return REASONS.get(code) or (code[:40] if HAN.search(code) else '缺可驗證財報')
+    return REASONS.get(code) or (code[:40] if HAN.search(code) else _PC['s4p'])
 
 
 def _whole(amount):
@@ -109,7 +110,7 @@ def estimates(block, ttm, facts, today=None, ttm_ccy=None, fx=None):
         growth = _num(rpo_yoy(facts, today=today))
         out.update(o12=growth, oB='R', oA=[_whole(amount), orders['ccy']])
         if growth is None:
-            out['o12R'] = '去年同期無訂單數可比'
+            out['o12R'] = _PC['s4q']
     elif rpo_fresh and _share(rpo_amt, rpo_ccy) >= ORDER_SHARE_MIN and (growth := _num(rpo_yoy(facts, today=today, rows=rpo_rows))) is not None:
         out.update(o12=growth, oB='R', oA=[_whole(rpo_amt), rpo_ccy])
     elif level == 5 and amount and ttm:
@@ -158,27 +159,27 @@ def valuation(facts, series, cap_usd, fx, today):
         sources.append((unit, _sec_flow(facts, PROFIT_TAGS, unit), _sec_flow(facts, DIVIDEND_TAGS, unit), listed))
     if series:
         series, unit, _ = gu._ccy_guard(series, asof)
-        sources.append((unit, *(_series_flow(series, n, asof) for n in ('NetIncome', 'CashDividendsPaid')), True))
+        sources.append((unit, *(_series_flow(series, n, asof) for n in ('NetIncome', _PC['s4x'])), True))
     sources = [s for s in sources if s[1]]
     if not sources:
-        return {'pe': None, 'peR': '近四季淨利未取得', 'dy': None, 'dyR': DIVIDEND_UNKNOWN}
+        return {'pe': None, 'peR': _PC['s4r'], 'dy': None, 'dyR': DIVIDEND_UNKNOWN}
     unit, profit, dividends, listed = max(sources, key=lambda s: s[1][1])
     age = lambda flow: (today - date.fromisoformat(flow[1])).days
     rate = _usd(unit, fx)
-    blocked = '市值未取得' if not cap_usd else '缺匯率' if not rate else '最新財報已逾期' if age(profit) > PROFIT_MAX_DAYS else None
+    blocked = '市值未取得' if not cap_usd else '缺匯率' if not rate else _PC['s4u'] if age(profit) > PROFIT_MAX_DAYS else None
     if blocked:
         return {'pe': None, 'peR': blocked, 'dy': None, 'dyR': blocked}
     out = {'pe': None, 'peP': profit[1][:7]}
     if profit[0] <= 0:
         out['peR'] = '近四季虧損'
     elif (pe := cap_usd / (profit[0] * rate)) > PE_MAX:
-        out['peR'] = '近四季獲利接近零'
+        out['peR'] = _PC['s4s']
     else:
         out['pe'] = _num(pe)
     paid = _num(abs(dividends[0]) * rate / cap_usd * 100, 2) if dividends and age(dividends) <= DIVIDEND_MAX_DAYS else None
     if paid:
         out.update(dy=paid, dyP=dividends[1][:7])
-    else:  # a dividend line that ended or never came is not a proof that nothing was paid
+    else:
         out.update(dy=None, dyR=DIVIDEND_UNKNOWN if paid is None and listed else NO_DIVIDEND)
     return out
 
@@ -217,7 +218,7 @@ def sec_events(items, notices, labels):
     link = lambda path: f'https://www.sec.gov/Archives/edgar/data/{path}' if path else ''
     known = [(n[0], n[1], n[2]) for n in notices or () if n[1] in labels]
     for day, text, path, *_ in items or ():
-        code = re.search(r'8-K 項目 (\d\.\d\d)', str(text))
+        code = re.search(_PC['s4t'], str(text))
         if any(day == k[0] for k in known):
             continue
         if code and code[1] in labels:
@@ -246,7 +247,7 @@ def events(sec, others, today):
         same = next((k for s, k in kept if k[0] == row[0] and (k[2] == row[2] or s != source or k[4] == row[4] != '')), None)
         if same is None:
             kept.append((source, row))
-        elif row[1] == '-' != same[1]:  # a red-flag filing keeps its own words
+        elif row[1] == '-' != same[1]:
             same[:] = row
     return sorted((r for _, r in kept), key=lambda r: (r[0], r[1] != '0'), reverse=True)[:EVENTS_SHOWN]
 
@@ -299,7 +300,7 @@ def compose(top20, cards, deep, report, root, now, prices, fund, *, index, tw=No
     for s in symbols:
         facts = cp.try_call(lambda fp=(index.get(s) or (None, None))[1]: li._load_facts_with(fp, load), None, (OSError, ValueError, TypeError))
         base = li._base(inputs[s], today)[0]
-        blk = (cards.get(s) or {}).get('estimate_ladders') or blocks[s]
+        blk = (cards.get(s) or {}).get(_PC['s4v']) or blocks[s]
         if held_out is not None and isinstance(ph := blk.get('ph'), list) and ph and ph[0] in ('INV', 'MEM'):
             held_out.add(s)
         row = estimates(blk, sum(base) if base else None, facts,
@@ -317,14 +318,13 @@ def compose(top20, cards, deep, report, root, now, prices, fund, *, index, tw=No
             row['ev'] = lines
         elif note := nonus_events.card_note(notices, s, now):
             row['evN'] = note
-        elif filed is not None and '.' not in s and s not in filed:  # not read lately: "no events" would be a guess
-            row['evN'] = '公告資料未更新'
+        elif filed is not None and '.' not in s and s not in filed:
+            row['evN'] = _PC['s4w']
         out[s] = row
     return out
 
 
 def rank_gt20_by_potential(top20, extras, scores=None, held=None):
-    """Order Serenity-qualified gt20 winners strictly by displayed 12M p12 desc, keeping membership untouched."""
     gt20 = top20.get('gt20') if isinstance(top20, dict) else None
     rows = gt20.get('rows') if isinstance(gt20, dict) else None
     if not isinstance(rows, list) or not rows:
@@ -381,6 +381,6 @@ def attach(bodies, *args, **kwargs):
         text = fit(top20, extras, pub.VM_BLOB_MAX_BYTES - BODY_MARGIN)
         print(json.dumps({'card_extras': len(extras), 'bytes': len((text or '').encode())}))
         return {**bodies, pub.VM_TOP20_KEY: text} if text else bodies
-    except Exception as error:  # the seal must go out without the extras rather than not at all
+    except Exception as error:
         print(json.dumps({'card_extras': 'FAILED', 'error': type(error).__name__}))
         return bodies

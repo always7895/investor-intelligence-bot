@@ -1,10 +1,3 @@
-"""Which outside sources have stopped answering, or keep sending the same old thing.
-
-London's price list was gone for eleven days in December 2026 and nobody noticed: a job reports OK as long as one of its
-sources answers. So every feed has a mark that changes when it brings something new. The marks are read from the files the
-jobs wrote, so a feed added to one of those files is watched without more code.
-data/cache/source_marks_latest.json: {"row of the card/feed": [mark, day it last changed, day it last answered]}
-"""
 import json
 import re
 from datetime import date, timedelta
@@ -12,8 +5,9 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 import core_primitives as cp
+_PC=cp.py_cat()
 
-STATE = "data/cache/source_marks_latest.json"  # the cloud standby gets every *_latest.json
+STATE = "data/cache/source_marks_latest.json"
 NO_ANSWER_DAYS = 3
 _SCFG = (cp.safe_read_json(Path(__file__).resolve().parents[1] / "config/bottleneck-search-catalog-v1.json") or {}).get("silence_cfg") or {}
 CLOSED_DAYS = dict(_SCFG.get("closed_days") or {})
@@ -25,7 +19,7 @@ PRICE_ROW = {"US": "美股股價", "TAIWAN": "台股股價"}
 def _directory(read, root, now):
     import build_identity_shards as directory
     answered = {f["id"]: f["sha256"] for f in read("identity_shards_latest.json")["feeds"] if not f.get("carried_forward")}
-    return {feed: answered.get(feed) for feed in directory.FEEDS if feed != "hkex-zh"}  # that one only adds names to hkex-listed
+    return {feed: answered.get(feed) for feed in directory.FEEDS if feed != "hkex-zh"}
 
 
 def _closes(read, root, now):
@@ -35,19 +29,17 @@ def _closes(read, root, now):
         shard = shards.get(market) or {}
         own = {i for i, s in enumerate(shard.get("sources") or ()) if s.get("id") == feed and not s.get("partial_carry")}
         rows = [r for r in (shard.get("rows") or {}).values() if r[-1] in own]
-        # the Nordic lists carry no date, only prices
-        found[(PRICE_ROW.get(market, "其他市場股價"), "price:" + feed)] = prices._mode(rows) or [r[0] for r in rows]
+        found[(PRICE_ROW.get(market, _PC['soh']), "price:" + feed)] = prices._mode(rows) or [r[0] for r in rows]
     for market in ("JAPAN", "KOREA", "HK", "CANADA"):
         if market in shards:
             shard = shards[market] or {}
             carry = {i for i, s in enumerate(shard.get("sources") or ()) if s.get("partial_carry")}
             rows = [r for r in (shard.get("rows") or {}).values() if isinstance(r, list) and len(r) > 2 and r[-1] not in carry]
-            found[("其他市場股價", "price:" + market.lower())] = prices._mode(rows)
+            found[(_PC['soh'], "price:" + market.lower())] = prices._mode(rows)
     return found
 
 
 def _rates(read, root, now):
-    """The ECB has no Taiwan dollar; those rates come from Yahoo one by one, and an old one goes on being used without a word."""
     import build_price_shards as prices
     fx = read("prices/latest.json")["fx"]
     others = [c for c in prices.TARGET_CURRENCIES if c != "USD" and not fx["rates"].get(c, {}).get("source", "").startswith("eu_ecb")]
@@ -63,7 +55,7 @@ def _news(read, root, now):
 
 def _notices(read, root, now):
     doc, found = read("public_event_research_latest.json"), {}
-    for s in doc["source_status"]:  # the SEC index of today is always missing, the newest one that is there counts
+    for s in doc["source_status"]:
         name = "notices:" + (urlsplit(s["source"]).hostname or s["source"])
         found[name] = found.get(name) or s.get("source_sha256") or (s["status"] == "RETRIEVED_METADATA" and doc["retrieved_at"][:10])
     return found
@@ -72,14 +64,13 @@ def _notices(read, root, now):
 def _announcements(read, root, now):
     doc = read("nonus_events_latest.json")
     newest = lambda source: max((r[0] for rows in doc["rows"].values() for r in rows if r[3] == source), default="none")
-    # an empty list is what Taiwan may send on a holiday; without a Dutch company in the pool the AFM is not asked
     answered = lambda s: s["status"] == "OK" or s.get("reason") == "TW_LIST_EMPTY"
     return {source: answered(s) and newest(source) for source, s in doc["sources"].items() if (source, s.get("n")) != ("AFM", 0)}
 
 
 def _receipts(read, source):
     receipts = read("industry_rotation_latest.json")["receipts"]
-    return {urlsplit(r["url"]).hostname: r["sha256"] for r in receipts if r["source"] == source and r["bytes"] > 100}  # "[]" is no answer
+    return {urlsplit(r["url"]).hostname: r["sha256"] for r in receipts if r["source"] == source and r["bytes"] > 100}
 
 
 def _macro(read, root, now):
@@ -94,8 +85,8 @@ def _filings(read, root, now):
 
 
 def _full_index(read, root, now):
-    newest = max(p.name for p in (Path(root) / "data/cache/universe_prices/fullindex").glob("*.json"))
-    return {"filing-index": max(f[0] for f in read("universe_prices/fullindex/" + newest)["filers"].values())}
+    newest = max(p.name for p in (Path(root) / _PC['sol']).glob("*.json"))
+    return {"filing-index": max(f[0] for f in read(_PC['son'] + newest)["filers"].values())}
 
 
 def _options(read, root, now):
@@ -105,7 +96,6 @@ def _options(read, root, now):
 
 
 def _unless_overdue(end, now):
-    """The period of the newest report, or None when the next one should have come two weeks ago: 45 days after a quarter, 90 after a year."""
     year, month = divmod(int(end[:4]) * 12 + int(end[5:7]) + 3, 12)
     following = date(year, month + 1, 1) - timedelta(1)
     return end if now.date() <= following + timedelta((90 if following.month == 12 else 45) + 14) else None
@@ -117,20 +107,19 @@ def _taiwan_quarters(read, root, now):
     return {"quarters:" + suffix: cp.try_do(lambda: _unless_overdue(newest(suffix), now)) for suffix in ("TW", "TWO")}
 
 
-# (row of the card, reader): a reader gives {feed: mark}, or {(row, feed): mark}; no mark = no usable answer
 READERS = (
     ("公司名稱", _directory),
-    ("其他市場股價", _closes),
+    (_PC['soh'], _closes),
     ("美股股價", lambda read, root, now: {"yahoo-history": max(v["u"] for v in read("universe_prices/latest.json")["payload"]["names"].values() if v.get("s") == "OK")}),
     ("匯率", _rates),
-    ("新聞與公告", _news),
-    ("新聞與公告", _notices),
-    ("新聞與公告", _announcements),
-    ("新聞與公告", lambda read, root, now: {"tw-warnings": read("tw_regulatory/latest.json")["payload"]["notices"]}),
+    (_PC['soi'], _news),
+    (_PC['soi'], _notices),
+    (_PC['soi'], _announcements),
+    (_PC['soi'], lambda read, root, now: {"tw-warnings": read("tw_regulatory/latest.json")["payload"]["notices"]}),
     ("產業與總經", _macro),
-    ("台股月營收", lambda read, root, now: {"revenue:" + h: _receipts(read, "taiwan_monthly_revenue").get(h) for h in ("openapi.twse.com.tw", "www.tpex.org.tw")}),
+    ("台股月營收", lambda read, root, now: {"revenue:" + h: _receipts(read, _PC['som']).get(h) for h in (_PC['se9'], _PC['sea'])}),
     ("海外財報", _taiwan_quarters),
-    ("海外財報", lambda read, root, now: {"yahoo-fundamentals": max(read("nonsec_fundamentals/latest.json")["payload"]["fetched_at"].values())[:10]}),
+    ("海外財報", lambda read, root, now: {_PC['sok']: max(read("nonsec_fundamentals/latest.json")["payload"]["fetched_at"].values())[:10]}),
     ("SEC 申報", lambda read, root, now: {"company-list": (Path(root).parent / "Cache/sec_companyfacts/company_tickers.json").read_bytes()}),
     ("SEC 申報", _filings),
     ("SEC 申報", _full_index),
@@ -139,8 +128,8 @@ READERS = (
     ("期權", _options),
     ("期權", lambda read, root, now: {"taifex-contracts": read("taifex_underlyings_latest.json")["generated_at"]}),
     ("期權", lambda read, root, now: {"options-universe": read("options_universe.json")["generated_at"][:10]}),
-    ("分析師預估", lambda read, root, now: {"consensus": max(rows[-1]["captured_at"][:10] for rows in read("revenue_consensus_quarterly.json").values() if rows)}),
-    ("分析師預估", lambda read, root, now: {"earnings-dates": max(r[3] for r in read("earnings_dates_latest.json")["rows"].values())}),
+    (_PC['soj'], lambda read, root, now: {"consensus": max(rows[-1]["captured_at"][:10] for rows in read("revenue_consensus_quarterly.json").values() if rows)}),
+    (_PC['soj'], lambda read, root, now: {"earnings-dates": max(r[3] for r in read("earnings_dates_latest.json")["rows"].values())}),
 )
 
 
@@ -166,7 +155,6 @@ def _scan(root, now):
 
 
 def marks(root, now):
-    """{"row/feed": mark or None} of every feed in use. A file that is missing or damaged is the business of source_health."""
     return _scan(root, now)[0]
 
 
@@ -177,23 +165,20 @@ def _state(root):
 
 
 def watch(root, now):
-    """Once per collector run. A feed that is no longer in use drops out; a transient read failure keeps prior silence timers."""
     old, today, new = _state(root), str(now.date()), {}
     seen, failed_rows = _scan(root, now)
     for feed, mark in seen.items():
         before, changed, answered = old.get(feed) or (None, today, today)
         changed = min(changed, today)
-        # min: a clock that once ran ahead must not hide a dead feed until that day comes
         new[feed] = [before, changed, min(answered, today)] if mark is None else [mark, changed if mark == before else today, today]
     for feed, entry in old.items():
         if feed not in new and feed.partition("/")[0] in failed_rows:
             new[feed] = [entry[0], min(entry[1], today), min(entry[2], today)]
-    if new:  # nothing at all: no job has run here, or no file can be read
+    if new:
         cp.atomic_write_json(Path(root) / STATE, new)
 
 
 def silent(root, now):
-    """{"row/feed": ("no answer" | "nothing new", since)} of the feeds that are quiet for clearly longer than usual."""
     found, ago = {}, lambda day: (now.date() - date.fromisoformat(day)).days
     for key, (_, changed, answered) in _state(root).items():
         pause = next((days for days, names in OTHER if re.match(names, key.partition("/")[2])), PAUSE_DAYS)

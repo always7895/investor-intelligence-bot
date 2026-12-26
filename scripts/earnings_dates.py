@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-"""Next earnings date and 12M dividend yield per name: data/cache/earnings_dates_latest.json."""
 import argparse
 import re
 import sys
@@ -9,19 +8,20 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "scripts")]
 import core_primitives as cp
+_PC=cp.py_cat()
 
 SCHEMA = "II_EARNINGS_DATES_V1"
 OUTPUT = "data/cache/earnings_dates_latest.json"
-QUOTE_URL = "https://query2.finance.yahoo.com/v7/finance/quote"
+QUOTE_URL = _PC['s9a']
 FIELDS = "earningsTimestamp,earningsTimestampStart,earningsTimestampEnd,isEarningsDateEstimate,trailingAnnualDividendYield,dividendYield,trailingAnnualDividendRate,dividendRate,currency,financialCurrency,gmtOffSetMilliseconds"
 BATCH, MAX_NAMES = 200, 600
-DAILY_CALLS = 8  # the cookie and the crumb of a run cost up to 2 more; the budget is 10 a day
+DAILY_CALLS = 8
 FRESH_HOURS = 20
 MAX_BYTES = 4_000_000
 SAME_REPORT_DAYS = 3
-UNSEEN_DAYS = 10  # a date the provider stopped confirming for this long is an estimate again
+UNSEEN_DAYS = 10
 HORIZON_DAYS = 366
-YIELD_DAYS = 7  # a yield moves with the price
+YIELD_DAYS = 7
 
 
 def _day(text):
@@ -48,11 +48,11 @@ def names(root):
     ranks = _read(root, "data/cache/bottleneck_top20_v3.json").get("ranks") or []
     topics = _read(root, "config/bottleneck-search-catalog-v1.json").get("topics") or []
     taifex = {
-        **(_read(root, "config/taifex-stock-option-underlyings-v1.json").get("single_stock_options") or {}),
-        **(_read(root, "data/cache/taifex_underlyings_latest.json").get("single_stock_options") or {}),
+        **(_read(root, "config/taifex-stock-option-underlyings-v1.json").get(_PC['s9b']) or {}),
+        **(_read(root, "data/cache/taifex_underlyings_latest.json").get(_PC['s9b']) or {}),
     }
-    rows = [r for key in ("global_top20", "members", "discovery_radar") for r in pool.get(key) or []]
-    rows += ranks + (pool.get("bottleneck_watchlist") or []) + (pool.get("sec_core_reserve") or [])
+    rows = [r for key in ("global_top20", "members", _PC['s2g']) for r in pool.get(key) or []]
+    rows += ranks + (pool.get(_PC['s2h']) or []) + (pool.get(_PC['s6z']) or [])
     rows += [c for layer in cp.layers_doc(root)["layers"] for c in layer.get("capturers") or []]
     found = [r.get("symbol") or r.get("ticker") for r in rows] + list(_adr_of(root).values())
     found += [it[0] for t in topics for it in t.get("leaders") or [] if isinstance(it, list) and it]
@@ -62,8 +62,7 @@ def names(root):
 
 
 def parse_quote(quote, now):
-    """(next date, estimated) or None, and the last report date or None, from one Yahoo quote row."""
-    offset = cp.finite_float(quote.get("gmtOffSetMilliseconds")) or 0.0
+    offset = cp.finite_float(quote.get(_PC['s9c'])) or 0.0
     today = now.date()
 
     def local(key):
@@ -72,16 +71,14 @@ def parse_quote(quote, now):
         return cp.try_call(moment, None, (OverflowError, OSError, ValueError)) if stamp and stamp > 0 else None
 
     stamp, start, end = (local(k) for k in FIELDS.split(",")[:3])
-    # Start is the next report. earningsTimestamp is the last one until the provider confirms the next.
     rolled = start and start > today and stamp and stamp <= today
     reported = stamp if stamp and (stamp < today or rolled) else None
     ahead = [d for d in (stamp, start) if d and d != reported and today <= d <= today + timedelta(HORIZON_DAYS)]
-    estimated = int(quote.get("isEarningsDateEstimate") is not False or start != end)
+    estimated = int(quote.get(_PC['s9d']) is not False or start != end)
     return (min(ahead), estimated) if ahead else None, reported
 
 
 def merge(own, other):
-    """Own listing first. Two dates more than three days apart: the earlier one, as an estimate."""
     if not (own and other):
         return own or (other and (other[0], 1, other[2]))
     if abs((own[0] - other[0]).days) > SAME_REPORT_DAYS:
@@ -96,7 +93,6 @@ def _company(symbol, adr_of):
 
 
 def last_reports(root):
-    """US names: date of the newest 8-K with item 2.02 (results of operations)."""
     payload = _read(root, "data/cache/sec_filings/latest.json").get("payload") or {}
     found = {}
     for symbol, record in (payload.get("records") or {}).items():
@@ -111,7 +107,6 @@ def _is_last_report(day, *reported):
 
 
 def update(old_rows, asked, quotes, filed, now, adr_of):
-    """New rows. A name without a usable new date keeps its old row until that date has passed."""
     today = now.date()
     parsed = {q["symbol"].upper(): parse_quote(q, now) for q in quotes if isinstance(q.get("symbol"), str)}
     groups = {}
@@ -143,7 +138,7 @@ def update_yields(old, quotes, now):
         trail = cp.finite_float(quote.get("trailingAnnualDividendYield"))
         fwd = cp.finite_float(quote.get("dividendYield"))
         currency = quote.get("currency")
-        comparable = currency and currency == quote.get("financialCurrency") and not symbol.endswith(".L")
+        comparable = currency and currency == quote.get(_PC['s9e']) and not symbol.endswith(".L")
         pct = None
         if comparable:
             if trail is not None:
@@ -158,8 +153,7 @@ def update_yields(old, quotes, now):
 
 
 def _tw_official_yields(root, now):
-    """Fresh cached TWSE/TPEx official dividend yields from global_free_sources (no network)."""
-    cache_dir = Path(root) / "data/cache/free_sources"
+    cache_dir = Path(root) / _PC['s5m']
     if not cache_dir.is_dir():
         return {}
     try:
@@ -172,7 +166,7 @@ def _tw_official_yields(root, now):
                 continue
             suffix = gfs.SRC[src]["suffix"]
             for row in gfs._rows(fp.read_bytes()):
-                code = next((str(row[k]).strip() for k in gfs.CFG["taiwan_code_keys"] if row.get(k)), "")
+                code = next((str(row[k]).strip() for k in gfs.CFG[_PC['s6j']] if row.get(k)), "")
                 raw = next((row[k] for x in gfs._g["valuation"]["yield_pct"] for k in row if str(k).strip().startswith(x)), None)
                 val = gfs._b(raw)
                 if code and val is not None and 0 <= val <= 25:
@@ -183,7 +177,6 @@ def _tw_official_yields(root, now):
 
 
 def dividend_yields(root, now):
-    """For the seal: {symbol: dividend yield of the last twelve months in percent}."""
     out = {s: r[0] for s, r in update_yields(_read(root, OUTPUT).get("dividends") or {}, [], now).items()}
     out.update(_tw_official_yields(root, now))
     return out
@@ -199,7 +192,6 @@ def _yahoo(symbols):
 
 
 def run(root, now, fetch=_yahoo):
-    """Refresh once a day. Returns a status word for the run log; never raises on a source failure."""
     import build_price_shards as prices
 
     now = now.astimezone(timezone.utc)
@@ -223,7 +215,7 @@ def run(root, now, fetch=_yahoo):
         used += 1
         try:
             rows = [q for q in fetch(batch) if isinstance(q, dict) and str(q.get("symbol")).upper() in batch]
-            if not rows:  # an answer about none of the names is a failure, not news
+            if not rows:
                 error = "EMPTY"
                 break
             quotes += rows
@@ -245,7 +237,6 @@ def run(root, now, fetch=_yahoo):
 
 
 def fields(root, now):
-    """For the seal: {symbol: {"ed": date, "es": 0 or 1}}, checked again against today and the newest 8-K."""
     today, filed, out = now.astimezone(timezone.utc).date(), last_reports(root), {}
     for symbol, row in _rows(_read(root, OUTPUT)).items():
         day, seen = _day(row[0]), _day(row[3])

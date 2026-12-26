@@ -1,4 +1,3 @@
-// Optional sealed Top20 fields: x (card_extras.py), tr (track_record.py), hs (source_health.py).
 import {
   BOLD, LINE_THEME as T, TAP, TOKENS, bubble, chip, detailsButton, disclosureLine, flexCarousel, footBox, footnote, go,
   hdrBox, menuAction, paperBox, rankBadge, rowBox, shortAltText, signColor, uiBox, uiText,
@@ -17,7 +16,7 @@ const oneOf = (...list: any[]): Rule => (v) => list.includes(v);
 const month: Rule = (v) => typeof v === "string" && isRealDay(`${v}-01`);
 const reason = words(40);
 
-export const isEventRow: Rule = (e) =>
+const isEventRow: Rule = (e) =>
   Array.isArray(e) && e.length === 5 && isRealDay(e[0]) && oneOf("+", "-", "0")(e[1]) && words(60)(e[2]) &&
   words(16)(e[3]) && (e[4] === "" || (isPublicCitationUrl(e[4]) && e[4].length <= 160));
 
@@ -79,10 +78,8 @@ export function estimateLine(facts: any, price?: number | null, single = false):
 
 const peText = (f: any) => (f?.pe != null ? `${f.pe} 倍` : f?.peR ?? CC.w4);
 const yieldText = (f: any) => (f?.dy != null ? (f.dy === 0 ? CC.w5 : `${f.dy}%`) : f?.dyR ?? CC.w4);
-/** One line where the space is short: the large Top20 card and the sealed card of the other names. */
 export const valuationText = (f: any) => (f ? tF(CC.t6,peText(f),f.dy === 0 ? CC.w6 : /查無/.test(f.dyR) ? CC.w8 : yieldText(f).replace(CC.w9, "")) : "");
 
-/** [label, text] rows of the company card: valuation, next report, products, customers, expansion. */
 export function factRows(f: any): [string, string][] {
   if (!f) return [[CC.w4, CC.w7]];
   const rows: [string, string][] = [
@@ -100,8 +97,6 @@ export function factRows(f: any): [string, string][] {
   if (missing.length) rows.push([CC.w4, missing.join("、")]);
   return rows;
 }
-
-// ---- good news, bad news ---------------------------------------------------------------------------------
 
 export const TAG: Record<string, [string, string]> = {
   利多: [TOKENS.up, TOKENS.upTint], 訂單: [TOKENS.alert, TOKENS.alertTint], 利空: [TOKENS.down, TOKENS.downTint],
@@ -139,7 +134,7 @@ export function withEvents(old: any[], facts: any): any[] {
   const rows: any[] = facts?.ev ?? [];
   if (!rows.length) return old;
   const days = new Set(rows.map((r) => r[0]));
-  const warned = new Set(rows.filter((r) => r[1] === "-").map((r) => r[0])); // a red-flag filing never disappears behind other news
+  const warned = new Set(rows.filter((r) => r[1] === "-").map((r) => r[0]));
   return [
     ...old.filter((e) => !e.official && !(e.item && (e.tag === "利空" ? warned : days).has(e.date))),
     ...rows.map(([date, tone, text, source, url]) =>
@@ -165,8 +160,6 @@ export function wideRow(rank: number, title: string, value: string, lines: strin
     rowBox([uiText(lines[last], "xxs", T.muted, { flex: 1 }), { ...go(), flex: 0 }]),
   ], { spacing: "none", ...TAP, action: { type: "message", label: "完整報告", text: command } });
 }
-
-// ---- track record ----------------------------------------------------------------------------------------
 
 const months = (h: string) => Number(h.slice(0, -1));
 const monthsLater = (day: string, n: number) => {

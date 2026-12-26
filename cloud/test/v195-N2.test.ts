@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import catalog from "../../config/bottleneck-search-catalog-v1.json";
 import layers from "../../config/bottleneck-layers-v3.json";
 import rotation from "../../config/industry-rotation-v1.json";
-import { DAILY_MAX, SEALED_LABEL_LENGTH, TOPIC_OF_INDUSTRY, withDaily } from "../src/v213/topic-daily";
+import { DAILY_MAX, SEALED_LABEL_LENGTH, TOPIC_OF_INDUSTRY, withDaily } from "../src/v213/v352-ux";
 
 const topics = catalog.topics as any[];
 const labels = Object.keys(TOPIC_OF_INDUSTRY);

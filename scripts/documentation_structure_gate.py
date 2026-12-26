@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-"""The repository keeps exactly the Markdown files in BUDGETS, each with a byte limit. A new rule belongs in a check, a test or a script comment."""
 import re,subprocess;from pathlib import Path;from urllib.parse import unquote,urlsplit;ROOT=Path(__file__).resolve().parents[1];BUDGETS={'AGENTS.md':169,'CLAUDE.md':12,'README.md':6144,'docs/PUBLIC_OPTIONS_PROVIDER_RIGHTS_REVIEW.md':606};_b=re.compile('monopoly|2Y CAGR|(?<!非)目標價|成長分|機會分|評分|爆發力',re.I);_e={'_workspace','_archive','.git','node_modules'};_j=re.compile(r'!?\[[^\]\n]*\]\(\s*(<[^>\n]+>|[^\s)]+)(?:\s+"[^"\n]*")?\s*\)');_h=re.compile(r"^ {0,3}\[[^\]\n]+\]:\s*(<[^>\n]+>|\S+)",re.M)
 def _l(d):
  b=[];a=None

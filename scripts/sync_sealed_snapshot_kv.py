@@ -1,28 +1,28 @@
 import sys as _sys_p,pathlib as _pl_p;_sd_p=str(_pl_p.Path(__file__).resolve().parent);_sd_p in _sys_p.path or _sys_p.path.insert(0,_sd_p);import argparse,json,os,re,shutil,subprocess,sys,time;from datetime import datetime,timedelta,timezone;from pathlib import Path;import core_primitives as cp_mod,public_options_provider_gate as core,ranking_write_policy as write_policy;carry=write_policy;ROOT=Path(__file__).resolve().parents[1];_3,_4,_H,_af,_ap,_cq=carry.plain_path,core.req,timezone.utc,re.compile,re.search,re.fullmatch;CLOUD_DIR=ROOT/'cloud';NS='96142af40b5d4213862d5483fe3a66da';REMOTE='--remote';ATTEMPTS=3;RETRY_SECONDS=5.;AUTH_RETRY_SECONDS=15.;LAST_ERROR=[];LAST_CALL={'attempts':0,'exit_code':None,'error_category':'NONE'};LAST_CALL_DETAIL={'http_status':None,'provider_code':None};TOTAL_ATTEMPTS=PUT_ATTEMPTS=0;ACTIVE_WRITE_BUDGET=ACTIVE_WRITE_RESERVATION=ACTIVE_PUT_GATE=None;CLOCK_PROVEN=False;BLOB_PREFIX='blob:v1:';RUN_KEY_TTL_SECONDS=30*86400;BLOB_TTL_SECONDS=30*86400;BLOB_REUSE_SECONDS=20*86400;LEDGER=ROOT/'data'/'cache'/'kv-blob-ledger.json';RUN_ID=_af(r"\d{8}T\d{6}Z-[0-9a-f]{12}");_l=_af('[0-9a-f]{64}');KV_DAILY_LIMIT='DAILY_KV_LIMIT';TRANSIENT_CATEGORIES={'NETWORK_FAILURE','TRANSIENT_HTTP','TIMEOUT'};KV_GET_HTTP_STATUS=_af(r"Failed to fetch \S+ - (\d{3}):");_n=_af(r"\x1b\[[0-?]*[ -/]*[@-~]");CRLF='\r\n';_m=frozenset(set('NONE AUTHENTICATION_ERROR DAILY_KV_LIMIT NETWORK_FAILURE TRANSIENT_HTTP TIMEOUT UNKNOWN CLI_UNAVAILABLE CLI_LAUNCH_FAILED LOCAL_IO_FAILURE OUTCOME_WRITE_FAILED'.split()));OUTCOME_WIRE_VALUES={op:{k:frozenset(v)for k,v in f.items()}for op,f in((cp_mod.safe_read_json(Path(__file__).resolve().parents[1]/'config/bottleneck-search-catalog-v1.json')or{}).get('sync_wire_cfg')or{}).items()};sha=core.sha256_text;_try=cp_mod._try;CliUnavailable=type('CliUnavailable',(RuntimeError,),{});WriteBudgetUnavailable=type('WriteBudgetUnavailable',(RuntimeError,),{})
+_PC=cp_mod.py_cat()
 D0=json.loads
-_u,_v,_x,_y,_z,_A,_B,_E,_G,_I,_J,_K,_L,_M,_N,_O,_P,_R,_S,_T,_V,_W,_aa,_ab,_ac,_ad,_ag,_ah,_ai,_aj,_ak,_al,_am,_an,_ao,_U5,_U6,_U9='run_id','utf-8','snapshot:current','error_category','phase','http_status','UNKNOWN','NONE','provider_code','WRITE_BUDGET_UNAVAILABLE','AUTHENTICATION_ERROR','pointer.raw.json','writes_reserved','failed_objects','--namespace-id','pointer_state','NO_CHANGE','wrangler','objects','--path','CANDIDATE_UNAVAILABLE','ranking_persisted_at','OUTCOME_WRITE_FAILED','READBACK_MISMATCH','objects_uploaded','objects_verified','retention_reason','LOCAL_IO_FAILURE','objects_reused','TRANSIENT_HTTP','generated_at','WRITE_BUDGET','node_modules','package.json','assignment','core_run_id','manifest','objects.json'
+_u,_v,_x,_y,_z,_A,_B,_E,_G,_I,_J,_K,_L,_M,_N,_O,_P,_R,_S,_T,_V,_W,_aa,_ab,_ac,_ad,_ag,_ah,_ai,_aj,_ak,_al,_am,_an,_ao,_U5,_U6,_U9='run_id','utf-8',_PC['slk'],'error_category','phase','http_status','UNKNOWN','NONE','provider_code','WRITE_BUDGET_UNAVAILABLE','AUTHENTICATION_ERROR','pointer.raw.json','writes_reserved','failed_objects','--namespace-id','pointer_state','NO_CHANGE','wrangler','objects','--path','CANDIDATE_UNAVAILABLE',_PC['spa'],'OUTCOME_WRITE_FAILED','READBACK_MISMATCH',_PC['spb'],_PC['spc'],'retention_reason','LOCAL_IO_FAILURE','objects_reused','TRANSIENT_HTTP','generated_at','WRITE_BUDGET','node_modules','package.json','assignment','core_run_id','manifest','objects.json'
 def _cli_command():
- try:j=lambda p:D0(p.read_text(_v));d=CLOUD_DIR/_am/_R;b=CLOUD_DIR/_am/_R/'bin'/'wrangler.js';a=os.getenv('PROJECT_NODE')or os.getenv('NODE_FOR_RUNNER')or shutil.which('node');v=j(CLOUD_DIR/'package-lock.json')['packages']['node_modules/wrangler']['version'];_4(a and Path(a).is_file()and b.is_file()and j(CLOUD_DIR/_an)['devDependencies'][_R]==v==j(d/_an)['version'],'',CliUnavailable);return[str(Path(a).resolve()),str(b)]
+ try:j=lambda p:D0(p.read_text(_v));d=CLOUD_DIR/_am/_R;b=CLOUD_DIR/_am/_R/'bin'/'wrangler.js';a=os.getenv('PROJECT_NODE')or os.getenv('NODE_FOR_RUNNER')or shutil.which('node');v=j(CLOUD_DIR/'package-lock.json')['packages'][_PC['spm']]['version'];_4(a and Path(a).is_file()and b.is_file()and j(CLOUD_DIR/_an)['devDependencies'][_R]==v==j(d/_an)['version'],'',CliUnavailable);return[str(Path(a).resolve()),str(b)]
  except(OSError,ValueError,KeyError,TypeError)as c:raise CliUnavailable()from c
 def _permit():_4(ACTIVE_PUT_GATE is not None and ACTIVE_WRITE_RESERVATION is not None,'V342_PARTITION_RESERVATION_REQUIRED',WriteBudgetUnavailable);_4(ACTIVE_PUT_GATE.permit(),'V342_PUT_GATE_STOP',WriteBudgetUnavailable);_4(ACTIVE_WRITE_RESERVATION.launch(ACTIVE_PUT_GATE.now()),'V342_PARTITION_RESERVATION_EXHAUSTED',WriteBudgetUnavailable)
 def _run_cli(args,products=()):
  a=_cli_command()
  if args[:3]==['kv','key','put']:_permit()
- # a bulk write counts once per key, so every key takes its own permit before the call
  _4(args[:3]!=['kv','bulk','put']or products,'V342_PARTITION_RESERVATION_REQUIRED',WriteBudgetUnavailable)
  for p in products:
   if ACTIVE_WRITE_RESERVATION is not None:ACTIVE_WRITE_RESERVATION.select(p)
   _permit()
  return subprocess.run([*a,*args],cwd=str(CLOUD_DIR),capture_output=True,text=True,encoding=_v,errors='replace',timeout=300)
 def _f(l,j):
- d=[_n.sub('',s or'')for s in(l,j)];a='\n'.join(d);h={int(c)for c in re.findall(r"\[\s*code\s*:\s*(\d{1,6})\s*\]",a,re.I)if 1<=int(c)<=999999};b={int(v)for v in re.findall(r"\b(?:HTTP(?:\s+status)?|status(?:\s+code)?)[\s:=]+([1-5]\d\d)\b",a,re.I)}|{int(v)for v in KV_GET_HTTP_STATUS.findall(a)if 100<=int(v)<=599};g=bool(_ap(r"(?m)^\s*AuthenticationError(?:\s*:|\s*$)|\[ERROR\][^\r\n]*\b(?:AuthenticationError|necessary to set a CLOUDFLARE_API_TOKEN)\b",a,re.I))
+ d=[_n.sub('',s or'')for s in(l,j)];a='\n'.join(d);h={int(c)for c in re.findall(_PC['spn'],a,re.I)if 1<=int(c)<=999999};b={int(v)for v in re.findall(_PC['spo'],a,re.I)}|{int(v)for v in KV_GET_HTTP_STATUS.findall(a)if 100<=int(v)<=599};g=bool(_ap(_PC['spl'],a,re.I))
  for m in d:
   for n in m,*m.splitlines():
    if isinstance(i:=_try(lambda c=n:D0(c),None,(ValueError,TypeError)),dict):
     if i.get('success')is False:h.update(e['code']for e in i.get('errors')or[]if isinstance(e,dict)and type(e.get('code'))is int and 1<=e['code']<=999999);b.update(v for f in('status','status_code','statusCode')if type(v:=i.get(f))is int and 100<=v<=599)
-    g=g or i.get('name')=='AuthenticationError'and any(isinstance(i.get(k),str)for k in('message','stack'))
+    g=g or i.get('name')==_PC['sps'] and any(isinstance(i.get(k),str)for k in('message','stack'))
  return a,h,b,g
-def classify_cli_error(stdout,stderr):a,b,_,c=_f(stdout,stderr);d=int(m.group(1))if(m:=KV_GET_HTTP_STATUS.search(a))else None;return _J if 10000 in b or c else KV_DAILY_LIMIT if 10048 in b or _ap(r"\[ERROR\][^\r\n]*\bfree usage limit\b",a,re.I)else _aj if 7009 in b or _ap(r"(?:HTTP(?:\s+status)?|status(?:\s+code)?)[\s:=]+(?:429|5\d\d)\b",a,re.I)else'NETWORK_FAILURE'if _ap(r"\b(?:ETIMEDOUT|ECONNRESET|ECONNREFUSED|EAI_AGAIN|ENETUNREACH|FetchError)\b|fetch failed|network error",a,re.I)else _aj if d is not None and(d==429 or 500<=d<=599)else _B
+def classify_cli_error(stdout,stderr):a,b,_,c=_f(stdout,stderr);d=int(m.group(1))if(m:=KV_GET_HTTP_STATUS.search(a))else None;return _J if 10000 in b or c else KV_DAILY_LIMIT if 10048 in b or _ap(_PC['spp'],a,re.I)else _aj if 7009 in b or _ap(_PC['spq'],a,re.I)else'NETWORK_FAILURE'if _ap(_PC['spr'],a,re.I)else _aj if d is not None and(d==429 or 500<=d<=599)else _B
 _cli_failure_detail=lambda stdout,stderr:(lambda b,a:{_A:next(iter(a))if len(a)==1 else None,_G:next(iter(b))if len(b)==1 else None})(*_f(stdout,stderr)[1:3]);_g=lambda a:_try(lambda:bool((c:=a[3]).startswith(BLOB_PREFIX)and _T in a and(b:=_run_cli(['kv','key','get',c,_N,NS,REMOTE])).returncode==0 and b.stdout.rstrip(CRLF)==Path(a[a.index(_T)+1]).read_bytes().decode().rstrip(CRLF)),False,(OSError,ValueError,IndexError,UnicodeError,CliUnavailable,WriteBudgetUnavailable,subprocess.SubprocessError))
 def _run_with_retry(args,attempts=None):
  global TOTAL_ATTEMPTS,PUT_ATTEMPTS;attempts=attempts or ATTEMPTS;a=0;f=args[:3]==['kv','key','put'];b=0;LAST_ERROR.clear();j=lambda q=None,o='',e='':subprocess.CompletedProcess(args,q,o,e)
@@ -51,7 +51,7 @@ def client_get(key):return p.stdout.rstrip(CRLF)if(p:=_run_with_retry(['kv','key
 def load_ledger(path=None):return _try(lambda:{str(k):float(v)for k,v in a.items()}if isinstance(a:=D0(_3(path or LEDGER).read_text(_v)),dict)else{},{},(OSError,ValueError,TypeError))
 save_ledger=lambda ledger,path=None:core.atomic_write_json(_3(path or LEDGER),{k:v for k,v in ledger.items()if v>=time.time()-BLOB_TTL_SECONDS})
 def validate_outcome_wire(b):a=OUTCOME_WIRE_VALUES.get(b.get('operation'));_4(a is not None and not any(b.get(f)not in c for f,c in a.items()),'OUTCOME_WIRE_INVALID');return
-_o=lambda a:{'schema_version':1,'operation':a,'status':'FAILED',_z:'INPUT',_y:_B,_O:'NOT_ATTEMPTED',_u:'','cli_attempts_total':0,'last_cli_attempts':0,'last_cli_exit_code':None,_ac:0,_ai:0,_ad:0,_M:[],_L:0,'writes_attempted':0,'ranking_allowance':400,'market_allowance':600,'daily_limit':1000,'ranking_writes_reserved':0,'market_writes_reserved':0,'ranking_writes_attempted':0,'market_writes_attempted':0,_ag:None,'retained_run_id':None}
+_o=lambda a:{'schema_version':1,'operation':a,'status':'FAILED',_z:'INPUT',_y:_B,_O:'NOT_ATTEMPTED',_u:'',_PC['spd']:0,_PC['spe']:0,_PC['spf']:None,_ac:0,_ai:0,_ad:0,_M:[],_L:0,'writes_attempted':0,'ranking_allowance':400,'market_allowance':600,'daily_limit':1000,_PC['spg']:0,_PC['sph']:0,_PC['spi']:0,_PC['spj']:0,_ag:None,_PC['spk']:None}
 def _a(a,b=None):
  a.update(cli_attempts_total=TOTAL_ATTEMPTS,last_cli_attempts=LAST_CALL['attempts'],last_cli_exit_code=LAST_CALL['exit_code'],error_category=b or LAST_CALL[_y],writes_attempted=PUT_ATTEMPTS)
  if ACTIVE_WRITE_RESERVATION is not None:
@@ -78,14 +78,12 @@ def _e():
 READBACK_TRIES=12;READBACK_POLL_SECONDS=10.;READBACK_BUDGET_SECONDS=120.;_RB_SPENT=[0.]
 _ptr=lambda q:_try(lambda:RUN_ID.fullmatch(D0(q)[_u])[0],None,(ValueError,KeyError,TypeError))
 def _bulk(keys,f):
- # one wrangler start reads up to 100 keys; anything missing or malformed falls back to _readback
  global TOTAL_ATTEMPTS
  if not LAST_CALL['attempts']:return{}
  TOTAL_ATTEMPTS+=1
  def g():f.write_text(json.dumps(keys[:100]),_v);o=_run_cli(['kv','bulk','get',str(f),_N,NS,REMOTE]).stdout;return{k:v.get('value')if isinstance(v,dict)else v for k,v in D0(o[o.index('{'):]).items()}
  return _try(g,{},Exception)
 def _bulk_put(items,stage):
- # one wrangler start for all items; returns the attempts each key still has, 0 = everything was accepted
  global TOTAL_ATTEMPTS,PUT_ATTEMPTS;r=ACTIVE_WRITE_RESERVATION
  if len(items)<2 or r is None or r.remaining<len(items):return ATTEMPTS
  f=stage/'__puts.json';n=r.remaining;f.write_text(json.dumps([{'key':k,'value':p.read_bytes().decode(),'expiration_ttl':t}for k,p,t,_ in items]),_v)
@@ -103,7 +101,6 @@ def _bulk_put(items,stage):
  for*_,pr in items:r.select(pr);r.retire(ATTEMPTS-1)
  return 0
 def put_all(items,stage):
- # items: (key, file, ttl, product); returns how many leading items were written. A failed bulk write falls back to one put per key
  if not(n:=_bulk_put(items,stage)):return len(items)
  if n<ATTEMPTS and LAST_CALL[_y]in{KV_DAILY_LIMIT,_I}:return 0
  for i,(k,p,t,product)in enumerate(items):
@@ -133,7 +130,7 @@ def _discover_last_good(snapshot_root):
   if(k:=_e())is None:return None,LAST_CALL_DETAIL[_A]==404
   q,s,i,g,c,h=k;t=s[_u];o=c[_S];_4(1<=len(o)<=4096,'');l=f'snapshot:{t}:';e=f'snapshot:{h}:';a={i:g}
   for d,j in o.items():
-   p=(l if _U5 in c and d=='last_successful_pipeline_timestamp'else e)+d if d in(*OBJECT_KEYS,MACRO_KEY)else f"{BLOB_PREFIX}{j.get('sha256','')}"
+   p=(l if _U5 in c and d==_PC['slf'] else e)+d if d in(*OBJECT_KEYS,MACRO_KEY)else f"{BLOB_PREFIX}{j.get('sha256','')}"
    if p not in a:
     if(r:=_d(j,p))is None:return None,False
     a[p]=r
@@ -158,8 +155,6 @@ def sync_run(c,a):
   if A.startswith(BLOB_PREFIX):_4(_l.fullmatch(d:=A[len(BLOB_PREFIX):])and sha(r)==d,'')
   elif q is not None and _U5 in f[_U6]and A not in q or(q is None or _U5 not in f[_U6])and(not A.startswith(n)or A==n):cp_mod.throw(ValueError())
  _RB_SPENT[0]=0.;_recover_pending(c.parent);x,a[_z]=sorted(e.items()),'PREFLIGHT';i=carry.ranking_from_objects(e,h);b=_try(lambda:carry.confirmed_snapshot(c.parent),None,(OSError,ValueError,KeyError,TypeError));B=ACTIVE_WRITE_BUDGET=write_policy.PublicationWriteBudget(LEDGER.with_name('ranking-kv-write-budget.json'));m=False;s=datetime.now(_H)
- # the pointer never moves back: a newer local or online run is kept, and only a real 404 counts as no pointer.
- # A run dated after now was published while a clock was ahead: when an HTTPS server has just confirmed our clock, it is not newer
  late=lambda r:bool(CLOCK_PROVEN and r)and r[:16]>(s+timedelta(minutes=20)).strftime('%Y%m%dT%H%M%SZ')
  if b and b[_u]>h[_u]and not late(b[_u]):return _i(a,b,_P)
  V=None
@@ -172,7 +167,6 @@ def sync_run(c,a):
  if f is not None and f[_U5]!=h[_u]:
   if b is None:return _i(a,None,_V)
   _k(f,b,i,s,l,write_policy)
- # an unreadable online pointer is repaired, never NO_CHANGE
  elif i is not None and(f is None or V)and write_policy.publication_due(b['ranking']if b and not late(b[_u])else None,i,s)==_P and not write_policy.options_restored(f,b):return _i(a,b,_P)
  w=load_ledger();H=time.time();z=l.write_plan(e,h,w,s,ATTEMPTS,BLOB_REUSE_SECONDS);o=z['reused'];C=z['counts'];g=ACTIVE_WRITE_RESERVATION=write_policy.PublicationWriteReservation(B,C)
  if not g.authorize(datetime.now(_H)):return _i(a,b,_al)
@@ -182,16 +176,14 @@ def sync_run(c,a):
   _a(a)
   if a[_y]in{KV_DAILY_LIMIT,_I}:return _i(a,b,KV_DAILY_LIMIT if a[_y]==KV_DAILY_LIMIT else _al)
   _c(a,n[a[_ac]][0]);return 1
- print(f"OBJECTS_UPLOADED {a['objects_uploaded']} BLOBS_REUSED {len(o)}");a[_z]='OBJECT_READBACK';R=_bulk([k for k,_ in x],p/'__keys.json')
+ print(f"OBJECTS_UPLOADED {a[_PC['spb']]} BLOBS_REUSED {len(o)}");a[_z]='OBJECT_READBACK';R=_bulk([k for k,_ in x],p/'__keys.json')
  for k,r in x:
   if R.get(k)!=r and((E:=_readback(k,sha(r)))is None or sha(E)!=sha(r)):
-   # the ledger was wrong about this blob: forget it, so that the next cycle uploads it again
    if k in o and w.pop(k[len(BLOB_PREFIX):],None):save_ledger(w)
    _j(a,k,_ab if E is not None else None);return _i(a,b,KV_DAILY_LIMIT)if a[_y]==KV_DAILY_LIMIT else 1
   a[_ad]+=1
- print(f"READBACK_VERIFIED {a['objects_verified']}");a[_z]='POINTER_PUT'
+ print(f"READBACK_VERIFIED {a[_PC['spc']]}");a[_z]='POINTER_PUT'
  if f is not None:
-  # compare-and-set: another publisher moved the pointer since preflight -> leave it alone
   W=_ptr(r:=client_get(_x))
   if W is None and(V or r is None and LAST_CALL_DETAIL[_A]!=404):return _j(a,_x)
   if W not in(None,V,b and b[_u],h[_u]):return _i(a,{_u:W},_P)
@@ -219,6 +211,6 @@ def main():
    with b:json.dump(a,b,separators=(',',':'),allow_nan=False)
   except(OSError,ValueError):a.update(status='FAILED',error_category=_aa);d=1
  print('SYNC_OUTCOME '+json.dumps(a,separators=(',',':'),allow_nan=False))
- if d:print(f"SYNC_OUTCOME_FAILED phase={a['phase']} category={a['error_category']} attempts={a['last_cli_attempts']} pointer_state={a['pointer_state']}",file=sys.stderr)
+ if d:print(f"SYNC_OUTCOME_FAILED phase={a['phase']} category={a['error_category']} attempts={a[_PC['spe']]} pointer_state={a['pointer_state']}",file=sys.stderr)
  return d
 if __name__=='__main__':sys.exit(main())

@@ -154,6 +154,70 @@ def test_remaining_readme_and_rights_claims_are_mechanically_enforced():
     assert m_news and not any(re.search(w, m_news.group(0), re.I) for w in deny_words)
 
 
+def test_v19516_mechanized_doc_contracts():
+    """M1-M8 mechanized contracts (v19.5.16): replaces pruned prose and locks remaining operational claims."""
+    import sys
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import nonus_events as ne
+    import public_options_provider_gate as gate
+    from datetime import date
+
+    # M1: TAIFEX stockLists never reaches v342_sec_seal.py; taifex_openapi_eod stays strictly within EOD/market stats
+    assert "stockLists" not in (ROOT / "scripts/v342_sec_seal.py").read_text(encoding="utf-8")
+    providers = json.loads((ROOT / "config/public-data-provider-rights-v1.json").read_text(encoding="utf-8"))["providers"]
+    taifex_p = next(p for p in providers if p["id"] == "taifex_openapi_eod")
+    assert taifex_p["admitted_scopes"] and all(
+        s["publication_scope"] == "public_line_display"
+        and s["data_kind"] in {"exchange_eod_statistics", "exchange_market_statistics"}
+        for s in taifex_p["admitted_scopes"]
+    )
+
+    # M4: Every golive .ps1 exposes Get-Help (.SYNOPSIS); every golive CLI .py exposes --help (argparse)
+    for ps in ("tools/golive/v342.ps1", "tools/golive/release.ps1", "tools/golive/rollback.ps1"):
+        assert ".SYNOPSIS" in (ROOT / ps).read_text(encoding="utf-8"), ps
+    for py in ("tools/golive/release_notes.py", "tools/golive/build_v342_package.py", "tools/golive/kv_snapshot.py"):
+        assert "argparse" in (ROOT / py).read_text(encoding="utf-8"), py
+
+    # M5: rollback.ps1 never offers a Worker-only bypass switch
+    rb_txt = (ROOT / "tools/golive/rollback.ps1").read_text(encoding="utf-8")
+    assert set(re.findall(r"\[switch\](\$\w+)", rb_txt)) == {"$StandbyOff", "$DryRun"}
+
+    # M6: Wrangler template declares 3 KV namespaces, Worker exposes /webhook, cloud/package.json defines npm test
+    tmpl = (ROOT / "cloud/wrangler.v342.production.template.toml").read_text(encoding="utf-8")
+    assert len(re.findall(r"\[\[kv_namespaces\]\]", tmpl)) == 3
+    assert "/webhook" in (ROOT / "cloud/src/v213/v342-line.ts").read_text(encoding="utf-8")
+    pkg = json.loads((ROOT / "cloud/package.json").read_text(encoding="utf-8"))
+    assert isinstance(pkg.get("scripts", {}).get("test"), str) and pkg["scripts"]["test"].strip()
+
+    # M7: BLS 35-day cache window matches code; README stays in sync with eligible macro & non-US notice venues
+    assert "timedelta(days=35)" in (ROOT / "scripts/industry_rotation.py").read_text(encoding="utf-8")
+    _, stats = gate._a4(ROOT, A=date(2026, 12, 26))
+    for pid, label in (("fred_public_macro", "FRED"), ("eurostat_public_macro", "Eurostat"), ("nasdaq_eu_company_news", "Nasdaq EU")):
+        assert pid in stats["fully_eligible_ids"] and label in README, (pid, label)
+    venue_labels = {"TWSE": "臺灣證券交易所", "TPEx": "證券櫃檯買賣中心", "DART": "DART", "AFM": "AFM", "TDNET": "TDnet", "HKEX": "HKEX", "ASX": "ASX", "NASDAQ_EU": "Nasdaq EU"}
+    for src in set(ne.SOURCE_OF.values()):
+        assert venue_labels[src] in README, src
+
+    # M8: .env.example & cloud/.dev.vars.example vars are all referenced in code, and nothing calls load_dotenv
+    env_vars = re.findall(r"^([A-Z0-9_]+)=", (ROOT / ".env.example").read_text(encoding="utf-8"), re.M)
+    py_blob = "\n".join(
+        p.read_text(encoding="utf-8", errors="replace")
+        for d in ("scripts", "tools", "config")
+        for p in (ROOT / d).rglob("*")
+        if p.is_file() and p.suffix in {".py", ".ps1", ".json"}
+    )
+    assert len(env_vars) >= 6 and [v for v in env_vars if v not in py_blob] == []
+    assert [
+        p.relative_to(ROOT).as_posix()
+        for d in ("scripts", "tools")
+        for p in (ROOT / d).rglob("*")
+        if p.is_file() and p.suffix in {".py", ".ps1"} and "load_dotenv" in p.read_text(encoding="utf-8", errors="replace")
+    ] == []
+    dev_vars = re.findall(r"^([A-Z0-9_]+)=", (ROOT / "cloud/.dev.vars.example").read_text(encoding="utf-8"), re.M)
+    ts_blob = "\n".join(p.read_text(encoding="utf-8", errors="replace") for p in (ROOT / "cloud/src").rglob("*.ts"))
+    assert len(dev_vars) >= 6 and [v for v in dev_vars if v not in ts_blob] == []
+
+
 # ---------------------------------------------------------------- release_notes.py
 
 

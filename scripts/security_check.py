@@ -88,6 +88,8 @@ CODE_RULES = (
     ('LINE bulk send', _2(r'/message/(?:multicast|broadcast|narrowcast)\b')),
 )
 OWNER_PUSH_FILE = 'cloud/src/v213/v342-line.ts'
+_CODE_ANY = _2('|'.join(f"(?:{p.pattern.removeprefix('(?i)')})" for _, p in CODE_RULES) + '|/message/push', re.I)
+_BCACHE = {}
 def audit_code_boundaries(root=ROOT):
     root = Path(root)
     findings, pushes = [], []
@@ -96,9 +98,30 @@ def audit_code_boundaries(root=ROOT):
             name = path.relative_to(root).as_posix()
             if path.suffix not in {'.ts', '.js', '.mjs', '.py', '.ps1'} or name == 'scripts/security_check.py':
                 continue
-            text = path.read_text(_Q)
-            findings += [f'{name}: {rule} forbidden' for rule, pattern in CODE_RULES if pattern.search(text)]
-            pushes += [name] * text.count('/message/push')
+            key = str(path)
+            try:
+                st = os.stat(key)
+                sig = (st.st_mtime_ns, st.st_size)
+            except OSError:
+                sig = None
+            hit = _BCACHE.get(key) if sig is not None else None
+            if hit is not None and hit[0] == sig:
+                f_hits, n_push = hit[1], hit[2]
+            else:
+                text = path.read_text(_Q)
+                if _CODE_ANY.search(text) is None:
+                    f_hits, n_push = (), 0
+                else:
+                    f_hits = tuple(f'{name}: {rule} forbidden' for rule, pattern in CODE_RULES if pattern.search(text))
+                    n_push = text.count('/message/push')
+                if sig is not None:
+                    if len(_BCACHE) >= 2048:
+                        _BCACHE.clear()
+                    _BCACHE[key] = (sig, f_hits, n_push)
+            if f_hits:
+                findings.extend(f_hits)
+            if n_push:
+                pushes.extend([name] * n_push)
     if pushes != [OWNER_PUSH_FILE]:
         findings.append(f'LINE push must have exactly one sender, the owner alert in {OWNER_PUSH_FILE}; found {pushes}')
     if 'ai' in tomllib.loads((root / 'cloud/wrangler.v342.production.template.toml').read_text(_Q)):

@@ -43,7 +43,6 @@ def build(repo,rev,vendor_zip,vendor_sha,out,tag=None):
  with ZipFile(vendor_zip)as vz:
   if set(j)!={n for n in vz.namelist()if is_vendored(n)}:raise BuildError("VENDOR_FILE_SET_MISMATCH")
   for p in j:g[p]=R(p,f[p]["bytes"],f[p][_C])
-  # an old vendor zip would ship the versions that the lock file replaced; optional packages belong to other systems
   for p,e in json.loads(d["cloud/package-lock.json"])["packages"].items():
    m=f"cloud/{p}/package.json"
    if p and(json.loads(vz.read(m)).get("version")!=e["version"]if m in g else not e.get("optional")):raise BuildError("VENDOR_IS_NOT_THE_LOCK_FILE:"+p)

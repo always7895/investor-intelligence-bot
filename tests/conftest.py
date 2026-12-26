@@ -9,13 +9,21 @@ def guard(real,host):
  if not local(host):raise socket.gaierror(socket.EAI_NONAME,f"network disabled in tests: {host}")
  return real
 checked=lambda real:lambda self,addr:guard(real,addr[0]if isinstance(addr,tuple)and addr else None)(self,addr)
+_DURABILITY_FILES=frozenset(("test_v195_T3.py","test_v195_HEAL.py","test_v195_CH.py","test_publication_and_seal.py","test_golive_harness.py","test_v195_S1.py"))
 @pytest.fixture(autouse=True,scope="session")
 def hermetic_session(tmp_path_factory):
- import v345_collect;b=socket.getaddrinfo
+ import subprocess as _sp,core_primitives as _cp,v345_collect;b=socket.getaddrinfo;orig_popen=_sp.Popen;orig_ensure=_cp.ensure_system_one_live
+ def _safe_ensure(role="any",*,root=None,allow_spawn=False,wait_seconds=90.):
+  if allow_spawn and _cp.subprocess.Popen is orig_popen:allow_spawn=False
+  return orig_ensure(role,root=root,allow_spawn=allow_spawn,wait_seconds=wait_seconds)
+ wid=os.environ.get("PYTEST_XDIST_WORKER","gw0")
  # without this a test opens the real System One store of the PC it runs on
- with pytest.MonkeyPatch.context()as mp:mp.setenv("II_FAST_CACHE_DIR",str(tmp_path_factory.mktemp("cache")));mp.setattr(socket,"getaddrinfo",lambda host,*a,**k:guard(b,host)(host,*a,**k));[mp.setattr(socket.socket,n,checked(getattr(socket.socket,n)))for n in("connect","connect_ex")];mp.setitem(v345_collect.SecRateLimiter.__init__.__kwdefaults__,"sleep_fn",lambda s:None);yield
+ with pytest.MonkeyPatch.context()as mp:mp.setenv("II_FAST_CACHE_DIR",str(tmp_path_factory.mktemp(f"cache_{wid}")));mp.setattr(socket,"getaddrinfo",lambda host,*a,**k:guard(b,host)(host,*a,**k));[mp.setattr(socket.socket,n,checked(getattr(socket.socket,n)))for n in("connect","connect_ex")];mp.setitem(v345_collect.SecRateLimiter.__init__.__kwdefaults__,"sleep_fn",lambda s:None);mp.setattr(_cp,"ensure_system_one_live",_safe_ensure);yield
 @pytest.fixture(autouse=True)
-def s1_state():import core_primitives as c;c._S1_BAD.clear();c._S1_MEMO.clear();c._S1_SPENT[0]=0.
+def s1_state(request,monkeypatch):
+ import core_primitives as c;c._S1_BAD.clear();c._S1_MEMO.clear();c._S1_SPENT[0]=0.
+ c._s1_cache_db(None,lambda con:(con.execute("DELETE FROM s1_questions"),con.commit()))
+ if Path(str(request.path)).name not in _DURABILITY_FILES:monkeypatch.setattr(os,"fsync",lambda fd:None)
 def pytest_collection_finish(session):
  if session.config.option.collectonly or os.environ.get("PYTEST_XDIST_WORKER"):return
  POOL.append(ThreadPoolExecutor(2));[c.prefetch(POOL[-1])for c in dict.fromkeys(i.cls for i in session.items if hasattr(getattr(i,"cls",None),"prefetch"))]

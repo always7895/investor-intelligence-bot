@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
-"SEC core B33: the SEC refresh in one process (`run-all`), plus `step <name>` and `verify`."
 _7=isinstance
-_c,_i,_j,_k,_l,_n,_u,_v,_x,_y,_z,_A,_B,_E,_G,_I,_K,_L,_M,_N,_O,_P,_R,_S,_T,_V,_W,_aa,_ab,_ac,_ad,_ag,_ah,_ai,_aj,_ak,_al,_am,_an,_ao,_ap,_aq,_ar,_as,_at,_au,_av,_aw,_ay,_az,_aA,_aB,_aC,_aD,_aE,_aF,_aG,_aH,_aI,_aJ,_aK,_aL,_aM,_aN,_aO,_aP,_aQ,_aR,_aS,_aT,_aU,_aV,_aW,_aX,_aY,_aZ,_a0,_a2,_a3,_a4,_a5,_a6,_a7,_a8,_a9,_ba,_bb,_bc,_bd,_be,_bf,_bg,_bh,_bi,_bj,_bk,_bl,_K14,_K18,_K35='cik','reason','filed','ticker','period_end','accession','status','form','val','end','OK','sha256','revenue_trend_basis','source_sha256','revenue','count','retrieved_at','exchange','name','DEGRADED_OPTIONAL','period_start','ifrs-full','unit','rights','facts','ranks','revenue_yoy','quarter_end','fetch_mode','selected','us-gaap','units','both_revenue_operands_sec_bound','revenue_unit','source_url','operands','NO_QUOTE','filings','recent','schema','layer','start','data','INVALID_SAMPLE_CONFIG','ranking_order_sha256','original_score_parts','top20-sec-core.json','source_acquired_at','fundamentals.json','SEC_HISTORY_PAGE','revenue_yoy_prev','Market Category','refresh_status','quarter_count','q4_rejections','identity.json','eligible.json','status_code','revenue_tag','reportDate','filingFrom','quarterly','positions','filingTo','fields','symbol','B34_SEC_ONLY_EXPLICIT_NO_QUOTE_V1','NASDAQTRADER_DIRECTORY_INVALID','SEC_SUBMISSIONS_VALUE_INVALID','PUBLIC_RESPONSE_TOO_LARGE','[A-Za-z0-9._-]{1,32}','revenue_variants','price_valuation','price_liquidity','NO_COMPANYFACTS','FAILED_REQUIRED','no_quote_method','price_momentum','VERIFIED_CACHE','NO_SERIES_IFRS','profit_margin','revenue_scale','Security Name','OFFSLOT_CACHE','factor_scores','long_book_usd','data.sec.gov','fundamentals','www.sec.gov','FULL_RECENT','UNAVAILABLE','revenue_usd','price_state','Test Issue','PUBLIC_GET','last_price','quote_date','items','concept','accession_crosschecked'
+_c,_i,_j,_k,_l,_n,_u,_v,_x,_y,_z,_A,_B,_E,_G,_I,_K,_L,_M,_N,_O,_P,_R,_S,_T,_V,_W,_aa,_ab,_ac,_ad,_ag,_ah,_ai,_aj,_ak,_al,_am,_an,_ao,_ap,_aq,_ar,_as,_at,_au,_av,_aw,_ay,_az,_aA,_aC,_aD,_aE,_aF,_aG,_aH,_aI,_aJ,_aK,_aL,_aM,_aN,_aO,_aP,_aQ,_aR,_aS,_aT,_aU,_aV,_aW,_aX,_aZ,_a0,_a2,_a3,_a4,_a5,_a6,_a8,_a9,_ba,_bb,_bc,_bd,_be,_bf,_bg,_bh,_bj,_bk,_bl,_K14,_K18,_K35='cik','reason','filed','ticker','period_end','accession','status','form','val','end','OK','sha256','revenue_trend_basis','source_sha256','revenue','count','retrieved_at','exchange','name','DEGRADED_OPTIONAL','period_start','ifrs-full','unit','rights','facts','ranks','revenue_yoy','quarter_end','fetch_mode','selected','us-gaap','units','both_revenue_operands_sec_bound','revenue_unit','source_url','operands','NO_QUOTE','filings','recent','schema','layer','start','data','INVALID_SAMPLE_CONFIG','ranking_order_sha256','original_score_parts','top20-sec-core.json','source_acquired_at','fundamentals.json','SEC_HISTORY_PAGE','revenue_yoy_prev','refresh_status','quarter_count','q4_rejections','identity.json','eligible.json','status_code','revenue_tag','reportDate','filingFrom','quarterly','positions','filingTo','fields','symbol','B34_SEC_ONLY_EXPLICIT_NO_QUOTE_V1','NASDAQTRADER_DIRECTORY_INVALID','SEC_SUBMISSIONS_VALUE_INVALID','PUBLIC_RESPONSE_TOO_LARGE','[A-Za-z0-9._-]{1,32}','revenue_variants','price_valuation','price_liquidity','FAILED_REQUIRED','no_quote_method','price_momentum','VERIFIED_CACHE','NO_SERIES_IFRS','profit_margin','revenue_scale','OFFSLOT_CACHE','factor_scores','long_book_usd','data.sec.gov','fundamentals','www.sec.gov','FULL_RECENT','UNAVAILABLE','revenue_usd','price_state','PUBLIC_GET','last_price','quote_date','items','concept','accession_crosschecked'
 import sys as _sys_p,pathlib as _pl_p;_sd_p=str(_pl_p.Path(__file__).resolve().parent);_sd_p in _sys_p.path or _sys_p.path.insert(0,_sd_p)
 import argparse,http.client,json,math,os,re,sys,time,urllib.error,urllib.parse,urllib.request,zlib
 from concurrent.futures import ThreadPoolExecutor
@@ -9,21 +8,20 @@ from datetime import date,datetime,timedelta,timezone
 from pathlib import Path
 from urllib.parse import urlsplit
 import core_primitives as cp,bottleneck_top20_v3 as rank
+_PC=cp.py_cat()
 _af,_bp,_cu,_eo,_iu,_lw=cp.finite_float,re.fullmatch,cp.utc_now,cp.pos_float,cp.try_do,cp.sha256_hex
 CANDIDATE=SCRATCH=Path(__file__).resolve().parents[1];RUN=SCRATCH/_ar/'v342-sec-core'/'run-data';CACHE_NAMESPACE=os.environ.get('B33_CACHE_NAMESPACE','')
 if CACHE_NAMESPACE and not _bp(_aU,CACHE_NAMESPACE):raise RuntimeError('INVALID_OWN_SCRATCH_CACHE_NAMESPACE')
 CACHE=RUN/('source-cache-'+CACHE_NAMESPACE if CACHE_NAMESPACE else'source-cache')
-# off-slot collector caches reused when fresh (companyfacts <=12 h, Leopold 13F <=24 h)
-OFFSLOT_FACTS,OFFSLOT_13F,OFFSLOT_FACTS_HOURS,OFFSLOT_13F_HOURS=SCRATCH.parent/'Cache'/'sec_companyfacts'/'ciks',SCRATCH/_ar/'cache'/'leopold_13f_t10_latest.json',12.,24.
+OFFSLOT_FACTS,OFFSLOT_13F,OFFSLOT_FACTS_HOURS,OFFSLOT_13F_HOURS=SCRATCH.parent/'Cache'/_PC['s7y']/'ciks',SCRATCH/_ar/'cache'/'leopold_13f_t10_latest.json',12.,24.
 ALLOWED_HOSTS=frozenset((_bb,_bd));SEC_MAPPING='https://www.sec.gov/files/company_tickers_exchange.json'
-STEPS_IN_ORDER=tuple('zh_names identity_shards serenity_signals revenue_consensus industry_rotation company_reports leopold_13f public_events bottleneck_v3 price_shards market_observations'.split());OPTIONAL=frozenset('zh_names revenue_consensus leopold_13f price_shards market_observations'.split())
+STEPS_IN_ORDER=tuple(_PC['smx'].split());OPTIONAL=frozenset(_PC['smy'].split())
 MAX_SOURCE_BYTES,CACHE_TTL_HOURS,SOURCE_ATTEMPTS,SOURCE_BACKOFF_SECONDS,FETCH_WORKERS=12000000,6.,3,2.,6
-# SEC fair access: <=10 req/s; 6 workers share one 6.5 req/s pace
 LIMITER=cp.PaceLimiter(max_rps=6.5)
 SCORE_WEIGHTS={_W:.6,_a5:.25,_a6:.15,_a2:.2,_aW:.15,_aX:.1};PRICE_FACTORS=frozenset((_a2,_aW,_aX))
-REVENUE='RevenueFromContractWithCustomerExcludingAssessedTax','Revenues','SalesRevenueNet','RevenueFromContractWithCustomerIncludingAssessedTax','RevenueFromContractWithCustomerExcludingAssessedTaxNetOfTaxes','RevenuesNetOfInterestExpense';IFRS_REVENUE='Revenue','RevenueFromContractsWithCustomers'
+REVENUE=_PC['smh'],'Revenues','SalesRevenueNet',_PC['smi'],_PC['smj'],_PC['smk'];IFRS_REVENUE='Revenue',_PC['sml']
 LAYERS=CANDIDATE/'config/bottleneck-layers-v3.json'
-ANNUAL_FORMS=frozenset('10-K 10-K/A 20-F 20-F/A 40-F 40-F/A'.split());FPI_FORMS=frozenset('20-F 20-F/A 40-F 40-F/A 6-K 6-K/A'.split());Q4_GUARD_BOUNDS=.5,2.;ACCESSION=re.compile(r"^\d{10}-\d{2}-\d{6}$");HISTORY_NAME=re.compile(r"^CIK\d{10}-submissions-\d+\.json$");sha=_lw
+ANNUAL_FORMS=frozenset(_PC['smz'].split());FPI_FORMS=frozenset(_PC['sn0'].split());Q4_GUARD_BOUNDS=.5,2.;ACCESSION=re.compile(_PC['smm']);HISTORY_NAME=re.compile(r"^CIK\d{10}-submissions-\d+\.json$");sha=_lw
 class SourceFailure(Exception):
  def __init__(self,reason):self.reason=reason;super().__init__(reason)
 utcnow,iso,parse_date,canon=_cu,lambda:cp.utc_iso(utcnow()),cp.parse_iso_day,lambda x:cp.canon_bytes(x,allow_nan=True)
@@ -41,7 +39,7 @@ load_json=lambda a:_fail(lambda:cp.loads_quiet(Path(a).read_text('utf-8')),(Valu
 def log(message):
  with assert_scratch(SCRATCH/'PROGRESS.log').open('a',encoding='utf-8')as f:f.write(f'{iso()} B32 {message}\n')
 def env_int(b,a,d,c):n=_fail(lambda:int(os.getenv(b,str(a))),ValueError,_as);_req(d<=n<=c,_as);return n
-def declared_agent():b=os.environ.get('SEC_CORE_USER_AGENT','').strip();b='InvestorIntelligence-SEC-CORE/1.0 contact='+a if not b and(a:=os.environ.get('SEC_CONTACT_EMAIL','').strip())and _bp('[^@\\s\\x00-\\x1f]+@[^@\\s\\x00-\\x1f]+\\.[^@\\s\\x00-\\x1f]+',a)else b;_req(b and len(b)<=260 and'\r'not in b and'\n'not in b and'@'in b,'SEC_DECLARED_CONTACT_NOT_CONFIGURED');return b
+def declared_agent():b=os.environ.get('SEC_CORE_USER_AGENT','').strip();b=_PC['sn1']+a if not b and(a:=os.environ.get('SEC_CONTACT_EMAIL','').strip())and _bp(_PC['sn4'],a)else b;_req(b and len(b)<=260 and'\r'not in b and'\n'not in b and'@'in b,'SEC_DECLARED_CONTACT_NOT_CONFIGURED');return b
 assert_allowed_url=lambda a:(lambda u:_req(u.scheme=='https'and u.hostname in ALLOWED_HOSTS and not u.username and not u.password and u.port in(None,443)and not u.fragment,'SOURCE_RIGHTS_REFUSED'))(urllib.parse.urlsplit(a))
 class SameAllowedRedirect(urllib.request.HTTPRedirectHandler):
  def redirect_request(self,request,fp,code,msg,headers,newurl):assert_allowed_url(newurl);return super().redirect_request(request,fp,code,msg,headers,newurl)
@@ -55,9 +53,9 @@ def _cached(n,url,ttl):
  if not(o:=k[0]is not None and _SHA_OK.get(n)==k)and(o:=f.get(_A)==sha(h))and k[0]is not None:_SHA_OK[n]=k
  return(h,{**f,_ab:_a3})if f.get(_aj)==url and o and f.get(_aH)==200 and p and 0<=(utcnow()-p).total_seconds()<=ttl*3600 else None
 def source_get(d,*,a=CACHE_TTL_HOURS,i=False):
- """Bounded, allow-listed GET with a verified on-disk cache; gzip is accepted and inflated under the same byte cap.""";assert_allowed_url(d);_req(_7(a,(int,float))and 0<=a<=24,'INVALID_CACHE_TTL');n=sha(d.encode());CACHE.mkdir(parents=True,exist_ok=True)
+ assert_allowed_url(d);_req(_7(a,(int,float))and 0<=a<=24,'INVALID_CACHE_TTL');n=sha(d.encode());CACHE.mkdir(parents=True,exist_ok=True)
  if(k:=_cached(n,d,a))is not None:return k
- q=declared_agent();o=urllib.request.Request(d,headers={'User-Agent':q,'Accept':'application/json'if d.endswith('.json')else'text/plain','Accept-Encoding':'gzip'},method='GET')
+ q=declared_agent();o=urllib.request.Request(d,headers={'User-Agent':q,'Accept':_PC['s1h'] if d.endswith('.json')else'text/plain',_PC['sn5']:'gzip'},method='GET')
  for g in range(SOURCE_ATTEMPTS):
   LIMITER.wait()
   try:
@@ -119,8 +117,8 @@ def derive_quarterly_revenue(facts,source_sha256,*,report_day=None):
  if s:=[r for r in c if r[_y]>a]:return d(max(s,key=lambda r:r[_y])[_i],a)
  if not(f:=cp.quarters_of({e:r[_x]for e,r in b.items()if r.get(_R)==g},a)):n=[r for r in c if 0<=(l-date.fromisoformat(r[_y])).days<=310];return d(max(n,key=lambda r:r[_y])[_i]if n else(_a4 if _is_ifrs_or_fpi(facts)else'TOO_FEW_QUARTERS')if len(b)<cp.QUARTERS else'GAP',a)
  if any(not _eo(q[_G])for q in f):return d('NON_POSITIVE_QUARTER',a)
- A=b[a];k=rank._near(b,a,364);j=rank._near(b,a,91);i=rank._near(b,j[_y],364)if j else None;y=A[_x]/k[_x]-1 if k and k.get(_R)==g and k[_x]>0 else None;h=j[_x]/i[_x]-1 if j and i and j.get(_R)==g and i.get(_R)==g and i[_x]>0 else None;o={_aa:a,'yoy':float(y)if _af(y)is not None else None,'yoy_prev':float(h)if _af(h)is not None else None,'revenue_quarters':f,_ak:[b[q[_y]].get(_ak)or[rank._fact_operand(b[q[_y]],g)]for q in f],_E:source_sha256};return d('BASIS_VALIDATION_FAILED',a)if(p:=cp.validate_basis(o,m))is None else d('STALE_ANCHOR',a)if not 0<=(m-l).days<=cp.MAX_ANCHOR_DAYS else{_u:_z,_i:None,_aI:x,_aa:a,_ai:g,_aD:len(b),_aE:c,_B:p}
-def submissions_rows(a):c='accessionNumber',_v,'filingDate',_aJ;_req(_7(a,dict)and all(_7(a.get(k),list)for k in c),'SEC_SUBMISSIONS_SHAPE_INVALID'if not _7(a,dict)else'SEC_SUBMISSIONS_COLUMNS_INVALID');_req(len({len(a[k])for k in c})==1,'SEC_SUBMISSIONS_COLUMN_LENGTH_MISMATCH');return[(_req(all(_7(v,str)for v in b),_aS),{_n:b[0],_v:b[1],_j:b[2],_aJ:b[3]})[1]for b in zip(*(a[k]for k in c))if _req(all(_7(v,str)for v in b),_aS)or b[1]in ANNUAL_FORMS]
+ A=b[a];k=rank._near(b,a,364);j=rank._near(b,a,91);i=rank._near(b,j[_y],364)if j else None;y=A[_x]/k[_x]-1 if k and k.get(_R)==g and k[_x]>0 else None;h=j[_x]/i[_x]-1 if j and i and j.get(_R)==g and i.get(_R)==g and i[_x]>0 else None;o={_aa:a,'yoy':float(y)if _af(y)is not None else None,'yoy_prev':float(h)if _af(h)is not None else None,_PC['s6']:f,_ak:[b[q[_y]].get(_ak)or[rank._fact_operand(b[q[_y]],g)]for q in f],_E:source_sha256};return d('BASIS_VALIDATION_FAILED',a)if(p:=cp.validate_basis(o,m))is None else d('STALE_ANCHOR',a)if not 0<=(m-l).days<=cp.MAX_ANCHOR_DAYS else{_u:_z,_i:None,_aI:x,_aa:a,_ai:g,_aD:len(b),_aE:c,_B:p}
+def submissions_rows(a):c=_PC['se'],_v,'filingDate',_aJ;_req(_7(a,dict)and all(_7(a.get(k),list)for k in c),'SEC_SUBMISSIONS_SHAPE_INVALID'if not _7(a,dict)else'SEC_SUBMISSIONS_COLUMNS_INVALID');_req(len({len(a[k])for k in c})==1,'SEC_SUBMISSIONS_COLUMN_LENGTH_MISMATCH');return[(_req(all(_7(v,str)for v in b),_aS),{_n:b[0],_v:b[1],_j:b[2],_aJ:b[3]})[1]for b in zip(*(a[k]for k in c))if _req(all(_7(v,str)for v in b),_aS)or b[1]in ANNUAL_FORMS]
 def history_descriptors(d,c):
  b=[]
  for a in d.get(_am,{}).get('files',[]):_req(_7(a,dict),'SEC_HISTORY_DESCRIPTOR_INVALID');_req(_7(e:=a.get(_M),str)and HISTORY_NAME.fullmatch(e)and e.startswith(f'CIK{c:010d}-'),'SEC_HISTORY_CIK_INVALID');_req((g:=parse_date(a.get(_aK)))is not None and(f:=parse_date(a.get(_aN)))is not None and g<=f,'SEC_HISTORY_DATE_INVALID');b.append({_M:e,_aK:g.isoformat(),_aN:f.isoformat()})
@@ -137,7 +135,7 @@ def bind_fact_to_submissions(d,b,c,ix=None):
   if a:=[r for r in _try(lambda:load_historical(b[_c],f,c)[0],(),SourceFailure)if r.get(_n)==d.get(_n)]:return len(a)==1 and exact_accession_match(d,a[0]),_az
  return False,'NO_MATCHING_10K_ACCESSION'
 def strict_net_margin(b,a):
- f,e=(_P,'ProfitLossAttributableToOwnersOfParent')if a[_K18]in IFRS_REVENUE else(_ad,'NetIncomeLoss')
+ f,e=(_P,_PC['sn2'])if a[_K18]in IFRS_REVENUE else(_ad,'NetIncomeLoss')
  if not _7(d:=b.get(_T,{}).get(f,{}).get(e,{}).get(_ag,{}).get('USD',[]),list):return
  c=[float(i[_x])for i in d if _7(i,dict)and i.get('accn')==a[_n]and i.get(_v)==a[_v]and i.get(_j)==a[_j]and i.get(_aq)==a[_O]and i.get(_y)==a[_l]and _af(i.get(_x))is not None];return c[0]/a[_G]if len(c)==1 and a[_G]>0 else None
 def choose_bound_pair(d,h,g):
@@ -160,26 +158,24 @@ def choose_bound_pair(d,h,g):
   if e is not None and b[_l]<=e[0][_l]:break
   if(l-parse_date(b[_j])).days<=540 and(m:=[p for p in q if 340<=(parse_date(b[_l])-parse_date(p[_l])).days<=390 and p[_j]<=b[_j]]):e=b,sorted(m,key=lambda p:p[_K18]!=b[_K18])[0];break
  if e:
-  # the comparative inside the same report replaces the prior year's own filing, so a restated, divested or partial old total never sets the growth
   now,old=e;e=now,next((r for r in d.get(now[_K18],())if r[_n]==now[_n]and r[_l]==old[_l]),old)
  return e,c
 def _cf_shares_yoy(g,b,m):
  if(c:=_try(lambda:rank.split_adjusted_shares(g,b[_l])))and _7(c,(tuple,list))and _af(c[0])is not None:return float(c[0])
  n=g.get(_T)or{}if _7(g,dict)else{};j=parse_date(b[_l]);l=parse_date(m[_l])
  if not(j and l):return
- for i,h,d in('dei','EntityCommonStockSharesOutstanding',False),(_ad,'CommonStockSharesOutstanding',False),(_P,'NumberOfSharesIssued',False),(_ad,'WeightedAverageNumberOfDilutedSharesOutstanding',True),(_ad,'WeightedAverageNumberOfSharesOutstandingBasic',True),(_P,'WeightedAverageShares',True):
+ for i,h,d in('dei',_PC['s37'],False),(_ad,_PC['s38'],False),(_P,_PC['s39'],False),(_ad,_PC['s3a'],True),(_ad,_PC['sn3'],True),(_P,_PC['s6o'],True):
   e=[r for r in(((n.get(i)or{}).get(h)or{}).get(_ag)or{}).get('shares')or()if _7(r,dict)and _eo(r.get(_x))and parse_date(r.get(_y))and(not d and _aq not in r or d and(q:=parse_date(r.get(_aq)))and 330<=(parse_date(r[_y])-q).days<=385)];a=lambda k,f:next((float(r[_x])for r in sorted(e,key=lambda r:(r.get('accn')!=f,abs((parse_date(r[_y])-k).days),str(r.get(_j)or'')))if abs((parse_date(r[_y])-k).days)<=45),None)
   if(o:=a(j,b.get(_n)))and(p:=a(l,m.get(_n))):return o/p-1.
  return
-strict_ranked_fund=lambda c,d,b:None if(a:=b.get(c))is None or a[_c]!=d or not a[_ah]else{'source':'SEC_EDGAR_ACC_BOUND_10K',_aj:f'https://data.sec.gov/api/xbrl/companyfacts/CIK{d:010d}.json',_v:a[_v],_j:a[_j],_n:a[_n],_G:a[_bg],_ai:'USD',_aa:a[_l],_W:a[_W],_aA:a.get(_aA),'gross_margin_change':None,'rpo_yoy':None,'shares_yoy':None,'rpo':None,'evidence_sha256':a[_E],'both_annual_acc_bound':True,**({_B:a[_B]}if a.get(_B)is not None else{})}
+strict_ranked_fund=lambda c,d,b:None if(a:=b.get(c))is None or a[_c]!=d or not a[_ah]else{'source':'SEC_EDGAR_ACC_BOUND_10K',_aj:f'https://data.sec.gov/api/xbrl/companyfacts/CIK{d:010d}.json',_v:a[_v],_j:a[_j],_n:a[_n],_G:a[_bg],_ai:'USD',_aa:a[_l],_W:a[_W],_aA:a.get(_aA),_PC['s9t']:None,'rpo_yoy':None,'shares_yoy':None,'rpo':None,'evidence_sha256':a[_E],'both_annual_acc_bound':True,**({_B:a[_B]}if a.get(_B)is not None else{})}
 def _facts(cik):
- """Companyfacts for one CIK: off-slot collector copy when <=12 h old, else the verified SEC cache or a paced GET.""";p=OFFSLOT_FACTS/f'CIK{cik:010d}.json'
+ p=OFFSLOT_FACTS/f'CIK{cik:010d}.json'
  if(m:=_try(lambda:p.stat().st_mtime,None,OSError))is not None and 0<=time.time()-m<=OFFSLOT_FACTS_HOURS*3600 and(h:=_try(p.read_bytes,b'',OSError))and _7(b:=_try(lambda:cp.loads_quiet(h),None,ValueError),dict)and int(b.get(_c,-1))==cik:return b,{_A:sha(h),_K:cp.utc_iso(datetime.fromtimestamp(m,timezone.utc)),_ab:_a8}
  return from_sec_json(f'https://data.sec.gov/api/xbrl/companyfacts/CIK{cik:010d}.json',a=True)
 def _pmap(fn,items):
  with ThreadPoolExecutor(FETCH_WORKERS)as x:return list(x.map(fn,items))
 class Run:
- """Shares parsed inputs between steps; each piece reloads from run-data when a step runs alone."""
  def __init__(self):self.now=_cu(floor_sec=True);self.mem={}
  def get(self,k,make):
   if k not in self.mem:self.mem[k]=make()
@@ -189,40 +185,38 @@ class Run:
   m=self.mem.setdefault(_T,{});w=sorted({c for c in ciks if c not in m})
   for c,r in zip(w,_pmap(lambda x:_try(lambda:_facts(x),(None,{}),SourceFailure),w)):m[c]=r
   return m
-def step_zh_names(r):return{_i:'PAUSED_NON_SEC_REGION',_S:'ALLOWED_ONLY_SCOPE_US_SEC',_u:_N}
+step_zh_names=lambda r:{_i:'PAUSED_NON_SEC_REGION',_S:'ALLOWED_ONLY_SCOPE_US_SEC',_u:_N}
 def step_identity_shards(r):
  d,m=raw_sec_mapping();r.mem['mapping']=d;a={c[_aP]for l in original_layers()for c in l['capturers']};b=[d[t]for t in a if t in d];_req(len(b)>=20,'B33_ORIGINAL_LAYERS_SEC_COVERAGE_LOW')
- _req(_bp(_aU,j:=os.environ.get('B33_COHORT_SEED','B33-A')),_as);g=env_int('B33_COHORT_LIMIT',len(b),20,120);b=sorted(b,key=lambda x:sha((j+':'+x[_k]).encode('ascii')))[:min(g,len(b))];k={_ao:'B33_SEC_ORIGINAL_LAYER_IDENTITY_V1',_K:iso(),'matched_original_layers':len(a&set(d)),'original_layer_candidates':len(a),'sec_source_sha256':m[_A],'limited_sample':len(b)<len(a&set(d)),'cohort_seed':j,'cohort_limit':g,_ac:b,'originals_snapshot':sorted(a)};store_json(RUN/_aF,k);r.mem['identity']=k;return{_u:_z,_i:'SEC_IDENTITIES_JOINED_TO_ORIGINAL_LAYERS',_I:len(b)}
+ _req(_bp(_aU,j:=os.environ.get('B33_COHORT_SEED','B33-A')),_as);g=env_int('B33_COHORT_LIMIT',len(b),20,120);b=sorted(b,key=lambda x:sha((j+':'+x[_k]).encode('ascii')))[:min(g,len(b))];k={_ao:'B33_SEC_ORIGINAL_LAYER_IDENTITY_V1',_K:iso(),_PC['smn']:len(a&set(d)),_PC['smo']:len(a),'sec_source_sha256':m[_A],'limited_sample':len(b)<len(a&set(d)),'cohort_seed':j,'cohort_limit':g,_ac:b,_PC['smp']:sorted(a)};store_json(RUN/_aF,k);r.mem['identity']=k;return{_u:_z,_i:'SEC_IDENTITIES_JOINED_TO_ORIGINAL_LAYERS',_I:len(b)}
 def step_serenity_signals(r):
- """SEC annual and quarterly revenue per cohort issuer; Serenity posts are retired, so leads stay zero.""";i=r.identity;h={c[_aP]for l in original_layers()for c in l['capturers']};a=[];k={};e={};d={_bj:0,_a3:0,_a8:0};F=r.facts([m[_c]for m in i[_ac]])
+ i=r.identity;h={c[_aP]for l in original_layers()for c in l['capturers']};a=[];k={};e={};d={_bj:0,_a3:0,_a8:0};F=r.facts([m[_c]for m in i[_ac]])
  for m in i[_ac]:
   j=m[_c];t=m[_k];b,f=F[j]
-  if b is None:k[t]={_u:_bf,_i:_aY,_aI:None,_aa:None,_ai:None,_aD:0,_aE:[],_B:None};continue
+  if b is None:k[t]={_u:_bf,_i:'NO_COMPANYFACTS',_aI:None,_aa:None,_ai:None,_aD:0,_aE:[],_B:None};continue
   _req(_7(b,dict)and int(b.get(_c,-1))==j,'SEC_FACTS_CIK_MISMATCH');k[t]=q=derive_quarterly_revenue(b,f[_A])
   if not(g:=annual_variants(b)):e[t]=q
   else:a.append({_c:j,_k:t,_L:m[_L],_E:f[_A],_aw:f[_K],_aV:g,_aL:q});d[f[_ab]]=d.get(f[_ab],0)+1
- _req(len(a)>=20,'SEC_ANNUAL_CANDIDATES_BELOW_20');r.mem[_bc]=o={_ao:'B33_SEC_ANNUAL_UNBOUND_V1','generated_at':iso(),'real_SEC_candidates':len(a),'fetch_modes':d,'sec_only_quarterly':e,_K14:a};store_json(RUN/_ay,o);return{_u:_z,_i:'SEC_FACTS_ZERO_SERENITY_LEAD',_I:len(a)}
-def step_revenue_consensus(r):return{_u:_N,_i:'PAUSED_UNLICENSED_CONSENSUS',_S:'NO_UNLICENSED_YAHOO_OR_ANALYST_SOURCE'}
-def _filing(d):b,c=from_sec_json(f"https://data.sec.gov/submissions/CIK{d['cik']:010d}.json");_req(_7(b,dict)and int(b.get(_c,-1))==d[_c],'SEC_SUBMISSIONS_CIK_MISMATCH');return{_c:d[_c],_k:d[_k],_E:c[_A],_K:c[_K],'sic_description':str(b.get('sicDescription')or'UNKNOWN')[:120],_an:submissions_rows(b.get(_am,{}).get(_an)),'history':history_descriptors(b,d[_c])}
+ _req(len(a)>=20,'SEC_ANNUAL_CANDIDATES_BELOW_20');r.mem[_bc]=o={_ao:'B33_SEC_ANNUAL_UNBOUND_V1','generated_at':iso(),_PC['smq']:len(a),'fetch_modes':d,'sec_only_quarterly':e,_K14:a};store_json(RUN/_ay,o);return{_u:_z,_i:'SEC_FACTS_ZERO_SERENITY_LEAD',_I:len(a)}
+step_revenue_consensus=lambda r:{_u:_N,_i:'PAUSED_UNLICENSED_CONSENSUS',_S:'NO_UNLICENSED_YAHOO_OR_ANALYST_SOURCE'}
+def _filing(d):b,c=from_sec_json(f"https://data.sec.gov/submissions/CIK{d['cik']:010d}.json");_req(_7(b,dict)and int(b.get(_c,-1))==d[_c],'SEC_SUBMISSIONS_CIK_MISMATCH');return{_c:d[_c],_k:d[_k],_E:c[_A],_K:c[_K],_PC['smr']:str(b.get('sicDescription')or'UNKNOWN')[:120],_an:submissions_rows(b.get(_am,{}).get(_an)),'history':history_descriptors(b,d[_c])}
 def _filings(r):a=[x for x in _pmap(lambda d:_try(lambda:_filing(d),None,SourceFailure),r.fundamentals[_K14])if x];_req(len(a)>=20,'SEC_SUBMISSIONS_REQUIRED_COVERAGE_LOW');return{x[_k]:x for x in a}
 def step_industry_rotation(r):return{_u:_z,_i:'SEC_FULL_SUBMISSIONS_FOR_ANNUAL_CANDIDATES',_I:len(r.get(_am,lambda:_filings(r)))}
 def step_company_reports(r):
  k=r.fundamentals;w=r.get(_am,lambda:_filings(r));l=cp.load(CANDIDATE)is None;a=[];e={};b=g=0;F=r.facts([c[_c]for c in k[_K14]])
- # one unreadable company is left out and named in run.log; with more the list would be another one, so the next hour tries again
  u=[i for i,v in F.items()if v==(None,{})]+[c[_c]for c in k[_K14]if c[_k]not in w];_req(len(u)<2,'SEC_COMPANIES_UNREADABLE');u and print(f'STEP unreadable_cik_{u[0]} exit=0 seconds=0')
  for c in k[_K14]:
   n=w.get(c[_k])
   if n is None or n[_c]!=c[_c]:b+=1;continue
   o,q=choose_bound_pair(c[_aV],n,e);g+=q[_az]
   if o is None:b+=1;continue
-  d,p=o;v,fm=F[c[_c]];_req(_7(v,dict)and int(v.get(_c,-1))==c[_c]and fm.get(_A)==c[_E],'SEC_COMPANYFACTS_CHANGED_MID_RUN');f=strict_net_margin(v,d);s,i,t,m=financial_factors(d[_G],p[_G],f,_cf_shares_yoy(v,d,p)if l else None);u=c.get(_aL)if _7(c.get(_aL),dict)else None;h=u.get(_B)if u and u.get(_u)==_z else None;a.append({_k:c[_k],_c:c[_c],_L:c[_L],'revenue_concept':d[_K18],_bg:d[_G],'prior_revenue_usd':p[_G],_W:round(m,8),_aA:None,'net_income_margin':round(f,8)if f is not None else None,_O:d[_O],_l:d[_l],'prior_period_start':p[_O],'prior_period_end':p[_l],_j:d[_j],'prior_filed':p[_j],_n:d[_n],'prior_accession':p[_n],_v:d[_v],'prior_form':p[_v],'submissions_sha256':n[_E],_E:c[_E],_aw:c[_aw],_K35:True,_ah:True,'score':s,_a9:i,'excluded_factors':t,'scoring_version':'B33_ANNUAL_ACC_BOUND_ORIGINAL_LAYER_SCORE_NEXT',**({_B:h}if h is not None else{}),**({'quarterly_reason':u.get(_i)}if u and u.get(_i)else{})})
- _req(len(a)>=20,'B33_STRICT_ANNUAL_ACC_QUALIFIED_BELOW_20');r.mem['eligible']=x={_ao:'B33_EXACT_2YEAR_SUBMISSIONS_BIND_V1',_K:iso(),'verified_count':len(a),'rejected_unbound_count':b,'verified_history_page_facts':g,'SEC_submissions_history_pages_checked':len(e),_K14:a};store_json(RUN/_aG,x);return{_u:_z,_i:'TWO_ANNUAL_FACTS_EXACT_SEC_ACCESSION_BOUND',_I:len(a),'history_hits':g,'history_pages':len(e)}
+  d,p=o;v,fm=F[c[_c]];_req(_7(v,dict)and int(v.get(_c,-1))==c[_c]and fm.get(_A)==c[_E],'SEC_COMPANYFACTS_CHANGED_MID_RUN');f=strict_net_margin(v,d);s,i,t,m=financial_factors(d[_G],p[_G],f,_cf_shares_yoy(v,d,p)if l else None);u=c.get(_aL)if _7(c.get(_aL),dict)else None;h=u.get(_B)if u and u.get(_u)==_z else None;a.append({_k:c[_k],_c:c[_c],_L:c[_L],'revenue_concept':d[_K18],_bg:d[_G],_PC['sn6']:p[_G],_W:round(m,8),_aA:None,_PC['smb']:round(f,8)if f is not None else None,_O:d[_O],_l:d[_l],_PC['sn7']:p[_O],'prior_period_end':p[_l],_j:d[_j],'prior_filed':p[_j],_n:d[_n],'prior_accession':p[_n],_v:d[_v],'prior_form':p[_v],_PC['sn8']:n[_E],_E:c[_E],_aw:c[_aw],_K35:True,_ah:True,'score':s,_a9:i,'excluded_factors':t,'scoring_version':'B33_ANNUAL_ACC_BOUND_ORIGINAL_LAYER_SCORE_NEXT',**({_B:h}if h is not None else{}),**({'quarterly_reason':u.get(_i)}if u and u.get(_i)else{})})
+ _req(len(a)>=20,'B33_STRICT_ANNUAL_ACC_QUALIFIED_BELOW_20');r.mem['eligible']=x={_ao:'B33_EXACT_2YEAR_SUBMISSIONS_BIND_V1',_K:iso(),'verified_count':len(a),_PC['sms']:b,_PC['smt']:g,_PC['smu']:len(e),_K14:a};store_json(RUN/_aG,x);return{_u:_z,_i:'TWO_ANNUAL_FACTS_EXACT_SEC_ACCESSION_BOUND',_I:len(a),'history_hits':g,'history_pages':len(e)}
 def _leopold(r):
- """The 13F book as optional display data: a missing, stale or unverified one is an empty book with its reason, never a stop. The Top20 follows the pool order, so it is the same without the book."""
  try:return _leopold_book(r)
  except Exception as e:return{_aM:[],'filing':None,_aC:'UNAVAILABLE',_i:e.reason if _7(e,SourceFailure)else'UNEXPECTED_EXCEPTION'}
 def _leopold_book(r):
- """Latest verified 13F book: the off-slot collector copy when <=24 h old, else the original 13F builder over paced SEC reads.""";import v345_collect as lp;f=r.now;c=None
+ import v345_collect as lp;f=r.now;c=None
  if(m:=_try(lambda:OFFSLOT_13F.stat().st_mtime,None,OSError))is not None and 0<=time.time()-m<=OFFSLOT_13F_HOURS*3600:c=_try(lambda:load_json(OFFSLOT_13F),None,SourceFailure)
  if not _7(c,dict)or c.get(_aC)!='COMPLETE':
   e={};b=[];u=lambda h:urlsplit(h);k=f'/Archives/edgar/data/{int(lp.CIK)}/'
@@ -238,27 +232,27 @@ def step_leopold_13f(r):
 def step_public_events(r):_req((a:=sum(bool(x.get(_K35)and x.get(_ah))for x in r.eligible[_K14]))>=20,'SEC_DATED_FILINGS_BELOW_20');return{_u:_z,_i:'SEC_PUBLIC_FILING_METADATA_NO_WIRE',_I:a}
 def step_bottleneck_v3(r):
  h=r.eligible;e=r.get('leopold',lambda:_leopold(r));n={x[_k]:x for x in h[_K14]};a=rank.build(None,r.now,ciks={t:x[_c]for t,x in n.items()},fundamentals=lambda t,j:strict_ranked_fund(t,j,n),leopold=e);k=a['top'];_req(len(k)>=20,'ORIGINAL_LAYER_SCREEN_QUALIFIED_BELOW_20');c={};d=[];pool=cp.load(CANDIDATE)
- for i,b in enumerate(k[:20],1):_req((t:=b[_aP])in n,'UNBOUND_ORIGINAL_RANKER_TOP_ISSUER');c[b[_ap]]=c.get(b[_ap],0)+1;_req(c[b[_ap]]<=rank.MAX_PER_LAYER or pool,'ORIGINAL_PER_LAYER_CAP_VIOLATED');l=b['score_parts'];_req(l.get(_a0)==_aQ and l.get('confirmation')is None and l.get('size')is None and b.get('long_term_return')is None,'ORIGINAL_NO_QUOTE_BRANCH_NOT_APPLIED');d.append({**n[t],'rank':i,'score':b['score'],'original_layer':b[_ap],'original_archetype':b['archetype'],_au:l,'original_lead_direction':b.get('direction_reason'),_bk:None,_bl:None,_bh:_al,'no_quote_branch_v1':True})
- _req(len({x[_k]for x in d})==20,'B33_RANKING_DUPLICATE');f={_ao:'B33_ORIGINAL_LAYER_SEC_CORE_TOP20_V1','computed_at':iso(),'published':False,'price_status':_al,'leopold_refresh_status':e.get(_aC),'scored_count':len(a['all_scores']),'excluded_count':len(a['excluded']),_at:sha(canon([x[_k]for x in d])),_V:d};store_json(RUN/_av,f);_iu(lambda:cp.atomic_write_json(RUN.parents[1]/'cache/bottleneck_top20_v3.json',f));r.mem['top20']=f;return{_u:_z,_i:'ORIGINAL_LEOPOLD_LAYER_SCREEN_NO_QUOTE',_I:20,'ranking_digest':f[_at]}
+ for i,b in enumerate(k[:20],1):_req((t:=b[_aP])in n,'UNBOUND_ORIGINAL_RANKER_TOP_ISSUER');c[b[_ap]]=c.get(b[_ap],0)+1;_req(c[b[_ap]]<=rank.MAX_PER_LAYER or pool,'ORIGINAL_PER_LAYER_CAP_VIOLATED');l=b['score_parts'];_req(l.get(_a0)==_aQ and l.get('confirmation')is None and l.get('size')is None and b.get(_PC['snc'])is None,'ORIGINAL_NO_QUOTE_BRANCH_NOT_APPLIED');d.append({**n[t],'rank':i,'score':b['score'],'original_layer':b[_ap],_PC['sn9']:b['archetype'],_au:l,_PC['sna']:b.get('direction_reason'),_bk:None,_bl:None,_bh:_al,_PC['s0']:True})
+ _req(len({x[_k]for x in d})==20,'B33_RANKING_DUPLICATE');f={_ao:'B33_ORIGINAL_LAYER_SEC_CORE_TOP20_V1','computed_at':iso(),'published':False,'price_status':_al,_PC['smv']:e.get(_aC),'scored_count':len(a['all_scores']),'excluded_count':len(a['excluded']),_at:sha(canon([x[_k]for x in d])),_V:d};store_json(RUN/_av,f);_iu(lambda:cp.atomic_write_json(RUN.parents[1]/'cache/bottleneck_top20_v3.json',f));r.mem['top20']=f;return{_u:_z,_i:'ORIGINAL_LEOPOLD_LAYER_SCREEN_NO_QUOTE',_I:20,'ranking_digest':f[_at]}
 def step_price_shards(r):_req(len(r.get('top20',lambda:load_json(RUN/_av))[_V])==20,'TOP20_PRESENTATION_MISSING');return{_u:_N,_i:_al,_I:20,_S:'NO_APPROVED_MARKET_FEED'}
 def step_market_observations(r):step_price_shards(r);return{_u:_N,_i:'NO_QUOTE_SWEDISH_PAUSED',_I:20,_S:'ALLOWED_ONLY'}
 HANDLERS={n:globals()[f'step_{n}']for n in STEPS_IN_ORDER}
 def run_step(a,r=None):
- """Run one step, print its B32_STEP and STEP lines (parsed by v342_cycle.refresh_step_log) and return its exit code.""";t=time.monotonic();r=r or Run()
+ t=time.monotonic();r=r or Run()
  if a not in HANDLERS:print('B32_STEP UNKNOWN FAILED_REQUIRED');return 2
  try:c=HANDLERS[a](r);d=c.get(_u);_req(d in(_z,_N),'INVALID_STEP_RESULT');_req(not(d==_N and a not in OPTIONAL),'REQUIRED_STEP_WOULD_DEGRADE');b,x=c[_i],0
  except SourceFailure as e:d,b,x=_aZ,e.reason,1
  except Exception:d,b,x=_aZ,'UNEXPECTED_EXCEPTION',1
  log(f'step={a} status={d} reason={b}');print(f'B32_STEP {a} {d} {b}');print(f'STEP {a} exit={x} seconds={int(time.monotonic()-t)}',flush=True);return x
 def verify_run():
- """Offline proof over the four run-data artifacts v342_sec_seal reads.""";w,u,b=(load_json(RUN/f)for f in(_aF,_aG,_av));load_json(RUN/_ay);q={x[_k]for x in w[_ac]};A={x[_k]:x for x in u[_K14]};_req(20<=len(q)and 20<=len(A)and set(A)<=q,'B33_COHORT_INTEGRITY_MISMATCH');_req(len(b[_V])==20 and sorted(x['rank']for x in b[_V])==list(range(1,21)),'TOP20_RANK_INTEGRITY_MISMATCH')
- for x in b[_V]:_req(x[_bk]is None and x[_bl]is None and x[_bh]==_al,'STALE_QUOTE_PRESENT');_req(x[_E]and parse_date(x[_j])and x[_k]in A,'SOURCE_PROVENANCE_UNQUALIFIED');_req(not any(k in x[_a9]for k in PRICE_FACTORS),'PRICE_FACTOR_NOT_OMITTED');_req(x.get(_ah)and x.get(_K35)and x[_au].get(_a0)==_aQ and x[_au].get('renorm_denominator')==75,'B33_UNBOUND_RANKED_FACT')
- _req(b[_at]==sha(canon([x[_k]for x in b[_V]])),'TOP20_DIGEST_MISMATCH');log('verification=OK top20=20 remote_mutation=0');print('B32_VERIFY OK top20=20 optional_disclosed=yes');print('B33_VERIFY OK original_ranker=1 accession_bound=20');return 0
+ w,u,b=(load_json(RUN/f)for f in(_aF,_aG,_av));load_json(RUN/_ay);q={x[_k]for x in w[_ac]};A={x[_k]:x for x in u[_K14]};_req(20<=len(q)and 20<=len(A)and set(A)<=q,'B33_COHORT_INTEGRITY_MISMATCH');_req(len(b[_V])==20 and sorted(x['rank']for x in b[_V])==list(range(1,21)),'TOP20_RANK_INTEGRITY_MISMATCH')
+ for x in b[_V]:_req(x[_bk]is None and x[_bl]is None and x[_bh]==_al,'STALE_QUOTE_PRESENT');_req(x[_E]and parse_date(x[_j])and x[_k]in A,'SOURCE_PROVENANCE_UNQUALIFIED');_req(not any(k in x[_a9]for k in PRICE_FACTORS),'PRICE_FACTOR_NOT_OMITTED');_req(x.get(_ah)and x.get(_K35)and x[_au].get(_a0)==_aQ and x[_au].get(_PC['sc'])==75,'B33_UNBOUND_RANKED_FACT')
+ _req(b[_at]==sha(canon([x[_k]for x in b[_V]])),'TOP20_DIGEST_MISMATCH');log(_PC['smw']);print('B32_VERIFY OK top20=20 optional_disclosed=yes');print('B33_VERIFY OK original_ranker=1 accession_bound=20');return 0
 def verify():
  try:return verify_run()
- except SourceFailure as e:log('verification=FAILED reason='+e.reason);print('B32_VERIFY FAILED '+e.reason);return 1
+ except SourceFailure as e:log(_PC['snb']+e.reason);print('B32_VERIFY FAILED '+e.reason);return 1
 def run_all():
- """All steps in one process, sharing parsed SEC inputs in memory, then the offline verification.""";t=time.monotonic();r=Run();f=[n for n in STEPS_IN_ORDER if run_step(n,r)]
+ t=time.monotonic();r=Run();f=[n for n in STEPS_IN_ORDER if run_step(n,r)]
  if f:print('V342_SEC_12STEP FAILED required='+','.join(f));return 1
  if verify():print('V342_SEC_12STEP FAILED VERIFICATION');return 1
  print(f'V342_SEC_12STEP OK seconds={int(time.monotonic()-t)}');return 0

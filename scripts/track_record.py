@@ -1,12 +1,3 @@
-"""Track record: what the published Top20 did afterwards, next to a world index fund.
-
-One JSON line per pool day in data/cache/track_record.jsonl. A line is written once and never changed: the 20
-symbols in published order, the close and currency each had on that day, and the 12-month price estimate shown
-with it. Returns are derived from the price database on every run and written to track_record_latest.json, the
-"tr" part of the sealed Top20. Price returns without dividends, for the list and for the funds alike.
-
-Show it for a data copy: python scripts/track_record.py --root <runtime> [--day 2026-12-22]
-"""
 import argparse
 import bisect
 import calendar
@@ -18,27 +9,26 @@ from pathlib import Path
 
 import build_price_shards as prices
 import core_primitives as cp
+_PC=cp.py_cat()
 import global_universe as store
 import ranking_write_policy as carry
 
 RECORDS = Path('data/cache/track_record.jsonl')
 RESULT = Path('data/cache/track_record_latest.json')
-SNAPSHOTS = Path('data/v342-snapshots')
-SINCE = '2026-12-04'            # first day of the dynamic pool
+SNAPSHOTS = Path(_PC['sp8'])
+SINCE = '2026-12-04'
 TOP = 20
-WORLD, US = 'ACWI', 'SPY'       # MSCI ACWI fund (developed and emerging markets, as our list), S&P 500 fund
-HORIZONS = (1, 3, 6, 12)        # months
+WORLD, US = 'ACWI', 'SPY'
+HORIZONS = (1, 3, 6, 12)
 MIN_RECORDS = 20
-GAP_DAYS = 14                   # longest exchange holiday; an older close means halted, delisted or no longer collected
-SETTLE_DAYS = 2                 # US closes reach the database the next morning
+GAP_DAYS = 14
+SETTLE_DAYS = 2
 
 
 def add_months(day, months):
     year, month = divmod(day.year * 12 + day.month - 1 + months, 12)
     return date(year, month + 1, min(day.day, calendar.monthrange(year, month + 1)[1]))
 
-
-# ---- the record file
 
 def valid(record):
     return (isinstance(record, dict) and cp.canonical_day(record.get('d')) and isinstance(record.get('rows'), list)
@@ -51,7 +41,6 @@ def parse(line):
 
 
 def load(path):
-    """{day: record}. The first line of a day counts; unreadable lines are left out."""
     days = {}
     for line in cp.try_call(Path(path).read_bytes, b'', FileNotFoundError).split(b'\n'):
         record = parse(line)
@@ -61,7 +50,6 @@ def load(path):
 
 
 def append(path, record):
-    """Add one day; False when it exists. A last line cut short by a crash is dropped, a whole one is kept."""
     if not valid(record):
         raise ValueError('TRACK_RECORD_INVALID')
     path = Path(path)
@@ -83,16 +71,12 @@ def append(path, record):
     return True
 
 
-# ---- prices
-
 class Book:
-    """Closes, splits and exchange rates of the runtime. Every lookup names the last day it may see."""
 
     def __init__(self, conn, splits=None):
         self.conn, self.splits, self.bars, self.rates = conn, splits or {}, {}, {}
 
     def close(self, symbol, day):
-        """(day, close, currency) of the last session up to `day`, or None."""
         if symbol not in self.bars:
             rows = store.prices_asof(self.conn, symbol, '9999-12-31', 5000)
             self.bars[symbol] = [(d, c, ccy) for d, c, _, _, ccy in rows if cp.pos_float(c)]
@@ -101,22 +85,16 @@ class Book:
         return rows[i - 1] if i else None
 
     def usd(self, ccy, day):
-        """US dollars per unit of the main currency `ccy` on `day`, or None."""
         if ccy == 'USD':
             return 1.
         if ccy not in self.rates:
             self.rates[ccy] = self.conn.execute(
-                'SELECT rate_date,usd_per_unit FROM fx_daily WHERE ccy=? ORDER BY rate_date', (ccy,)).fetchall()
+                _PC['spw'], (ccy,)).fetchall()
         rows = self.rates[ccy]
         i = bisect.bisect_right(rows, day.isoformat(), key=lambda r: r[0])
         return rows[i - 1][1] if i and (day - date.fromisoformat(rows[i - 1][0])).days <= GAP_DAYS else None
 
     def split_factor(self, symbol, entry, end, seen=None, written=None):
-        """New shares per old share between the `entry` bar and `end` that the stored closes do not contain yet.
-
-        A split normally rebases the whole stored history. A name fed only by the daily bulk files keeps its old
-        closes. `seen`, the close frozen in the record on the day `written`, tells which of the two happened.
-        """
         events = [(f'{str(d)[:4]}-{str(d)[4:6]}-{str(d)[6:8]}', n / o) for d, n, o in self.splits.get(symbol, ()) if n and o and n > 0 and o > 0]
         events = [e for e in events if e[0] > entry[0]]
         later = [e for e in events if seen and e[0] > written]
@@ -137,7 +115,6 @@ class Book:
 
 
 def nearer(x, factor):
-    """x looks like `factor` rather than like no change."""
     return abs(math.log(x / factor)) < abs(math.log(x))
 
 
@@ -146,11 +123,9 @@ def fresh(bar, day):
 
 
 def growth(book, symbol, start, end, seen=None, written=None):
-    """(return in local currency, in US dollars, price is stale at the end) from `start` to `end`; None without a price."""
     first, last = book.close(symbol, start), book.close(symbol, end)
     if not fresh(first, start):
         return None
-    # London, Johannesburg and Tel Aviv quote in hundredths; the unit can change between two days
     norm = [store._norm_ccy(bar[2]) for bar in (first, last)]
     a, b = book.usd(norm[0][0], start), book.usd(norm[1][0], end)
     if a is None or b is None or norm[0][0] != norm[1][0]:
@@ -164,7 +139,6 @@ def weights(symbols):
 
 
 def outcome(record, end, book):
-    """Equal-weight result of one record at `end`."""
     start, got, missing = date.fromisoformat(record['d']), {}, []
     for row in record['rows']:
         result = growth(book, row['s'], start, end, row.get('c'), record['at'][:10])
@@ -180,10 +154,7 @@ def outcome(record, end, book):
             'gone': [s for s, r in got.items() if r[2]], 'missing': missing, 'funds': funds}
 
 
-# ---- one record per pool day
-
 def published(root):
-    """(run id, day, symbols, estimates) of the sealed run the phone shows, or None."""
     run = str((cp.safe_read_json(root / SNAPSHOTS / carry.CONFIRMED_NAME) or {}).get('run_id') or '')
     objects = cp.safe_read_json(root / SNAPSHOTS / run / 'objects.json') if run else None
     top, shown = None, {}
@@ -193,8 +164,7 @@ def published(root):
             continue
         top = body if isinstance(body.get('gt20'), dict) else top
         for symbol, card in (body.get('cards') or {}).items() if isinstance(body.get('cards'), dict) else ():
-            # "股價成長預估 12M" of the company card: [method, middle, low, high]
-            estimate = (card.get('estimate_ladders') or {}).get('pg') or []
+            estimate = (card.get(_PC['s4v']) or {}).get('pg') or []
             shown[symbol] = estimate[1] if len(estimate) > 1 else shown.get(symbol)
     if top is None:
         return None
@@ -204,7 +174,6 @@ def published(root):
 
 
 def freeze(book, day, symbols, now, src, estimates=None):
-    """The record of one pool day. Reads no price after that day."""
     rows = []
     for symbol in symbols:
         bar, estimate = book.close(symbol, date.fromisoformat(day)), cp.finite_float((estimates or {}).get(symbol))
@@ -216,12 +185,10 @@ def freeze(book, day, symbols, now, src, estimates=None):
 
 
 def record_days(root, book, now):
-    """Append the published day, and from the pool ledger the past days that no publication carried."""
     path, added = root / RECORDS, []
     have, live = load(path), published(root)
     ledger = (cp.safe_read_json(root / 'data/cache/active_pool_ledger.json') or {}).get('days') or {}
     live = live if live and cp.canonical_day(live[1]) and live[1] < now.date().isoformat() and len(live[2]) == TOP else None
-    # the newest ledger day may still be replaced or published
     limit = live[1] if live else (now.date() - timedelta(3)).isoformat()
     for day in sorted(ledger):
         order = [str(s) for s in ledger[day].get('order') or ()][:TOP]
@@ -233,14 +200,10 @@ def record_days(root, book, now):
 
 
 def tracked(root, now, every=False):
-    """Names whose prices the collector must go on fetching after they left the pool: both funds, and the non-US
-    names of the last 12 months (US filers are fetched as long as they file). `every`: these too; their splits must outlive a delisting."""
     since = add_months(now.date(), -HORIZONS[-1] - 1).isoformat()
     names = [r['s'] for d, record in load(Path(root) / RECORDS).items() if d >= since for r in record['rows']]
     return [WORLD, US, *dict.fromkeys(s for s in names if every or '.' in s)]
 
-
-# ---- the "tr" part
 
 def pct(values):
     return round(100 * sum(values) / len(values), 1) if values else None
@@ -278,7 +241,6 @@ def open_book(root):
 
 
 def run(root, now):
-    """Once a day after the pool refresh; returns the status for run.log. Never raises: it must not stop a collection."""
     root = Path(root)
     try:
         old, live = cp.safe_read_json(root / RESULT) or {}, None
@@ -297,20 +259,19 @@ def run(root, now):
 
 
 def sealed(root, now):
-    """The "tr" part for the publication, or None when it is missing or a week old."""
     result = cp.safe_read_json(Path(root) / RESULT)
     age = cp.try_call(lambda: (now.date() - date.fromisoformat(result['d'])).days, None)
     return result if age is not None and 0 <= age <= 7 else None
 
 
 def main():
-    parser = argparse.ArgumentParser(description='Print the track record without writing anything.')
+    parser = argparse.ArgumentParser(description=_PC['spu'])
     parser.add_argument('--root', type=Path, default=Path(__file__).resolve().parents[1])
-    parser.add_argument('--day', type=date.fromisoformat, default=datetime.now().date(), help='value the lists on this day')
+    parser.add_argument('--day', type=date.fromisoformat, default=datetime.now().date(), help=_PC['spv'])
     args = parser.parse_args()
     book = open_book(args.root)
     records = list(load(args.root / RECORDS).values())
-    print('list of    source  USD %  local %  ACWI %  SPY %  stale / no price')
+    print(_PC['spt'])
     show = lambda v: '    -' if v is None else f'{100 * v:+5.1f}'
     for r in records:
         if date.fromisoformat(r['d']) < args.day:

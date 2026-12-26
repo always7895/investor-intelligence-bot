@@ -11,6 +11,7 @@ from datetime import datetime, timedelta, timezone
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import build_price_shards as prices
 import core_primitives as cp
+_PC=cp.py_cat()
 import global_universe as store
 import nonus_events
 import source_silence
@@ -29,13 +30,13 @@ _CFG = _CAT.get("source_health_cfg") or {}
 CLOSED_SESSIONS = dict(_CFG.get("closed") or {"US": 0, "TAIWAN": 8, "KOREA": 5, "JAPAN": 5})
 CLOSED_SESSIONS_DEFAULT = 3
 RANK = {"ok": 0, "soon": 1, "stale": 2, "fail": 3}
-MARKET_ZH = dict(_CAT.get("source_health_markets") or {})
+MARKET_ZH = dict(_CAT.get(_PC['so4']) or {})
 CACHE = "data/cache/"
 TAIFEX_FILES = tuple(_CFG.get("taifex") or (CACHE + "taifex-options-eod-latest.json", "../local-observations/taifex/taifex-options-eod-latest.json"))
 
 
 class Problem(Exception):
-    """A readable file with bad content: Problem(status, reason, time of the last success)."""
+    pass
 
 
 def _time(value, now):
@@ -43,7 +44,7 @@ def _time(value, now):
     if when is None or when.tzinfo is None:
         raise ValueError("NO_TIME")
     if when > now + CLOCK_SKEW:
-        raise Problem("fail", "時間異常（晚於現在）", None)
+        raise Problem("fail", _PC['so5'], None)
     return when
 
 
@@ -56,7 +57,6 @@ def _weekdays_after(day, end):
 
 
 def _newest_day(rows):
-    """The date most rows carry, None when most have none; a few thinly traded names do not count."""
     days = Counter(map(cp.parse_iso_day, rows))
     return days.most_common(1)[0][0] if days else None
 
@@ -105,7 +105,7 @@ def _on_time(payload, group, when, now):
     if not late:
         return when
     _, missed, total, newest = late
-    hours = 48 if group == "us" else 36  # the US lines of a day are done early in that day
+    hours = 48 if group == "us" else 36
     if newest and now - _time(newest, now) > timedelta(hours=hours):
         raise Problem("stale", f"逾 {hours} 小時沒更新", _time(newest, now))
     if missed > max(5, total * LATE_SHARE):
@@ -114,7 +114,6 @@ def _on_time(payload, group, when, now):
 
 
 def cached(name, check=None, group="all"):
-    """A collector cache of v345_collect; its loader verifies the checksum."""
     def read(root, now):
         k = ("cache", str(root), name)
         if _HS_CACHE is not None and k in _HS_CACHE:
@@ -166,7 +165,6 @@ def closes(*markets):
             if days and (_weekdays_after(day := min(days), due) > CLOSED_SESSIONS.get(market, CLOSED_SESSIONS_DEFAULT)
                          or market == "TAIWAN" and any(day < d <= due for d in _taiwan_days(root))):
                 raise Problem("stale", f"{zh}停在 {day:%m-%d} 收盤", when)
-            # Yahoo or old rows stand in for an official list that is out, so only its own last answer can show it.
             lists = [max((s["retrieved_at"] for s in shard["sources"] if s["id"] == feed), default=None)
                      for feed, (place, _) in prices.FEEDS.items() if place == market]
             if any(at is None or prices.last_session(close, _time(at, now), market) < due for at in lists):
@@ -184,10 +182,10 @@ def taifex(root, now):
     day = _newest_day(item.get("trade_date") for item in cp.rjson(path)["items"])
     if day is None:
         raise Problem("fail", "沒有資料", when)
-    asof = now if now.weekday() < 5 else now.replace(hour=23, minute=59) - timedelta(now.weekday() - 4)  # the file of a Friday may come on Monday
+    asof = now if now.weekday() < 5 else now.replace(hour=23, minute=59) - timedelta(now.weekday() - 4)
     due = prices.last_session(510, asof - TAIFEX_GRACE)
     days = cp.try_do(lambda: _taiwan_days(root)) or [due]
-    if any(day < d <= due and (d < max(days) or len(set(days)) < 2) for d in days):  # nor before a holiday is over: the next day of trading must have come
+    if any(day < d <= due and (d < max(days) or len(set(days)) < 2) for d in days):
         raise Problem("stale", f"停在 {day:%m-%d}", when)
     return when
 
@@ -195,7 +193,7 @@ def taifex(root, now):
 def notices(root, now):
     sources = cp.rjson(root / nonus_events.OUTPUT)["sources"].values()
     if any(s["status"] == "OFF" for s in sources):
-        raise Problem("fail", "使用權過期", None)
+        raise Problem("fail", _PC['so1'], None)
     if not all(s.get("at") for s in sources):
         raise Problem("fail", "從未成功", None)
     days = cp.try_do(lambda: _taiwan_days(root))
@@ -217,7 +215,7 @@ def _option_chains(doc, now):
 def _quotes(doc, now):
     done, total = doc["summary"]["quoted"], doc["summary"]["total_symbols"]
     ecb = cp.parse_iso_day(doc["fx"]["ecb_as_of"])
-    if ecb is None or _weekdays_after(ecb, now.date()) > 4:  # Easter: Friday and Monday closed
+    if ecb is None or _weekdays_after(ecb, now.date()) > 4:
         return f"匯率停在 {ecb or '無日期'}"
     if done * 2 < total:
         return f"報價只有 {done}/{total}"
@@ -225,17 +223,16 @@ def _quotes(doc, now):
 
 def _company_facts(payload, now):
     run = payload["last_run"]
-    if run["failed"] > max(run["fetched"], 20):  # about 12 filers fail for good
+    if run["failed"] > max(run["fetched"], 20):
         return f"{run['failed']} 家讀取失敗"
 
 
 def _news_feeds(payload, now):
     if not any(feed.get("status") == "OK" for feed in payload["sources"].values()):
-        return "所有新聞來源都失敗"
+        return _PC['so0']
 
 
 def _revenue_month(payload, now):
-    """The exchanges list the revenue of month M about the 17th of month M+1."""
     today = (now + timedelta(hours=8)).date()
     due = today.replace(day=1) - timedelta(days=1)
     if today.day <= 20:
@@ -250,7 +247,7 @@ def _holdings(doc, now):
     if doc["refresh_status"] != "COMPLETE":
         return "13F 不完整"
     period = cp.parse_iso_day((doc.get("filing") or {}).get("period"))
-    if period and (now.date() - period).days > 150:  # the next quarter is due after 141 days at most
+    if period and (now.date() - period).days > 150:
         return f"13F 停在 {period}"
 
 
@@ -258,9 +255,9 @@ def ratios(root, now):
     when, conn, off = document(CACHE + "active_pool.json")(root, now), store.open_runtime_store(root), []
     try:
         listings = cp.rjson(root / "config/option-adr-map-v1.json")["listings"] if conn else {}
-        usd = {"USD": 1.0, **{c: rate for c, _, rate in (conn.execute("SELECT ccy,MAX(rate_date),usd_per_unit FROM fx_daily GROUP BY ccy") if conn else ())}}
+        usd = {"USD": 1.0, **{c: rate for c, _, rate in (conn.execute(_PC['sog']) if conn else ())}}
         closes = lambda symbol: {day: price * scale * usd.get(base, 0) for day, price, ccy in conn.execute(
-            "SELECT trade_date,close,ccy FROM prices_daily WHERE symbol=? AND close>0 ORDER BY trade_date DESC LIMIT 60", (symbol,)) for base, scale in (store._norm_ccy(ccy),)}
+            _PC['soc'], (symbol,)) for base, scale in (store._norm_ccy(ccy),)}
         for home, listing in listings.items():
             share, adr = closes(home), closes(listing["adr"])
             steps = [adr[day] / (share[day] * listing["ratio"]) for day in sorted(share.keys() & adr.keys())[-3:] if share[day] and adr[day]]
@@ -274,8 +271,7 @@ def ratios(root, now):
     return when
 
 
-# logs = names in the run.log lines "collector", "pool" and "step"; hours = None: the reader decides by market session.
-Check = namedtuple("Check", "source part logs read hours schedule")
+Check = namedtuple("Check", _PC['snz'])
 _SUB = {"quotes": _quotes, "option_chains": _option_chains, "company_facts": _company_facts, "revenue_month": _revenue_month, "news_feeds": _news_feeds, "holdings": _holdings}
 _READERS = {
     "closes": lambda a: closes(*a),
@@ -286,15 +282,14 @@ _READERS = {
     "notices": lambda _: notices,
     "ratios": lambda _: ratios,
 }
-CHECKS = tuple(Check(c["s"], c["p"], tuple(c["l"]), _READERS[c["r"]](c.get("a")), c["h"], c["sc"]) for c in _CAT.get("source_health_checks") or ())
-RIGHTS = {k: tuple(v) for k, v in (_CAT.get("source_health_rights") or {}).items()}
+CHECKS = tuple(Check(c["s"], c["p"], tuple(c["l"]), _READERS[c["r"]](c.get("a")), c["h"], c["sc"]) for c in _CAT.get(_PC['sob']) or ())
+RIGHTS = {k: tuple(v) for k, v in (_CAT.get(_PC['sod']) or {}).items()}
 REVIEWS = dict(_CFG.get("reviews") or {})
 
 
 def run_lines(root, now):
-    """{log name: [(time, status, code), ...]} from the run.log lines pool, step and collector, oldest first."""
     found = {}
-    path = root / "data/v342-publication/run.log"
+    path = root / _PC['slp']
     for line in cp.try_do(lambda: path.read_text("utf-8", errors="replace"), "", OSError).splitlines():
         when, phase, status, code = (line.split("\t") + ["", "", "", ""])[:4]
         if phase == "collector":
@@ -314,18 +309,17 @@ def run_lines(root, now):
 def _why(status, code):
     text = f"{status}:{code}"
     if "RIGHTS" in text:
-        return "使用權過期"
-    if http := re.search(r"HTTP\D{0,8}(\d{3})", text):
+        return _PC['so1']
+    if http := re.search(_PC['so6'], text):
         return "HTTP " + http[1]
-    if re.search(r"(?i)timeout|\b124\b|TASK_LIMIT", text):
+    if re.search(_PC['so2'], text):
         return "逾時"
-    if re.search(r"(?i)URLError|Connection|gaierror|SSL|RemoteDisconnected", text):
+    if re.search(_PC['so3'], text):
         return "連線失敗"
     return "沒有完成"
 
 
 def _judge(check, root, now, lines):
-    """(status, last success or None, reason) of one check."""
     status = reason = when = None
     try:
         when = check.read(root, now)
@@ -333,8 +327,8 @@ def _judge(check, root, now, lines):
         status, reason, when = problem.args
     except FileNotFoundError:
         status, reason = "fail", "從未成功"
-    except Exception:  # any bad file is a failure of that source, never of the seal
-        status, reason = "fail", "檔案讀不到"
+    except Exception:
+        status, reason = "fail", _PC['so9']
     since = [line for name in check.logs for line in lines.get(name, ()) if when is None or line[0] > when]
     failed = sorted(line for line in since if "FAILED" in line[1] or "RIGHTS" in line[1])
     runs = len({f"{line[0]:%Y-%m-%dT%H}" for line in failed})
@@ -352,13 +346,12 @@ def _judge(check, root, now, lines):
 
 
 def expiries(root, today):
-    """{source: (status, reason)} from the EXPIRES lines that run.log gets too."""
     found, best_days = {}, {}
     for line in collect.expiry_lines(root, today, SOON_DAYS):
-        if bad := re.fullmatch(r"EXPIRES unreadable (\S+)", line):
-            left_i, rows = -999999, [("file:" + bad[1], "fail", "設定檔讀不到")]
+        if bad := re.fullmatch(_PC['soa'], line):
+            left_i, rows = -999999, [("file:" + bad[1], "fail", _PC['soe'])]
         else:
-            day, left, names = re.fullmatch(r"EXPIRES (\S+):d=(-?\d+):n=\d+ (.*)", line).groups()
+            day, left, names = re.fullmatch(_PC['sof'], line).groups()
             left_i = int(left)
             status, word = ("fail", "已於") if left_i < 0 else ("soon", "將於")
             rows = [(name, status, f"使用權{word} {day} 到期" if name in RIGHTS else f"{REVIEWS.get(name) or name + ' 併購資料'}{word} {day} 到期")
@@ -377,12 +370,12 @@ def computer(root, now):
         return "fail", now, f"磁碟只剩 {free >> 30} GB"
     found = state_backup.archives(pathlib.Path(state_backup.load_config(root)["target"]), now)
     when = datetime.strptime(found[0].name[6:21], "%Y%m%dT%H%M%S").replace(tzinfo=timezone.utc) if found else None
-    return ("ok", when, "") if when and now - when < timedelta(3) else ("fail", when, "超過 3 天沒有備份")
+    return ("ok", when, "") if when and now - when < timedelta(3) else ("fail", when, _PC['so7'])
 
 
 def quiet(root, now):
     found, rows = {}, {}
-    asked = max((v[2] for v in source_silence._state(root).values()), default="")  # while the PC was off nobody asked
+    asked = max((v[2] for v in source_silence._state(root).values()), default="")
     for key, (what, day) in source_silence.silent(root, min(now, cp.parse_utc_iso(asked + "T23:59:59Z") or now)).items():
         source, _, feed = key.partition("/")
         found.setdefault(source, []).append((what == "nothing new", day, feed))
@@ -404,12 +397,11 @@ def hs(root, now):
             status, when, reason = _judge(check, root, now, lines)
             if reason and check.part != check.source and not reason.startswith(tuple(MARKET_ZH.values())):
                 reason = f"{check.part}：{reason}"
-            # equal status: the row with a reason, then the oldest success
             key = -RANK[status], not reason, when or datetime.min.replace(tzinfo=timezone.utc)
             if check.source not in worst or key < worst[check.source][0]:
                 worst[check.source] = key, status, when, reason
-        if __import__("state_backup").is_production(root):  # the cloud standby has no second drive
-            worst["主機"] = None, *cp.try_do(lambda: computer(root, now), ("fail", None, "檔案讀不到"), Exception)
+        if __import__("state_backup").is_production(root):
+            worst["主機"] = None, *cp.try_do(lambda: computer(root, now), ("fail", None, _PC['so9']), Exception)
         ends = cp.try_do(lambda: expiries(root, now.date()), {}, Exception)
         silent = cp.try_do(lambda: quiet(root, now), {}, Exception)
     finally:
@@ -431,7 +423,7 @@ def hs(root, now):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=pathlib.Path, default=pathlib.Path(__file__).resolve().parents[1])
-    parser.add_argument("--at", type=cp.parse_utc_iso, help="judge the files as of this UTC time")
+    parser.add_argument("--at", type=cp.parse_utc_iso, help=_PC['so8'])
     args = parser.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
     for row in hs(args.root, args.at or cp.utc_now()):

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 _7=isinstance
-_c,_k,_u,_v,_aa,_ad,_ah,_ai,_aj,_ak,_al,_am,_ap,_aq,_ar,_as,_at,_au,_av,_ay,_az,_aA,_aB,_aC,_aD,_aE,_aF,_aH,_aI,_aK,_aL,_aM,_aN,_aO,_aP,_aQ,_aS,_aT,_aU,_aV,_aW,_aX,_aY,_aZ,_ba,_bb,_bd,_bf,_bg,_bh,_bi,_bj,_bk,_bl,_bm,_bn,_bo,_bp,_br,_bs,_bt,_bu,_bv,_bw,_bx,_by,_bz,_bB,_bC,_bD,_bE,_bF,_bG,_bH,_bI,_bK,_bL,_bM,_bN,_bO,_bP,_bQ,_bR,_bS,_bT,_bU,_bV,_bW,_bX,_bY,_bZ,_cb,_cc,_cd,_ce,_cf,_cg,_ch,_cj,_ck,_cl,_cm,_cn,_co,_cp,_cq,_cr,_cs,_cu,_cv,_cw,_cx,_cy,_cz,_cA,_cB,_cC,_cD,_cE,_cF,_cG,_cH,_cI,_cJ,_cK,_cL,_cM,_cN,_cO,_cQ,_cR,_cS,_cT,_cU,_cV,_cW,_cX,_cY,_cZ,_db,_dc,_de,_df,_dh,_di,_dj,_dk,_K14,_K18,_U36,_U38,_U5='COMMON_STOCK','name','rows','id','market','EUROPE','schema','retrieved_at','results','ZHWIKI','Symbol','data','generated_at','replace','feeds','EUR','twse-listed','status','symbol','LSE','url','%Y-%m-%dT%H:%M:%SZ','tpex-emerging','symbol_shards','utf-8-sig','hkex-zh','sha256','ETF','nasdaq-listed','body_sha256','OFFICIAL','tmx-tsx','b3-ibra','ticker','TAIWAN','KOREA','names','utf-8','TIDM','euronext-equities','REVIEW_REQUIRED','WIKIDATA_LABEL','degraded_feeds','A_STOCK_CODE','tpex-listed','szse-listed','jpx-listed','krx-listed','asx-listed','sse-listed','User-Agent','ASX code','KOSDAQ','Accept','sector','INDIA','value','HKEX','type','A股代码','SecuritiesCompanyCode','NASDAQ STOCKHOLM','canonical_suffix','other-us-listed','lse-main-market','PREFERRED_STOCK','NAME OF COMPANY','CHINA_SHENZHEN','CHINA_SHANGHAI','xetra-listed','SWITZERLAND','acquired_at','sgx-listed','nasdaq-hel','nasdaq-cph','nasdaq-ice','six-listed','Stock Code','origin_url','AUSTRALIA','Hong Kong','utf-16-le','tmx-tsxv','nzx-nzsx','bindings','fetched','Referer','records','Company','default','CANADA','Norway','SYMBOL','filers','FAILED','bucket','公司代號','config/company-zh-names-v1.json','nasdaq-stockholm-first-north','IDENTITY_SEC_CACHE_TOO_LARGE','\\b(GDR|ADR|DEPOSITARY)\\b','IDENTITY_SEC_CACHE_SCHEMA','nasdaq-stockholm-main','--if-older-than-hours','MiFIR Identifier Code','xl/sharedStrings.xml','?format=json&query=','Euronext Amsterdam','Name of Securities','Euronext Brussels','NASDAQ COPENHAGEN','EURONEXT BRUSSELS','rendered_this_run','instrumentListing','v213-zh-names-v1','application/json','Trading Currency','Euronext Lisbon','Euronext Dublin','NASDAQ HELSINKI','fallback_reason','retrieval_basis','carried_forward','Euronext Paris','Euronext Milan','NASDAQ ICELAND','EURONEXT PARIS','BORSA ITALIANA','Name (English)','Euronext Oslo','EURONEXT OSLO','United States','SKIPPED_FRESH','SOUTH_AFRICA','Company name','NEW_ZEALAND','Switzerland','CompanyName','Issuer Name','SEC_NAME_CN','Local Code','Instrument','Oslo Børs','公司名稱','英文名称','公司全称','A股简称','fallback_for','United Kingdom','hkex-listed','nse-listed','Name'
+_c,_k,_u,_v,_aa,_ad,_ah,_ai,_aj,_ak,_al,_am,_ap,_aq,_ar,_as,_at,_au,_av,_ay,_az,_aA,_aB,_aC,_aD,_aE,_aF,_aH,_aI,_aK,_aL,_aM,_aN,_aO,_aP,_aS,_aT,_aU,_aV,_aW,_aX,_aY,_aZ,_ba,_bb,_bd,_bf,_bg,_bh,_bi,_bj,_bk,_bl,_bm,_bo,_bp,_br,_bs,_bt,_bu,_bv,_bx,_bz,_bB,_bC,_bF,_bM,_bN,_bP,_bQ,_bT,_bU,_bW,_bY,_cc,_cd,_ce,_cg,_ch,_ck,_cm,_co,_cp,_cq,_cr,_cw,_cy,_cz,_cA,_cC,_cF,_cG,_cH,_cI,_cL,_cS,_cT,_db,_di,_dj,_dk,_K14,_U5='COMMON_STOCK','name','rows','id','market','EUROPE','schema','retrieved_at','results','ZHWIKI','Symbol','data','generated_at','replace','feeds','EUR','twse-listed','status','symbol','LSE','url','%Y-%m-%dT%H:%M:%SZ','tpex-emerging','symbol_shards','utf-8-sig','hkex-zh','sha256','ETF','nasdaq-listed','body_sha256','OFFICIAL','tmx-tsx','b3-ibra','ticker','TAIWAN','names','utf-8','TIDM','euronext-equities','REVIEW_REQUIRED','WIKIDATA_LABEL','degraded_feeds','A_STOCK_CODE','tpex-listed','szse-listed','jpx-listed','krx-listed','asx-listed','sse-listed','User-Agent','ASX code','KOSDAQ','Accept','sector','value','HKEX','type','A股代码','SecuritiesCompanyCode','NASDAQ STOCKHOLM','canonical_suffix','lse-main-market','NAME OF COMPANY','CHINA_SHENZHEN','CHINA_SHANGHAI','acquired_at','Stock Code','origin_url','Hong Kong','utf-16-le','bindings','fetched','records','default','SYMBOL','filers','FAILED','公司代號','config/company-zh-names-v1.json','IDENTITY_SEC_CACHE_TOO_LARGE','IDENTITY_SEC_CACHE_SCHEMA','--if-older-than-hours','MiFIR Identifier Code','xl/sharedStrings.xml','?format=json&query=','NASDAQ COPENHAGEN','rendered_this_run','instrumentListing','v213-zh-names-v1','Trading Currency','NASDAQ HELSINKI','fallback_reason','retrieval_basis','carried_forward','NASDAQ ICELAND','United States','SKIPPED_FRESH','SEC_NAME_CN','英文名称','公司全称','A股简称','fallback_for','Name'
 import argparse,base64,csv,gzip,html,http.client,io,json,os,re,sys,threading,time,unicodedata,urllib.request,zipfile;from datetime import date,datetime,timedelta,timezone;from pathlib import Path;from stat import S_ISREG;ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'scripts'));import core_primitives as cp;_9,_an,_ao,_aw,_be,_ca,_ci,_du,_eh,_ep,_gr,_gz,_jk,_kk,_kr=re.compile,timezone.utc,re.fullmatch,cp.sha256_hex,io.StringIO,cp.try_call,cp.parse_utc_iso,cp.req,cp.safe_read_json,re.search,cp.read_bounded_stream,cp.atomic_write_bytes,cp.try_do,cp.compact_json,re.sub;_st=lambda v:str(v or'').strip();_su=lambda v:_st(v).upper();_jr=json.loads;ORIGIN='https://www.sec.gov/files/company_tickers_exchange.json';_M='sec-ticker-acquisition-v1';MAX_BYTES=32*1024*1024;_e=4096;_d2=lambda a:(lambda b:[(_du(k not in b,'SEC_CACHE_DUPLICATE_KEY'),b.__setitem__(k,v))for k,v in a]and None or b)({});_c0=lambda _:_du(False,'SEC_CACHE_NONFINITE');sidecar_path=lambda cache:cache.with_suffix('.acquisition.json');_c8=lambda a:json.loads(a.decode(),object_pairs_hook=_d2,parse_constant=_c0)
+_PC=cp.py_cat()
 def _y(b):_du(len(b)<=MAX_BYTES,'SEC_CACHE_TOO_LARGE');a=_c8(b);_du(_7(a,dict)and _ah not in a and _7(a.get('fields'),list)and _7(a.get(_am),list),'SEC_CACHE_BODY_SCHEMA');return
 def acquisition_bytes(body,acquired):_y(body);_du(acquired.tzinfo is not None and acquired.utcoffset()is not None,'SEC_CACHE_ACQUISITION');return _kk({_ah:_M,_bN:ORIGIN,_bF:acquired.astimezone(_an).strftime(_aA),_aK:_aw(body)}).encode()
 def acquired_at(body,cache):
@@ -9,11 +10,11 @@ def acquired_at(body,cache):
  try:
   with sidecar_path(cache).open('rb')as d:
    if len(c:=d.read(_e+1))>_e:return
-   a=_c8(c);return None if not _7(a,dict)or set(a)!={_ah,_bN,_bF,_aK}or a[_ah]!=_M or a[_bN]!=ORIGIN or not _7(a[_aK],str)or _ao('[0-9a-f]{64}',a[_aK])is None or _aw(body)!=a[_aK]or not _7(b:=a[_bF],str)or _ao(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z",b)is None else datetime.strptime(b,_aA).replace(tzinfo=_an)
+   a=_c8(c);return None if not _7(a,dict)or set(a)!={_ah,_bN,_bF,_aK}or a[_ah]!=_M or a[_bN]!=ORIGIN or not _7(a[_aK],str)or _ao('[0-9a-f]{64}',a[_aK])is None or _aw(body)!=a[_aK]or not _7(b:=a[_bF],str)or _ao(_PC['s1i'],b)is None else datetime.strptime(b,_aA).replace(tzinfo=_an)
  except(OSError,ValueError,UnicodeError,RecursionError):return
 _IC=(_eh(ROOT/'config/bottleneck-search-catalog-v1.json')or{}).get('identity_cfg')or{};_a9=tuple((_9(p,re.I),c)for p,c in _IC.get('sec_class_rules',()));_g=lambda b,a:_aH if a else next((c for d,c in _a9 if d.search(b)),_aW)
 def _eq_cls(n):return _c if(c:=_g(n,False))==_aW else c
-FORMS=frozenset('10-K 10-K405 10-KT 10-Q 20-F 40-F'.split());QUARTERS=12;_Y=20.;URL='https://www.sec.gov/Archives/edgar/full-index/{year}/QTR{q}/form.gz';quarters=lambda today,n=QUARTERS:[(y,a+1)for y,a in(divmod(today.year*4+(today.month-1)//3-i,4)for i in range(n))];quarter_end=lambda year,q:date(year,3*q,1).replace(day=[31,30,30,31][q-1]);_b7=lambda a:(_ci(b.get(_bU),strict_z=True)if _7(b:=_eh(a),dict)else None)or datetime.min.replace(tzinfo=_an)
+FORMS=frozenset(_PC['s14'].split());QUARTERS=12;_Y=20.;URL=_PC['sh'];quarters=lambda today,n=QUARTERS:[(y,a+1)for y,a in(divmod(today.year*4+(today.month-1)//3-i,4)for i in range(n))];quarter_end=lambda year,q:date(year,3*q,1).replace(day=[31,30,30,31][q-1]);_b7=lambda a:(_ci(b.get(_bU),strict_z=True)if _7(b:=_eh(a),dict)else None)or datetime.min.replace(tzinfo=_an)
 def parse(raw):
  c={}
  for e in(gzip.decompress(raw)if raw[:2]==b'\x1f\x8b'else raw).decode('latin-1').splitlines():
@@ -31,7 +32,7 @@ def refresh(cache_dir,today,now,fetch,n=QUARTERS):
    if(f:=_jk(lambda:parse(fetch(URL.format(year=e,q=q))),g,(OSError,ValueError,EOFError,http.client.HTTPException)))is g:b=b+1;a=a
    else:_gz(d,_kk({_bU:cp.utc_iso(now),_cd:{str(c):v for c,v in sorted(f.items())}}).encode(),fsync_dir=False);b=b;a=a+1
  return{_bU:a,'failed':b,'cached':sum((cache_dir/f'{y}Q{q}.json').is_file()for y,q in quarters(today,n))}
-OUTPUT=ROOT/_am/'cache'/'identity_shards_latest.json';_c6=ROOT/_am/'cache'/'zh_names_latest.json';ZH_SOURCES={_aL,_ak,_aX,'EN'};SCHEMA='v213-identity-shard-v2';_q=168.;_O='Mozilla/5.0 (InvestorIntelligence public identity directory)';_D={k:dict(v)for k,v in(_IC.get('headers')or{}).items()};_b5=dict(_IC.get('tw_ind')or{});FEEDS=dict(_IC.get('feeds')or{});OPTIONAL_FEEDS=set('lse-main-market lse-aim hkex-listed xetra-listed nse-listed asx-listed tmx-tsx tmx-tsxv sgx-listed nasdaq-hel nasdaq-cph nasdaq-ice six-listed sse-listed szse-listed b3-ibra nzx-nzsx'.split());_n=_aI,_bw;_a={k:tuple(v)for k,v in(_IC.get('euronext_venues')or{}).items()};_l={'유가':('KRX','KOSPI'),'유가증권':('KRX','KOSPI'),'코스닥':(_bk,_bk)};_K={'A':'NYSE American','N':'NYSE','P':'NYSE Arca','Z':'Cboe BZX','V':'IEX'};MINIMUM_ROWS=dict(_IC.get('min_rows')or{});_i={_bH:(_cF,'FINLAND','Finland',_as),_bI:(_cw,'DENMARK','Denmark','DKK'),_bK:(_cL,'ICELAND','Iceland','ISK')};_b0=_9('^[A-Z0-9][A-Z0-9 .\\-]{0,14}$');_b3='sec-company-tickers-exchange';_d0=ORIGIN;_c2=ROOT/_am/'cache'/'v21'/'company_tickers_exchange.json';_j=32*1024*1024;_b4=timedelta(7);_z={'Nasdaq':'NASDAQ','NYSE':'NYSE'};_N='cik',_k,_aO,'exchange';IdentityShardError=type('IdentityShardError',(RuntimeError,),{});_req=lambda ok,msg,cls=IdentityShardError:_du(ok,msg,cls);_try=_ca;_I='https://docs.londonstockexchange.com/reports/instruments/';_LSE_BOOK={};_LSE_LOCK=threading.Lock()
+OUTPUT=ROOT/_am/'cache'/'identity_shards_latest.json';_c6=ROOT/_am/'cache'/'zh_names_latest.json';ZH_SOURCES={_aL,_ak,_aX,'EN'};SCHEMA=_PC['si'];_q=168.;_O=_PC['sj'];_D={k:dict(v)for k,v in(_IC.get('headers')or{}).items()};_b5=dict(_IC.get('tw_ind')or{});FEEDS=dict(_IC.get('feeds')or{});OPTIONAL_FEEDS=set(_PC['s15'].split());_n=_aI,'other-us-listed';_a={k:tuple(v)for k,v in(_IC.get('euronext_venues')or{}).items()};_l={'유가':('KRX','KOSPI'),'유가증권':('KRX','KOSPI'),'코스닥':(_bk,_bk)};_K={'A':'NYSE American','N':'NYSE','P':'NYSE Arca','Z':'Cboe BZX','V':'IEX'};MINIMUM_ROWS=dict(_IC.get('min_rows')or{});_i={'nasdaq-hel':(_cF,'FINLAND','Finland',_as),'nasdaq-cph':(_cw,'DENMARK','Denmark','DKK'),'nasdaq-ice':(_cL,'ICELAND','Iceland','ISK')};_b0=_9(_PC['sq']);_b3=_PC['sk'];_d0=ORIGIN;_c2=ROOT/_am/'cache'/'v21'/'company_tickers_exchange.json';_j=32*1024*1024;_b4=timedelta(7);_z={'Nasdaq':'NASDAQ','NYSE':'NYSE'};_N='cik',_k,_aO,'exchange';IdentityShardError=type(_PC['sr'],(RuntimeError,),{});_req=lambda ok,msg,cls=IdentityShardError:_du(ok,msg,cls);_try=_ca;_I=_PC['sl'];_LSE_BOOK={};_LSE_LOCK=threading.Lock()
 def http_get(url):
  if url.startswith(_I):
   with _LSE_LOCK:
@@ -42,7 +43,7 @@ def http_get(url):
 def _fetch(url):
  with cp.opener_for(url)(urllib.request.Request(url,headers={_bi:_O,_bl:'*/*',**_D.get(urllib.parse.urlsplit(url).hostname or'',{})}),timeout=60)as a:return _gr(a,32000000)
 _b=lambda a:_kr('\\s+',' ',a.strip().lower())
-_nm=lambda a:' '.join(_kr('[\x00-\x1f\x7f-\x9f\u200b\ufeff]',' ',html.unescape(str(a))).split());_cjk=lambda a:_ep('[\u3400-\u9fff\uf900-\ufaff]',a)is not None;_LE=re.compile('\\b(?:Inc|Ltd|Limited|Corp|Corporation|Holding|Holdings|Technology|Technologies|Co\\.)(?!\\w)',re.I);tw_zh=lambda r:r[4]if r[5]and not _cjk(r[5])and _LE.search(r[5])else r[5]or r[4]
+_nm=lambda a:' '.join(_kr(_PC['s1d'],' ',html.unescape(str(a))).split());_cjk=lambda a:_ep(_PC['s16'],a)is not None;_LE=re.compile(_PC['ss'],re.I);tw_zh=lambda r:r[4]if r[5]and not _cjk(r[5])and _LE.search(r[5])else r[5]or r[4]
 _x=lambda a:a[:1].upper()if _ao('[A-Z0-9]',a[:1].upper())else'_'
 @cp.functools.lru_cache(20000)
 def _xl_letters(s):return sum((ord(a)-64)*26**k for k,a in enumerate(reversed(m.group(1))))-1 if(m:=re.match('([A-Z]+)(\\d|$)',s))else None
@@ -54,24 +55,24 @@ def _d3(b):
  for c,v in b:
   for i in _xl_col(c,len(a)),:a.extend(['']*(i-len(a)));a.append(v)
  return a
-@cp.functools.lru_cache(2) # names and sectors read the same list; callers never change the rows
-def xlsx_rows(raw):d='{http://schemas.openxmlformats.org/spreadsheetml/2006/main}';b=zipfile.ZipFile(io.BytesIO(raw));e=lambda m:cp.safe_parse_xml(cp.within(b.open(m),lambda h:_gr(h,64000000,err='XLSX_MEMBER_TOO_LARGE')));a=[''.join(n.text or''for n in i.iter(d+'t'))for i in e(_cq).findall(d+'si')]if _cq in b.namelist()else[];g=lambda c,t:''.join(n.text or''for n in c.iter(d+'t'))if c.get('t')=='inlineStr'else a[int(t)]if c.get('t')=='s'and t else t;return[_d3([(c.get('r'),g(c,c.findtext(d+'v')or''))for c in f.findall(d+'c')])for f in e('xl/worksheets/sheet1.xml').iter(d+'row')]
-_T=lambda a:[b for d in re.findall('<tr>(.*?)</tr>',a.decode('euc-kr',_aq),re.S)[1:]if len(b:=[html.unescape(_kr('<[^>]+>','',c)).strip()for c in re.findall('<td[^>]*>(.*?)</td>',d,re.S)])>=3 and b[1]in _l];_a6=lambda b:[{**r,_aZ:a}for r in json.loads(b.decode()).get('result')or()if _7(r,dict)and r.get('STOCK_TYPE')!='2'and r.get('DELIST_DATE')in('-','',None)and _ao('\\d{6}',a:=_st(r.get(_aZ)))];_c4=lambda a:[x for q in json.loads(_ep('<script\\b[^>]*\\bid=[\\"\']__NEXT_DATA__[\\"\'][^>]*>(.*?)</script>',a.decode(),re.S).group(1))['props']['pageProps']['dehydratedState']['queries']for x in((q.get('state')or{}).get(_am)if q.get('queryKey')==['activeInstruments']else None)or()if _7(x,dict)and x.get('securityClass')=='E'and x.get('marketType')=='NZSX'];_a4=lambda b:(lambda a:list(csv.DictReader(_be('\n'.join(a[next(i for i,c in enumerate(a)if _bj in c):])))))(b.decode(_aD,_aq).splitlines());_Z={'TSE':'.T','KRX':'.KS',_bk:'.KQ','ASX':'.AX','TWSE':'.TW','TPEX':'.TWO','SSE':'.SS','SZSE':'.SZ',_ay:'.L',_bu:'.ST',_cF:'.HE',_cw:'.CO',_cL:'.IC'};_b2={'','-','NOT APPLIC','CLASS PEND'}
+@cp.functools.lru_cache(2)
+def xlsx_rows(raw):d=_PC['st'];b=zipfile.ZipFile(io.BytesIO(raw));e=lambda m:cp.safe_parse_xml(cp.within(b.open(m),lambda h:_gr(h,64000000,err='XLSX_MEMBER_TOO_LARGE')));a=[''.join(n.text or''for n in i.iter(d+'t'))for i in e(_cq).findall(d+'si')]if _cq in b.namelist()else[];g=lambda c,t:''.join(n.text or''for n in c.iter(d+'t'))if c.get('t')=='inlineStr'else a[int(t)]if c.get('t')=='s'and t else t;return[_d3([(c.get('r'),g(c,c.findtext(d+'v')or''))for c in f.findall(d+'c')])for f in e(_PC['s1f']).iter(d+'row')]
+_T=lambda a:[b for d in re.findall('<tr>(.*?)</tr>',a.decode('euc-kr',_aq),re.S)[1:]if len(b:=[html.unescape(_kr('<[^>]+>','',c)).strip()for c in re.findall(_PC['s1k'],d,re.S)])>=3 and b[1]in _l];_a6=lambda b:[{**r,_aZ:a}for r in json.loads(b.decode()).get('result')or()if _7(r,dict)and r.get('STOCK_TYPE')!='2'and r.get('DELIST_DATE')in('-','',None)and _ao('\\d{6}',a:=_st(r.get(_aZ)))];_c4=lambda a:[x for q in json.loads(_ep(_PC['s1l'],a.decode(),re.S).group(1))['props']['pageProps']['dehydratedState']['queries']for x in((q.get('state')or{}).get(_am)if q.get('queryKey')==['activeInstruments']else None)or()if _7(x,dict)and x.get('securityClass')=='E'and x.get('marketType')=='NZSX'];_a4=lambda b:(lambda a:list(csv.DictReader(_be('\n'.join(a[next(i for i,c in enumerate(a)if _bj in c):])))))(b.decode(_aD,_aq).splitlines());_Z={'TSE':'.T','KRX':'.KS',_bk:'.KQ','ASX':'.AX','TWSE':'.TW','TPEX':'.TWO','SSE':'.SS','SZSE':'.SZ',_ay:'.L',_bu:'.ST',_cF:'.HE',_cw:'.CO',_cL:'.IC'};_b2={'','-','NOT APPLIC','CLASS PEND'}
 def _a5(c,g):
  b=xlsx_rows(g);h=next(i for i,r in enumerate(b)if _aU in r);f=[]
  for r in b[h+1:]:
   d={k:v.strip()for k,v in zip(b[h],r)};e=d.get('LSE Market','').upper();a=d.get('Instrument Name','').upper()
-  if d.get(_aU)and d.get(_cp)in('SHRS','DPRS')and(e.startswith('MAIN MARKET')if c==_bx else e=='AIM'):d['cls']='ADR'if d[_cp]=='DPRS'or _ep(_cl,a)else _by if _ep('\\bPREF',a)else _c;f.append(d)
+  if d.get(_aU)and d.get(_cp)in('SHRS','DPRS')and(e.startswith('MAIN MARKET')if c==_bx else e=='AIM'):d['cls']='ADR'if d[_cp]=='DPRS'or _ep(_PC['s1g'],a)else 'PREFERRED_STOCK' if _ep('\\bPREF',a)else _c;f.append(d)
  return f
 def feed_sectors(feed,raw):
  a=[]
  if feed==_bd:b=xlsx_rows(raw);e=[h.strip().lower()for h in b[0]];f=e.index('local code');i=next((e.index(k)for k in('33 sector(name)','33 sector name','17 sector(name)','17 sector name')if k in e),None);a=[(r[f],'TSE',r[i])for r in b[1:]if i is not None and len(r)>max(f,i)]
  elif feed==_bf:a=[(g[2],_l[g[1]][0],g[3])for g in _T(raw)if len(g)>=4]
- elif feed==_bg:a=[(r.get(_bj)or'','ASX',next((v or''for k,v in r.items()if k and k.strip().lower()=='gics industry group'),''))for r in _a4(raw)]
- elif feed in(_at,_ba,_aB):a=[(str(r.get(_cg)or r.get(_bt)or''),'TWSE'if feed==_at else'TPEX',_b5.get(str(r.get('產業別')or r.get('SecuritiesIndustryCode')or'').strip(),''))for r in _jr(raw)if _7(r,dict)]
+ elif feed==_bg:a=[(r.get(_bj)or'','ASX',next((v or''for k,v in r.items()if k and k.strip().lower()==_PC['s1m']),''))for r in _a4(raw)]
+ elif feed in(_at,_ba,_aB):a=[(str(r.get(_cg)or r.get(_bt)or''),'TWSE'if feed==_at else'TPEX',_b5.get(str(r.get('產業別')or r.get(_PC['s1q'])or'').strip(),''))for r in _jr(raw)if _7(r,dict)]
  elif feed==_bh:a=[(r[_aZ],'SSE',str(r.get('CSRC_CODE_DESC')or''))for r in _a6(raw)]
  elif feed==_bb:b=xlsx_rows(raw);f=b[0].index(_bs);m=b[0].index('所属行业');a=[(r[f],'SZSE',_kr('^[A-Z]\\s+','',r[m]))for r in b[1:]if len(r)>max(f,m)]
- elif feed.startswith('lse-'):a=[(d[_aU].rstrip('.').replace('.','-'),_ay,d.get('ICB Super-Sector Name')or d.get('ICB Industry',''))for d in _a5(feed,raw)]
+ elif feed.startswith('lse-'):a=[(d[_aU].rstrip('.').replace('.','-'),_ay,d.get(_PC['s1n'])or d.get('ICB Industry',''))for d in _a5(feed,raw)]
  elif feed in _i or feed.startswith('nasdaq-stockholm'):a=[(_su(r.get(_av)).replace(' ','-'),_i.get(feed,(_bu,))[0],str(r.get(_bm)or''))for r in _jr(raw)[_am][_cz][_u]]
  a=a or _S(feed,raw);return{f'{c.strip().upper()}{l}':j[:80]for c,v,s in a if c.strip()and(l:=_Z.get(v)or _F.get(v))and(j:=str(s or'').strip()).upper()not in _b2}
 def _S(a,d):
@@ -82,24 +83,23 @@ def _S(a,d):
  return[]
 def parse_feed(feed,raw):
  a=[]
- if feed in _n:a=[[c,'NASDAQ'if feed==_aI else _K.get(_su(r.get('Exchange')),'OTHER_US'),'US',_cS,b,None,_g(b,(r.get(_aH)or'N').strip().upper()=='Y'),'USD']for r in csv.DictReader(_be('\n'.join(z for z in raw.decode(_aT,_aq).splitlines()if z and not z.startswith('File Creation Time'))),delimiter='|')if(c:=(r.get(_al)or r.get('ACT Symbol')or'').strip().upper())and(r.get('Test Issue')or'N').strip().upper()!='Y'for b in(_st(r.get('Security Name')),)]
- elif feed in(_at,_ba,_aB):y=(_cg,_dh,'公司簡稱')if feed==_at else(_bt,_cY,'CompanyAbbreviation');a=[[f,'TWSE'if feed==_at else'TPEX',_aP,'Taiwan',o,x or(e if e and e!=o else None),_eq_cls(o),'TWD']for r in _jr(raw)for f,o,e in(tuple(_nm(r.get(k)or'')for k in y),)if f for o,x in((e,o or None)if _cjk(e)and not _cjk(o)else(o or e,None),)]
- elif feed==_bd:g=xlsx_rows(raw);q,A,G=(g[0].index(k)for k in(_dc,_cO,'Section/Products'));a=[[r[q].strip().upper(),'TSE','JAPAN','Japan',r[A].strip(),None,_aH if _aH in(B:=r[G].upper())else _aW if'REIT'in B or'PRO MARKET'in B else _c,'JPY']for r in g[1:]if len(r)>max(q,A,G)and r[q]]
- elif feed==_bf:a=[[C[2].upper(),_l[C[1]][0],_aQ,'Korea',C[0],C[0],_c,'KRW']for C in _T(raw)]
+ if feed in _n:a=[[c,'NASDAQ'if feed==_aI else _K.get(_su(r.get('Exchange')),'OTHER_US'),'US',_cS,b,None,_g(b,(r.get(_aH)or'N').strip().upper()=='Y'),'USD']for r in csv.DictReader(_be('\n'.join(z for z in raw.decode(_aT,_aq).splitlines()if z and not z.startswith(_PC['s1o']))),delimiter='|')if(c:=(r.get(_al)or r.get('ACT Symbol')or'').strip().upper())and(r.get('Test Issue')or'N').strip().upper()!='Y'for b in(_st(r.get('Security Name')),)]
+ elif feed in(_at,_ba,_aB):y=(_cg,'公司名稱','公司簡稱')if feed==_at else(_bt,'CompanyName',_PC['s1e']);a=[[f,'TWSE'if feed==_at else'TPEX',_aP,'Taiwan',o,x or(e if e and e!=o else None),_eq_cls(o),'TWD']for r in _jr(raw)for f,o,e in(tuple(_nm(r.get(k)or'')for k in y),)if f for o,x in((e,o or None)if _cjk(e)and not _cjk(o)else(o or e,None),)]
+ elif feed==_bd:g=xlsx_rows(raw);q,A,G=(g[0].index(k)for k in('Local Code','Name (English)','Section/Products'));a=[[r[q].strip().upper(),'TSE','JAPAN','Japan',r[A].strip(),None,_aH if _aH in(B:=r[G].upper())else _aW if'REIT'in B or'PRO MARKET'in B else _c,'JPY']for r in g[1:]if len(r)>max(q,A,G)and r[q]]
+ elif feed==_bf:a=[[C[2].upper(),_l[C[1]][0],'KOREA','Korea',C[0],C[0],_c,'KRW']for C in _T(raw)]
  elif feed==_aV:a=[[r[2].strip().upper(),_a[v][0],_ad,_a[v][1],r[0].strip(),None,_c,r[4].strip()or _as]for r in csv.reader(_be(raw.decode(_aD,_aq)),delimiter=';')if len(r)>=5 and(v:=r[3].split(',')[0].strip())in _a and r[0]!=_U5]
- elif feed.startswith('lse-'):a=[[d[_aU].upper(),_ay,'UK',_K18,d.get(_cZ,''),None,d['cls'],d.get(_cC)or'GBX']for d in _a5(feed,raw)]
- elif feed==_bL:a=[[c,'SIX',_bE,_cX,b,None,_c,_st(r.get('Traded Currency'))or'CHF']for r in csv.DictReader(_be(_try(lambda:raw.decode(_aD),raw.decode('cp1252',_aq),UnicodeDecodeError)),delimiter=';')if _su(r.get('Primary listing'))=='TRUE'and(c:=_su(r.get(_al)))and(b:=_st(r.get(_bX)))]
- elif feed==_U36:g=xlsx_rows(raw);D=g[E:=next(i for i,r in enumerate(g)if _bM in r)];q,A,l,m=(D.index(k)for k in(_bM,_cu,'Category',_cC));a=[[f.lstrip('0').zfill(4),_bp,'HK',_bP,b,None,_eq_cls(b),{'RMB':'CNY'}.get(c,c)]for r in g[E+1:]if len(r)>max(q,A,l,m)and r[l].strip()=='Equity'and(c:=r[m].strip().upper()or'HKD')in('HKD','RMB','CNY','USD')and(f:=r[q].strip()).isdigit()and not(len(f)==5 and f.startswith('8'))for b in(r[A].strip(),)]
- elif feed==_bD:j=raw.decode(_aD,_aq).splitlines();E=next(i for i,z in enumerate(j)if z.startswith('Product Status;'));a=[[c,'XETRA',_ad,'Germany',b,None,_c,(r.get('Currency')or _as).strip()or _as]for r in csv.DictReader(_be('\n'.join(j[E:])),delimiter=';')if(r.get('Product Status')or'').strip()=='Active'and(r.get('MIC Code')or'').strip()=='XETR'and(r.get('Instrument Type')or'').strip()=='CS'and(c:=_su(r.get('Mnemonic')))and(b:=_st(r.get(_de)))]
- elif feed==_U38:a=[[s[_cc].upper(),'NSE',_bn,'India',s[_bz],None,_c,'INR']for r in csv.DictReader(_be(raw.decode(_aD,_aq)))for s in({k.strip():(v or'').strip()for k,v in r.items()if k},)if s.get('SERIES')in('EQ','BE')and s.get(_cc)and s.get(_bz)]
- elif feed==_bg:a=[[c,'ASX',_bO,'Australia',b,None,_c,'AUD']for r in _a4(raw)if(c:=_su(r.get(_bj)))and(b:=_st(r.get(_cV)))]
- # CDRs reuse US tickers; REITs stay
- elif feed in(_aM,_bR):p='TSX'if feed==_aM else'TSXV';a=[[c,p,_bZ,'Canada',b,None,_eq_cls(b),'CAD']for r in _jr(raw).get(_aj)or()if _7(r,dict)and(b:=_st(r.get(_k)))and not _ep('CDR|Depositary R|ETF|Funds?\\b|\\bBonds?\\b|Split C|Physical|Real Assets|(Pool|Portfolio|Class|(Mining|Financial) Trust)$',b)for t in(_su(r.get(_av)),)for c in dict.fromkeys((t,*(_su(i.get(_av))for i in r.get('instruments')or()if _7(i,dict))))if c and(c==t and _eq_cls(b)!=_c or(c==t or c[-2:]!='.U')and not _ep(r'\.(P[RF]|WT|DB|RT|NT|CV)\b',c))] # an added .U line trades in USD, not CAD
- elif feed==_bG:a=[[c,'SGX','SINGAPORE','Singapore',b,None,_eq_cls(b),str(r.get('cur')or'SGD').strip()or'SGD']for r in(_jr(raw).get(_am)or{}).get('prices')or()if _7(r,dict)and str(r.get(_br)or'').lower()in('stocks','equity')and(c:=_su(r.get('nc')))and(b:=_st(r.get('n')))]
+ elif feed.startswith('lse-'):a=[[d[_aU].upper(),_ay,'UK','United Kingdom',d.get('Issuer Name',''),None,d['cls'],d.get(_cC)or'GBX']for d in _a5(feed,raw)]
+ elif feed=='six-listed':a=[[c,'SIX','SWITZERLAND','Switzerland',b,None,_c,_st(r.get('Traded Currency'))or'CHF']for r in csv.DictReader(_be(_try(lambda:raw.decode(_aD),raw.decode('cp1252',_aq),UnicodeDecodeError)),delimiter=';')if _su(r.get('Primary listing'))=='TRUE'and(c:=_su(r.get(_al)))and(b:=_st(r.get('Company')))]
+ elif feed=='hkex-listed':g=xlsx_rows(raw);D=g[E:=next(i for i,r in enumerate(g)if _bM in r)];q,A,l,m=(D.index(k)for k in(_bM,_PC['s1p'],'Category',_cC));a=[[f.lstrip('0').zfill(4),_bp,'HK',_bP,b,None,_eq_cls(b),{'RMB':'CNY'}.get(c,c)]for r in g[E+1:]if len(r)>max(q,A,l,m)and r[l].strip()=='Equity'and(c:=r[m].strip().upper()or'HKD')in('HKD','RMB','CNY','USD')and(f:=r[q].strip()).isdigit()and not(len(f)==5 and f.startswith('8'))for b in(r[A].strip(),)]
+ elif feed=='xetra-listed':j=raw.decode(_aD,_aq).splitlines();E=next(i for i,z in enumerate(j)if z.startswith('Product Status;'));a=[[c,'XETRA',_ad,'Germany',b,None,_c,(r.get('Currency')or _as).strip()or _as]for r in csv.DictReader(_be('\n'.join(j[E:])),delimiter=';')if(r.get('Product Status')or'').strip()=='Active'and(r.get('MIC Code')or'').strip()=='XETR'and(r.get('Instrument Type')or'').strip()=='CS'and(c:=_su(r.get('Mnemonic')))and(b:=_st(r.get('Instrument')))]
+ elif feed=='nse-listed':a=[[s[_cc].upper(),'NSE','INDIA','India',s[_bz],None,_c,'INR']for r in csv.DictReader(_be(raw.decode(_aD,_aq)))for s in({k.strip():(v or'').strip()for k,v in r.items()if k},)if s.get('SERIES')in('EQ','BE')and s.get(_cc)and s.get(_bz)]
+ elif feed==_bg:a=[[c,'ASX','AUSTRALIA','Australia',b,None,_c,'AUD']for r in _a4(raw)if(c:=_su(r.get(_bj)))and(b:=_st(r.get('Company name')))]
+ elif feed in(_aM,'tmx-tsxv'):p='TSX'if feed==_aM else'TSXV';a=[[c,p,'CANADA','Canada',b,None,_eq_cls(b),'CAD']for r in _jr(raw).get(_aj)or()if _7(r,dict)and(b:=_st(r.get(_k)))and not _ep(_PC['s1r'],b)for t in(_su(r.get(_av)),)for c in dict.fromkeys((t,*(_su(i.get(_av))for i in r.get('instruments')or()if _7(i,dict))))if c and(c==t and _eq_cls(b)!=_c or(c==t or c[-2:]!='.U')and not _ep(_PC['s1s'],c))]
+ elif feed=='sgx-listed':a=[[c,'SGX','SINGAPORE','Singapore',b,None,_eq_cls(b),str(r.get('cur')or'SGD').strip()or'SGD']for r in(_jr(raw).get(_am)or{}).get('prices')or()if _7(r,dict)and str(r.get(_br)or'').lower()in('stocks','equity')and(c:=_su(r.get('nc')))and(b:=_st(r.get('n')))]
  elif feed==_bh:a=[[r[_aZ],'SSE',_bC,'China',str(r.get('FULL_NAME_IN_ENGLISH')or r.get('FULL_NAME')or r.get(_db)or'').strip(),to_traditional(_st(r.get(_db)))or None,_c,'CNY']for r in _a6(raw)]
  elif feed==_bb:g=xlsx_rows(raw);t={k:g[0].index(k)for k in(_bs,_di,_dj,_dk)};a=[[r[t[_bs]].strip(),'SZSE',_bB,'China',(r[t[_di]]or r[t[_dj]]).strip(),to_traditional(r[t[_dk]].strip())or None,_c,'CNY']for r in g[1:]if len(r)>max(t.values())and _ao('\\d{6}',r[t[_bs]].strip())]
  elif feed==_aN:w=_jr(raw);a=[[_su(r.get('cod')),'B3','BRAZIL','Brazil',_st(r.get('asset')),None,_c,'BRL']for r in w.get(_aj)or()if _7(r,dict)]
- elif feed==_bS:a=[[_su(x.get('code')),'NZX',_cW,'New Zealand',_st(x.get(_k)),None,_aH if x.get('subCategory')==_aH else _c,str(x.get('currencyCode')or'NZD').strip()or'NZD']for x in _c4(raw)]
+ elif feed=='nzx-nzsx':a=[[_su(x.get('code')),'NZX','NEW_ZEALAND','New Zealand',_st(x.get(_k)),None,_aH if x.get('subCategory')==_aH else _c,str(x.get('currencyCode')or'NZD').strip()or'NZD']for x in _c4(raw)]
  else:p,F,u,h=_i.get(feed,(_bu,'SWEDEN','Sweden','SEK'));a=[[c,p,F,u,_st(r.get('fullName')),None,_c,str(r.get('currency')or h).strip()or h]for r in _jr(raw)[_am][_cz][_u]if(c:=_su(r.get(_av)))and str(r.get('assetClass')or'SHARES').upper()=='SHARES']
  return[[r[0],*r[1:4],n[:300],_nm(r[5])[:100]or None if r[5]else None,*r[6:]]for r in a if _b0.fullmatch(r[0])for n in(_nm(r[4]),)if n]
 _c9=lambda v:None if _7(v,bool)else n if(n:=v if _7(v,int)else int(v)if _7(v,str)and _ao('[0-9]{1,10}',v)else None)is not None and 0<n<=9999999999 else None
@@ -120,10 +120,9 @@ def _U(i,x,m,*,f=None):
  except Exception as z:raise IdentityShardError(f'IDENTITY_SEC_CACHE_FAILED {type(z).__name__}')from None
 def _w(d=None,o=None):
  c=_eh(d or _c6);c=c if _7(c,dict)else{};b=c.get(_aS)if c.get(_ah)==_cA else None
- # verified official names (incl. Korean EN) override the Wikidata cache, even before --zh-names ran
  a={**{k:v for k,v in(b if _7(b,dict)else{}).items()if _7(v,list)and len(v)>1 and all(_7(x,str)for x in v)and 0<len(v[0])<=40 and v[1]in ZH_SOURCES},**_ca(lambda:_s(o or OFFICIAL),{},(OSError,ValueError,KeyError,TypeError))}
  if not a:return{},None
- return _ky(d or _c6)|a,{_v:'zh-names',_az:'https://www.wikidata.org/',_ai:c.get(_ap),_aF:_aw(json.dumps(a,ensure_ascii=False,sort_keys=True).encode()),_u:len(a)}
+ return _ky(d or _c6)|a,{_v:'zh-names',_az:_PC['s17'],_ai:c.get(_ap),_aF:_aw(json.dumps(a,ensure_ascii=False,sort_keys=True).encode()),_u:len(a)}
 def zh_name(row,names):
  if row[2]==_aP:return[str(tw_zh(row))[:40],row[1]]
  if row[5]and row[2]in(_bC,_bB,'HK'):return[(row[5]if row[2]=='HK'else to_traditional(row[5]))[:40],_aL]
@@ -131,11 +130,10 @@ def zh_name(row,names):
  return name[:2]if name and(row[2]!='US'or not name[2:]or any(same_company(label,row[4])for label in name[2:]))else None
 dumps=lambda value:json.dumps(value,ensure_ascii=False,separators=(',',':'))
 def _b3_pages(fetch,u=None):
- # IBRA spans several 200-row pages: read 1..min(totalPages,25) and merge their results
  u=u or FEEDS[_aN];k=u.rsplit('/',1);w=json.loads(fetch(u).decode());r=list(w.get(_aj)or())
  for n in range(2,min(int((w.get('page')or{}).get('totalPages')or 1),25)+1):q=json.loads(base64.b64decode(k[1]));q['pageNumber']=n;r+=json.loads(fetch(k[0]+'/'+base64.b64encode(json.dumps(q,separators=(',',':')).encode()).decode()).decode()).get(_aj)or[]
  return json.dumps({**w,_aj:r}).encode()
-FEEDS.update({_aB:'https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap03_R',_aE:'https://www.hkex.com.hk/chi/services/trading/securities/securitieslists/ListOfSecurities_c.xlsx'});OPTIONAL_FEEDS.update((_aB,_aE));MINIMUM_ROWS.update({_aB:150,_aE:500})
+FEEDS.update({_aB:_PC['s10'],_aE:_PC['s11']});OPTIONAL_FEEDS.update((_aB,_aE));MINIMUM_ROWS.update({_aB:150,_aE:500})
 def build(fetch=http_get,now=None,zh=None,*,sec_cache=_c2,minimum_rows=None,prev=None):
  from concurrent.futures import ThreadPoolExecutor as TPE
  with TPE(max_workers=6)as X:P={a:X.submit(lambda a=a,E=E:_b3_pages(fetch,E)if a==_aN else fetch(E))for a,E in FEEDS.items()}
@@ -171,18 +169,17 @@ def build(fetch=http_get,now=None,zh=None,*,sec_cache=_c2,minimum_rows=None,prev
  if any(f.get(_K14)for f in l):m=min(f[_ai]for f in l)
  z={}
  for S in sorted(g,key=lambda x:(x[0],x[1])):
-  e=S;b=_x(e[0]);z.setdefault(b,{_ah:SCHEMA,'kind':_av,_cf:b,_ap:m,_ar:l,_u:[]})[_u].append(e)
- return{_ah:SCHEMA,_ap:m,_ar:l,_bW:len(g),'zh_names':D,'zh_named_records':sum(1 for r in g if r[9]),'skipped_optional_feeds':o,**({'skipped_optional_feed_errors':h}if h else{}),**({_aY:p}if p else{}),**({'carried_forward_feeds':T}if(T:=[{_v:f[_v],'age_days':(now-X).days}for f in l if f.get(_cI)and(X:=_ci(f.get(_ai),strict_z=True))])else{}),_aC:z,**({'sectors':dict(sorted(n.items()))}if n else{})}
+  e=S;b=_x(e[0]);z.setdefault(b,{_ah:SCHEMA,'kind':_av,'bucket':b,_ap:m,_ar:l,_u:[]})[_u].append(e)
+ return{_ah:SCHEMA,_ap:m,_ar:l,_bW:len(g),'zh_names':D,'zh_named_records':sum(1 for r in g if r[9]),_PC['s12']:o,**({_PC['s18']:h}if h else{}),**({_aY:p}if p else{}),**({_PC['s19']:T}if(T:=[{_v:f[_v],'age_days':(now-X).days}for f in l if f.get(_cI)and(X:=_ci(f.get(_ai),strict_z=True))])else{}),_aC:z,**({'sectors':dict(sorted(n.items()))}if n else{})}
 def main(argv=None):
  j=argparse.ArgumentParser();j.add_argument('--output',type=Path,default=OUTPUT);j.add_argument(_co,type=float,default=0.);j.add_argument('--weekly',action='store_true');a=j.parse_args(argv);d=max(a.if_older_than_hours,_q)if a.weekly else a.if_older_than_hours
  if d>0 and a.output.exists()and(g:=_try(lambda:(e:=json.loads(a.output.read_bytes()),m:=_ci(e[_ap],strict_z=True),(cp.utc_now()-m).total_seconds()/3600 if m else 1e9,(_w()[1]or{}).get(_aF)!=(e.get('zh_names')or{}).get(_aF),e.get(_ar)if _7(e.get(_ar),list)else[],e),None,(OSError,ValueError,KeyError)))and g[2]<d and not g[3]and not any(_7(f,dict)and f.get(_v)==_b3 and f.get(_K14)==list(_n)for f in g[4])and not g[5].get(_aY):print(json.dumps({_au:_cT,'age_hours':round(g[2],1)}));return 0
  try:b=build(prev=_try(lambda:json.loads(a.output.read_bytes()),None,(OSError,ValueError)))
  except IdentityShardError as l:print(json.dumps({_au:_ce,'error':str(l)}));return 1
  if(c:=max(len(dumps(s).encode())for s in b[_aC].values()))>1900000:print(json.dumps({_au:_ce,'error':f'IDENTITY_SHARD_TOO_LARGE {c}'}));return 1
- _gz(a.output,dumps(b).encode(),fsync_dir=False);i=[f for f in b[_ar]if f.get(_K14)];k=b.get(_aY)or[];h={_au:'+'.join(n for n,o in(('DEGRADED_US_FALLBACK',i),('DEGRADED_FEEDS',k))if o)or'OK',_bW:b[_bW],_aC:len(b[_aC]),'largest_shard_bytes':c,_ar:{f[_v]:f[_u]for f in b[_ar]},**({'fallback':{'feed':i[0][_v],_ai:i[0][_ai],_cH:i[0][_cH],'reason':i[0][_cG]}}if i else{}),**({_aY:k}if k else{})};print(json.dumps(h));return 2 if i or k else 0
-from core_primitives import atomic_write_bytes;import time;_a3=ROOT/'data/cache/zh_names_latest.json';_m=ROOT/'data/cache/zh_names_titles.json';OFFICIAL=ROOT/_ch;_c3=_cA;_r='InvestorIntelligence-research/1.0 (https://github.com/always7895/investor-intelligence-bot)';SPARQL='https://query.wikidata.org/sparql';_b9='https://zh.wikipedia.org/w/api.php';_E=30*86400;_a2=dict(_IC.get('zh_exchanges')or{});_d4=_IC.get('zh_sparql','');CJK=_9('[㐀-䶿一-鿿豈-\ufaff]');_a7=_9('(股份有限公司|有限责任公司|有限責任公司|有限公司|有限|公司)$');_X=_9('\\s*[（(][^）)]*[）)]\\s*$');TAG=_9('<[^>]+>');_c5=ROOT/'data/cache/identity_shards_latest.json';SUFFIX_MARKET={s[1:]:m[_aa]for s,m in cp.markets_registry().items()if s};_b6=lambda a:cp.within(urllib.request.urlopen(urllib.request.Request(a,headers={_bi:_r,_bl:_cB}),timeout=120),lambda r:r.read());_C=lambda d:(c if CJK.search(c:=a if CJK.search(a:=_a7.sub('',b).strip())else b)and len(c)<=40 else None)if d and(b:=_X.sub('',html.unescape(TAG.sub('',d))).strip())is not None else None;_V=lambda a,b:name_key(a,b)if _b0.fullmatch(_su(b))else None
+ _gz(a.output,dumps(b).encode(),fsync_dir=False);i=[f for f in b[_ar]if f.get(_K14)];k=b.get(_aY)or[];h={_au:'+'.join(n for n,o in(('DEGRADED_US_FALLBACK',i),('DEGRADED_FEEDS',k))if o)or'OK',_bW:b[_bW],_aC:len(b[_aC]),_PC['s13']:c,_ar:{f[_v]:f[_u]for f in b[_ar]},**({'fallback':{'feed':i[0][_v],_ai:i[0][_ai],_cH:i[0][_cH],'reason':i[0][_cG]}}if i else{}),**({_aY:k}if k else{})};print(json.dumps(h));return 2 if i or k else 0
+from core_primitives import atomic_write_bytes;import time;_a3=ROOT/'data/cache/zh_names_latest.json';_m=ROOT/'data/cache/zh_names_titles.json';OFFICIAL=ROOT/_ch;_c3=_cA;_r=_PC['sm'];SPARQL=_PC['sn'];_b9=_PC['so'];_E=30*86400;_a2=dict(_IC.get('zh_exchanges')or{});_d4=_IC.get('zh_sparql','');CJK=_9(_PC['su']);_a7=_9(_PC['sv']);_X=_9(_PC['sw']);TAG=_9('<[^>]+>');_c5=ROOT/'data/cache/identity_shards_latest.json';SUFFIX_MARKET={s[1:]:m[_aa]for s,m in cp.markets_registry().items()if s};_b6=lambda a:cp.within(urllib.request.urlopen(urllib.request.Request(a,headers={_bi:_r,_bl:_PC['s1h']}),timeout=120),lambda r:r.read());_C=lambda d:(c if CJK.search(c:=a if CJK.search(a:=_a7.sub('',b).strip())else b)and len(c)<=40 else None)if d and(b:=_X.sub('',html.unescape(TAG.sub('',d))).strip())is not None else None;_V=lambda a,b:name_key(a,b)if _b0.fullmatch(_su(b))else None
 def _windows_s2t():
- """Windows maps every unambiguous simplified character; config s2tw adds the one-to-many ones and Taiwan forms."""
  import ctypes
  han=''.join(map(chr,range(0x4E00,0x9FA6)));out=ctypes.create_unicode_buffer(len(han)+1)
  _du(ctypes.windll.kernel32.LCMapStringEx('zh-CN',0x04000000,han,len(han),out,len(han),None,None,0)==len(han),'S2T_LCMAP_FAILED')
@@ -194,7 +191,6 @@ def to_traditional(name):
  for wrong,right in _S2TW.get('s2tw_phrases',{}).items():name=name.replace(wrong,right)
  return name
 def name_key(market,ticker,suffix=''):
- """Same key for one listing from Wikidata, an exchange feed or a Yahoo symbol. A European ticker is unique per exchange, not per region."""
  ticker=_kr(r'[\s./]+','-',_su(ticker).rstrip('.'))
  if market=='HK'and ticker.isdigit():ticker=ticker.lstrip('0').zfill(4)
  return f"{suffix if market in(_ad,'NORWAY')else market}:{ticker}"
@@ -203,31 +199,27 @@ def listing_key(symbol):
  base,dot,suffix=symbol.upper().rpartition('.')
  return name_key(SUFFIX_MARKET[suffix],base,suffix)if dot and suffix in SUFFIX_MARKET else name_key('US',symbol)
 import company_news
-_GENERIC=company_news.GENERIC|frozenset('co common stock class share shares american depositary each representing of'.split())
+_GENERIC=company_news.GENERIC|frozenset(_PC['s1a'].split())
 def same_company(label,listed):
- """Wikidata keeps the old company under a reused US ticker, so its label must agree with the name the exchange lists."""
  x,y=(re.findall('[a-z0-9]+',unicodedata.normalize('NFKD',s).encode('ascii','ignore').decode().lower())for s in(label,listed))
  a,b=([w for w in s if w not in _GENERIC]for s in(x,y))
- # the whole label counts too: American International Group has no word of its own
  return any(len(w)>1 for w in set(a)&set(b))or bool(a)and''.join(b).startswith(''.join(a))or bool(x)and x==y[:len(x)]
 def listings(fetch):a=[{k:v[_bo]for k,v in b.items()}for b in json.loads(fetch(SPARQL+_cr+urllib.parse.quote(_d4%' '.join('wd:'+i for i in _a2))).decode())[_aj][_bT]];_du(len(a)>=1000,f'ZH_NAMES_LISTINGS_TOO_FEW {len(a)}',RuntimeError);return a
 def _a1(f,c,h,j,d,b=None,seconds=420.):
- # one request per title, about 0.8 s: 800 of them did not fit into the caller's 600 s, and nothing was written then. The other titles come next time
  a=0;l=object();end=time.monotonic()+seconds
  for e in(t for t in f if not((g:=c.get(t))and j-g.get('at',0)<_E)):
-  if a>=d or time.monotonic()>end or(([c.__setitem__(e,k)for k in[{'tw':TAG.sub('',i or'').strip()or None,'at':j}]],a:=a+1,b and a%200==0 and b(c),time.sleep(.05))if(i:=_jk(lambda:json.loads(h(_b9+'?action=parse&prop=displaytitle&format=json&formatversion=2&variant=zh-tw&page='+urllib.parse.quote(e)).decode()).get('parse',{}).get('displaytitle'),l))is not l else None,False)[-1]:break
+  if a>=d or time.monotonic()>end or(([c.__setitem__(e,k)for k in[{'tw':TAG.sub('',i or'').strip()or None,'at':j}]],a:=a+1,b and a%200==0 and b(c),time.sleep(.05))if(i:=_jk(lambda:json.loads(h(_b9+_PC['s1t']+urllib.parse.quote(e)).decode()).get('parse',{}).get('displaytitle'),l))is not l else None,False)[-1]:break
  return a
 def _s(f=OFFICIAL):
  a={}
  for e in json.loads(f.read_text(_aT))[_aS]:
-  for d,b,c,g in[(_V(e[_aa],e[_av]),_C(e['name_zh'])or e.get('source')=='EN'and e['name_zh'][:40],str(e.get('source')or _aL),str(e.get('source_url','')))]:_du(not(not d or not b or not g.startswith('https://')or c not in(_aL,_ak,'EN')or c==_ak and not g.startswith('https://zh.wikipedia.org/')),f"ZH_OFFICIAL_ENTRY_INVALID {e.get('symbol')}");a[d]=[b,c]
+  for d,b,c,g in[(_V(e[_aa],e[_av]),_C(e['name_zh'])or e.get('source')=='EN'and e['name_zh'][:40],str(e.get('source')or _aL),str(e.get('source_url','')))]:_du(not(not d or not b or not g.startswith('https://')or c not in(_aL,_ak,'EN')or c==_ak and not g.startswith(_PC['s1j'])),f"ZH_OFFICIAL_ENTRY_INVALID {e.get('symbol')}");a[d]=[b,c]
  return a
 _ky=lambda p:_ca(lambda:{listing_key(s):[v['n'],'EN']for s,v in _eh(p.parent/'universe_prices/latest.json')['payload'][_aS].items()if _7(v,dict)and _7(v.get('n'),str)and v['n']},{})
 def names_for(symbols,identity_path=None,names_path=None,official_path=None):
  keys={s:listing_key(s)for s in symbols};wanted=set(keys.values());bad=OSError,ValueError,KeyError,TypeError,AttributeError
  rows=_ca(lambda:[r for shard in json.loads((identity_path or _c5).read_bytes())[_aC].values()for r in shard[_u]if row_key(r)in wanted],[],bad)
  names=_ca(lambda:{k:v[:2]for k,v in json.loads((names_path or _a3).read_bytes())[_aS].items()if k in wanted and _7(v,list)and v and _7(v[0],str)and v[0].strip()},{},bad)
- # a listed row has already accepted or rejected the Wikidata name; rows that disagree are ambiguous
  listed={}
  for r in rows:
   names.pop(row_key(r),None)
@@ -249,8 +241,8 @@ def _c7(m=_b6,p=None,a=None,i=800,d=None,g=None):
   k=x;h=y;b={n for n,s in h if s==_ak}or{n for n,_ in h};b=b&f[k]if len(b)>1 and len(b&f.get(k,set()))==1 else b
   if len(b)==1:n=next(iter(b));e[k]=[n,_ak if(n,_ak)in h else _aX,*sorted(labels.get((k,n),()))]
   else:u=u+1
- e.update(d if d is not None else _s());z={_ah:_c3,_ap:p.strftime(_aA),'sources':[{_v:_aL,_az:_ch},{_v:_ak,_az:'https://zh.wikipedia.org/ (zh-tw display title)'},{_v:_aX,_az:'https://www.wikidata.org/ (zh-tw/zh-hant label)'}],'stats':{'listings':len(o),'titles':len(j),_cy:q,_aS:len(e),'ambiguous_dropped':u},_aS:dict(sorted(e.items()))};return z,a
-_W=lambda b,a:atomic_write_bytes(b,json.dumps(a,ensure_ascii=False,separators=(',',':')).encode(),fsync_dir=False);WIKIDATA_FEED='wikidata-global-exchanges';WIKIDATA_VENUES={k:tuple(v)for k,v in(_IC.get('wikidata_venues')or{}).items()};WIKIDATA_QUERY=_IC.get('wikidata_query','');FEEDS[WIKIDATA_FEED]=SPARQL+_cr+urllib.parse.quote(WIKIDATA_QUERY%' '.join('wd:'+q for q in WIKIDATA_VENUES));OPTIONAL_FEEDS.add(WIKIDATA_FEED);MINIMUM_ROWS[WIKIDATA_FEED]=500;_D['query.wikidata.org']={_bi:_r,_bl:'application/sparql-results+json'};_R=_9('\\b(?:ETFs?|exchange[- ]traded|REITs?|Trust|Funds?|Preferred|Warrants?|Bonds?)\\b',re.I);_F={v:m[_bv]for m in cp.markets_registry().values()for v in m['venues']};_L=frozenset(m[_bv]for m in cp.markets_registry().values()if m[_bv])
+ e.update(d if d is not None else _s());z={_ah:_c3,_ap:p.strftime(_aA),'sources':[{_v:_aL,_az:_ch},{_v:_ak,_az:_PC['s1b']},{_v:_aX,_az:_PC['s1c']}],'stats':{'listings':len(o),'titles':len(j),_cy:q,_aS:len(e),'ambiguous_dropped':u},_aS:dict(sorted(e.items()))};return z,a
+_W=lambda b,a:atomic_write_bytes(b,json.dumps(a,ensure_ascii=False,separators=(',',':')).encode(),fsync_dir=False);WIKIDATA_FEED=_PC['sp'];WIKIDATA_VENUES={k:tuple(v)for k,v in(_IC.get('wikidata_venues')or{}).items()};WIKIDATA_QUERY=_IC.get('wikidata_query','');FEEDS[WIKIDATA_FEED]=SPARQL+_cr+urllib.parse.quote(WIKIDATA_QUERY%' '.join('wd:'+q for q in WIKIDATA_VENUES));OPTIONAL_FEEDS.add(WIKIDATA_FEED);MINIMUM_ROWS[WIKIDATA_FEED]=500;_D[_PC['sx']]={_bi:_r,_bl:_PC['sy']};_R=_9(_PC['sz'],re.I);_F={v:m[_bv]for m in cp.markets_registry().values()for v in m['venues']};_L=frozenset(m[_bv]for m in cp.markets_registry().values()if m[_bv])
 def _wd_ticker(raw,venue):a=raw.strip().upper();b,c,d=a.rpartition('.');a=b if c and'.'+d in _L else a;return a.lstrip('0').zfill(4)if venue is not None and venue[1]=='HK'and a.isdigit()else a
 _G=lambda a:(_F.get(str(a[1]).upper(),str(a[1]).upper()),str(a[0]).upper())
 def parse_wikidata_listings(raw):
