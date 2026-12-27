@@ -39,10 +39,15 @@ const isTrackRow: Rule = (r) =>
   isRecord(r) && /^\d{1,2}M$/.test(r.h) && inInt(r.n, 0, 1e6) && words(12)(r.status) &&
   ["avg", "bench", "win"].every((k) => orNull(percent)(r[k])) && (r.spy == null || percent(r.spy));
 
+const isQlibTrack: Rule = (q) =>
+  isRecord(q) && inInt(q.n, 0, 1e6) &&
+  ["ir", "mdd", "ic", "ric", "turn"].every((k) => q[k] == null || (isFiniteNum(q[k]) && Math.abs(q[k]) < 1e4));
+
 const isTrackRecord: Rule = (t) =>
   isRecord(t) && isRealDay(t.since) && isRealDay(t.d) && Array.isArray(t.rows) && t.rows.length > 0 &&
   t.rows.length <= 6 && t.rows.every(isTrackRow) &&
-  (t.p12 == null || (isRecord(t.p12) && inInt(t.p12.n, 0, 1e6) && words(12)(t.p12.status) && ["mae", "bias"].every((k) => t.p12[k] == null || percent(t.p12[k]))));
+  (t.p12 == null || (isRecord(t.p12) && inInt(t.p12.n, 0, 1e6) && words(12)(t.p12.status) && ["mae", "bias"].every((k) => t.p12[k] == null || percent(t.p12[k])))) &&
+  (t.qlib == null || isQlibTrack(t.qlib));
 
 const HEALTH_LABEL: Record<string, string> = { ok: "正常", soon: CC.w0, stale: CC.w1, fail: "異常" };
 const isHealthRow: Rule = (r) =>
@@ -187,20 +192,32 @@ const accuracy = (tr: any) => {
     ? tF(CC.t16,p.mae,p.bias == null ? "" : p.bias === 0 ? CC.wl : tF(CC.tz,p.bias > 0 ? "高估" : "低估",Math.abs(p.bias)),p.status,p.n)
     : tF(CC.tt,monthsLater(tr.since, 12));
 };
+const qlibTrackLine = (tr: any): string | null => {
+  const q = tr?.qlib;
+  if (!isRecord(q)) return null;
+  const parts = [
+    isFiniteNum(q.ic) ? `IC ${q.ic >= 0 ? "+" : ""}${q.ic.toFixed(3)}` : "",
+    isFiniteNum(q.ric) ? `RankIC ${q.ric >= 0 ? "+" : ""}${q.ric.toFixed(3)}` : "",
+    isFiniteNum(q.ir) ? `資訊比 IR ${q.ir.toFixed(2)}` : "",
+    isFiniteNum(q.mdd) ? `最大回撤 ${q.mdd.toFixed(1)}%` : "",
+    isFiniteNum(q.turn) ? `平均換手 ${Math.round(q.turn * 100)}%` : "",
+  ].filter(Boolean);
+  return parts.length ? `Qlib 風險評估：${parts.join("｜")}` : null;
+};
 const TRACK_NOTE = bnkCatalog.ts_ui.track_note;
 
 export function trackRecordMessages(tr: any, text = false): any[] {
   if (!tr) return [{ type: "text", text: "選股成績：本輪封存未收錄這份紀錄，下一輪發布（台北 09:00／17:00／01:00）後再查。" }];
   const rows = tr.rows.map((r: any) => [tF(CC.tu,months(r.h)), ...trackDetail(tr, r)[0]!]) as [string, string, string][];
-  const scope = tF(CC.tv,tr.since,tr.d);
-  if (text) return [{ type: "text", text: [tF(CC.tw,scope), ...rows.map((r) => r.join("｜")), tF(CC.tx,accuracy(tr)), TRACK_NOTE].join("\n") }];
+  const scope = tF(CC.tv,tr.since,tr.d), ql = qlibTrackLine(tr);
+  if (text) return [{ type: "text", text: [tF(CC.tw,scope), ...rows.map((r) => r.join("｜")), tF(CC.tx,accuracy(tr)), ...(ql ? [ql] : []), TRACK_NOTE].join("\n") }];
   return flexCarousel(shortAltText(CC.wy, tr.d), [bubble(
     hdrBox([rowBox([chip(CC.wz), uiText(CC.w10, "xs", T.headerMuted, { flex: 1, gravity: "center" })]), uiText(CC.w11, "xl", T.headerText, BOLD), uiText(scope, "xs", T.headerMuted)]),
     paperBox([
       ...rows.map(([label, value, note]) => uiBox([
         rowBox([uiText(label, "sm", T.ink, { ...BOLD, flex: 3 }), uiText(value, "lg", signColor(value), { ...BOLD, align: "end", flex: 2 })]),
         footnote(note)], { spacing: "xs", backgroundColor: T.soft, cornerRadius: "md", paddingAll: "md" })),
-      uiBox([uiText(CC.w12, "sm", T.ink, BOLD), uiText(accuracy(tr), "xs")], { spacing: "xs" }),
+      uiBox([uiText(CC.w12, "sm", T.ink, BOLD), uiText(accuracy(tr), "xs"), ...(ql ? [footnote(ql)] : [])], { spacing: "xs" }),
       footnote(TRACK_NOTE),
     ]),
     footBox([rowBox([detailsButton("Top20", "Top20"), menuAction(CC.w17, "選單")]), disclosureLine([CC.w18, CC.w13])]),

@@ -547,7 +547,7 @@ def refresh_numbers(inp,day,out):
    if c:a.update(gate_reason=c.get(_N),eligible=False)
    continue
   a.pop(_dh,None);a.update(score=round(c[_E],6),basis=c[_aK],**{k:c[k]for k in(_ay,_W,_aJ,_az,_R,_P,_K18)if k in c})
-  for k,v in(_J,c.get(_J)),(_V,c.get(_V)),(_bk,c.get(_bk)),*((f,None if(x:=_FF(c.get(f)))is None else round(x,4))for f in(_K,_T,_O)),(_aC,c.get(_aC)if _Af(c.get(_aC),dict)else a.get(_aC)):
+  for k,v in(_J,c.get(_J)),(_V,c.get(_V)),(_bk,c.get(_bk)),*((f,None if(x:=_FF(c.get(f)))is None else round(x,4))for f in(_K,_T,_O)),*((f,_FF(c.get(f)))for f in(_a5,_by,_bx,_bj,_bb,"roic","iroic",_c0,_PC['s78'],"net_cash_usd","ev_to_gp",_PC['s6s'])),(_aC,c.get(_aC)if _Af(c.get(_aC),dict)else a.get(_aC)):
    if v is None:a.pop(k,None)
    else:a[k]=v
   d.append(a)

@@ -369,11 +369,14 @@ def global_deep(report,deep,syms,extras,sr,bars,tickers,prices=None):
  for k in(_M,_a7,_av):
   for m in ad.get(k)or():
    if _Q(m,dict)and m.get(_c)and(bm:={fk:round(fv,4 if fk in('roic','iroic','owner_fcf_margin')else 2)for fk in _bf_ks if(fv:=finite_float(m.get(fk)))is not None}):bf_m.setdefault(str(m[_c]).upper(),bm)
+ import qlib_quant as _qq;ql_cs=_qq.cs_serenity_buffett_composite(list(ad.get(_av)or ad.get(_M)or()));ql_ks=('z','pct','r2','rsv','corr','roc20','tag')
+ _mk_ql=lambda s,br:(lambda a,c:{k:v for k,v in{**c,**a}.items()if k in ql_ks and v is not None}or None)(_qq.alpha158_snapshot(br)or{},ql_cs.get(s)or{})
  for s in syms:
   b=[r for r in bars.get(s)or()if _Q(r,list)and len(r)>=2];d=str(b[-1][0])if b else'';pr=ps.get(s)if _Q(ps.get(s),dict)else{};qc=pr.get(_z);px=[float(f'{v*cf[1]:.6g}'),cf[0],f'{d[:4]}-{d[4:6]}-{d[6:8]}'if d.isdigit()else d[:10]]if b and(v:=pos_float(b[-1][1]))and(cf:=pub.quote_currency(s,qc))else None;px=nw.get(s)or px or([float(f'{v*cf[1]:.6g}'),cf[0],str(pr.get(_A))[:10]]if pr.get(_aL)=='QUOTED'and(v:=pos_float(pr.get(_aV)))and _ymd(str(pr.get(_A)or'')[:10])and(cf:=pub.quote_currency(s,qc))else None)
-  if g:={k:v for k,v in{**({'mkt':'US'}if'.'not in s else{}),**e.get(s,{}),'nm':e.get(s,{}).get('nm')or _clean_ind((z.get(s)or[0])[0],D),'sr':(sr or{}).get(s),'px':px,'bf':bf_m.get(s)}.items()if v not in(None,'')}:f[s]={**f.get(s,{}),**g}
+  if g:={k:v for k,v in{**({'mkt':'US'}if'.'not in s else{}),**e.get(s,{}),'nm':e.get(s,{}).get('nm')or _clean_ind((z.get(s)or[0])[0],D),'sr':(sr or{}).get(s),'px':px,'bf':bf_m.get(s),'ql':_mk_ql(s,b)}.items()if v not in(None,'')}:f[s]={**f.get(s,{}),**g}
  for s in tickers:
   if s in bf_m and not(f.get(s)or{}).get('bf'):f[s]={**f.get(s,{}),'bf':bf_m[s]}
+  if not(f.get(s)or{}).get('ql')and(qv:=_mk_ql(s,[r for r in bars.get(s)or()if _Q(r,list)and len(r)>=2])):f[s]={**f.get(s,{}),'ql':qv}
   if(v:=finite_float(qy.get(s)))is not None and abs(v)<10000:f[s]={_B:round(v,4),**f.get(s,{})}
  return f if pub.build_company_deep(report,f,tickers)else deep
 def main():

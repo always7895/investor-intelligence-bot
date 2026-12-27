@@ -228,9 +228,28 @@ def summarize(records, book, today):
             errors = [[x['p12'] / 100 - o['names'][x['s']] for x in r['rows'] if 'p12' in x and x['s'] in o['names']]
                       for r, o in done]
     flat = [e for es in errors for e in es]
-    return {'since': records[0]['d'] if records else None, 'd': today.isoformat(), 'rows': rows,
-            'p12': {'n': len(flat), 'mae': pct([abs(e) for e in flat]), 'bias': pct(flat),
-                    'status': '可參考' if sum(map(bool, errors)) >= MIN_RECORDS else '觀察中'}}
+    import qlib_quant as qq
+    ql = {'n': 0, 'ir': None, 'mdd': None, 'ic': None, 'ric': None, 'turn': None}
+    if len(records) >= 2:
+        turns = [1.0 - len({x['s'] for x in records[i]['rows']} & {x['s'] for x in records[i - 1]['rows']}) / max(1, len(records[i]['rows'])) for i in range(1, len(records))]
+        ql['turn'] = round(sum(turns) / len(turns), 3)
+    d1 = [(r, o) for r in records if (end := add_months(date.fromisoformat(r['d']), HORIZONS[0])) + timedelta(SETTLE_DAYS) <= today and (o := outcome(r, end, book))['usd'] is not None]
+    if len(d1) >= 3:
+        ra = qq.risk_analysis([o['usd'] for _, o in d1], n_periods=12, mode='product')
+        ql.update(n=len(d1), ir=ra['ir'], mdd=None if ra['max_dd'] is None else round(100 * ra['max_dd'], 1))
+        ics = [qq.signal_ic_analysis({x['s']: x['p12'] for x in r['rows'] if 'p12' in x}, o['names']) for r, o in d1]
+        v_ic = [x['ic'] for x in ics if x['ic'] is not None]
+        v_ric = [x['rank_ic'] for x in ics if x['rank_ic'] is not None]
+        if v_ic:
+            ql['ic'] = round(sum(v_ic) / len(v_ic), 3)
+        if v_ric:
+            ql['ric'] = round(sum(v_ric) / len(v_ric), 3)
+    out = {'since': records[0]['d'] if records else None, 'd': today.isoformat(), 'rows': rows,
+           'p12': {'n': len(flat), 'mae': pct([abs(e) for e in flat]), 'bias': pct(flat),
+                   'status': '可參考' if sum(map(bool, errors)) >= MIN_RECORDS else '觀察中'}}
+    if ql['n'] >= 3 or ql['turn'] is not None:
+        out['qlib'] = ql
+    return out
 
 
 def open_book(root):
