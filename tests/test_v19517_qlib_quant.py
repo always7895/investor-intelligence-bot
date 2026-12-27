@@ -254,3 +254,23 @@ def test_icir_summary_boundaries_and_precision():
         assert qq.icir_summary(bad) is None
     mixed = qq.icir_summary([None, True, False, float("nan"), float("inf"), -float("inf"), 1.5, -1.5, "0.2", -1, 1])
     assert mixed == {"n": 2, "ic_mean": 0.0, "ic_std": 1.4142, "icir": 0.0, "pos_ratio": 0.5}
+
+
+def test_alpha158_7col_bars_cache_uses_adj_close_and_col3_volume():
+    """Regression test (v19.5.18): 7-col bars_cache [dt, close, adj_close, vol, o, h, l] must read col[3] volume (not col[2] adj_close)."""
+    # Rising prices with falling volume -> corr MUST be strongly negative (NOT +1.0 from adj_close!)
+    bars_7col = [
+        [20260101 + i, 100.0 + i * 2.0, 100.0 + i * 2.0, 5_000_000 - i * 120_000, 99.0 + i * 2.0, 101.0 + i * 2.0, 98.0 + i * 2.0]
+        for i in range(30)
+    ]
+    snap = qq.alpha158_snapshot(bars_7col)
+    assert snap is not None
+    assert snap["corr"] is not None and snap["corr"] < -0.95
+    assert snap["tag"] != "量價齊揚趨勢"
+    # Verify split-adjusted adj_close (col[2]) is preferred over unadjusted close (col[1])
+    split_bars = [
+        [20260101 + i, (400.0 if i < 15 else 100.0), 100.0 + i * 0.5, 1_000_000, 100.0, 101.0, 99.0]
+        for i in range(30)
+    ]
+    s_snap = qq.alpha158_snapshot(split_bars)
+    assert s_snap is not None and s_snap["roc20"] > 0.0 and s_snap["r2"] > 0.99

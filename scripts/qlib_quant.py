@@ -178,11 +178,16 @@ def alpha158_snapshot(bars: list[Any]) -> dict[str, Any] | None:
     for row in bars[-65:]:
         if not isinstance(row, (list, tuple)) or len(row) < 2:
             continue
-        c = cp.pos_float(row[1])
+        if len(row) >= 4:
+            # bars_cache 7-col format: [date, close, adj_close, volume, open, high, low]
+            c = cp.pos_float(row[2]) or cp.pos_float(row[1])
+            v = _FF(row[3])
+        else:
+            c = cp.pos_float(row[1])
+            v = _FF(row[2]) if len(row) == 3 else None
         if c is None:
             continue
         closes.append(c)
-        v = _FF(row[2]) if len(row) >= 3 else None
         if v is None or v < 0.0:
             has_vol = False
         else:
