@@ -242,6 +242,10 @@ def summarize(records, book, today):
         v_ric = [x['rank_ic'] for x in ics if x['rank_ic'] is not None]
         if v_ic:
             ql['ic'] = round(sum(v_ic) / len(v_ic), 3)
+            ic_s = qq.icir_summary(v_ic)
+            if ic_s is not None:
+                ql['icir'] = ic_s['icir']
+                ql['icp'] = ic_s['pos_ratio']
         if v_ric:
             ql['ric'] = round(sum(v_ric) / len(v_ric), 3)
     out = {'since': records[0]['d'] if records else None, 'd': today.isoformat(), 'rows': rows,

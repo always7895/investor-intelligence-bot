@@ -41,7 +41,7 @@ const isTrackRow: Rule = (r) =>
 
 const isQlibTrack: Rule = (q) =>
   isRecord(q) && inInt(q.n, 0, 1e6) &&
-  ["ir", "mdd", "ic", "ric", "turn"].every((k) => q[k] == null || (isFiniteNum(q[k]) && Math.abs(q[k]) < 1e4));
+  ["ir", "mdd", "ic", "ric", "icir", "icp", "turn"].every((k) => q[k] == null || (isFiniteNum(q[k]) && Math.abs(q[k]) < 1e4));
 
 const isTrackRecord: Rule = (t) =>
   isRecord(t) && isRealDay(t.since) && isRealDay(t.d) && Array.isArray(t.rows) && t.rows.length > 0 &&
@@ -198,6 +198,7 @@ const qlibTrackLine = (tr: any): string | null => {
   const parts = [
     isFiniteNum(q.ic) ? `IC ${q.ic >= 0 ? "+" : ""}${q.ic.toFixed(3)}` : "",
     isFiniteNum(q.ric) ? `RankIC ${q.ric >= 0 ? "+" : ""}${q.ric.toFixed(3)}` : "",
+    isFiniteNum(q.icir) ? `ICIR ${q.icir >= 0 ? "+" : ""}${q.icir.toFixed(2)}${isFiniteNum(q.icp) ? `（勝率${Math.round(q.icp * 100)}%）` : ""}` : "",
     isFiniteNum(q.ir) ? `資訊比 IR ${q.ir.toFixed(2)}` : "",
     isFiniteNum(q.mdd) ? `最大回撤 ${q.mdd.toFixed(1)}%` : "",
     isFiniteNum(q.turn) ? `平均換手 ${Math.round(q.turn * 100)}%` : "",

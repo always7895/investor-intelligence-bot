@@ -407,3 +407,143 @@ def topk_dropout_plan(
         "voluntary_swaps": swaps,
         "turnover": round(turnover, 4),
     }
+
+
+def reverse_dcf_implied_growth(
+    ev_to_fcf: Any,
+    wacc: float = 0.10,
+    g_term: float = 0.03,
+    years: int = 5,
+) -> float | None:
+    """Solve 2-stage DCF multiple M(g) = ev_to_fcf for 5Y market-implied FCF CAGR g in [-0.50, 1.50]."""
+    m = cp.pos_float(ev_to_fcf)
+    r = _FF(wacc)
+    gt = _FF(g_term)
+    if (
+        m is None
+        or not (0.5 <= m <= 500.0)
+        or r is None
+        or gt is None
+        or r <= gt
+        or gt <= -0.5
+        or not isinstance(years, int)
+        or isinstance(years, bool)
+        or not (1 <= years <= 15)
+    ):
+        return None
+
+    def _mult(g: float) -> float:
+        ratio = (1.0 + g) / (1.0 + r)
+        pv = 0.0
+        cur = 1.0
+        for _ in range(years):
+            cur *= ratio
+            pv += cur
+        tv = cur * (1.0 + gt) / (r - gt)
+        return pv + tv
+
+    lo, hi = -0.50, 1.50
+    if m < _mult(lo) or m > _mult(hi):
+        return None
+    for _ in range(52):
+        mid = 0.5 * (lo + hi)
+        if _mult(mid) < m:
+            lo = mid
+        else:
+            hi = mid
+    res = round(0.5 * (lo + hi), 4) + 0.0
+    return res if math.isfinite(res) else None
+
+
+def forensic_quality_score(metrics: dict[str, Any] | None) -> dict[str, Any] | None:
+    """Deterministic Piotroski-inspired 9-point financial health & accrual quality check."""
+    if not isinstance(metrics, dict) or not metrics:
+        return None
+    checks: list[bool] = []
+    roic = _FF(metrics.get("roic"))
+    iroic = _FF(metrics.get("iroic"))
+    ni = _FF(metrics.get("ni"))
+    ofcf = _FF(metrics.get("owner_fcf_margin"))
+    fcfm = _FF(metrics.get("fcf_margin"))
+    fcf_ni = _FF(metrics.get("fcf_ni"))
+    sloan = _FF(metrics.get("sloan_accrual"))
+    gm = _FF(metrics.get("gross_margin"))
+    yoy = _FF(metrics.get("yoy"))
+    nc = _FF(metrics.get("net_cash_usd"))
+    nd_ebit = _FF(metrics.get("net_debt_ebit"))
+    icov = _FF(metrics.get("interest_coverage"))
+    sy = _FF(metrics.get("shares_yoy"))
+
+    if roic is not None:
+        checks.append(roic > 0.0)
+    elif ni is not None:
+        checks.append(ni > 0.0)
+    if ofcf is not None:
+        checks.append(ofcf > 0.0)
+    elif fcfm is not None:
+        checks.append(fcfm > 0.0)
+    if fcf_ni is not None:
+        checks.append(fcf_ni >= 0.80)
+    elif sloan is not None:
+        checks.append(sloan <= 0.05)
+    if gm is not None:
+        checks.append(gm >= 0.35)
+    if yoy is not None:
+        checks.append(yoy >= 0.10)
+    if nc is not None:
+        checks.append(nc >= 0.0)
+    elif nd_ebit is not None:
+        checks.append(nd_ebit <= 1.5)
+    if icov is not None:
+        checks.append(icov >= 5.0)
+    elif nc is not None and nc >= 0.0:
+        checks.append(True)
+    if sy is not None:
+        checks.append(sy <= 0.02)
+    if roic is not None or iroic is not None:
+        checks.append((roic is not None and roic >= 0.15) or (iroic is not None and iroic >= 0.15))
+
+    n = len(checks)
+    if n < 4:
+        return None
+    f = sum(1 for c in checks if c)
+    ratio = f / n
+    grade = "強健" if ratio >= 0.78 else ("穩健" if ratio >= 0.56 else ("警戒" if ratio >= 0.34 else "脆弱"))
+    return {"f": f, "n": n, "grade": grade}
+
+
+def committee_synthesis(
+    serenity_ok: bool | None,
+    buffett_ok: bool | None,
+    qlib_ok: bool | None,
+    forensic_ok: bool | None,
+    hv60: Any = None,
+    veto: bool = False,
+) -> dict[str, Any] | None:
+    """TradingAgents-style 4-lens synthesis (Serenity-first) + volatility-targeted risk tier."""
+    hv = cp.pos_float(hv60)
+    if hv is not None and hv >= 10.0:
+        hv = None
+    risk_tier = (
+        None
+        if hv is None
+        else ("低波核心" if hv < 0.25 else ("標準波動" if hv < 0.45 else ("高波控倉" if hv < 0.70 else "極高波警戒")))
+    )
+    if veto:
+        return {"v": 0, "t": 4, "cv": "Serenity 否決", "rt": "觀察避開"}
+    lenses = [x for x in (serenity_ok, buffett_ok, qlib_ok, forensic_ok) if isinstance(x, bool)]
+    t = len(lenses)
+    if t < 2:
+        return {"v": 0, "t": 0, "cv": None, "rt": risk_tier} if risk_tier else None
+    v = sum(1 for x in lenses if x)
+    if serenity_ok is False and v >= t - 1:
+        lbl = f"成長未達 {v}/{t}"
+    elif v == t:
+        lbl = f"四維共振 {v}/{t}" if t == 4 else f"多維共振 {v}/{t}"
+    elif v >= t - 1 and v >= 2:
+        lbl = f"多維偏多 {v}/{t}"
+    elif v * 2 >= t:
+        lbl = f"訊號分歧 {v}/{t}"
+    else:
+        lbl = f"防禦觀察 {v}/{t}"
+    return {"v": v, "t": t, "cv": lbl, "rt": risk_tier}
