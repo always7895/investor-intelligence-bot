@@ -352,11 +352,16 @@ def _r2_copy(mx,prices):
   if _Q(m,dict)and m.get('r2')==_D and _ymd(hs:=str(h or'')[:10])and _ymd(a:=str(r.get(_A))[:10])and 0<=(ds:=(D0(a)-D0(hs)).days)<730:m['r2']=_SU['f8'].format(hs[:7],max(1,min(23,round(ds/30.4375))))
  return mx
 def _ma(prices):
- c={}
+ m={}
  for s,r in((prices or{}).get(_ak)or{}).items():
-  g={'TAIWAN':'亞','JAPAN':'亞','KOREA':'亞','HK':'亞','EUROPE':'歐','UK':'歐','SWEDEN':'歐'}.get(yts.symbol_market_currency(s)[0])
-  if g and _Q(r,dict)and _ymd(d:=str(r.get(_A))[:10]):c.setdefault(g,[]).append(d)
- return{g:max(set(v),key=lambda d:(v.count(d),d))for g,v in c.items()}
+  mkt=yts.symbol_market_currency(s)[0]
+  g={'TAIWAN':'亞','JAPAN':'亞','KOREA':'亞','HK':'亞','CHINA_SHANGHAI':'亞','CHINA_SHENZHEN':'亞','EUROPE':'歐','UK':'歐','SWEDEN':'歐'}.get(mkt)
+  if g and _Q(r,dict)and _ymd(d:=str(r.get(_A))[:10]):m.setdefault((g,mkt),[]).append(d)
+ o={}
+ for(g,mkt),v in m.items():
+  d=max(set(v),key=lambda x:(v.count(x),x))
+  if g not in o or d>o[g]:o[g]=d
+ return o
 def _ma_txt(mr,a):p=[(g,d)for g,d in sorted(mr.items())if d>a];return p and(''.join(g for g,_ in p)+' '+p[0][1][5:].replace('-','/')if len({d for _,d in p})==1 else' '.join(g+' '+d[5:].replace('-','/')for g,d in p))
 def global_deep(report,deep,syms,extras,sr,bars,tickers,prices=None):
  e,f={},dict(deep or{});ps=prices.get(_ak)if _Q(prices,dict)and _Q(prices.get(_ak),dict)else{}

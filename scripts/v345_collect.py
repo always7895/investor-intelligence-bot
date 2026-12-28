@@ -711,7 +711,7 @@ def heal_stale_caches(root,now,*,runner=_g,tw_bulk=None,seconds=_Z):
  if not(root/'config/taifex-stock-option-underlyings-v1.json').is_file():pass
  elif t.is_file()and(now.timestamp()-t.stat().st_mtime<10800 or _try(lambda:str(_rj(t)[_bk][0][_gg])>=n,False,Exception)):b[_gb]=_az
  else:d=runner([sys.executable,'-B',str(root/'scripts/fetch_public_source_observations.py'),'--fetch','--source',_PC['sud'],_de,str(t)],root,_Z,_N());b[_gb]=_ab if d==0 else f'FAILED:{d}'
- if _gb in b:b[_PC['stn']]=_try(lambda:collect_taifex_underlyings(root,now=now),_aJ,Exception)
+ if _gb in b:b[_PC['stn']]=_try(lambda:collect_taifex_underlyings(root,now=now),_aJ,Exception);b['taifex_pcr_inst']=_try(lambda:collect_taifex_pcr_inst(root,now=now),_aJ,Exception)
  if(root/'scripts/build_market_quotes_options.py').is_file():import build_market_quotes_options as mq;u=_b(root,root/'data/cache/options_universe.json');b['options_universe']=_ab if _try(lambda:mq.collect(['u'],lambda _:mq._h9(now,u,max_age_hours=24.),time.monotonic()+180)['u']['us'],None,Exception)else _aJ
  return b
 def refresh_revenue_consensus(root,now,*,runner=_g):
@@ -1148,7 +1148,7 @@ def canonical_fpi_currency(facts,ticker=None,default='USD'):
       if _7(r,dict)and r.get(_ah)in m351.FORMS and r.get(_aj)and _bj in r and _ur(r.get(_au))is not None:e=str(r[_aj]);d.setdefault(e,set()).add(a);f[a]=f.get(a,0)+1;c[a]=max(c.get(a,''),e)
  if not f:return default,[]
  b=max(c.values());h=f'{int(b[:4])-1}{b[4:]}'if b[:4].isdigit()else'';return max(f,key=lambda u:(c[u]>=h,f[u],c[u],u!='USD')),['CURRENCY_MIX_QUARANTINE']if any(len(m)>1 for m in d.values())else[]
-_n1=frozenset((_dP,_bU,_PC['se9'],_PC['sea'],'www.taifex.com.tw'));TWSE_MONTHLY_URL=_PC['sry'];TPEX_MONTHLY_URL=_PC['srz'];_b6=(_cp,'Revenue'),(_cp,_PC['sml']);_d3={'ASX':1122411,'CCJ':1009001,'NBIS':1513845,'POET':1437424,'TSM':1046179};_k7=.22;_l6=12000000;_c=0.;_i1={**{n:i for i,n in enumerate(tuple(_PC['svg'].split()),1)},**{n:i for i,n in enumerate(tuple(_PC['svh'].split()),1)},'sept':9};_a2={1:('01-01','03-31'),2:('04-01','06-30'),3:('07-01','09-30'),4:('10-01','12-31')}
+_n1=frozenset((_dP,_bU,_PC['se9'],_PC['sea'],'www.taifex.com.tw','openapi.taifex.com.tw'));TWSE_MONTHLY_URL=_PC['sry'];TPEX_MONTHLY_URL=_PC['srz'];_b6=(_cp,'Revenue'),(_cp,_PC['sml']);_d3={'ASX':1122411,'CCJ':1009001,'NBIS':1513845,'POET':1437424,'TSM':1046179};_k7=.22;_l6=12000000;_c=0.;_i1={**{n:i for i,n in enumerate(tuple(_PC['svg'].split()),1)},**{n:i for i,n in enumerate(tuple(_PC['svh'].split()),1)},'sept':9};_a2={1:('01-01','03-31'),2:('04-01','06-30'),3:('07-01','09-30'),4:('10-01','12-31')}
 def fpi_issuers(root):
  import core_primitives as active_pool,global_universe as pit_store,sec_core_b33 as sec_b33
  if(h:=active_pool.load(root))is None:return dict(_d3)
@@ -1277,6 +1277,27 @@ def collect_taifex_underlyings(root,fetch_fn=None,now=None):
  p=Path(root)/'data/cache/taifex_underlyings_latest.json';now=now or datetime.now(_eg)
  if p.is_file()and now.timestamp()-p.stat().st_mtime<7*86400:return _az
  _req(len(m:=parse_taifex_stock_lists((fetch_fn or _pb)(TAIFEX_LISTS).decode(_cq,_bg)))>=20,'TAIFEX_STOCK_LISTS_SHORT');atomic_write_json(p,{_bb:_PC['sts'],_be:_iso(now),_aH:TAIFEX_LISTS,_PC['s9b']:m});return f'OK:{len(m)}'
+TAIFEX_PCR_URL='https://openapi.taifex.com.tw/v1/PutCallRatio'
+TAIFEX_INST_URL='https://openapi.taifex.com.tw/v1/MarketDataOfMajorInstitutionalTradersDetailsOfOptionsContractsBytheDate'
+def _ymd8(raw):
+ s=str(raw or'').strip().replace('/','').replace('-','')
+ return f'{s[:4]}-{s[4:6]}-{s[6:8]}'if len(s)==8 and s.isdigit()and _ji(f'{s[:4]}-{s[4:6]}-{s[6:8]}')else None
+def collect_taifex_pcr_inst(root,fetch_fn=None,now=None):
+ p=Path(root)/'data/cache/taifex-pcr-inst-latest.json';now=now or datetime.now(_eg)
+ if p.is_file()and now.timestamp()-p.stat().st_mtime<6*3600:return _az
+ get=fetch_fn or _pb;out={'generated_at':_iso(now)}
+ pcr_rows=_try(lambda:json.loads(get(TAIFEX_PCR_URL).decode(_cq,_bg)),None,Exception)
+ if isinstance(pcr_rows,list):
+  for r in sorted((x for x in pcr_rows if isinstance(x,dict)and _ymd8(x.get('Date'))),key=lambda x:_ymd8(x.get('Date')),reverse=True):
+   v=cp.pos_float(r.get('PutCallOIRatio%')or r.get('PutCallVolumeRatio%'),allow_str=True)
+   if v is not None and 0<v<10000:out['date']=_ymd8(r['Date']);out['pcr']=round(v/100.,4);break
+ inst_rows=_try(lambda:json.loads(get(TAIFEX_INST_URL).decode(_cq,_bg)),None,Exception)
+ if isinstance(inst_rows,list):
+  for r in sorted((x for x in inst_rows if isinstance(x,dict)and x.get('ContractCode')=='臺指選擇權'and'外資'in str(x.get('Item')or'')and _ymd8(x.get('Date'))),key=lambda x:_ymd8(x.get('Date')),reverse=True):
+   vs=[cp.finite_float(str(r.get(k)or'').replace(',',''),allow_str=True)for k in('OpenInterest(Net)','OpenInterest(Long)','OpenInterest(Short)')]
+   if all(v is not None for v in vs):out['inst']={'d':_ymd8(r['Date']),'f_net':int(vs[0]),'f_call':int(vs[1]),'f_put':int(vs[2])};out.setdefault('date',_ymd8(r['Date']));break
+ if'pcr'not in out and'inst'not in out:return _aJ
+ atomic_write_json(p,out);return f"OK:{out.get('date','')}"
 _i9='config/news-radar-v1.json';_b7='V352_NEWS_RADAR_V1';_f3=2*1024*1024;_o3=_PC['ss5'];_A=_PC['ss6'];_v1=_as(_PC['ssq']);_s7=_as(_PC['ssr']);_v5=_as(_PC['sss']);_v2=_as(_PC['sst']);_t9=frozenset(tuple(_PC['sua'].split()));_DAY=_as('^\\d{4}-\\d{2}-\\d{2}\\.json$');_q0=frozenset(_PC['ssu']);_Bound=type('_Bound',(Exception,),{});load_config=lambda root:_rj(Path(root)/_i9);_v3=lambda a:_fb(a)[:12];_dt=cp.parse_utc_flex;_k4=lambda a,b:Path(a)/(_fb(b)[:32]+'.json');_m6=lambda b,e,a,d:_try(lambda:c if(f:=_n((c:=_rj(_k4(b,e))).get('at')))is not None and 0<=(d-f).total_seconds()<=a*36e2 else None,None,(OSError,ValueError,AttributeError));_k6=lambda b,c,now,a:atomic_write_json(_k4(b,c),{'at':_iso(now),**a})
 def _m1(d):
  a=d.encode();b=[];i=0
