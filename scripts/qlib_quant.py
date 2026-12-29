@@ -1,12 +1,4 @@
-"""Deterministic quantitative primitives inspired by microsoft/qlib (MIT).
-
-Pure stdlib math, strict point-in-time, fail-closed on NaN/Inf/bool/insufficient data.
-Provides:
-- Cross-sectional RobustZScoreNorm (MAD) & CSRankNorm (qlib/data/dataset/processor.py)
-- Alpha158 deterministic price-volume regime factors (qlib/contrib/data/loader.py)
-- Signal IC / RankIC / ICIR & risk_analysis (qlib/contrib/evaluate.py)
-- TopkDropoutStrategy turnover-controlled portfolio selection (qlib/contrib/strategy/signal_strategy.py)
-"""
+"""Deterministic Qlib-inspired quant primitives (stdlib math, strict PIT, fail-closed)."""
 from __future__ import annotations
 
 import math
@@ -132,15 +124,18 @@ def cs_serenity_buffett_composite(members: list[dict[str, Any]]) -> dict[str, di
 
 
 def _ols_r2_beta(ys: list[float]) -> tuple[float | None, float | None, float | None]:
-    """OLS slope/last, R^2 in [0, 1], and normalized residual over window ys."""
     n = len(ys)
     if n < 5 or ys[-1] <= 0.0:
         return None, None, None
     mx = (n - 1) * 0.5
     my = sum(ys) / n
-    sxx = sum((i - mx) ** 2 for i in range(n))
-    syy = sum((y - my) ** 2 for y in ys)
-    sxy = sum((i - mx) * (y - my) for i, y in enumerate(ys))
+    sxx = n * (n * n - 1) / 12.0
+    syy = 0.0
+    sxy = 0.0
+    for i, y in enumerate(ys):
+        dy = y - my
+        syy += dy * dy
+        sxy += (i - mx) * dy
     if sxx <= 0.0:
         return None, None, None
     beta = sxy / sxx
@@ -148,9 +143,31 @@ def _ols_r2_beta(ys: list[float]) -> tuple[float | None, float | None, float | N
     if syy <= 1e-18:
         return 0.0, 0.0, 0.0
     r2 = max(0.0, min(1.0, (sxy * sxy) / (sxx * syy)))
-    pred_last = my + beta * (n - 1 - mx)
-    resi = (ys[-1] - pred_last) / ys[-1]
+    resi = (ys[-1] - (my + beta * (n - 1 - mx))) / ys[-1]
     return beta_norm, r2, resi
+
+
+def hv60_from_bars(bars: list[Any], window: int = 60) -> float | None:
+    """Annualized historical volatility (decimal) from PIT daily bars."""
+    if not isinstance(bars, list) or len(bars) < 21:
+        return None
+    closes: list[float] = []
+    for row in bars[-(window + 5):]:
+        if isinstance(row, (list, tuple)) and len(row) >= 2:
+            c = (cp.pos_float(row[2]) or cp.pos_float(row[1])) if len(row) >= 4 else cp.pos_float(row[1])
+            if c is not None:
+                closes.append(c)
+    if len(closes) < 21:
+        return None
+    seg = closes[-(window + 1):]
+    lrs = [math.log(b / a) for a, b in zip(seg, seg[1:])]
+    n = len(lrs)
+    if n < 20:
+        return None
+    mu = sum(lrs) / n
+    var = sum((x - mu) ** 2 for x in lrs) / (n - 1)
+    hv = math.sqrt(var * 252.0)
+    return round(hv, 4) if (math.isfinite(hv) and 0.0 < hv < 10.0) else None
 
 
 def _pearson(xs: list[float], ys: list[float]) -> float | None:
@@ -311,22 +328,24 @@ def risk_analysis(returns: list[Any], n_periods: int = 252, mode: str = "product
     else:
         if any(r <= -1.0 for r in rs):
             return {"n": n, "ann_ret": None, "vol": None, "ir": None, "max_dd": -1.0, "calmar": None, "win": round(win, 4)}
-        eq = 1.0
-        peak = 1.0
+        log_eq = 0.0
+        log_peak = 0.0
         mdd = 0.0
         log_rs: list[float] = []
         for r in rs:
-            eq *= (1.0 + r)
-            log_rs.append(math.log1p(r))
-            if eq > peak:
-                peak = eq
-            dd = (eq / peak) - 1.0
+            lr = math.log1p(r)
+            log_rs.append(lr)
+            log_eq += lr
+            if log_eq > log_peak:
+                log_peak = log_eq
+            dd = math.expm1(log_eq - log_peak)
             if dd < mdd:
                 mdd = dd
-        mean_r = (eq ** (1.0 / n)) - 1.0
-        ml = sum(log_rs) / n
+        ml = log_eq / n
+        mean_r = math.expm1(ml) if ml < 700.0 else math.inf
         std_r = math.sqrt(sum((x - ml) ** 2 for x in log_rs) / (n - 1))
-        ann_ret = (eq ** (n_periods / n)) - 1.0
+        ann_log = ml * n_periods
+        ann_ret = math.expm1(ann_log) if ann_log < 700.0 else math.inf
         vol = std_r * math.sqrt(n_periods)
     ir = (mean_r / std_r * math.sqrt(n_periods)) if std_r > 1e-12 else None
     calmar = (ann_ret / abs(mdd)) if mdd < -1e-12 else None
@@ -415,7 +434,7 @@ def reverse_dcf_implied_growth(
     g_term: float = 0.03,
     years: int = 5,
 ) -> float | None:
-    """Solve 2-stage DCF multiple M(g) = ev_to_fcf for 5Y market-implied FCF CAGR g in [-0.50, 1.50]."""
+    """Solve 2-stage DCF multiple M(g) = ev_to_fcf for 5Y implied FCF CAGR in [-0.50, 1.50]."""
     m = cp.pos_float(ev_to_fcf)
     r = _FF(wacc)
     gt = _FF(g_term)
@@ -424,6 +443,7 @@ def reverse_dcf_implied_growth(
         or not (0.5 <= m <= 500.0)
         or r is None
         or gt is None
+        or r <= 0.0
         or r <= gt
         or gt <= -0.5
         or not isinstance(years, int)
@@ -432,26 +452,42 @@ def reverse_dcf_implied_growth(
     ):
         return None
 
-    def _mult(g: float) -> float:
-        ratio = (1.0 + g) / (1.0 + r)
+    inv_r = 1.0 / (1.0 + r)
+    tv_k = (1.0 + gt) / (r - gt)
+
+    def _mult_and_deriv(g: float) -> tuple[float, float]:
+        q = (1.0 + g) * inv_r
         pv = 0.0
+        dpv = 0.0
         cur = 1.0
-        for _ in range(years):
-            cur *= ratio
+        for k in range(1, years + 1):
+            dpv += k * cur
+            cur *= q
             pv += cur
-        tv = cur * (1.0 + gt) / (r - gt)
-        return pv + tv
+        tv = cur * tv_k
+        dtv = (years * (cur / q) * tv_k) if q > 0.0 else 0.0
+        return pv + tv, (dpv + dtv) * inv_r
 
     lo, hi = -0.50, 1.50
-    if m < _mult(lo) or m > _mult(hi):
+    f_lo, _ = _mult_and_deriv(lo)
+    f_hi, _ = _mult_and_deriv(hi)
+    if m < f_lo or m > f_hi:
         return None
-    for _ in range(52):
-        mid = 0.5 * (lo + hi)
-        if _mult(mid) < m:
-            lo = mid
+    x = 0.5 * (lo + hi)
+    for _ in range(24):
+        fx, dfx = _mult_and_deriv(x)
+        diff = fx - m
+        if abs(diff) <= 1e-11:
+            break
+        if diff < 0.0:
+            lo = x
         else:
-            hi = mid
-    res = round(0.5 * (lo + hi), 4) + 0.0
+            hi = x
+        nx = x - diff / dfx if dfx > 1e-15 else 0.5 * (lo + hi)
+        x = nx if lo < nx < hi else 0.5 * (lo + hi)
+        if hi - lo <= 1e-10:
+            break
+    res = round(x, 4) + 0.0
     return res if math.isfinite(res) else None
 
 

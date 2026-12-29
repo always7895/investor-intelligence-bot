@@ -17,7 +17,7 @@ def fx_usd(raw_ccy,fx_rates):
 def connect(path=_ch,*,readonly=False):
  a=c=None
  try:
-  if((a:=sqlite3.connect(_ch))if str(path)==_ch else(p:=Path(path),[cp.assert_no_reparse(s,err="GLOBAL_PIT_UNSAFE_PATH")for s in(p,p.with_name(p.name+_bH),p.with_name(p.name+"-shm"))],a:=sqlite3.connect("file://"+(""if(b:=p.resolve().as_posix()).startswith("/")else"/")+quote(b,safe="/:")+"?mode=ro",uri=True)if readonly else(p.parent.mkdir(parents=True,exist_ok=True),c:=sqlite3.connect(str(p)),c.execute(_cD),c.execute(_cy))[1]),[a.execute(f"PRAGMA {x}")for x in("busy_timeout=5000","cache_size=-65536","temp_store=MEMORY",*((_PC['sdh'],)if str(path)!=_ch else()))],not readonly)[-1]:
+  if((a:=sqlite3.connect(_ch))if str(path)==_ch else(p:=Path(path),[cp.assert_no_reparse(s,err="GLOBAL_PIT_UNSAFE_PATH")for s in(p,p.with_name(p.name+_bH),p.with_name(p.name+"-shm"))],a:=sqlite3.connect("file://"+(""if(b:=p.resolve().as_posix()).startswith("/")else"/")+quote(b,safe="/:")+"?mode=ro",uri=True)if readonly else(p.parent.mkdir(parents=True,exist_ok=True),c:=sqlite3.connect(str(p)),c.execute(_cD),c.execute(_cy))[1]),[a.execute(f"PRAGMA {x}")for x in("busy_timeout=5000","cache_size=-65536","temp_store=MEMORY",*(("mmap_size=268435456",_PC['sdh'])if str(path)!=_ch else()))],not readonly)[-1]:
    if(e:={r[1]for r in a.execute(_PC['sd3'])})and _cW not in e:
     with a:a.execute(_PC['scn']);a.executescript(SCHEMA);a.execute(_PC['sco']);a.execute(_PC['scp'])
    else:a.executescript(SCHEMA)

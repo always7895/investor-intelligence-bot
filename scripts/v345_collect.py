@@ -613,7 +613,7 @@ def sync_tw_official_daily_prices(root,fetch_fn=None,today=None,now=None):
  import build_price_shards as t05;t=str(today or _W().date())[:10];rows=[];er={}
  for f,sx,ck,ks in('twse-day-all',_U5,'Code',_PC['stj']),(_0,_bw,_p,_PC['stk']):
   try:
-   g=fetch_fn or(lambda u:t05.default_http_fetch(u)[0])
+   g=fetch_fn or t05.http_get
    for r in t05.tw_rows(f!=_0 and t05.twse_csv(g)or g(t05.FEEDS[f][1])):
     o,h,l,c,v=(t05.number(r.get(k))for k in ks.split());d=t05._e1(r.get('Date'));p=lambda x:x if x and x>0 else c
     if re.fullmatch(_TWC,s:=str(r.get(ck)or'').strip())and c and c>0 and D1(d)and d<=t and t05.bar_final('TAIWAN',d,now or _W()):rows.append({_K18:s+sx,_gg:d,'open':p(o),_5:p(h),'low':p(l),'close':c,_1:c,_6:max(v or 0.,0.),'ccy':_by})

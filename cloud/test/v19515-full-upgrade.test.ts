@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { noEventText, withEvents } from "../src/v213/card-extras";
 import {
   asxCard,
@@ -221,22 +221,28 @@ describe("v19.5.15 Track D Worker full upgrade", () => {
   });
 
   it("resolveGlobalOptionsLive returns Stockholm off-hours notice, 30d HV OTM table, and ADR strike conversion", async () => {
-    // Empty snapshot triggers Stockholm off-hours explanation on Saturday (2026-12-26)
-    const emptyKv = { get: async () => null };
-    const env = { PUBLIC_CACHE: emptyKv, V342_GLOBAL_LIVE_ENABLED: "false" };
-    const msgs = await resolveGlobalOptionsLive(env, { typed: "ABB.ST", period: "monthly", explicit: true, label: "每月期權", isText: true });
-    expect(toPlain(msgs)).toContain("斯德哥爾摩非盤中");
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-26T12:00:00Z"));
+    try {
+      // Empty snapshot triggers Stockholm off-hours explanation on Saturday (2026-12-26)
+      const emptyKv = { get: async () => null };
+      const env = { PUBLIC_CACHE: emptyKv, V342_GLOBAL_LIVE_ENABLED: "false" };
+      const msgs = await resolveGlobalOptionsLive(env, { typed: "ABB.ST", period: "monthly", explicit: true, label: "每月期權", isText: true });
+      expect(toPlain(msgs)).toContain("斯德哥爾摩非盤中");
 
-    // Non-covered market (JP) renders 30d +-0.5/1.0/1.5 sigma reference table + HV20/HV60 regime
-    const ts = Array.from({ length: 80 }, (_, i) => Math.floor(Date.now() / 1000) - (80 - i) * 86400);
-    const cl = ts.map((_, i) => 2500 * (1 + 0.02 * Math.sin(i / 3) + i * 0.001));
-    const jpFetch = async (u: string) => u.includes("/v8/finance/chart/")
-      ? new Response(JSON.stringify({ chart: { result: [{ meta: { currency: "JPY", regularMarketPrice: 2700, shortName: "Toyota", regularMarketTime: ts.at(-1) }, timestamp: ts, indicators: { quote: [{ close: cl, volume: ts.map(() => 1e6) }], adjclose: [{ adjclose: cl }] } }] } }), { status: 200 })
-      : new Response("{}", { status: 404 });
-    const jpMsgs = await resolveGlobalOptionsLive({ PUBLIC_CACHE: emptyKv, V342_GLOBAL_LIVE_ENABLED: "true", GLOBAL_LIVE_FETCH: jpFetch }, { typed: "7203.T", period: "monthly", explicit: true, label: "每月期權", isText: true });
-    const jpTxt = toPlain(jpMsgs);
-    expect(jpTxt).toContain("30 日等效價外參考");
-    expect(jpTxt).toContain("波動率體制");
-    expect(typeof v342MacroLineAnswer).toBe("function");
+      // Non-covered market (JP) renders 30d +-0.5/1.0/1.5 sigma reference table + HV20/HV60 regime
+      const ts = Array.from({ length: 80 }, (_, i) => Math.floor(Date.now() / 1000) - (80 - i) * 86400);
+      const cl = ts.map((_, i) => 2500 * (1 + 0.02 * Math.sin(i / 3) + i * 0.001));
+      const jpFetch = async (u: string) => u.includes("/v8/finance/chart/")
+        ? new Response(JSON.stringify({ chart: { result: [{ meta: { currency: "JPY", regularMarketPrice: 2700, shortName: "Toyota", regularMarketTime: ts.at(-1) }, timestamp: ts, indicators: { quote: [{ close: cl, volume: ts.map(() => 1e6) }], adjclose: [{ adjclose: cl }] } }] } }), { status: 200 })
+        : new Response("{}", { status: 404 });
+      const jpMsgs = await resolveGlobalOptionsLive({ PUBLIC_CACHE: emptyKv, V342_GLOBAL_LIVE_ENABLED: "true", GLOBAL_LIVE_FETCH: jpFetch }, { typed: "7203.T", period: "monthly", explicit: true, label: "每月期權", isText: true });
+      const jpTxt = toPlain(jpMsgs);
+      expect(jpTxt).toContain("30 日等效價外參考");
+      expect(jpTxt).toContain("波動率體制");
+      expect(typeof v342MacroLineAnswer).toBe("function");
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

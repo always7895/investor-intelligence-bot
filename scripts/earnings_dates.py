@@ -236,13 +236,95 @@ def run(root, now, fetch=_yahoo):
     return f"FAILED:{error}" if error else "OK"
 
 
+def _next_weekday(d):
+    while d.weekday() >= 5:
+        d += timedelta(1)
+    return d
+
+
+def _pit_est_dates(root, today, missing):
+    out = {}
+    if not missing:
+        return out
+    tw_deadlines = ((3, 31), (5, 15), (8, 14), (11, 14))
+    for s in missing:
+        if s.endswith((".TW", ".TWO")):
+            cands = [_next_weekday(date(y, m, d)) for y in (today.year, today.year + 1) for m, d in tw_deadlines]
+            nxt = next((d for d in cands if d >= today), None)
+            if nxt:
+                out[s] = {"ed": nxt.isoformat(), "es": 1}
+    rem = [s for s in missing if s not in out and "." in s]
+    if not rem:
+        return out
+    try:
+        import global_universe as gu
+        conn = gu.open_runtime_store(Path(root))
+        if conn is not None:
+            try:
+                ph = ",".join("?" * len(rem))
+                for sym, fd, pe in conn.execute(
+                    f"SELECT symbol, MAX(filed_date), MAX(period_end) FROM fundamentals_pit WHERE symbol IN ({ph}) GROUP BY symbol",
+                    rem,
+                ):
+                    anchor = _day(fd) or (_day(pe) + timedelta(45) if _day(pe) else None)
+                    if anchor is None:
+                        continue
+                    est = anchor
+                    for _ in range(12):
+                        if est >= today:
+                            break
+                        est += timedelta(91)
+                    est = _next_weekday(est)
+                    if today <= est <= today + timedelta(HORIZON_DAYS):
+                        out[str(sym).upper()] = {"ed": est.isoformat(), "es": 1}
+            finally:
+                gu.close_safely(conn)
+    except Exception:
+        pass
+    return out
+
+
+def _valid_ed(entry, today):
+    if not isinstance(entry, dict):
+        return None
+    ed_str = entry.get("ed")
+    if not isinstance(ed_str, str) or len(ed_str) != 10:
+        return None
+    d = _day(ed_str)
+    if d is None or d.isoformat() != ed_str or not (0 <= (d - today).days <= HORIZON_DAYS):
+        return None
+    return d.isoformat()
+
+
+def merge_pit_ed(yahoo_rows, pit_rows, today):
+    if type(today) is not date:
+        return {}
+    out = {}
+    for rows, force_est in ((yahoo_rows, False), (pit_rows, True)):
+        if not isinstance(rows, dict):
+            continue
+        items = sorted(
+            ((str(sym).strip().upper(), sym, entry) for sym, entry in rows.items() if isinstance(sym, str)),
+            key=lambda t: (t[0], t[1] != t[0], t[1]),
+        )
+        for key, _, entry in items:
+            if not key or key in out:
+                continue
+            ed_str = _valid_ed(entry, today)
+            if ed_str is not None:
+                out[key] = {"ed": ed_str, "es": 1 if force_est else int(bool(entry.get("es", 0)))}
+    return {k: out[k] for k in sorted(out)}
+
+
 def fields(root, now):
-    today, filed, out = now.astimezone(timezone.utc).date(), last_reports(root), {}
+    today, filed, yahoo = now.astimezone(timezone.utc).date(), last_reports(root), {}
     for symbol, row in _rows(_read(root, OUTPUT)).items():
         day, seen = _day(row[0]), _day(row[3])
         if day >= today and not _is_last_report(day, filed.get(symbol)):
-            out[symbol] = {"ed": row[0], "es": int(row[1] != 0 or (today - seen).days > UNSEEN_DAYS)}
-    return out
+            yahoo[symbol] = {"ed": row[0], "es": int(row[1] != 0 or (today - seen).days > UNSEEN_DAYS)}
+    yahoo = merge_pit_ed(yahoo, {}, today)
+    miss = [s for s in names(root)[:MAX_NAMES] if "." in s and s not in yahoo]
+    return merge_pit_ed(yahoo, _pit_est_dates(root, today, miss), today)
 
 
 def main():

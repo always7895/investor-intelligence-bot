@@ -672,7 +672,7 @@ def collect(root: Path, now: datetime, *, fetch=None, cache_dir: Path | None = N
     filers = {s: ciks[t] for s in names if (t := s if "." not in s else str((listings.get(s) or {}).get("adr") or "")) in ciks}
     fetch = fetch or offslot._j(root, offslot.SecRateLimiter(), offslot._r(), offslot.SEC_LOCK_WAIT_SECONDS)
     state = refresh_filings(root, filers, now, fetch, max_requests, stop)
-    nonus_no_sec = [s for s in names if "." in s and (s not in filers or not (state.get(s) or {}).get("accn"))]
+    nonus_no_sec = [s for s in names if ("." in s and (s not in filers or not (state.get(s) or {}).get("accn"))) or ("." not in s and s in filers and filing_fields(root, state.get(s), now.date())[0]["pr"] is None)]
     g_path = root / STORE / "global_profiles.json"
     use_g = enable_global or global_fetch is not None or g_path.is_file() or (root / _PC['s5m']).is_dir()
     g_rows = refresh_global_profiles(root, nonus_no_sec, now, fetch_info=global_fetch or _yahoo_asset_profile) if (enable_global or global_fetch is not None) else (dict((cp.safe_read_json(g_path) or {}).get("rows") or {}) if g_path.is_file() else {})
@@ -684,10 +684,10 @@ def collect(root: Path, now: datetime, *, fetch=None, cache_dir: Path | None = N
     for s in names:
         if s in filers:
             fields, fl, proof = filing_fields(root, state.get(s), now.date())
-            if use_g and (("." in s and fields["pr"] is None) or fields["cu"] is None):
-                fb = nonus_profile_fields(s, g_rows.get(s) if "." in s else None, tw_biz.get(s) if "." in s else None, roles.get(s) if "." in s else None, c_cust.get(s), p_cust.get(s), id_inds.get(s) if "." in s else None)
+            if use_g and (fields["pr"] is None or fields["cu"] is None):
+                fb = nonus_profile_fields(s, g_rows.get(s), tw_biz.get(s) if "." in s else None, roles.get(s), c_cust.get(s), p_cust.get(s), id_inds.get(s))
                 if fb:
-                    if "." in s and fields["pr"] is None and fb["pr"]: fields = {**fields, "pr": fb["pr"], "prR": None}
+                    if fields["pr"] is None and fb["pr"]: fields = {**fields, "pr": fb["pr"], "prR": None}
                     if fields["cu"] is None and fb["cu"]: fields = {**fields, "cu": fb["cu"], "cuR": None}
         else:
             fb = nonus_profile_fields(s, g_rows.get(s), tw_biz.get(s), roles.get(s), c_cust.get(s), p_cust.get(s), id_inds.get(s)) if (use_g and "." in s) else None

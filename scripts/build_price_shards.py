@@ -6,11 +6,13 @@ _P0=cp.py_cat()
 D0=json.loads
 def http_get(url):
  if url.startswith(LSE_API):return lse_post(url)
+ import gzip as _gz
  for a in range(3):
   try:
-   with opener_for(url)(urllib.request.Request(url,headers={_cW:_a0,'Accept':_P0['s4i']}),timeout=120)as r:return r.read()
-  except http.client.IncompleteRead as b:
-   if a!=2:time.sleep(3)
+   with opener_for(url)(urllib.request.Request(url,headers={_cW:_a0,'Accept':_P0['s4i'],'Accept-Encoding':'gzip'}),timeout=60)as r:
+    raw=r.read();return _gz.decompress(raw)if raw[:2]==b'\x1f\x8b'else raw
+  except(http.client.IncompleteRead,http.client.HTTPException,TimeoutError,urllib.error.URLError)as b:
+   if a!=2:time.sleep(1.5*(a+1))
    else:raise b
 number=lambda value:finite_float(str(value if value is not None else'').replace('$','').replace(',','').replace('%','').strip(),allow_str=True);_e1=lambda v:d if(m:=_fl(_P0['s3x'],str(v or'').strip()))and _hm(d:=f'{int(m[1])+1911*(len(m[1])<4)}-{m[3]}-{m[4]}')else None;_X=lambda b,a:None if b is None or a is None or b-a<=0 else round(a/(b-a)*100,3);_T=lambda a:f'{m.group(3)}-{_d6[m.group(1)]:02d}-{int(m.group(2)):02d}'if(m:=re.search(_P0['s3y'],str(a or'')))and m.group(1)in _d6 else None
 TWSE_CSV=_P0['s2r']

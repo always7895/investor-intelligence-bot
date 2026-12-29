@@ -394,12 +394,12 @@ def discovery_radar(cand,live,cfg):
   if d>=i and f>=b and not ub or a<(ms if bl and qf and mb>0 and c.get(_N)in(None,_D)else float(rc.get("min_score",50.))):continue
   e.append((a,g,d,f))
  e.sort(key=lambda p:(-p[0],p[1]));j=[]
- for l,(a,g,d,f)in enumerate(e[:int(rc.get(_aM,20))],1):c=cand[g];h={k:c.get(k)for k in RADAR_KEYS};h.update(symbol=g,rank=l,score=a,revenue_ttm_usd=d,adv_usd=f);h[_P]=sorted(c.get(_P)or());h["pool_exit_reason"]=c.get(_N);h["risk_tags"]=["SMALL_CAP_DISCOVERY"]*(d<i)+["LIQUIDITY_TIER_B"]*(f<b);j.append(h)
+ for l,(a,g,d,f)in enumerate(e[:int(rc.get(_aM,20))],1):c=cand[g];h={k:c.get(k)for k in RADAR_KEYS};h.update(symbol=g,rank=l,score=a,revenue_ttm_usd=d,adv_usd=f,**{k:c[k]for k in(_bj,"roic","iroic",_c0,_PC['s78'],"net_cash_usd","ev_to_gp",_PC['s6s'])if _FF(c.get(k))is not None});h[_P]=sorted(c.get(_P)or());h["pool_exit_reason"]=c.get(_N);h["risk_tags"]=["SMALL_CAP_DISCOVERY"]*(d<i)+["LIQUIDITY_TIER_B"]*(f<b);j.append(h)
  return j
 _bnk_cat=lambda:cp.stat_memo(ROOT/_aH/"bottleneck-search-catalog-v1.json",_STAT_CACHE,8,lambda p:frozenset(str(it[0]).upper()for t in(cp.safe_read_json(p)or{}).get("topics")or()for it in t.get("leaders")or()if _Af(it,list)and it),frozenset())
 def _bw_rows(cand):
  if not _Af(cand,dict):return[]
- bc=_bnk_cat();r=lambda s,c:{_A:s,_E:round(float(c[_E]),2),_K:round(float(c[_K]),4),_T:c.get(_T),**({_O:round(float(sy),4)}if(sy:=_FF(c.get(_O)))is not None else{}),_J:c.get(_J),_aB:c.get(_aB),_ay:c.get(_ay),_df:(c.get(_aC)or{}).get(_df),**({_aV:_Z}if c.get(_bS)else{})};ok=lambda c:_Af(c,dict)and(c.get(_R)or c.get(_N)in RADAR_EXITS)and _FF(c.get(_K))is not None and _FF(c.get(_E))is not None;return[r(s,cand[s])for s in sorted(bc)if ok(cand.get(s))]+[{**r(s,c),"auto":True}for s,c in sorted(cand.items(),key=lambda kv:(-(_FF(kv[1].get(_E))or 0.),kv[0]))if s not in bc and ok(c)and(c.get(_J)=="HARDWARE_SUPPLY_BOTTLENECK"or c.get(_az)and c.get(_J)!="BIOTECH_PHARMA_MEDTECH")and str(c.get(_aB)or"")!="3861"][:45]
+ bc=_bnk_cat();r=lambda s,c:{_A:s,_E:round(float(c[_E]),2),_K:round(float(c[_K]),4),_T:c.get(_T),**({_O:round(float(sy),4)}if(sy:=_FF(c.get(_O)))is not None else{}),**{k:c[k]for k in(_bj,"roic","iroic",_c0,_PC['s78'],"net_cash_usd","ev_to_gp",_PC['s6s'])if _FF(c.get(k))is not None},_J:c.get(_J),_aB:c.get(_aB),_ay:c.get(_ay),_df:(c.get(_aC)or{}).get(_df),**({_aV:_Z}if c.get(_bS)else{})};ok=lambda c:_Af(c,dict)and(c.get(_R)or c.get(_N)in RADAR_EXITS)and _FF(c.get(_K))is not None and _FF(c.get(_E))is not None;return[r(s,cand[s])for s in sorted(bc)if ok(cand.get(s))]+[{**r(s,c),"auto":True}for s,c in sorted(cand.items(),key=lambda kv:(-(_FF(kv[1].get(_E))or 0.),kv[0]))if s not in bc and ok(c)and(c.get(_J)=="HARDWARE_SUPPLY_BOTTLENECK"or c.get(_az)and c.get(_J)!="BIOTECH_PHARMA_MEDTECH")and str(c.get(_aB)or"")!="3861"][:45]
 def _s1_label(rows,inp):
  for r in rows if hasattr(inp,"root")else():
   r.pop(_PC['s75'],None)
