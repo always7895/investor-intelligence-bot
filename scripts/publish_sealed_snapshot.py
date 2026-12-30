@@ -262,10 +262,10 @@ def _a6(a,C,l,*,b=None):
  if not _Q(C.get('fm'),list)and(d:=sorted((r for r in next(iter(m._cands(a,'cfo',True,unit=b)),[])if m._fy(r)),key=lambda r:r[_c]))and(I:=next((r for r in next(iter(m._cands(a,'capex',True,unit=b)),[])if m._fy(r)and r[_c]==d[-1][_c]),None))and(E:=next((v for e,v in K if e==d[-1][_c]),None))and E>0 and(l-_d(d[-1][_c])).days<=_m:h['f']=[round((d[-1][_u]-I[_u])/E*100,1),'Y',d[-1][_c]]
  if not _Q(C.get('pc'),list)and(M:=_U(a,_F,b,False))and c and c[0]>0 and(E:=next((t for i in f if(t:=m._ttm(i,(n:=max(M[0],key=lambda r:r[_c]))[_c]))is not None),None))and E[0]>0 and n[_u]>=0 and abs((_d(E[1])-_d(n[_c])).days)<=100:h['d']=[round(n[_u]/E[0]*365,1),'T',n[_c]]
  return h
-def add_yahoo_caps(quotes,prices,fund):
+def add_yahoo_caps(quotes,prices,fund,adr_ratios=None):
  for t,v in(quotes or{}).items():
-  q=v.get('q')if _Q(v,dict)else None;a=(fund or{}).get(t);c=((prices or{}).get(_aC)or{}).get(t)
-  if q and'mc'not in q and a and _Q(c,dict)and(b:=max(((d[-1][0],d[-1][1])for d in(_rows(a,'quarterlyOrdinarySharesNumber'),_rows(a,'annualOrdinarySharesNumber'))if d and d[-1][1]>0),default=None))and(e:=_n(c.get('price_usd'))):q['mc'],q['ms']=round(e*b[1]),'Y'
+  q=v.get('q')if _Q(v,dict)else None;a=(fund or{}).get(t);c=((prices or{}).get(_aC)or{}).get(t);ar=cp.pos_float((adr_ratios or{}).get(str(t).upper()))or 1.
+  if q and'mc'not in q and a and _Q(c,dict)and(b:=max(((d[-1][0],d[-1][1])for d in(_rows(a,'quarterlyOrdinarySharesNumber'),_rows(a,'annualOrdinarySharesNumber'))if d and d[-1][1]>0),default=None))and(e:=_n(c.get('price_usd'))):q['mc'],q['ms']=round(e*b[1]/ar),'Y'
  return quotes
 adr_parents=lambda root:_w(lambda:{str(v['adr']).upper():str(k).upper()for k,v in json.loads((Path(root)/_bg).read_text(_ao))['listings'].items()if str(k).upper().endswith(('.TW','.TWO'))},{})
 def build(universe,index,mx_all,fund,tw,today,load=None,parents=None,fx=None):

@@ -499,14 +499,21 @@ def forensic_quality_score(metrics: dict[str, Any] | None) -> dict[str, Any] | N
     roic = _FF(metrics.get("roic"))
     iroic = _FF(metrics.get("iroic"))
     ni = _FF(metrics.get("ni"))
+    if ni is None:
+        ni = _FF(metrics.get("ni_ttm"))
+    ebit = _FF(metrics.get("ebit_ttm"))
     ofcf = _FF(metrics.get("owner_fcf_margin"))
     fcfm = _FF(metrics.get("fcf_margin"))
     fcf_ni = _FF(metrics.get("fcf_ni"))
+    if fcf_ni is None:
+        fcf_ni = _FF(metrics.get("cfo_to_ni"))
     sloan = _FF(metrics.get("sloan_accrual"))
     gm = _FF(metrics.get("gross_margin"))
     yoy = _FF(metrics.get("yoy"))
     nc = _FF(metrics.get("net_cash_usd"))
     nd_ebit = _FF(metrics.get("net_debt_ebit"))
+    if nd_ebit is None:
+        nd_ebit = _FF(metrics.get("nde"))
     icov = _FF(metrics.get("interest_coverage"))
     sy = _FF(metrics.get("shares_yoy"))
 
@@ -531,7 +538,7 @@ def forensic_quality_score(metrics: dict[str, Any] | None) -> dict[str, Any] | N
     elif nd_ebit is not None:
         checks.append(nd_ebit <= 1.5)
     if icov is not None:
-        checks.append(icov >= 5.0)
+        checks.append(icov >= 5.0 or (nc is not None and nc > 0.0 and (ebit is None or ebit > 0.0)))
     elif nc is not None and nc >= 0.0:
         checks.append(True)
     if sy is not None:

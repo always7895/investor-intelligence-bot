@@ -282,8 +282,11 @@ def compose(top20, cards, deep, report, root, now, prices, fund, *, index, tw=No
     known = {str(r['ticker']).upper() for r in report['universe']}
     both = {**report, 'universe': [*report['universe'], *({'ticker': s} for s in symbols if s not in known)]}
     inputs = li.build_inputs(both, root, now, prices, fund, index=index, tw=tw, load=load, bars_cache=bars_cache)
-    blocks = li.build_all(inputs, today)['blocks']
-    quotes = pub.add_yahoo_caps(pub.quote_map(prices, symbols, now) or {}, prices, fund)
+    need_blk = {s: inputs[s] for s in symbols if not (cards.get(s) or {}).get(_PC['s4v'])}
+    blocks = li.build_all(need_blk, today)['blocks'] if need_blk else {}
+    adr_doc = cp.safe_read_json(Path(root) / 'config/option-adr-map-v1.json') or {}
+    adr_r = {str(v['adr']).upper(): cp.pos_float(v.get('adr_ratio')) for v in (adr_doc.get('listings') or {}).values() if isinstance(v, dict) and v.get('adr') and cp.pos_float(v.get('adr_ratio'))}
+    quotes = pub.add_yahoo_caps(pub.quote_map(prices, symbols, now) or {}, prices, fund, adr_r)
     labels = (cp.safe_read_json(Path(__file__).resolve().parents[1] / 'config/v352-8k-items-v1.json') or {}).get('items') or {}
     profiles = cached_rows(root, PROFILE_FILE, now, PROFILE_MAX_DAYS)
     dates = cp.try_do(lambda: earnings_dates.fields(root, now), {}, (OSError, ValueError, TypeError, KeyError))

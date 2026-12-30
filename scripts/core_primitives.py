@@ -1,7 +1,7 @@
 from __future__ import annotations
 _C=isinstance
 _l,_u,_v,_x,_y,_z,_A,_B,_E,_G,_I,_J,_K,_L,_M,_N,_O,_P,_R,_S,_T,_V,_W,_aa,_ab,_ac,_ad,_af,_ag,_ai,_aj,_ak,_al,_am,_an,_ao,_ap,_aq,_ar,_as,_at,_au,_av,_aw,_ay,_az,_aA,_aC,_aD,_aE,_aF,_aG,_aH,_aI,_aJ,_aK,_aL,_aM,_aN,_aO,_aQ,_aR,_aS,_aT,_aU,_aV,_aW,_aZ,_a0,_a2,_a3,_a4,_a5,_a7,_a8,_a9,_bb,_bc,_be,_bg,_K14,_K18='end','start','val','filed','ifrs-full','vision_vl','utf-8','symbol','mode','reasoner','choice','base_url','probabilities','answers','type','derived','unit','noul','standalone_deterministic','model','capturers','status','engine','members','score','confidence','layers','scores','application/json','127.0.0.1','criteria','instructions','verdict','enabled','ram_gb','cached','role','data','%Y-%m-%dT%H:%M:%SZ','piccolo_model_dir','revenue_quarters','piccolo_server','piccolo_python','source_sha256','disk_installs','nemotron_gguf','llama_server','generated_at','quarter_end','waiting_tw','cpu_cores','yoy_prev','hardware','cfg_path','name_zh','venues','Accept','reason','ticker','NVIDIA-Nemotron-3.5-Decision-8B-Q4_K_M','InvestorIntelligence/Models','CUDA_VISIBLE_DEVICES','dual_complementary','PAYLOAD_TOO_LARGE','single_piccolo_vl','sec_core_reserve','canonical_suffix','discovery_radar','single_nemotron','annual_minus_9m','FILE_TOO_LARGE','waiting_global','card_complete','/proc/meminfo','Content-Type','URL_REFUSED','6m_minus_q2','User-Agent','chain_rank','其他細分產業','revenue','operands'
-import atexit,calendar,ctypes,email.utils,functools,gc,gzip,hashlib,io,ipaddress,json,math,os,platform,re,shutil,socket,sqlite3,ssl,stat,subprocess,tempfile,threading,time,urllib.error,urllib.parse,urllib.request,xml.etree.ElementTree as ET,zlib
+import atexit,calendar,copy,ctypes,email.utils,functools,gc,gzip,hashlib,io,ipaddress,json,math,os,platform,re,shutil,socket,sqlite3,ssl,stat,subprocess,tempfile,threading,time,urllib.error,urllib.parse,urllib.request,xml.etree.ElementTree as ET,zlib
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import suppress
 from datetime import date,datetime,timedelta,timezone
@@ -743,3 +743,13 @@ ABOVE_NORMAL=getattr(subprocess,'ABOVE_NORMAL_PRIORITY_CLASS',0)
 def raise_priority():
  if os.name=='nt':
   k=ctypes.WinDLL('kernel32');k.GetCurrentProcess.restype=ctypes.c_void_p;k.SetPriorityClass(ctypes.c_void_p(k.GetCurrentProcess()),ABOVE_NORMAL)
+class FrozenDict(dict):
+ def _ro(self,*a,**k):raise TypeError("read-only cached object")
+ def __deepcopy__(self,m):d={};m[id(self)]=d;d.update((copy.deepcopy(k,m),copy.deepcopy(v,m))for k,v in self.items());return d
+ __setitem__=__delitem__=pop=popitem=clear=update=setdefault=__ior__=_ro
+class FrozenList(list):
+ def _ro(self,*a,**k):raise TypeError("read-only cached object")
+ def __deepcopy__(self,m):l=[];m[id(self)]=l;l.extend(copy.deepcopy(x,m)for x in self);return l
+ __setitem__=__delitem__=append=extend=insert=pop=remove=clear=sort=reverse=__iadd__=__imul__=_ro
+def freeze_list(v):return FrozenList(freeze_list(x)if isinstance(x,list)else x for x in v)
+def freeze_hook(d):return FrozenDict({k:freeze_list(v)if isinstance(v,list)else v for k,v in d.items()})

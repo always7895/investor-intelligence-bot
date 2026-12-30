@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-import argparse,ctypes,json,os,re,shutil,sqlite3,stat,subprocess,sys,tempfile,time,uuid
+import argparse,ctypes,json,math,os,re,shutil,sqlite3,stat,subprocess,sys,tempfile,time,uuid
 from datetime import datetime,timezone
 from pathlib import Path
 from typing import NamedTuple
@@ -32,7 +32,7 @@ RULES=tuple(Rule(k,rt,fd,nm,kp,dy,INF if mx is None else mx,wy)for k,rt,fd,nm,kp
 
 DATABASES=tuple((k,rt,rel,tuple(stmts))for k,rt,rel,stmts in _RCFG.get('databases',()))
 
-COMPRESSED=(('install',_PC['slm']),('runtime',_PC['sb1']))
+COMPRESSED=(('install',_PC['slm']),('runtime',_PC['sb1']),('runtime','data/cache/nonsec_fundamentals'))
 
 
 def is_link(entry):
@@ -94,6 +94,44 @@ def protected(rule,base,folder):
     return set()
 
 
+def budget_plan(sizes_mb,protected_names,max_mb,keep=1):
+    if not isinstance(sizes_mb,(list,tuple)) or isinstance(keep,bool) or not isinstance(keep,int) or keep<0:
+        return []
+    if isinstance(max_mb,bool) or not isinstance(max_mb,(int,float)):
+        return []
+    try:
+        cap=float(max_mb)
+    except OverflowError:
+        cap=INF if max_mb>0 else -INF
+    if math.isnan(cap) or cap<=0.0:
+        return []
+    if math.isinf(cap):
+        return []
+    safe={n for n in protected_names if isinstance(n,str) and n} if isinstance(protected_names,(set,frozenset,list,tuple)) else set()
+    seen,gone,used,idx=set(),[],0.0,0
+    for row in sizes_mb:
+        if not isinstance(row,(list,tuple)) or len(row)!=2:
+            continue
+        name,raw=row
+        if not isinstance(name,str) or not name or name in seen or isinstance(raw,bool) or not isinstance(raw,(int,float)):
+            continue
+        try:
+            sz=float(raw)
+        except OverflowError:
+            continue
+        if not math.isfinite(sz) or sz<0.0:
+            continue
+        seen.add(name)
+        if idx<keep or name in safe:
+            used+=sz
+        elif used+sz>cap:
+            gone.append(name)
+        else:
+            used+=sz
+        idx+=1
+    return gone
+
+
 def plan(rule,base,now,strict=False,running=None):
     days=max(1.,rule.days/4) if strict and rule.days>1 else rule.days
     keep=min(rule.keep,10) if strict else rule.keep
@@ -117,7 +155,7 @@ def plan(rule,base,now,strict=False,running=None):
         safe|=set([p.name for _,p in items if version_of(p) not in(None,running)][:1])
     gone,total=[],0
     for n,(when,path) in enumerate(items):
-        size=path.stat().st_size
+        size=tree_bytes(path) if rule.max_mb<INF else path.stat().st_size
         old=not days or now-when>days*DAY
         full=total+size>rule.max_mb*MB and (n>0 or now-when>DAY)
         if n>=keep and path.name not in safe and (old or full):
@@ -178,11 +216,18 @@ def compact(path,statements,last_mb,stop):
     stamp=lambda:(path.stat().st_mtime_ns,path.stat().st_size,wal.exists())
     con=sqlite3.connect(path,timeout=5)
     try:
+        con.execute('PRAGMA busy_timeout=5000')
+        if wal.exists():
+            busy_wal=con.execute('PRAGMA wal_checkpoint(PASSIVE)').fetchone()
+            if busy_wal and busy_wal[0]:
+                return 0,last_mb
         con.set_progress_handler(lambda:int(stop()),100000)
         for sql in statements:
             con.execute(sql)
         con.commit()
         copy.unlink(missing_ok=True)
+        if wal.exists():
+            con.execute('PRAGMA wal_checkpoint(TRUNCATE)')
         mode=con.execute(_PC['slq']).fetchone()
         if not mode or str(mode[0]).lower()!='delete' or wal.exists():
             return 0,last_mb
@@ -283,12 +328,21 @@ def run(runtime,*,apply=False,in_collector=False,daily=False,seconds=900.,now=No
                 freed[key]=got
             except(OSError,ValueError,sqlite3.Error):
                 failed+=1
-    for root,name in COMPRESSED if apply and os.name=='nt' else ():
-        folder=where[root]/name
+    comp_dirs=[where[r]/n for r,n in COMPRESSED if r in where]
+    for sub in(_PC['sb1'],'data/cache/nonsec_fundamentals'):
+        comp_dirs+=[*where['install'].glob(f'V342.previous.*/{sub}'),*(where['backups'].glob(f'*/runtime/{sub}') if where['backups'].is_dir() else ())]
+    for folder in (comp_dirs if apply and os.name=='nt' else ()):
+        if stop():
+            break
         try:
-            if folder.is_dir() and not folder.stat().st_file_attributes&stat.FILE_ATTRIBUTE_COMPRESSED:
-                cp.assert_no_reparse(folder,check_file=False)
-                subprocess.run(['compact','/c',str(folder)],capture_output=True,timeout=60,check=True)
+            if folder.is_dir():
+                need=not (folder.stat().st_file_attributes&stat.FILE_ATTRIBUTE_COMPRESSED)
+                if not need:
+                    with os.scandir(folder) as it:
+                        need=any(not is_link(e) and not (e.stat(follow_symlinks=False).st_file_attributes&stat.FILE_ATTRIBUTE_COMPRESSED) for e in it)
+                if need:
+                    cp.assert_no_reparse(folder,check_file=False)
+                    subprocess.run(['compact','/c',f'/s:{folder}'],capture_output=True,timeout=max(60,int(end-time.monotonic())),check=True)
         except(OSError,ValueError,subprocess.SubprocessError):
             failed+=1
     if apply:

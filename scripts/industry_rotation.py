@@ -24,16 +24,7 @@ def assess_phase(signals,as_of,*,policy=None,scope=_aC,prior_phase=None):
   except _ThresholdUnavailable:op=None,["OPERATING_POLICY_THRESHOLD_UNAVAILABLE"],[]
   return(_T,[_PC['sfi']+", ".join(sorted(f))],[s for s in(o,aq)if s and s[_E]in f]),op
  (b,p,g),(y,t,ab)=decide(h);aj=next((d for f in(1-HYSTERESIS_BAND,1+HYSTERESIS_BAND)if(d:=decide({k:v*f if k.endswith(BAND_SUFFIXES)else v for k,v in h.items()}))[0][0]==prior_phase),None)if prior_phase not in(None,b)and b!=_T else None;([(b:=a0,p:=az,g:=ay,y:=ax,t:=aw,ab:=av)for(a0,az,ay),(ax,aw,av)in[aj]],p.append(f"hysteresis: {prior_phase} held within {HYSTERESIS_BAND:.0%} of policy thresholds"))if aj else None;aa=None if prior_phase is None else"HYSTERESIS_HOLD"if aj else"UNCHANGED"if b==prior_phase else"ACUTE_VETO"if b==_T else"VETO_CLEARED"if prior_phase==_T else"ADVANCE"if PHASES.index(b)>PHASES.index(prior_phase)else"REGRESS";x=bool(o and h[_cD]<=(o[_H]or 0)<h[_bG]or aq and h[_cm]<=(aq[_H]or 0)<h[_bx]);p.append(_PC['see'])if x else None;ar=lambda k:sorted((s for s in e if s[_E]==k),key=lambda s:(s[_D],s[_J]));mg,bl=ar(_bo),ar(_aJ);ac=[s for s in bl if s[_D]<bl[-1][_D]and s[_H]is not None];am=[at for at,au in(("BACKLOG_SLOWING",bool(bl)and(bl[-1][_L]==_aA or bool(ac)and bl[-1][_H]is not None and bl[-1][_H]<ac[-1][_H])),(_aZ,any(s[_E]==_aZ for s in e)),("MARGIN_CONTRACTION",bool(mg)and mg[-1][_L]==_aA))if au];ah,ak,ap,ad=_k(e,h,scope);z=min((_p(s,policy)for s in g),default=None);return{_D:q.isoformat(),"scope":scope,_A:b,"shortage_relieved":b==_aB,"dilution_overhang":x,_ah:list(policy[_c2]).index(b)+1,_a5:c(a),_be:c(m),_cu:c(l),"reasons":p,_PC['sdt']:sorted({s[_J]for s in g}),_PC['sdu']:sorted(s[_J]for s in an),_PC['sdv']:sorted(s[_J]for s in al),_dk:sorted({s[_J]for s in af if s[_D]>q}),_aR:z.isoformat()if z else None,_cn:policy[_cn],_PC['sdw']:y,"operating_reasons":t,_PC['sdx']:sorted({s[_J]for s in ab}),"financing_status":ah,_PC['sdy']:ak,_PC['sdz']:sorted(ap),_PC['se0']:ad,"transition_reason":aa,"acute_vetoes":sorted({s[_E]for s in g})if b==_T else[],_bJ:am}
-class _FrozenDict(dict):
- def _ro(self,*a,**k):raise TypeError("read-only")
- def __deepcopy__(self,m):return{k:copy.deepcopy(v,m)for k,v in self.items()}
- __setitem__=__delitem__=pop=popitem=clear=update=setdefault=__ior__=_ro
-class _FrozenList(list):
- def _ro(self,*a,**k):raise TypeError("read-only")
- def __deepcopy__(self,m):return[copy.deepcopy(x,m)for x in self]
- __setitem__=__delitem__=append=extend=insert=pop=remove=clear=sort=reverse=__iadd__=__imul__=_ro
-def _fl(v):return _FrozenList(_fl(x)if type(x)is list else x for x in v)
-def _fhook(d):return _FrozenDict((k,_fl(v)if type(v)is list else v)for k,v in d.items())
+_FrozenDict,_FrozenList,_fl,_fhook=cp.FrozenDict,cp.FrozenList,cp.freeze_list,cp.freeze_hook
 _CFG_C={}
 def load_config(path=CONFIG_PATH):
  p=Path(path);st=p.stat();k=str(p),st.st_mtime_ns,st.st_size
