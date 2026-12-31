@@ -160,7 +160,13 @@ def _M(d,b,g,f,a=_l):
  for t,c in b.items():e[company_shard_of(t,a)][t]={**c,**({'sr':dict(c['sr'])}if _Q(c.get('sr'),dict)else{})}
  j={VM_COMPANY_SHARD_KEYS[i]:{**d,'route':_J,_bI:i,_bK:a,_aJ:h,'evicted':{s:r for s,r in(f or{}).items()if company_shard_of(s,a)==i}}for i,h in enumerate(e)};_A(j,g,a);return j
 def build_company_view_models(report,*,report_sha256,option_index,zh_names=None,ladders=None,quotes=None,lookup=None,deep=None,metrics=None,u4=None,evicted=None,serenity=None):g=dict(report_sha256=report_sha256,option_index=option_index,zh_names=zh_names,evicted=evicted);_req(b:=_company_blobs(report,**g),_bh);a=(ladders,quotes,lookup,deep,metrics,serenity),(ladders,quotes,lookup,None,metrics,serenity),(ladders,quotes,lookup,None,metrics,None),(ladders,quotes,None,None,metrics,serenity),(ladders,quotes,None,None,metrics,None),(ladders,quotes,lookup,None,None,None),(ladders,quotes,None,None,None,None),(ladders,None,None,None,None,None),(None,quotes,None,None,None,None);return next((d for i,j,e,h,c,f in a if(i or j or e or h or c or f)and(d:=_company_blobs(report,**g,ladders=i,quotes=j,lookup=e,deep=h,metrics=c,u4=u4 if c else None,serenity=f))),b)
-def build_company_deep(report,deep,extra_tickers=None):c={str(r[_ab]).upper()for r in report['universe']}|{t.upper()for t in extra_tickers or()};b={t.upper():d for t,d in sorted((deep or{}).items())if t.upper()in c and _Q(d,dict)and d};a=_jd({_ah:VM_COMPANY_DEEP_SCHEMA,_ad:str(report[_k])[:10],_aJ:b})if b else'';return a if a and len(a.encode())<=VM_BLOB_MAX_BYTES else''
+def build_company_deep(report,deep,extra_tickers=None):
+ c={str(r[_ab]).upper()for r in report['universe']}|{t.upper()for t in extra_tickers or()};b={t.upper():{**d,**({'sr':dict(d['sr'])}if _Q(d.get('sr'),dict)else{})}for t,d in sorted((deep or{}).items())if t.upper()in c and _Q(d,dict)and d}
+ if not b:return''
+ for l in(),('c6','sv','rt','lc'),('fq','ue'),('fl','ord_est','ord_now'):
+  if l:_W(b,l)
+  if len((a:=_jd({_ah:VM_COMPANY_DEEP_SCHEMA,_ad:str(report[_k])[:10],_aJ:b})).encode())<=VM_BLOB_MAX_BYTES:return a
+ return''
 def _company_blobs(report,*,report_sha256,option_index,zh_names=None,ladders=None,quotes=None,lookup=None,deep=None,metrics=None,u4=None,evicted=None,serenity=None,raise_on_exceed=False):
  u=zh_names or{};j={str(r[_ab]).upper():r for r in report['ranks']};a={str(r[_ab]).upper():_y(r,j.get(str(r[_ab]).upper()),option_index,u,quotes)for r in sorted(report['universe'],key=lambda s:str(s[_ab]).upper())}
  for i,p,q in(_bt,ladders,_H),('dc',deep,None),('mx',metrics,None),('u4',u4,None),('sr',serenity,None):

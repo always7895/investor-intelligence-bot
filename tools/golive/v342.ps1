@@ -26,6 +26,7 @@ PACKAGE_ARGS_REQUIRED='pass -PackageZip <release zip> and -ExpectedSha256 <zip_s
 CWD_INSIDE_INSTALL_ROOT='start this script from a folder outside the install folder';TASK_RUNNING=$WAIT;OLD_TASK_RUNNING=$WAIT;RUNTIME_PROCESS_ACTIVE=$WAIT;QUIESCE_WRITER_RUNNING=$WAIT;QUIESCE_PROCESSES_ACTIVE=$WAIT}
 function _die([string]$m){$c=if($m -match '^V342W?_[A-Z0-9_:]+$'){$m}else{'V342W_UNEXPECTED detail='+(Detail $m)};_ol ('FAILED mode='+$Mode+' code='+$c);if($h=$HELP[($c -replace '^V342W_')]){_ol ('HELP '+$h)};exit 1}
 trap{_die $_.Exception.Message}
+if(-not ([Environment]::Is64BitOperatingSystem -and [Environment]::OSVersion.Platform -eq 'Win32NT')){Fail 'V342W_OS_UNSUPPORTED'}
 if(-not $PSBoundParameters.ContainsKey('CollectorTaskName') -and $TaskName -cne 'InvestorIntelligenceSealedFreshness'){$CollectorTaskName = $TaskName + '-collect'}
 $LegacyTaskNames=_spn $LegacyTaskNames;$PackageLegacyTaskNames=_spn $PackageLegacyTaskNames;$Managed=@($TaskName,$CollectorTaskName)+$LegacyTaskNames+$PackageLegacyTaskNames;$CollectorEnabled=([bool]$EnableCollectorTask) -or (-not [bool]$KeepCollectorDisabled);$SwapGuardTasks=@(_spn $SwapGuardTaskNames)
 foreach($n in $Managed){if(-not (Test-Name $n)){Fail 'V342W_TASK_NAME_INVALID'}};foreach($n in $SwapGuardTasks){if(-not (Test-Name $n)){Fail 'V342W_TASK_NAME_INVALID'};if($Managed -contains $n){Fail 'V342W_TASK_NAME_COLLISION'}};if((@($Managed|Select-Object -Unique)).Count -ne $Managed.Count){Fail 'V342W_TASK_NAME_COLLISION'}

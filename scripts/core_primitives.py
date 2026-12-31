@@ -90,6 +90,22 @@ def pos_float(val,*,allow_str=False):
 def is_synthetic_full_gm(gp_val,rev_val,has_cost):
  if has_cost:return False
  r,g=finite_float(rev_val),finite_float(gp_val);return r is not None and r>0. and g is not None and g/r>=.985
+def flat_fx(fx_r):
+ return{str(k).upper():r for k,v in(fx_r or{}).items()if(r:=pos_float(v.get("usd_per_unit")if _C(v,Mapping)else v))}
+def resolve_total_debt(td,sd,ld,ie,equity=None,assets=None,deferred_rev=None,is_fin=False):
+ td,sd,ld,ie,eq,ta,dr=(finite_float(x)for x in(td,sd,ld,ie,equity,assets,deferred_rev))
+ if td is not None and td>=0.:return td
+ if sd is not None or ld is not None:return((sd or 0.)+(ld or 0.))if(sd is None or sd>=0.)and(ld is None or ld>=0.)else None
+ if is_fin or(ie is not None and ie!=0.):return None
+ if eq is not None and ta is not None:return 0. if eq>0. and ta>=eq and(ta-eq-max(0.,dr or 0.))<=.5*ta else None
+ return 0. if ie==0. else None
+def operating_roic_fallback(raw_ic,debt,equity,cash_sti,ebit_ttm,rev_ttm,tax=.79):
+ ic,d,eq,cs,eb,rv,tx=(finite_float(x)for x in(raw_ic,debt,equity,cash_sti,ebit_ttm,rev_ttm,tax))
+ if None in(ic,eq,cs,eb,rv,tx)or ic>0. or rv<=0. or eq<=0. or tx<=0.:return None
+ d0=0. if d is None else d
+ if d0<0. or cs<=d0 or d0+eq<.05*rv:return None
+ io=min(d0+eq,max(ic+min(cs,.05*rv),.08*rv))
+ return max(-2.,min(2.,tx*eb/io))if io>=.05*rv else None
 canon_bytes=lambda val,*,ensure_ascii=False,indent=None,newline=False,allow_nan=False:(json.dumps(val,ensure_ascii=ensure_ascii,sort_keys=True,separators=None if indent is not None else(",",":"),indent=indent,allow_nan=allow_nan)+("\n"if newline else"")).encode()
 sha256_hex=lambda raw:hashlib.sha256(raw if _C(raw,(bytes,bytearray))else str(raw).encode()).hexdigest()
 _d=frozenset(("CON","PRN","AUX","NUL",*(f"COM{i}"for i in range(1,10)),*(f"LPT{i}"for i in range(1,10))))
@@ -409,6 +425,45 @@ def pool_stale(doc,now,h=8):
  d=doc if _C(doc,dict)else{};p=parse_utc_iso(str(d.get(_aC)or''));a=parse_iso_day(d.get('asof'))
  if p is None or not timedelta(0)<=now-p<=timedelta(hours=h):return str(d.get(_aC)or d.get('asof')or f'{now:%Y-%m-%d}')[:16]
  return f'{a}T21:00'if a and(now.date()-a).days>6 else None
+def card_universe_symbols(root,*,bnk_limit=None,include_options=True,include_evicted=True,include_layers=True):
+ r,o=Path(root),[];rj=lambda rel:d if _C(d:=safe_read_json(r/rel),dict)else{}
+ pool=rj(POOL_REL)
+ for rel in"data/v342-sec-core/output/v342-sec-growth-report.json","data/v342-sec-growth/v342-sec-growth-report.json","data/cache/v342_sec_growth_latest.json":
+  d=rj(rel);d=d["payload"]if _C(d.get("payload"),dict)else d
+  for k in("ranks","universe"):
+   for it in d.get(k)or():
+    if _C(it,Mapping)and(s:=str(it.get(_aN)or it.get(_B)or"").strip().upper()):o.append(s)
+ for k in("global_top20",_aa,_aZ):
+  for it in pool.get(k)or():
+   if s:=str((it.get(_B)if _C(it,Mapping)else it)or"").strip().upper():o.append(s)
+ for it in rj("data/cache/bottleneck_top20_v3.json").get("ranks")or():
+  if _C(it,Mapping)and(s:=str(it.get(_aN)or it.get(_B)or"").strip().upper()):o.append(s)
+ bw=list(pool.get("bottleneck_watchlist")or())
+ for it in(bw[:bnk_limit]if bnk_limit is not None else bw):
+  if s:=str((it.get(_B)if _C(it,Mapping)else it)or"").strip().upper():o.append(s)
+ if include_evicted:
+  for it in pool.get("evicted")or():
+   if s:=str((it.get(_B)if _C(it,Mapping)else it)or"").strip().upper():o.append(s)
+ if include_layers and(r/LAYERS_REL).is_file():
+  for g in layers_doc(r).get(_ad)or():
+   for c in g.get(_T)or():
+    if _C(c,Mapping)and(s:=str(c.get(_B)or"").strip().upper()):o.append(s)
+ for loc,row in(rj("config/option-adr-map-v1.json").get("listings")or{}).items():
+  if _C(row,Mapping):
+   if include_options is False and loc:o.append(str(loc).strip().upper())
+   if row.get("adr"):o.append(str(row["adr"]).strip().upper())
+   if include_options and loc:o.append(str(loc).strip().upper())
+ for t in rj("config/bottleneck-search-catalog-v1.json").get("topics")or():
+  for it in(_C(t,Mapping)and t.get("leaders"))or():
+   if _C(it,list)and it and(s:=str(it[0]or"").strip().upper()):o.append(s)
+ if include_options:
+  tx={**(rj("config/taifex-stock-option-underlyings-v1.json").get("single_stock_options")or{}),**(rj("data/cache/taifex_underlyings_latest.json").get("single_stock_options")or{})}
+  for code in tx:
+   if c:=str(code or"").strip().upper():o.append(c if"."in c else c+".TW")
+  op=rj("data/cache/options_universe.json")
+  for it in[*(op.get("us")or()),*(op.get("sweden")or{})]:
+   if s:=str(it or"").strip().upper():o.append(s)
+ return list(dict.fromkeys(s for s in o if s))
 def price_target_symbols(root,layers_path=None):
  r,o=Path(root),list(symbols(root,layers_path))
  for g in _j(r,layers_path).get(_ad)or():
@@ -418,12 +473,7 @@ def price_target_symbols(root,layers_path=None):
   for k in _aa,"global_top20",_aZ,"bottleneck_watchlist",_aV,"evicted",_a4,_aE:
    for it in p.get(k)or():
     if s:=str((it.get(_B)if _C(it,Mapping)else it)or"").strip().upper():o.append(s)
- for rel in"data/v342-sec-core/output/v342-sec-growth-report.json","data/v342-sec-growth/v342-sec-growth-report.json","data/cache/v342_sec_growth_latest.json":
-  d=_rj(r/rel);d=d["payload"]if _C(d,dict)and _C(d.get("payload"),dict)else d
-  if _C(d,dict):
-   for k in"ranks","universe":
-    for it in d.get(k)or():
-     if _C(it,Mapping)and(s:=str(it.get(_aN)or it.get(_B)or"").strip().upper()):o.append(s)
+ for s in card_universe_symbols(r,include_layers=False):o.append(s)
  return list(dict.fromkeys(o))
 _S1_PORTS,_S1_LOCK,_S1_MEMO,_S1_SPAWNED,_S1_DEC_MEMO,_S1_DB,_S1_SPENT,_S1_BAD=(9931,9932,10615,8781,11434),threading.Lock(),{},{},{},[None,None],[0.],set()
 _LOOPBACK_OPENER=urllib.request.build_opener(urllib.request.ProxyHandler({}),NoRedirectHandler())

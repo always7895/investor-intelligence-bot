@@ -274,3 +274,89 @@ def test_alpha158_7col_bars_cache_uses_adj_close_and_col3_volume():
     ]
     s_snap = qq.alpha158_snapshot(split_bars)
     assert s_snap is not None and s_snap["roc20"] > 0.0 and s_snap["r2"] > 0.99
+
+
+def _no_neg_zero(val: float) -> bool:
+    return not (val == 0.0 and math.copysign(1.0, val) < 0.0)
+
+
+def test_drawdown_recovery_stats_exact_and_boundaries():
+    nav1 = [100.0, 90.0, 80.0, 100.0, 75.0, 50.0, 60.0, 80.0]
+    r1 = qq.drawdown_recovery_stats(nav1)
+    assert r1 == {"n": 8, "max_dd": -0.5, "cur_dd": -0.2, "tuw_max": 4, "tuw_cur": 4, "ulcer": 0.2652}
+    assert qq.drawdown_recovery_stats(tuple(nav1)) == r1
+
+    nav2 = [100.0, 90.0, 85.0, 95.0, 110.0, 99.0]
+    assert qq.drawdown_recovery_stats(nav2) == {
+        "n": 6, "max_dd": -0.15, "cur_dd": -0.1, "tuw_max": 3, "tuw_cur": 1, "ulcer": 0.0866
+    }
+
+    for up in ([10, 20, 30, 40], (50.0, 50.0, 50.0), [100.0, 100.0, 125.0]):
+        ru = qq.drawdown_recovery_stats(up)
+        assert ru == {"n": len(up), "max_dd": 0.0, "cur_dd": 0.0, "tuw_max": 0, "tuw_cur": 0, "ulcer": 0.0}
+        assert all(_no_neg_zero(ru[k]) for k in ("max_dd", "cur_dd", "ulcer"))
+
+    assert qq.drawdown_recovery_stats([100.0, 80.0, 100.0]) == {
+        "n": 3, "max_dd": -0.2, "cur_dd": 0.0, "tuw_max": 1, "tuw_cur": 0, "ulcer": 0.1155
+    }
+    assert qq.drawdown_recovery_stats([100.0, 80.0, 60.0, 40.0]) == {
+        "n": 4, "max_dd": -0.6, "cur_dd": -0.6, "tuw_max": 3, "tuw_cur": 3, "ulcer": 0.3742
+    }
+    assert qq.drawdown_recovery_stats([1_000_000.0, 899_946.0]) == {
+        "n": 2, "max_dd": -0.1001, "cur_dd": -0.1001, "tuw_max": 1, "tuw_cur": 1, "ulcer": 0.0707
+    }
+
+    tiny = qq.drawdown_recovery_stats([100.0, 99.999])
+    assert tiny == {"n": 2, "max_dd": 0.0, "cur_dd": 0.0, "tuw_max": 1, "tuw_cur": 1, "ulcer": 0.0}
+    assert all(_no_neg_zero(tiny[k]) for k in ("max_dd", "cur_dd", "ulcer"))
+
+
+def test_drawdown_recovery_stats_filtering_containers_and_properties():
+    bad_containers = (
+        None, 100, 100.0, True, "100,90", b"12",
+        {100.0, 90.0}, {0: 100.0, 1: 90.0}, range(1, 5), (x for x in (100.0, 90.0)),
+        [], (), [100.0], (42,), [True, True, 100.0], [False, 0, -1, 50.0],
+    )
+    for bad in bad_containers:
+        assert qq.drawdown_recovery_stats(bad) is None
+
+    huge_hi = 1 << 1024
+    huge_dec = 10 ** 400
+    poison = [
+        None, True, False, 0, 0.0, -0.0, -25, -0.0001,
+        float("nan"), float("inf"), float("-inf"),
+        "100", "1.5", "", huge_hi, huge_hi - 1, huge_dec, -huge_hi,
+        [100.0], {"nav": 100.0},
+    ]
+    only_one_valid = [100.0, *poison]
+    snap_one = list(only_one_valid)
+    assert qq.drawdown_recovery_stats(only_one_valid) is None
+    assert only_one_valid == snap_one
+
+    mixed = [100, *poison, 80.0]
+    snap_mixed = list(mixed)
+    res_mixed = qq.drawdown_recovery_stats(mixed)
+    assert mixed == snap_mixed
+    assert res_mixed == {"n": 2, "max_dd": -0.2, "cur_dd": -0.2, "tuw_max": 1, "tuw_cur": 1, "ulcer": 0.1414}
+
+    assert qq.drawdown_recovery_stats([1e308, 5e-324]) == {
+        "n": 2, "max_dd": -1.0, "cur_dd": -1.0, "tuw_max": 1, "tuw_cur": 1, "ulcer": 0.7071
+    }
+    assert qq.drawdown_recovery_stats([5e-324, 1e308]) == {
+        "n": 2, "max_dd": 0.0, "cur_dd": 0.0, "tuw_max": 0, "tuw_cur": 0, "ulcer": 0.0
+    }
+
+    rng = random.Random(19523)
+    for _ in range(80):
+        k = rng.randint(2, 50)
+        nav = [rng.uniform(0.5, 500.0) for _ in range(k)]
+        out = qq.drawdown_recovery_stats(nav)
+        assert out is not None and out["n"] == k
+        assert all(isinstance(out[f], int) and not isinstance(out[f], bool) for f in ("n", "tuw_max", "tuw_cur"))
+        assert all(isinstance(out[f], float) and _no_neg_zero(out[f]) for f in ("max_dd", "cur_dd", "ulcer"))
+        assert -1.0 <= out["max_dd"] <= out["cur_dd"] <= 0.0
+        assert 0 <= out["tuw_cur"] <= out["tuw_max"] <= k - 1
+        assert 0.0 <= out["ulcer"] <= -out["max_dd"]
+        last_val = nav[k - 1]
+        assert (out["tuw_cur"] == 0) == (last_val >= max(nav))
+        assert qq.drawdown_recovery_stats([x * 8.0 for x in nav]) == out

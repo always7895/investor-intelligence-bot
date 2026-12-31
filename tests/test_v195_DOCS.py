@@ -218,6 +218,41 @@ def test_v19516_mechanized_doc_contracts():
     assert len(dev_vars) >= 6 and [v for v in dev_vars if v not in ts_blob] == []
 
 
+def test_v19523_mechanized_doc_and_rights_contracts():
+    """M9-M13 mechanized contracts (v19.5.23): enforces pruned prose claims in executable code & tests."""
+    import sys
+    from datetime import date
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import public_options_provider_gate as gate
+
+    # M9: CLAUDE.md is a strict 1-line @AGENTS.md pointer, and AGENTS.md stays <= 4 lines without restated paths/commands
+    assert (ROOT / "CLAUDE.md").read_text(encoding="utf-8").strip() == "@AGENTS.md"
+    agents_txt = (ROOT / "AGENTS.md").read_text(encoding="utf-8").strip()
+    assert len(agents_txt.splitlines()) <= 4 and not re.search(r"\.(?:py|ts|ps1|json)\b", agents_txt)
+
+    # M10: Public web visibility never grants scraping or redistribution rights (fail-closed gate enforcement)
+    policy = gate.load_public_data_policy(ROOT, today=date(2026, 12, 31))
+    ungranted = {
+        "provider_id": "unreviewed_public_web_scrape",
+        "jurisdiction": "US",
+        "venue": "PUBLIC_WEB",
+        "data_kind": "company_announcements",
+        "publication_scope": "public_line_display",
+    }
+    assert gate.public_data_source_admission(ungranted, policy) is not None
+
+    # M11: v342.ps1 enforces 64-bit Windows OS at runtime instead of relying on README prose
+    v342_ps1 = (ROOT / "tools/golive/v342.ps1").read_text(encoding="utf-8")
+    assert "Is64BitOperatingSystem" in v342_ps1 and "V342W_OS_UNSUPPORTED" in v342_ps1
+
+    # M12: v342.ps1 invokes child PowerShell scripts with -NoProfile and -ExecutionPolicy Bypass automatically
+    assert "'-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass'" in v342_ps1
+
+    # M13: Total unstructured Markdown footprint stays strictly below 4,500 bytes (down from 5,566 bytes in v19.5.22)
+    md_files = ["AGENTS.md", "CLAUDE.md", "docs/PUBLIC_OPTIONS_PROVIDER_RIGHTS_REVIEW.md", "README.md"]
+    assert sum((ROOT / f).stat().st_size for f in md_files) <= 4500
+
+
 # ---------------------------------------------------------------- release_notes.py
 
 

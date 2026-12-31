@@ -67,31 +67,34 @@ def price_doc(now,path=None):
  doc=_rj(b)
  if not _Q(doc,dict)or not _Q(syms:=doc.get(_ak),dict):return doc
  bd,lin=SCRATCH/_PC['sb1'],_try(lambda:yts.load(SCRATCH/'config/listing-lineage-v1.json'),dict);qset={str((x.get(_c)if _Q(x,dict)else x)or'').upper()for x in doc.get('quarantined')or()};n_sh=[s for s,r in syms.items()if _Q(r,dict)and r.get(_aL)=='QUOTED'and r.get(_aH)and r.get(_by)is None];miss=[s for s in(cp.price_target_symbols(SCRATCH)if path is None else())if s not in syms and s.upper()not in qset];shm=_try(lambda:yts._C(list(dict.fromkeys([*n_sh,*miss])),a=SCRATCH/'data/cache/v21/company_tickers_exchange.json',root=SCRATCH,today=td),dict)if n_sh or miss else{}
+ db_p=SCRATCH/'data/cache/global_pit.sqlite';_pc=[None]
  def _bt(sym):
   if bd.is_dir()and(rb:=yts.load_bars(bd,sym)):return[(yts._b5(r[0]),float(r[2]if len(r)>2 and r[2]else r[1]),float(r[1]))for r in rb if _Q(r,list)and len(r)>=2 and r[1]>0]
-  if not(SCRATCH/'data/cache/global_pit.sqlite').is_file():return[]
-  import global_universe as gp;c=gp.open_runtime_store(SCRATCH)
-  if c is None:return[]
-  try:return[(d,float(r[2]or r[1]),float(r[1]))for r in gp.prices_asof(c,sym,td.isoformat(),limit=800)if(d:=D1(r[0]))is not None and pos_float(r[1])]
-  finally:gp.close_safely(c)
- bm=doc.get(_cr)if _Q(doc.get(_cr),dict)else{}
- for s in n_sh:
-  r,pb=syms[s],_bt(s);ok,cj,_=yts.adjudicate_price_jumps(SCRATCH,s,pb,{},r.get(_aH)or(),shm.get(s.upper()))if pb else(False,[],'NO_BARS')
-  if ok and pb:
-   rr={k:v for k,v in(r.get(_aq)or{}).items()if k!=_by};r={**{k:v for k,v in r.items()if k!=_aq},**yts.mask_jump_windows(yts._a(pb,h=lin.get(s)),cj,shares_continuous=True),_aH:cj,**({_aq:rr}if rr else{})}
-   for rk,bk in(_PC['s4e'],'QQQ'),(_PC['s4f'],'SOXX'):br=bm.get(bk)if _Q(bm.get(bk),dict)else{};r[rk]=round(r[_aS]-br[_aS],6)if r.get(_aS)is not None and br.get(_aS)is not None else r.get(rk)
-   syms[s]=r
-  elif(d1:=D1(r.get(_A)))and(d0:=D1(r.get(_F)))and(d1-d0).days>=725:rr=dict(r.get(_aq)or{});rr.setdefault(_by,'DISTRIBUTION_IN_WINDOW');syms[s]={**r,_aq:rr}
- if miss:
-  import global_universe as gu
-  fxr=(doc.get('fx')or{}).get('rates')or{}if _Q(doc.get('fx'),dict)else{};adrs=_try(lambda:yts.load_adr_map(SCRATCH/_aC),dict);nm=gu.cache_doc(SCRATCH,'cache/universe_prices/latest.json').get(_O)or{}
-  for s in miss:
-   pb=_bt(s)
-   if not pb or(td-pb[len(pb)-1][0]).days>7:continue
-   mk,cc=yts.symbol_market_currency(s);cc=yts.normalize_quote_currency(cc);_,jm,_=yts.assess_outliers(pb,{});ok,jm,_=yts.adjudicate_price_jumps(SCRATCH,s,pb,{},jm,shm.get(s.upper()))if jm else(False,[],'NO_JUMPS');fm=yts.mask_jump_windows(yts._a(pb,h=lin.get(s)),jm,shares_continuous=ok)if jm else yts._a(pb,h=lin.get(s))
-   if fm.get(_A)is None or fm.get(_aV)is None:continue
-   fe=fxr.get(yts.SUBUNIT_CCY.get(cc,cc));fu=(round(fe[_bi]*.01,10)if cc in yts.SUBUNIT_CCY else fe[_bi])if _Q(fe,dict)and pos_float(fe.get(_bi))else 1. if cc==_ad else None;ao=adrs.get(s);hv=yts._a1([a for _,a,_ in pb],252,21);syms[s]={_c:s,_al:mk,_z:cc,_aL:'QUOTED',_n:'OK','source':yts._q,_aM:f'https://finance.yahoo.com/quote/{s}',_aK:str(doc.get(_k)or cp.utc_iso(now)),'bar_count':len(pb),'missing_bars':0,'splits':[],**({_aH:jm}if jm else{}),**({'hv30':hv}if hv is not None else{}),**fm,_PC['s3n']:fu,'closes_w':[[d.isoformat(),round(a,4)]for d,a,_ in pb[::-1][:5*156:5][::-1]],'fx_source':fe.get('source')if _Q(fe,dict)else None,'price_usd':round(fm[_aV]*fu,6)if fu is not None else None,**yts.compute_market_cap(fm[_aV],fu,shm.get(s.upper()),adr_ratio=ao['ratio']if ao else None,splits=_try(lambda:{yts._b5(d):{'numerator':n,'denominator':m}for d,n,m in nm[s.upper()]['sp']},dict),asof=fm[_A]),**({'adr_underlying':ao['listing'],'adr_name_zh':ao.get('name_zh')}if ao else{})}
- return doc
+  if not db_p.is_file():return[]
+  import global_universe as gp
+  if _pc[0]is None:_pc[0]=gp.open_runtime_store(SCRATCH)or False
+  return[(d,float(r[2]or r[1]),float(r[1]))for r in gp.prices_asof(_pc[0],sym,td.isoformat(),limit=800)if(d:=D1(r[0]))is not None and pos_float(r[1])]if _pc[0]else[]
+ try:
+  bm=doc.get(_cr)if _Q(doc.get(_cr),dict)else{}
+  for s in n_sh:
+   r,pb=syms[s],_bt(s);ok,cj,_=yts.adjudicate_price_jumps(SCRATCH,s,pb,{},r.get(_aH)or(),shm.get(s.upper()))if pb else(False,[],'NO_BARS')
+   if ok and pb:
+    rr={k:v for k,v in(r.get(_aq)or{}).items()if k!=_by};r={**{k:v for k,v in r.items()if k!=_aq},**yts.mask_jump_windows(yts._a(pb,h=lin.get(s)),cj,shares_continuous=True),_aH:cj,**({_aq:rr}if rr else{})}
+    for rk,bk in(_PC['s4e'],'QQQ'),(_PC['s4f'],'SOXX'):br=bm.get(bk)if _Q(bm.get(bk),dict)else{};r[rk]=round(r[_aS]-br[_aS],6)if r.get(_aS)is not None and br.get(_aS)is not None else r.get(rk)
+    syms[s]=r
+   elif(d1:=D1(r.get(_A)))and(d0:=D1(r.get(_F)))and(d1-d0).days>=725:rr=dict(r.get(_aq)or{});rr.setdefault(_by,'DISTRIBUTION_IN_WINDOW');syms[s]={**r,_aq:rr}
+  if miss:
+   import global_universe as gu
+   fxr=(doc.get('fx')or{}).get('rates')or{}if _Q(doc.get('fx'),dict)else{};adrs=_try(lambda:yts.load_adr_map(SCRATCH/_aC),dict);nm=gu.cache_doc(SCRATCH,'cache/universe_prices/latest.json').get(_O)or{}
+   for s in miss:
+    pb=_bt(s)
+    if not pb or(td-pb[len(pb)-1][0]).days>7:continue
+    mk,cc=yts.symbol_market_currency(s);cc=yts.normalize_quote_currency(cc);_,jm,_=yts.assess_outliers(pb,{});ok,jm,_=yts.adjudicate_price_jumps(SCRATCH,s,pb,{},jm,shm.get(s.upper()))if jm else(False,[],'NO_JUMPS');fm=yts.mask_jump_windows(yts._a(pb,h=lin.get(s)),jm,shares_continuous=ok)if jm else yts._a(pb,h=lin.get(s))
+    if fm.get(_A)is None or fm.get(_aV)is None:continue
+    fe=fxr.get(yts.SUBUNIT_CCY.get(cc,cc));fu=(round(fe[_bi]*.01,10)if cc in yts.SUBUNIT_CCY else fe[_bi])if _Q(fe,dict)and pos_float(fe.get(_bi))else 1. if cc==_ad else None;ao=adrs.get(s);hv=yts._a1([a for _,a,_ in pb],252,21);syms[s]={_c:s,_al:mk,_z:cc,_aL:'QUOTED',_n:'OK','source':yts._q,_aM:f'https://finance.yahoo.com/quote/{s}',_aK:str(doc.get(_k)or cp.utc_iso(now)),'bar_count':len(pb),'missing_bars':0,'splits':[],**({_aH:jm}if jm else{}),**({'hv30':hv}if hv is not None else{}),**fm,_PC['s3n']:fu,'closes_w':[[d.isoformat(),round(a,4)]for d,a,_ in pb[::-1][:5*156:5][::-1]],'fx_source':fe.get('source')if _Q(fe,dict)else None,'price_usd':round(fm[_aV]*fu,6)if fu is not None else None,**yts.compute_market_cap(fm[_aV],fu,shm.get(s.upper()),adr_ratio=ao['ratio']if ao else None,splits=_try(lambda:{yts._b5(d):{'numerator':n,'denominator':m}for d,n,m in nm[s.upper()]['sp']},dict),asof=fm[_A]),**({'adr_underlying':ao['listing'],'adr_name_zh':ao.get('name_zh')}if ao else{})}
+  return doc
+ finally:
+  if _pc[0]:__import__('global_universe').close_safely(_pc[0])
 without_options=lambda lazy:{k:v for k,v in lazy.items()if not k.startswith(_cj)}
 def worker_lazy_key_ok(key,root=SCRATCH):m=_try(lambda:re.search(_PC['sre'],(Path(root)/'cloud/src/v213/snapshot-seal.ts').read_text(_j)),None,(OSError,UnicodeError));return bool(m and _try(lambda:re.fullmatch(m.group(1),key),None,re.error))
 def _wk(x):x+='W3';d=date(int(x[:4]),int(x[4:6]),1);return d+timedelta((2+2*(x[6]=='F')-d.weekday())%7+7*int(x[7])-7)
@@ -249,9 +252,9 @@ def _sr_vg(m,mc=None):
   if len(c)<=64:b=c
  return b or None
 @_safe()
-def serenity_blocks(report,nonsec=None,mcaps=None):
+def serenity_blocks(report,nonsec=None,mcaps=None,*,extra_syms=(),now=None,load=None,conn=None,index=None):
  if not(ad:=_pool()):return None
- j,q,an=re.compile(_PC['sr7']),re.compile(_SR_DENY_PAT),{}
+ now_dt=now or parse_utc_iso(str(report.get(_k)or''))or datetime.now(timezone.utc);j,q,an=re.compile(_PC['sr7']),re.compile(_SR_DENY_PAT),{}
  def clean(raw):
   if not _Q(raw,str):return None
   s=re.sub('\\s{2,}',' ',j.sub('',re.sub('[\\r\\n\\t]+',' ',raw))).strip(_cB);return None if not s or j.search(s)or q.search(s)else s[:64].rstrip(_cB)or None
@@ -266,20 +269,25 @@ def serenity_blocks(report,nonsec=None,mcaps=None):
  for m in[*R,*(ad.get(_M)or())]:
   if _Q(m,dict)and m.get(_c):z.setdefault(str(m[_c]).upper(),m)
  aH={str(r.get(_i)or'').upper():r for r in report.get(_l)or()if _Q(r,dict)and r.get(_i)};aI=report.get(_T)if _Q(report.get(_T),dict)else{};aE=SCRATCH/_a2;aD=((_try(lambda:_rjc(aE))or{}).get(_u)or{}).get(_K18)if aE.is_file()else None;ab={str(v['t']).upper():(int(k),v)for k,v in(aD.items()if _Q(aD,dict)else())if _Q(v,dict)and v.get('t')and str(k).isdigit()}
- if aE.is_file()and len(an)<45:
-  bw_m={str(r.get(_c)or'').upper():r for k in(_a7,_PC['s6z'],_ao)for r in ad.get(k)or()if _Q(r,dict)and r.get(_c)}
+ bw_m={str(r.get(_c)or'').upper():r for k in(_a7,_PC['s6z'],_ao)for r in ad.get(k)or()if _Q(r,dict)and r.get(_c)}
+ if aE.is_file():
   for r in[*(report.get(_P)or()),*(u0 for u0 in report.get(_l)or()if _Q(u0,dict)and u0.get('state')==_a6)]:
    sym=str((r or{}).get(_i)or'').upper()
-   if not sym or sym in an or len(an)>=45:continue
+   if not sym or sym in an:continue
    bw=bw_m.get(sym)or{};ci,aF=ab.get(sym,(bw.get(_K),None));sic=str(bw.get('sic')or(aF or{}).get('s')or'');gmv=finite_float(bw.get(_K14)if bw.get(_K14)is not None else(aF or{}).get('gm'));ar=str(bw.get(_aa)or sa.classify_archetype(sym,sic,str(r.get(_aG)or''),{_K14:gmv})[_aa])[:40];th=str(bw.get(_aj)or(_bd if ar==_bP else _b6))[:24];ec=str(bw.get(_L)or _aB)[:32];z[sym]={**bw,_c:sym,**({_K:ci}if _Q(ci,int)and ci>0 else{}),'basis':'FULL',_v:str(r.get(_v)or'')[:10],_y:str(r.get(_y)or(aF or{}).get('q')or'')[:10],_L:ec,_cd:_b0 if not str(r.get(_aG)or'').startswith('sic-')else _bW,_N:{_b2:'US_SEC',_ai:r.get(_ai),**({_K14:gmv}if gmv is not None else{})}};vg_in={**bw,**({_K14:gmv}if gmv is not None else{})};an[sym]={'ar':ar,'th':th,'ec':ec,**{k:cv for k,raw in(('cr',_sr_cr(bw)if bw else None),('vg',_sr_vg(vg_in,(mcaps or{}).get(sym))))if(cv:=clean(raw))}}
- H=(p['notices']if _Q(p.get('notices'),dict)else p)if _Q(I:=offslot.load_fresh_cache(SCRATCH,'tw_regulatory',datetime.now(timezone.utc)),dict)and _Q(p:=I.get(_u),dict)else{};f=max((x for x in(str(ad.get(_A)or'')[:10],str(report.get(_k)or'')[:10])if D1(x)),default='');G=D1(f);nu=[s for s in an if'.'in s];i=gu.open_runtime_store(SCRATCH)if nu else None
+ bnk_arch={str(it[0]).upper():(str(t.get('arch')or _bP),str(t.get('name_zh')or''))for t in _CAT.get('topics')or()for it in t.get('leaders')or()if _Q(it,list)and it}
+ for raw_s in extra_syms or():
+  sym=str(raw_s or'').strip().upper()
+  if not sym or'.'not in sym or sym in an:continue
+  bw=bw_m.get(sym)or{};ba=bnk_arch.get(sym);gmv=finite_float(bw.get(_K14));ar=str(bw.get(_aa)or(ba and ba[0])or sa.classify_archetype(sym,str(bw.get('sic')or''),str(bw.get(_at)or(ba and ba[1])or''),{_K14:gmv})[_aa])[:40];th=str((bw.get(_V)or{}).get(_aj)or bw.get(_aj)or(_bd if ar==_bP else _b6))[:24];ec=str(bw.get(_L)or _aB)[:32];drg='TW_MONTHLY_PIT'if sym.endswith(('.TW','.TWO'))else'NONUS_IFRS_OR_LOCAL';z[sym]={**bw,_c:sym,_al:str(bw.get(_al)or yts.symbol_market_currency(sym)[0]),'basis':'FULL',_L:ec,_b2:drg,_cd:_b0 if sym in bnk_arch else _bW,_N:{_b2:drg,**({_K14:gmv}if gmv is not None else{})}};an[sym]={'ar':ar,'th':th,'ec':ec,**{k:cv for k,raw in(('cr',_sr_cr(bw)if bw else None),('vg',_sr_vg(bw,(mcaps or{}).get(sym))if bw else None))if(cv:=clean(raw))}}
+ H=(p['notices']if _Q(p.get('notices'),dict)else p)if _Q(I:=offslot.load_fresh_cache(SCRATCH,'tw_regulatory',now_dt),dict)and _Q(p:=I.get(_u),dict)else{};f=max((x for x in(str(ad.get(_A)or'')[:10],str(report.get(_k)or'')[:10])if D1(x)),default='');G=D1(f);nu=[s for s in an if'.'in s];own_i=conn is None and bool(nu);i=conn if conn is not None else(gu.open_runtime_store(SCRATCH)if nu else None)
  try:
-  ps=gu.pit_series(i,f,nu)if i is not None else{}
+  ps=gu.pit_series(i,f,nu)if i is not None and nu else{}
   if nonsec is not None:u,e=nonsec[0]or{},nonsec[1]or{}
-  elif miss:=[s for s in nu if not ps.get(s)]:u,_,e=_nonsec_subset(datetime.now(timezone.utc),miss,ignore_age=True);u=u or{}
+  elif miss:=[s for s in nu if not ps.get(s)]:u,_,e=_nonsec_subset(now_dt,miss,ignore_age=True,conn=i);u=u or{}
   else:u,e={},{}
   for sym,blk in an.items():
-   K=dict(z.get(sym,{}));K.pop('lifecycle',None);K.pop('source_view',None);K.setdefault(_cd,_b0 if K.get('layer')and not str(K.get('layer')).startswith('sic-')else _bW)
+   K=dict(z.get(sym,{}));K.pop('lifecycle',None);K.pop('source_view',None);K.setdefault(_cd,_b0 if(sym in bnk_arch or(K.get('layer')and not str(K.get('layer')).startswith('sic-')))else _bW)
    if f:K['as_of']=f
    if not((K.get(_N)if _Q(K.get(_N),dict)else{}).get('stale')is True or K.get('stale')is True):
     if _Q(rq:=aI.get(sym),dict)and rq.get(_as):K.setdefault(_as,str(rq[_as])[:10])
@@ -288,14 +296,16 @@ def serenity_blocks(report,nonsec=None,mcaps=None):
      if ru.get(_v):K.setdefault(_v,str(ru[_v])[:10])
     if sym in ab and _Q(aG:=ab[sym][1],dict)and aG.get('q'):K.setdefault(_as,str(aG['q'])[:10])
     if'.'in sym:
-     K.setdefault(_b2,'NONUS_IFRS_OR_LOCAL')
+     K.setdefault(_b2,'TW_MONTHLY_PIT'if sym.endswith(('.TW','.TWO'))else'NONUS_IFRS_OR_LOCAL')
      if not(K.get(_as)or K.get(_y)or K.get(_v))and(aM:=gu._pit_merge(ps.get(sym),u.get(sym),f,min(f,es)if(es:=e.get(sym))and f else es)):
-      if pe:=max((d0 for k0 in('quarterlyTotalRevenue','quarterlyOperatingRevenue','annualTotalRevenue','annualOperatingRevenue')for d0,_ in gu._pit_rows(gu._ccy_guard(aM,f)[0],k0,f)),default=''):K[_y]=pe
+      if pe:=max((d0 for k0 in('quarterlyTotalRevenue','quarterlyOperatingRevenue','annualTotalRevenue','annualOperatingRevenue')for d0,_ in gu._pit_rows(gu._ccy_guard(aM,f)[0],k0,f)if not f or d0<=f),default=''):K[_y]=pe
    if G is not None and _E not in K and _ag not in K:
     if'.'not in sym and _Q(aw:=K.get(_K),int)and not _Q(aw,bool)and aw>0:
-     U=SCRATCH.parent/'Cache';aB=gu.read(U/'sec_pit',aw)if(U/'sec_pit').is_dir()else None
-     if _Q(aB,dict)and _Q(aB.get('i'),list)and aB['i']and not K.get(_v):K.setdefault(_v,str(aB['i'][len(aB['i'])-1][0])[:10])
-     ac=({_K:aw,_aX:aB[_aX]}if _Q(aB,dict)and _Q(aB.get(_aX),dict)else None)or cp.safe_read_json(U/_PC['s4j']/f'CIK{aw:010d}.json')
+     fp=(index or{}).get(sym);ac=_try(lambda:load(fp[1]if _Q(fp,tuple)else fp))if(load and fp)else None
+     if not(_Q(ac,dict)and ac.get(_aX)):
+      U=SCRATCH.parent/'Cache';aB=gu.read(U/'sec_pit',aw)if(U/'sec_pit').is_dir()else None
+      if _Q(aB,dict)and _Q(aB.get('i'),list)and aB['i']and not K.get(_v):K.setdefault(_v,str(aB['i'][len(aB['i'])-1][0])[:10])
+      ac=({_K:aw,_aX:aB[_aX]}if _Q(aB,dict)and _Q(aB.get(_aX),dict)else None)or cp.safe_read_json(U/_PC['s4j']/f'CIK{aw:010d}.json')
      if _Q(ac,dict)and ac.get(_aX):
       ao=gu.pit_facts_for(ac,f,(*cp.RPO_TAGS,*cp.DR_TAGS,*sum(cp.DR_SPLIT,[])));w=bt._instant_series(ao,cp.RPO_TAGS)[1];av=[r for r in w if(ed:=D1(r.get(_am)))is not None and 0<=(G-ed).days<=180 and pos_float(r.get(_af))]
       if av:az=av[-1];ap=[r for r in w if(ed:=D1(r.get(_am)))is not None and abs((D0(az[_am])-ed).days-365)<=45 and pos_float(r.get(_af))];K[_E]={_S:'RPO',_ac:float(az[_af]),_z:str(az.get('unit')or _ad),**({_B:float(az[_af])/float(ap[-1][_af])-1.}if ap else{})}
@@ -317,7 +327,7 @@ def serenity_blocks(report,nonsec=None,mcaps=None):
    blk.update(sa.serenity_evidence(K))
    if _Q(ae:=H.get(sym),dict)and(T:=[zh for k,zh in(('disposition',_SU['ww']),('attention',_SU['wx']))if ae.get(k)is True]):blk['rf']=list(dict.fromkeys([*T,*(blk.get('rf')or())]))[:4]
  finally:
-  if i is not None:i.close()
+  if own_i and i is not None:i.close()
  return an or None
 _nf=lambda b:pub.build_zh_names.names_for(b,SCRATCH/_a0,SCRATCH/'data/cache/zh_names_latest.json',SCRATCH/'config/company-zh-names-v1.json')
 _en=lambda b,l=None:(d:=_nf(b),{k:v for k,v in _try(lambda:vm_builder.english_name_fallback(d,b,_rjc(SCRATCH/_a0),pub.build_zh_names.listing_key,l),d).items()if not re.search('[가-힣]',str(v))})[1]
@@ -354,12 +364,7 @@ def _ma(prices):
   if g not in o or d>o[g]:o[g]=d
  return o
 def _ma_txt(mr,a):p=[(g,d)for g,d in sorted(mr.items())if d>a];return p and(''.join(g for g,_ in p)+' '+p[0][1][5:].replace('-','/')if len({d for _,d in p})==1 else' '.join(g+' '+d[5:].replace('-','/')for g,d in p))
-def _flat_fx(fx_r):
- out={}
- for k,v in(fx_r or{}).items():
-  r=pos_float(v.get('usd_per_unit')if _Q(v,dict)else v)
-  if r:out[str(k).upper()]=r
- return out
+_flat_fx=cp.flat_fx
 def _yahoo_mcap(s,pr,px,nd,fx_f,asof_s,adr_r):
  import global_universe as _gu
  if not _Q(nd,dict)or not _ymd(asof_s):return None
@@ -375,7 +380,7 @@ def _yahoo_mcap(s,pr,px,nd,fx_f,asof_s,adr_r):
  ar=pos_float((adr_r or{}).get(s))or 1.
  return round(pu*(sh_v/ar),2)if pu else None
 def _bf_fallback(s,mc,fx_r,asof,index,load,fund):
- import dynamic_pool as _dp,global_universe as _gu
+ import dynamic_pool as _dp,global_universe as _gu,serenity_archetypes as _sa
  asof_s=asof.isoformat()if hasattr(asof,'isoformat')else str(asof or'')[:10];fx_f=_flat_fx(fx_r);m,fx,ru={},1.,None
  if'.'not in s and index and load and _ymd(asof_s)and(p:=index.get(s))and _Q(fc:=_try(lambda:load(p[1]if _Q(p,tuple)else p)),dict):
   ci=int(p[0])if _Q(p,tuple)and str(p[0]).isdigit()else int(fc.get(_K)or 0)
@@ -385,18 +390,20 @@ def _bf_fallback(s,mc,fx_r,asof,index,load,fund):
    if fx:
     ru=pos_float(a.get('revenue_ttm'))and a['revenue_ttm']*fx;fcf=finite_float(af.get('fcf_ttm'));sbc=finite_float(af.get('sbc_ttm'))
     gp=pos_float(af.get('gp_run'))or(pos_float(af.get('gross_profit'))and af['gross_profit']*4.)
+    dbt=cp.resolve_total_debt(af.get('total_debt'),af.get('short_term_debt'),af.get('long_term_debt'),af.get('interest_expense'),af.get('equity'),af.get('total_assets'),af.get('prepay_balance'))
+    ca=finite_float(af.get('cash'))
     m={**a,**af,**({'owner_fcf_ttm':fcf-abs(sbc)}if fcf is not None and sbc is not None else{}),**({'fcf_ttm':fcf*fx}if fcf is not None else{})}
-    if mc and gp:m['ev_usd']=mc-(((finite_float(af.get('cash'))or 0.)+(finite_float(af.get('short_term_investments'))or 0.)-((finite_float(af.get('short_term_debt'))or 0.)+(finite_float(af.get('long_term_debt'))or 0.)))*fx);m['gp_run_usd']=gp*fx
+    if mc and gp:nc_u=((ca+(finite_float(af.get('short_term_investments'))or 0.)-dbt)*fx)if(ca is not None and dbt is not None)else 0.;m['ev_usd']=mc-nc_u;m['gp_run_usd']=gp*fx
  if('.'in s or(m.get('roic')is None and m.get('fcf_ttm')is None))and _Q(nd:=(fund or{}).get(s),dict)and _ymd(asof_s):
   Q,ccy,_=_gu._ccy_guard(nd,asof_s);fx2=_gu.fx_usd(ccy,fx_f)
   if fx2:
    rv=[(d,v)for d,v in _gu._pit_rows(Q,'quarterlyTotalRevenue',asof_s)if v>0];r4=rv[-4:];e4=[d for d,_ in r4]if len(r4)==4 and _gu._quarter_gap_ok([d for d,_ in r4])else[]
    if e4:
     fx=fx2;rev=sum(v for _,v in r4);ru=rev*fx;p8=rv[-8:-4];p8s=sum(v for _,v in p8);bk,bt,_,eb,ni,cfo,fcf,_,ca,_,_,_,bu=_gu._nonsec_ttm_pack(Q,asof_s,e4,[],rv)
-    sbc=finite_float(bu.get('sbc_ttm'));sd,ld,td=finite_float(bu.get('short_term_debt')),finite_float(bu.get('long_term_debt')),finite_float(bu.get('total_debt'))
-    debt=td if td is not None else((sd or 0.)+(ld or 0.))if(sd is not None or ld is not None)else(0. if finite_float(bu.get('interest_expense'))==0 else None)
+    sbc=finite_float(bu.get('sbc_ttm'));is_fin=_sa.classify_archetype(s,'','',{'gross_margin':bt/rev if bt is not None and rev>0 else None})[_aa]=='FINANCIAL_EXCHANGE_INFRA'
+    debt=cp.resolve_total_debt(bu.get('total_debt'),bu.get('short_term_debt'),bu.get('long_term_debt'),bu.get('interest_expense'),bu.get('equity'),bu.get('total_assets'),bu.get('prepay_balance'),is_fin)
     nc_adj=((ca+(finite_float(bu.get('short_term_investments'))or 0.)-debt)*fx)if(ca is not None and debt is not None)else 0.
-    m={**m,'yoy':(rev/p8s-1.)if len(p8)==4 and p8s>0 else m.get('yoy'),'gross_margin':bt/rev if bt is not None and rev>0 else m.get('gross_margin'),'ebit_ttm':eb,'ni_ttm':ni,'cfo_ttm':cfo,'cash':ca,'fcf_ttm':fcf*fx if fcf is not None else None,'owner_fcf_ttm':(fcf-abs(sbc))if fcf is not None and sbc is not None else None,**bu}
+    m={**m,'is_fin':is_fin,'revenue':rev,'yoy':(rev/p8s-1.)if len(p8)==4 and p8s>0 else m.get('yoy'),'gross_margin':bt/rev if bt is not None and rev>0 else m.get('gross_margin'),'ebit_ttm':eb,'ni_ttm':ni,'cfo_ttm':cfo,'cash':ca,'fcf_ttm':fcf*fx if fcf is not None else None,'owner_fcf_ttm':(fcf-abs(sbc))if fcf is not None and sbc is not None else None,**bu}
     if mc and bt and bt>0:m['ev_usd']=mc-nc_adj;m['gp_run_usd']=bt*fx
  bf=_dp._buffett_fields(m,fx,ru)if m and fx else{}
  return bf,({_c:s,**m,**bf}if m else{})
@@ -421,9 +428,12 @@ def global_deep(report,deep,syms,extras,sr,bars,tickers,prices=None,mcaps=None,f
    px0=nw.get(su)or([float(f'{v*cf[1]:.6g}'),cf[0],d0[:10]]if b0 and(v:=pos_float(b0[-1][1]))and(cf:=pub.quote_currency(su,qc0))else None)
    mc0=_try(lambda:_yahoo_mcap(su,pr0,px0,fund.get(su),fx_f,asof_s,adr_r),None)
    if mc0:mc_fb[su]=mc0
-  if su not in bf_m and(index or fund):
+  cur_bf=bf_m.get(su)or{};need_bf=not cur_bf or any(k not in cur_bf for k in('net_cash_usd','roic','owner_fcf_margin'))or(bool(mc0)and'ev_to_gp'not in cur_bf)
+  if need_bf and(index or fund):
    fb_bf,fb_raw=_try(lambda:(_bf_fallback(su,mc0,fx_f,asof_s,index,load,fund)),({},{}))
-   if fb_bf:bf_m[su]={fk:round(fv,4 if fk in('roic','iroic','owner_fcf_margin')else 2)for fk in _bf_ks if(fv:=finite_float(fb_bf.get(fk)))is not None}
+   if fb_bf:
+    fb_c={fk:round(fv,4 if fk in('roic','iroic','owner_fcf_margin')else 2)for fk in _bf_ks if(fv:=finite_float(fb_bf.get(fk)))is not None}
+    if fb_c:bf_m[su]={**fb_c,**cur_bf}
    if fb_raw:raw_m[su]={**fb_raw,**(raw_m.get(su)or{})}
  import qlib_quant as _qq;cs_map={str(m[_c]).upper():m for k in(_av,_ao,_a7)for m in ad.get(k)or()if _Q(m,dict)and m.get(_c)}
  for rk,rv in raw_m.items():
@@ -455,15 +465,16 @@ def main():
  H=OUT/_bO;report=_rj(H);_req(report[_G]=='V342_SEC_GROWTH_TOP20_V2'and report.get('published')is True and len(report[_P])==20 and report.get(_K18)==report[_P],'SEC_REPORT_INVALID');W,T=datetime.now(timezone.utc).replace(microsecond=0),H.read_bytes();opt_lazy,I=option_lazy(report,W),price_doc(W);K,Q=cadence.v346_flag('V347_SEAL_EXTRAS'),cadence.v346_flag('V346_SEAL_PRICES');N,i=blocks347.rotation(SCRATCH,W)if K else(None,_bp)
  r5=display(SCRATCH)if K else None;V,_=blocks347.global_top20(SCRATCH,W)if K else(None,_bp);Y=bottleneck_search_block(SCRATCH,W,report)if K else None;w={k:v for k,v in(('rot',N),('r5',r5),('gt20',V),('rdr',discovery_radar_block(SCRATCH,W)if K else None),('bnk',Y),('tr',__import__('track_record').sealed(SCRATCH,W)if K else None),('pst',cp.pool_stale(cp.safe_read_json(SCRATCH/_aD),W)),('hs',_try(lambda:__import__('source_health').hs(SCRATCH,W))))if v is not None};zh_blocks(w);E=vm_builder.quote_map(I,[str(r[_i])for r in report[_l]],W)if Q else None;L,q,j=nonus_lookup(report)if K else None,{},{};import global_universe as _gu,revenue_consensus_quarterly as _li;h=lambda p:q[str(p)]if str(p)in q else q.setdefault(str(p),_li._read_facts_file(p));n=_li.facts_index(SCRATCH,W);_ap=_pool()or{};_pit_c=_try(lambda:_gu.open_runtime_store(SCRATCH))
  try:
-  u,G,_nft=_nonsec_subset(W,{*pub.adr_parents(SCRATCH).values(),*(str(r[_i]).upper()for r in report[_l]),*(str(m.get(_c)or'').upper()for m in(_ap.get(_av)or())[:30]if _Q(m,dict)),*global_top20_symbols(),*radar_symbols()},conn=_pit_c)
+  J=evicted_rows(report);own_u={str(r[_i]).upper()for r in report[_l]};y=[r for r in(L or{}).get(_x,[])if str(r.get('s','')).upper().endswith(yts.NON_SEC_SUFFIXES)];g=[str(r[1]).upper()for r in V.get(_x)or()if _Q(r,list)and len(r)>=2 and str(r[1]).upper()not in own_u]if _Q(V,dict)else[];f=g+[s for s in radar_symbols()if s not in own_u]+[s for s in sorted(J or{})if s not in own_u]+[str(r['s']).upper()for r in y if r.get(_J)in('REVIEWED',_b4,_bu,'ID_SHARD')];x=list(dict.fromkeys([*f,*_interleave_by_suffix(str(r['s']).upper()for r in y)]))[:40];d=list(dict.fromkeys([str(r[_i]).upper()for r in report[_l]]+x))
+  u,G,_nft=_nonsec_subset(W,{*pub.adr_parents(SCRATCH).values(),*d,*(s for s in _BNK_SYMS if'.'in s),*(str(m.get(_c)or'').upper()for m in(_ap.get(_av)or())[:30]if _Q(m,dict)),*global_top20_symbols(),*radar_symbols()},conn=_pit_c)
   try:
    adr_m={str(v['adr']).upper():pos_float(v.get('adr_ratio'))for v in(_try(lambda:_rjc(SCRATCH/_aC)[_bv],dict)or{}).values()if _Q(v,dict)and v.get('adr')and pos_float(v.get('adr_ratio'))}
    E=pub.add_yahoo_caps(E,I,u,adr_m)
   except Exception:pass
   E=E and{t:{**v,'q':{k:x+0. if type(x)is float else x for k,x in v['q'].items()}}if _Q(v.get('q'),dict)else v for t,v in E.items()};mr=_try(lambda:_ma(I),dict)
   for b in(w.get(k)for k in('gt20','rdr','bnk')):
-   if _Q(b,dict)and(x:=_ma_txt(mr,str(b.get(_A)))):b['ma']=x
-  U={t:v['q']['mc']for t,v in(E or{}).items()if'mc'in v.get('q',{})};mc_all={**{str(k).upper():v.get('market_cap_usd')for k,v in((I or{}).get(_ak)or{}).items()if _Q(v,dict)and pos_float(v.get('market_cap_usd'))},**U};J=evicted_rows(report);own_u={str(r[_i]).upper()for r in report[_l]};y=[r for r in(L or{}).get(_x,[])if str(r.get('s','')).upper().endswith(yts.NON_SEC_SUFFIXES)];g=[str(r[1]).upper()for r in V.get(_x)or()if _Q(r,list)and len(r)>=2 and str(r[1]).upper()not in own_u]if _Q(V,dict)else[];f=g+[s for s in radar_symbols()if s not in own_u]+[s for s in sorted(J or{})if s not in own_u]+[str(r['s']).upper()for r in y if r.get(_J)in('REVIEWED',_b4,_bu,'ID_SHARD')];x=list(dict.fromkeys([*f,*_interleave_by_suffix(str(r['s']).upper()for r in y)]))[:40];d=list(dict.fromkeys([str(r[_i]).upper()for r in report[_l]]+x));R=blocks349.deep_cards(SCRATCH,W,d,mc_all,opt_lazy,hv_blocks(report,I,bars_cache=j,tickers=d))if K else None;D=serenity_blocks(report,nonsec=(u,_nft)if u is not None else None,mcaps=mc_all)if K else None;R=_try(lambda:global_deep(report,R,x,w,D,j,d,I,mcaps=mc_all,fund=u,index=n,load=h),R)if K else None;X={t:b for t,dc in(R or{}).items()if(b:=blocks349.badges(dc))};B,P=metric_blocks(report,W,I,index=n,fund=u,load=h),cadence.v346_flag('V351_SPLIT_COMPANY');ca=_try(lambda:audit_sealed_cards(SCRATCH,report,E,B,D,W,deep=R),None);_try(lambda:_r2_copy(B,I),None);_lb=ladder_blocks(report,W,I,fund=u,index=n,tw=G,load=h,bars_cache=j);A=view_model_lazy(report,opt_lazy,_lb,w,E,L,R,X,B,P,u4_blocks(report,W,B,I,index=n,fund=u,tw=G,load=h),serenity=D,deep_extra=set(d));_mf=lambda s:_nonsec_subset(W,s,conn=_pit_c)[0];A=card_extras.attach(A,report,SCRATCH,W,I,u,index=n,tw=G,load=h,bars_cache=j,more_fund=_mf,classify=classify_filing_events,filed=_try(lambda:filing_records(SCRATCH,W),dict),news=_try(lambda:company_news.event_rows((offslot.load_fresh_cache(SCRATCH,'news_radar',W)or{}).get('payload')or{},offslot.parse_sec_universe((offslot.companyfacts_cache_dir(SCRATCH)/'company_tickers_exchange.json').read_bytes())),dict))if K else A;lazy={**opt_lazy,**A,**taifex_eod_lazy(SCRATCH,W)};mb=macro_body(W.strftime(_aE));z,O=write_run(report,T,W,lazy,macro=mb);M={_PC['sqq']:str(z.relative_to(SCRATCH)),_PC['sr0']:O,'real_puts':0,**({'card_audit':ca}if _Q(ca,dict)else{})}
+   if _Q(b,dict)and(mx0:=_ma_txt(mr,str(b.get(_A)))):b['ma']=mx0
+  U={t:v['q']['mc']for t,v in(E or{}).items()if'mc'in v.get('q',{})};mc_all={**{str(k).upper():v.get('market_cap_usd')for k,v in((I or{}).get(_ak)or{}).items()if _Q(v,dict)and pos_float(v.get('market_cap_usd'))},**U};R=blocks349.deep_cards(SCRATCH,W,d,mc_all,opt_lazy,hv_blocks(report,I,bars_cache=j,tickers=d))if K else None;D=serenity_blocks(report,nonsec=(u,_nft)if u is not None else None,mcaps=mc_all,extra_syms=x,now=W,load=h,conn=_pit_c,index=n)if K else None;R=_try(lambda:global_deep(report,R,x,w,D,j,d,I,mcaps=mc_all,fund=u,index=n,load=h),R)if K else None;X={t:b for t,dc in(R or{}).items()if(b:=blocks349.badges(dc))};B,P=metric_blocks(report,W,I,index=n,fund=u,load=h),cadence.v346_flag('V351_SPLIT_COMPANY');ca=_try(lambda:audit_sealed_cards(SCRATCH,report,E,B,D,W,deep=R),None);_try(lambda:_r2_copy(B,I),None);_lb=ladder_blocks(report,W,I,fund=u,index=n,tw=G,load=h,bars_cache=j);A=view_model_lazy(report,opt_lazy,_lb,w,E,L,R,X,B,P,u4_blocks(report,W,B,I,index=n,fund=u,tw=G,load=h),serenity=D,deep_extra=set(d));_mf=lambda s:_nonsec_subset(W,s,conn=_pit_c)[0];A=card_extras.attach(A,report,SCRATCH,W,I,u,index=n,tw=G,load=h,bars_cache=j,more_fund=_mf,classify=classify_filing_events,filed=_try(lambda:filing_records(SCRATCH,W),dict),news=_try(lambda:company_news.event_rows((offslot.load_fresh_cache(SCRATCH,'news_radar',W)or{}).get('payload')or{},offslot.parse_sec_universe((offslot.companyfacts_cache_dir(SCRATCH)/'company_tickers_exchange.json').read_bytes())),dict))if K else A;lazy={**opt_lazy,**A,**taifex_eod_lazy(SCRATCH,W)};mb=macro_body(W.strftime(_aE));z,O=write_run(report,T,W,lazy,macro=mb);M={_PC['sqq']:str(z.relative_to(SCRATCH)),_PC['sr0']:O,'real_puts':0,**({'card_audit':ca}if _Q(ca,dict)else{})}
  finally:
   if _pit_c is not None:_gu.close_safely(_pit_c)
  if opt_lazy:M[_PC['sqo']]=str(write_run(report,T,W,without_options(lazy),salt='V343-NO-OPTIONS',macro=mb)[0].relative_to(SCRATCH))
