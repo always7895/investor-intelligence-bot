@@ -1,196 +1,84 @@
-import json
-import re
-import urllib.error
-import urllib.request
-from datetime import timedelta
-from pathlib import Path
-
-import core_primitives as cp
-_PC=cp.py_cat()
-
-RULES = 2
-HEADLINE_MAX = 60
-EXCHANGE_TICKER = re.compile(_PC['s4z'])
-FOREIGN_TICKER = re.compile(_PC['s50'])
-_NC = (cp.safe_read_json(Path(__file__).resolve().parents[1] / "config/bottleneck-search-catalog-v1.json") or {}).get("news_cfg") or {}
-FOREIGN_SUFFIX = dict(_NC.get("foreign_suffix") or {})
-HALTS = dict(_NC.get("halts") or {})
-HALTS_PAGE = _PC['s4y']
-GENERIC = frozenset(_NC.get("generic") or ())
-ZH_SUFFIX = re.compile(_PC['s51'])
-
-
+import json,re,urllib.error,urllib.request;from datetime import timedelta;from pathlib import Path;import core_primitives as cp
+_PC=cp.py_cat();_K=_PC['os_cn'].split('\t');_TS=tuple(_K[6].split(','))
+RULES,HEADLINE_MAX,EXCHANGE_TICKER,FOREIGN_TICKER,HALTS_PAGE,ZH_SUFFIX,ADVICE=2,60,re.compile(_PC['s4z']),re.compile(_PC['s50']),_PC['s4y'],re.compile(_PC['s51']),re.compile(_PC['s52'],re.I)
+_NC=(cp.safe_read_json(Path(__file__).resolve().parents[1]/_K[0])or{}).get('news_cfg')or{}
+FOREIGN_SUFFIX,HALTS,GENERIC=dict(_NC.get(_K[1])or{}),dict(_NC.get('halts')or{}),frozenset(_NC.get('generic')or())
+_tg=lambda n:n.tag.rpartition('}')[2]
 def feed_root(text):
-    root = cp.safe_parse_xml(text, err="RADAR_XML_DTD_REFUSED")
-    cp.req(root.tag.rsplit("}", 1)[-1] in ("rss", "feed", "RDF"), "RADAR_NOT_A_FEED")
-    return root
-
-
+ r=cp.safe_parse_xml(text,err=_K[2]);cp.req(_tg(r)in('rss','feed','RDF'),_K[3]);return r
 def parse(text):
-    items = []
-    text = re.sub(_PC['s53'], "", text)
-    for node in feed_root(text).iter():
-        if node.tag.rsplit("}", 1)[-1] not in ("item", "entry"):
-            continue
-        fields = {}
-        for child in node:
-            fields.setdefault(child.tag.rsplit("}", 1)[-1], (child.text or child.get("href") or "").strip())
-        get = lambda *names: next((fields[name] for name in names if fields.get(name)), "")
-        items.append({
-            "title": " ".join(get("title").split()), "link": get("link"), "key": get("guid", "id", "link"), "language": get("language")[:2].lower(),
-            "issuer": get("contributor"), "stocks": " ; ".join([get("contributor"), get("description"), *(c.text or "" for c in node if (c.get("domain") or "").endswith("/rss/stock"))]),
-            "ts": cp.parse_utc_flex(get("pubDate", "date", "updated", "published")), "symbol": get("IssueSymbol"), "halt": get("ReasonCode"), "resumed": get(_PC['s56']),
-        })
-    return items
-
-
+ out=[]
+ for n in feed_root(re.sub(_PC['s53'],'',text)).iter():
+  if _tg(n)not in('item','entry'):continue
+  f={}
+  for c in n:f.setdefault(_tg(c),(c.text or c.get('href')or'').strip())
+  g=lambda*ks:next((f[k]for k in ks if f.get(k)),'')
+  out.append({'title':' '.join(g('title').split()),'link':g('link'),'key':g('guid','id','link'),'language':g('language')[:2].lower(),'issuer':g(_K[4]),'stocks':' ; '.join([g(_K[4]),g(_K[5]),*(c.text or''for c in n if(c.get('domain')or'').endswith('/rss/stock'))]),'ts':cp.parse_utc_flex(g(*_TS)),'symbol':g(_K[7]),'halt':g(_K[8]),'resumed':g(_PC['s56'])})
+ return out
 class ChineseNames:
-
-    def __init__(self, names, common=()):
-        ids = {}
-        for company, name in names:
-            for form in {name, ZH_SUFFIX.sub("", name)}:
-                if len(form) >= 2 and re.search(_PC['s57'], form) and form not in common:
-                    ids.setdefault(form, set()).add(company)
-        self.ids = {form: next(iter(found)) for form, found in ids.items() if len(found) == 1}
-        self.pattern = re.compile("|".join(map(re.escape, sorted(self.ids, key=len, reverse=True))) or r"(?!)")
-
-    def find(self, title):
-        found = set()
-        for match in self.pattern.finditer(title):
-            before, after = title[:match.start()][-1:], title[match.end():][:1]
-            if match.group()[-1] + after != "晶片" and (len(match.group()) > 2 or not re.match(r"[\w%]", before)):
-                found.add(self.ids[match.group()])
-        return found
-
-
+ def __init__(s,names,common=()):
+  ids={}
+  for co,nm in names:
+   for fm in{nm,ZH_SUFFIX.sub('',nm)}:
+    if len(fm)>=2 and re.search(_PC['s57'],fm)and fm not in common:ids.setdefault(fm,set()).add(co)
+  s.ids={k:next(iter(v))for k,v in ids.items()if len(v)==1};s.pattern=re.compile('|'.join(map(re.escape,sorted(s.ids,key=len,reverse=True)))or r'(?!)')
+ def find(s,title):
+  return{s.ids[g]for m in s.pattern.finditer(title)for g in(m.group(),)if g[len(g)-1:]+title[m.end():m.end()+1]!='晶片'and(len(g)>2 or not re.match(r'[\w%]',title[max(0,m.start()-1):m.start()]))}
 def taiwan_names(root):
-    rows = []
-    for market, suffix in (("twse", ".TW"), ("tpex", ".TWO")):
-        try:
-            table = json.loads((Path(root) / f"data/cache/tw_monthly_feeds/{market}.json").read_text(encoding="utf-8"))
-            rows += [(row["公司代號"].strip() + suffix, row["公司名稱"].strip()) for row in table]
-        except (OSError, ValueError, KeyError, TypeError, AttributeError):
-            continue
-    return rows
-
-
-def add_short_names(matcher):
-    for cik in matcher.trusted:
-        name = matcher.tokens(matcher.legal[cik])
-        if len(name) == 2 and name[1] in GENERIC and len(name[0]) >= 5:
-            matcher.names.setdefault(name[:1], set()).add(cik)
-
-
-def watchlist(root):
-    pool = cp.safe_read_json(Path(root) / "data/cache/active_pool.json") or {}
-    return [row["symbol"] for row in pool.get(_PC['s2h']) or () if isinstance(row, dict) and row.get("symbol")]
-
-
-def chinese_names(root, matcher, cards, common):
-    import build_identity_shards
-    root = Path(root)
-    foreign = build_identity_shards.names_for([symbol for symbol in cards if not symbol.endswith((".TW", ".TWO"))], root / "data/cache/identity_shards_latest.json", root / "data/cache/zh_names_latest.json")
-    return ChineseNames([*taiwan_names(root), *((matcher.cik_of(symbol) or symbol, name[0]) for symbol, name in foreign.items())], common)
-
-
-def words(name):
-    return {word for word in re.findall(r"[a-z0-9]{3,}", name.lower()) if word not in GENERIC}
-
-
-def issuer_companies(item, matcher):
-    found = set()
-    for ticker in EXCHANGE_TICKER.findall(item["stocks"]):
-        cik = matcher.cik_of(ticker)
-        if cik is not None and words(item["issuer"]) & words(matcher.legal[cik]):
-            found.add(cik)
-    if not found and (cik := matcher.of_name(item["issuer"])) is not None:
-        found.add(cik)
-    return found or {ticker.replace(".", "-") + FOREIGN_SUFFIX[market] for market, ticker in FOREIGN_TICKER.findall(item["stocks"])}
-
-
-def short(title):
-    if len(title) <= HEADLINE_MAX:
-        return title
-    cut = title[:HEADLINE_MAX - 1]
-    return (cut.rsplit(" ", 1)[0] if " " in cut[HEADLINE_MAX // 2:] else cut).rstrip(" ,;:") + "…"
-
-
-def _rows_from(items, feed, matcher, chinese, now, max_age_days, dropped):
-    out = []
-    for item in items:
-        title, link, at = item["title"], re.sub(r"^http:", "https:", item["link"]), item["ts"]
-        link = re.sub(_PC['s55'], r"\1/release.html", link)
-        if feed["kind"] == "halts":
-            reason, link = HALTS.get(item["halt"]), HALTS_PAGE
-            title = reason and (f"曾停牌（{reason}），已恢復交易" if item["resumed"] else f"公告停牌：{reason}")
-            item["key"] = f"{item['symbol']}{item['halt']}{at}"
-        if at is None or now - at > timedelta(days=max_age_days):
-            dropped["NO_TIME" if at is None else "OLD_ITEM"] += 1
-            continue
-        if not title or not link.startswith("https://") or item["language"] not in ("", "en", "zh"):
-            dropped["NOT_USED"] += 1
-            continue
-        if feed["kind"] == "issuer":
-            found = issuer_companies(item, matcher)
-        elif feed["kind"] in ("halts", "company"):
-            company = matcher.cik_of(item["symbol"] or feed.get("company", ""))
-            found = {company} if company is not None else {feed["company"]} if feed.get("company") else set()
-        else:
-            found = chinese.find(title) if re.search(_PC['s57'], title) else matcher.find(title)
-        if not found:
-            dropped["NO_COMPANY"] += 1
-        key = re.sub(r"\W+", "", title.lower()) if feed["group"] == "wire" else item["key"]
-        out += [[feed["group"], cp.sha256_hex(key)[:12], company, cp.utc_iso(min(at, now)), short(title), feed["label"], link] for company in sorted(found, key=str)]
-    return out
-
-
-def rows(text, feed, matcher, chinese, now, max_age_days, dropped):
-    return _rows_from(parse(text), feed, matcher, chinese, now, max_age_days, dropped)
-
-
-def fetch(url, user_agent, validators, max_bytes):
-    headers = {"User-Agent": user_agent, "Accept": _PC['s54']}
-    try:
-        with cp._SAFE_OPENER.open(urllib.request.Request(url, headers={**headers, **validators}), timeout=20) as response:
-            body = cp.read_bounded_stream(response, max_bytes, err="RADAR_PAYLOAD_TOO_LARGE", exc_cls=ValueError)
-            seen = {"If-None-Match": response.headers.get("ETag"), "If-Modified-Since": response.headers.get("Last-Modified")}
-            return body, {name: value for name, value in seen.items() if value}
-    except urllib.error.HTTPError as error:
-        if error.code == 304 and validators:
-            return None, validators
-        raise
-
-
-def read(get, url, cached, feed, matcher, chinese, now, max_age_days, dropped):
-    known = cached if cached.get("rules") == RULES else {}
-    body, seen = get(url, known.get("seen") or {})
-    if body is None:
-        return list(known.get("obs") or ()), {"rules": RULES, "seen": seen, "newest": str(known.get("newest") or "")}
-    items = parse(body.decode("utf-8-sig", "replace"))
-    found = _rows_from(items, feed, matcher, chinese, now, max_age_days, dropped)
-    newest = max((cp.utc_iso(i["ts"]) for i in items if i["ts"] and i["ts"] <= now), default="")
-    return found, {"rules": RULES, "seen": seen, "newest": newest}
-
-
-def for_heat(found, now, max_age_days):
-    first = cp.utc_iso(now - timedelta(days=max_age_days))
-    return [row[:4] for row in found if len(row) == 4 or isinstance(row[2], int) and row[3] >= first]
-
-
-def newest(found, previous, now, keep_days):
-    first = cp.utc_iso(now - timedelta(days=keep_days))
-    best = {company: list(row) for company, row in (previous or {}).items() if row[0] >= first}
-    for row in found:
-        if len(row) == 7 and row[3] >= max(first, best.get(str(row[2]), [""])[0]):
-            best[str(row[2])] = list(row[3:])
-    return best
-
-
-ADVICE = re.compile(_PC['s52'], re.I)
-
-
-def event_rows(payload, companies):
-    news = {company: row for company, row in (payload.get("news") or {}).items() if not ADVICE.search(row[1])}
-    tickers = {str(company["cik"]): company["tickers"] for company in companies}
-    return {symbol: [row[0][:10], "0", *row[1:]] for company, row in news.items() for symbol in tickers.get(company, [company] if not company.isdigit() else [])}
+ out=[]
+ for m,sf in('twse','.TW'),('tpex','.TWO'):
+  try:out+=[(r['公司代號'].strip()+sf,r['公司名稱'].strip())for r in json.loads((Path(root)/f"{_K[9]}{m}.json").read_text('utf-8'))]
+  except(OSError,ValueError,KeyError,TypeError,AttributeError):pass
+ return out
+def add_short_names(m):
+ for c in m.trusted:
+  n=m.tokens(m.legal[c])
+  if len(n)==2 and n[1]in GENERIC and len(n[0])>=5:m.names.setdefault(n[:1],set()).add(c)
+watchlist=lambda root:[r['symbol']for r in(cp.safe_read_json(Path(root)/_K[10])or{}).get(_PC['s2h'])or()if isinstance(r,dict)and r.get('symbol')]
+def chinese_names(root,matcher,cards,common):
+ import build_identity_shards as b;r=Path(root);fn=b.names_for([s for s in cards if not s.endswith(('.TW','.TWO'))],r/_K[11],r/_K[12])
+ return ChineseNames([*taiwan_names(r),*((matcher.cik_of(s)or s,n[0])for s,n in fn.items())],common)
+words=lambda nm:{w for w in re.findall(r'[a-z0-9]{3,}',nm.lower())if w not in GENERIC}
+def issuer_companies(it,m):
+ fd={c for t in EXCHANGE_TICKER.findall(it['stocks'])if(c:=m.cik_of(t))is not None and words(it['issuer'])&words(m.legal[c])}
+ if not fd and(c:=m.of_name(it['issuer']))is not None:fd.add(c)
+ return fd or{t.replace('.','-')+FOREIGN_SUFFIX[mk]for mk,t in FOREIGN_TICKER.findall(it['stocks'])}
+def short(t):
+ if len(t)<=HEADLINE_MAX:return t
+ c=t[:HEADLINE_MAX-1];return(c.rsplit(' ',1)[0]if' 'in c[HEADLINE_MAX//2:]else c).rstrip(' ,;:')+'…'
+def _rf(items,feed,m,zh,now,days,dr):
+ out,kd=[],feed['kind']
+ for it in items:
+  t,lk,at=it['title'],re.sub(_PC['s55'],_K[13],re.sub(r'^http:','https:',it['link'])),it['ts']
+  if kd=='halts':rs,lk=HALTS.get(it['halt']),HALTS_PAGE;t=rs and(_K[14]if it['resumed']else _K[15]).format(rs);it['key']=f"{it['symbol']}{it['halt']}{at}"
+  if at is None or now-at>timedelta(days=days):dr['NO_TIME'if at is None else'OLD_ITEM']+=1;continue
+  if not t or not lk.startswith('https://')or it['language']not in('','en','zh'):dr['NOT_USED']+=1;continue
+  if kd=='issuer':fd=issuer_companies(it,m)
+  elif kd in('halts','company'):c=m.cik_of(it['symbol']or feed.get('company',''));fd={c}if c is not None else{feed['company']}if feed.get('company')else set()
+  else:fd=zh.find(t)if re.search(_PC['s57'],t)else m.find(t)
+  if not fd:dr['NO_COMPANY']+=1
+  k=re.sub(r'\W+','',t.lower())if feed['group']=='wire'else it['key']
+  out+=[[feed['group'],cp.sha256_hex(k)[:12],co,cp.utc_iso(min(at,now)),short(t),feed['label'],lk]for co in sorted(fd,key=str)]
+ return out
+rows=lambda text,feed,m,zh,now,days,dr:_rf(parse(text),feed,m,zh,now,days,dr)
+def fetch(url,ua,val,mb):
+ try:
+  with cp._SAFE_OPENER.open(urllib.request.Request(url,headers={'User-Agent':ua,'Accept':_PC['s54'],**val}),timeout=20)as r:
+   b=cp.read_bounded_stream(r,mb,err=_K[16],exc_cls=ValueError);sn={_K[17]:r.headers.get('ETag'),_K[18]:r.headers.get('Last-Modified')};return b,{k:v for k,v in sn.items()if v}
+ except urllib.error.HTTPError as e:
+  if e.code==304 and val:return None,val
+  raise
+def read(get,url,cached,feed,m,zh,now,days,dr):
+ kn=cached if cached.get('rules')==RULES else{};b,sn=get(url,kn.get('seen')or{})
+ if b is None:return list(kn.get('obs')or()),{'rules':RULES,'seen':sn,'newest':str(kn.get('newest')or'')}
+ it=parse(b.decode('utf-8-sig','replace'))
+ return _rf(it,feed,m,zh,now,days,dr),{'rules':RULES,'seen':sn,'newest':max((cp.utc_iso(i['ts'])for i in it if i['ts']and i['ts']<=now),default='')}
+for_heat=lambda fd,now,days:(f:=cp.utc_iso(now-timedelta(days=days)))and[r[:4]for r in fd if len(r)==4 or isinstance(r[2],int)and r[3]>=f]
+def newest(fd,prev,now,days):
+ f=cp.utc_iso(now-timedelta(days=days));b={c:list(r)for c,r in(prev or{}).items()if r[0]>=f}
+ for r in fd:
+  if len(r)==7 and r[3]>=max(f,b.get(str(r[2]),[''])[0]):b[str(r[2])]=list(r[3:])
+ return b
+def event_rows(pl,cos):
+ tk={str(c['cik']):c['tickers']for c in cos}
+ return{s:[r[0][:10],'0',*r[1:]]for c,r in(pl.get('news')or{}).items()if not ADVICE.search(r[1])for s in tk.get(c,[c]if not c.isdigit()else[])}

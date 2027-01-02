@@ -1,392 +1,231 @@
 #!/usr/bin/env python3
-"""Health of the data sources for the card 系統狀態."""
-import argparse
-import json
-import os
-import pathlib
-import re
-import sqlite3
-import sys
-from collections import Counter, namedtuple
-from datetime import datetime, timedelta, timezone
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import build_price_shards as prices
-import core_primitives as cp
-_PC=cp.py_cat()
-import global_universe as store
-import nonus_events
-import source_silence
-import revenue_consensus_quarterly as consensus
-import v345_collect as collect
-MAX_BYTES = 1500
-SOON_DAYS = 30
-LATE_SHARE = 0.02
-FAIL_RUNS = 3
-CLOCK_SKEW = timedelta(minutes=5)
-CLOSE_GRACE = timedelta(hours=8)
-TAIFEX_GRACE = timedelta(hours=16)
-_CAT = cp.safe_read_json(pathlib.Path(__file__).resolve().parents[1] / "config/bottleneck-search-catalog-v1.json") or {}
-_CFG = _CAT.get("source_health_cfg") or {}
-CLOSED_SESSIONS = dict(_CFG.get("closed") or {"US": 0, "TAIWAN": 8, "KOREA": 5, "JAPAN": 5})
-CLOSED_SESSIONS_DEFAULT = 3
-RANK = {"ok": 0, "soon": 1, "stale": 2, "fail": 3}
-MARKET_ZH = dict(_CAT.get(_PC['so4']) or {})
-CACHE = "data/cache/"
-TAIFEX_FILES = tuple(_CFG.get("taifex") or (CACHE + "taifex-options-eod-latest.json", "../local-observations/taifex/taifex-options-eod-latest.json"))
+import argparse,json,os;from pathlib import Path;import re,sqlite3,sys;from collections import Counter,namedtuple;from datetime import datetime,timedelta,timezone;sys.path.insert(0,str(Path(__file__).resolve().parent));import build_price_shards as prices;import core_primitives as cp;_PC=cp.py_cat();bh,bi=timedelta,sorted
+if 1:e,i,j,o,u,w,x,y,z,A,B,C,D,E,G,I,J,K,L,N,O,P,Q,R,T,U,V,W,X,aa,ab,ac,ad,ae,af,ag,ah,ai,aj,ak,al,am,an,ao,ap,aq,ar,au,av,aw,ax,ay,az,aA,aB,aC,aD,aE,aF,aG,aH,aI,aJ,aK,aL,aM,aN,aO,aP=_PC['ch_sh']
+_7=isinstance;import global_universe as store;import nonus_events,source_silence;import revenue_consensus_quarterly as consensus;import v345_collect as collect;MAX_BYTES=1500;a5=30;a3=0.02;a6=3;aW=bh(minutes=5);a1=bh(hours=8);a0=bh(hours=16);bd=cp.safe_read_json(Path(__file__).resolve().parents[1]/u)or{};_CFG=bd.get(K)or{};aV=dict(_CFG.get("closed")or{"US":0,G:8,"KOREA":5,"JAPAN":5});Z=3;RANK={"ok":0,am:1,j:2,e:3};MARKET_ZH=dict(bd.get(_PC['so4'])or{});CACHE=ai;TAIFEX_FILES=tuple(_CFG.get(T)or(CACHE+z,o))
 class Problem(Exception):
  pass
-def _time(value, now):
- when = cp.parse_utc_iso(value)
- if when is None or when.tzinfo is None:
-  raise ValueError("NO_TIME")
- if when > now + CLOCK_SKEW:
-  raise Problem("fail", _PC['so5'], None)
- return when
-def _file_time(path, now):
- return _time(cp.utc_iso(datetime.fromtimestamp(path.stat().st_mtime, timezone.utc)), now)
-def _weekdays_after(day, end):
- return sum((day + timedelta(n)).weekday() < 5 for n in range(1, (end - day).days + 1))
-def _newest_day(rows):
- days = Counter(map(cp.parse_iso_day, rows))
- return days.most_common(1)[0][0] if days else None
-def _parts(shard):
- parts = {}
- for key, row in shard["rows"].items():
-  parts.setdefault((shard["sources"][row[-1]]["id"], key.rpartition("|")[0]), []).append(row[2])
- return [day for rows in parts.values() if len(rows) * 50 >= len(shard["rows"]) and (day := _newest_day(rows))]
-_HS_CACHE = None
-def _rjson_cached(path):
- if _HS_CACHE is None:
-  return cp.rjson(path)
- k = ("r", str(path))
- if k not in _HS_CACHE:
-  _HS_CACHE[k] = cp.rjson(path)
- return _HS_CACHE[k]
-def _shard(root, market):
- s = _rjson_cached(root / CACHE / "price_shards_latest.json")["shards"].get(market)
- return json.loads(s) if isinstance(s, str) else s
+def aS(a,c):
+ b=cp.parse_utc_iso(a)
+ if b is None or b.tzinfo is None:raise ValueError(aJ)
+ if b>c+aW:raise Problem(e,_PC['so5'],None)
+ return b
+def aX(a,b):return aS(cp.utc_iso(datetime.fromtimestamp(a.stat().st_mtime,timezone.utc)),b)
+def aR(day,a):return sum((day+bh(n)).weekday()<5 for n in range(1,(a-day).days+1))
+def aU(a):
+ b=Counter(map(cp.parse_iso_day,a));return b.most_common(1)[0][0]if b else None
+def a9(a):
+ b={}
+ for d,e in a[N].items():b.setdefault((a[w][e[-1]]["id"],d.rpartition("|")[0]),[]).append(e[2])
+ return[f for g in b.values()if len(g)*50>=len(a[N])and(f:=aU(g))]
+M=None
+def S(a):
+ if M is None:return cp.rjson(a)
+ k=("r",str(a))
+ if k not in M:M[k]=cp.rjson(a)
+ return M[k]
+def a_(b,a):
+ s=S(b/CACHE/E)["shards"].get(a);return json.loads(s)if _7(s,str)else s
 def _taiwan_days(root):
- k = ("tw", str(root))
- if _HS_CACHE is not None and k in _HS_CACHE:
-  return _HS_CACHE[k]
- days, conn = _parts(_shard(root, "TAIWAN")), store.open_runtime_store(root)
+ k=("tw",str(root))
+ if M is not None and k in M:return M[k]
+ b,c=a9(a_(root,G)),store.open_runtime_store(root)
  try:
-  for symbol in ("2330.TW", "6488.TWO") if conn else ():
-   days += cp.try_do(lambda: [cp.parse_iso_day(r[0]) for r in store.prices_asof(conn, symbol, "9999", 20)], [])
- finally:
-  store.close_safely(conn)
- if _HS_CACHE is not None:
-  _HS_CACHE[k] = days
- return days
-def _on_time(payload, group, when, now):
- late = (payload.get("late") or {}).get(group)
- if not late:
-  return when
- _, missed, total, newest = late
- hours = 48 if group == "us" else 36
- if newest and now - _time(newest, now) > timedelta(hours=hours):
-  raise Problem("stale", f"逾 {hours} 小時沒更新", _time(newest, now))
- if missed > max(5, total * LATE_SHARE):
-  raise Problem("stale", f"{missed} 檔逾期", when)
- return when
-def cached(name, check=None, group="all"):
- def read(root, now):
-  k = ("cache", str(root), name)
-  if _HS_CACHE is not None and k in _HS_CACHE:
-   doc = _HS_CACHE[k]
+  for a in(aL,aE)if c else():b+=cp.try_do(lambda:[cp.parse_iso_day(r[0])for r in store.prices_asof(c,a,"9999",20)],[])
+ finally:store.close_safely(c)
+ if M is not None:M[k]=b
+ return b
+def ba(a,d,g,i):
+ h=(a.get("late")or{}).get(d)
+ if not h:return g
+ _,b,e,c=h;f=48 if d=="us"else 36
+ if c and i-aS(c,i)>bh(hours=f):raise Problem(j,f"逾 {f} 小時沒更新",aS(c,i))
+ if b>max(5,e*a3):raise Problem(j,f"{b} 檔逾期",g)
+ return g
+def cached(name,check=None,a="all"):
+ def b(root,now):
+  k=("cache",str(root),name)
+  if M is not None and k in M:f=M[k]
   else:
-   doc = collect.load_fresh_cache(root, name, now, ignore_age=True, merge_shards=False)
-   if _HS_CACHE is not None:
-    _HS_CACHE[k] = doc
-  if doc is None:
-   _time(_rjson_cached(collect.cache_path(root, name))["collected_at"], now)
-   raise ValueError("CHECKSUM")
-  when = _time(doc["collected_at"], now)
-  if check and (reason := check(doc["payload"], now)):
-   raise Problem("fail", reason, when)
-  return _on_time(doc["payload"], group, when, now)
- return read
-_ORIG_OPEN = store.open_runtime_store
-_DOC_MEMO: dict = {}
-def document(relative, check=None, key="generated_at"):
- def read(root, now):
-  p = pathlib.Path(os.path.abspath(pathlib.Path(root) / relative))
-  if not p.is_file():
-   raise FileNotFoundError(str(p))
-  doc = cp.stat_memo(p, _DOC_MEMO, 16, cp.rjson)
-  if doc is None:
-   doc = cp.rjson(p)
-  when = _time(doc[key], now)
-  if check and (reason := check(doc, now)):
-   raise Problem("fail", reason, when)
-  return when
- return read
-def estimates(root, now):
- path = root / CACHE / "revenue_consensus_quarterly.json"
- rows, when = cp.rjson(path), _file_time(path, now)
- kept = (consensus.history_of(rows, s) for s in consensus.registry_symbols(root / "config/revenue-guidance-v1.json"))
- times = sorted(t for h in kept if h and (t := cp.parse_utc_iso(h[-1].get("captured_at"))))
- return min(when, times[len(times) // 2]) if times else when
-def closes(*markets):
- def read(root, now):
-  times = []
-  for market in markets:
-   shard, zh = _shard(root, market), MARKET_ZH[market]
-   if not shard or not shard.get("rows"):
-    raise Problem("fail", zh + "沒有資料", None)
-   when, close = _time(shard["generated_at"], now), prices.CLOSE_UTC[market]
-   due = prices.last_session(close, now - CLOSE_GRACE, market)
-   days = _parts(shard)
-   if prices.last_session(close, when, market) < due:
-    raise Problem("stale", f"{zh}缺 {due:%m-%d} 收盤", when)
-   if days and (_weekdays_after(day := min(days), due) > CLOSED_SESSIONS.get(market, CLOSED_SESSIONS_DEFAULT)
-    or market == "TAIWAN" and any(day < d <= due for d in _taiwan_days(root))):
-    raise Problem("stale", f"{zh}停在 {day:%m-%d} 收盤", when)
-   lists = [max((s["retrieved_at"] for s in shard["sources"] if s["id"] == feed), default=None)
-    for feed, (place, _) in prices.FEEDS.items() if place == market]
-   if any(at is None or prices.last_session(close, _time(at, now), market) < due for at in lists):
-    raise Problem("stale", f"{zh}缺 {due:%m-%d} 官方清單", when)
-   times.append(when)
-  return min(times)
- return read
-def taifex(root, now):
- path = max((p for p in (root / f for f in TAIFEX_FILES) if p.is_file()), key=lambda p: p.stat().st_mtime, default=None)
- if path is None:
-  raise FileNotFoundError(TAIFEX_FILES[0])
- when = _file_time(path, now)
- day = _newest_day(item.get("trade_date") for item in cp.rjson(path)["items"])
- if day is None:
-  raise Problem("fail", "沒有資料", when)
- asof = now if now.weekday() < 5 else now.replace(hour=23, minute=59) - timedelta(now.weekday() - 4)
- due = prices.last_session(510, asof - TAIFEX_GRACE)
- days = cp.try_do(lambda: _taiwan_days(root)) or [due]
- if any(day < d <= due and (d < max(days) or len(set(days)) < 2) for d in days):
-  raise Problem("stale", f"停在 {day:%m-%d}", when)
- return when
-def notices(root, now):
- sources = cp.rjson(root / nonus_events.OUTPUT)["sources"].values()
- if any(s["status"] == "OFF" for s in sources):
-  raise Problem("fail", _PC['so1'], None)
- if not all(s.get("at") for s in sources):
-  raise Problem("fail", "從未成功", None)
- days = cp.try_do(lambda: _taiwan_days(root))
- def answered(s):
-  at = _time(s["at"], now)
-  if days and s.get("reason") == "TW_LIST_EMPTY" and not any(at.date() < day <= now.date() - timedelta(2) for day in days):
-   return _time(s["tried"], now)
-  return at
- return min(map(answered, sources))
-def _option_chains(doc, now):
- us = doc["collection"]["chain_health"]["US"]
- if not doc["options"] or not us["read"] or us["healthy"] * 2 < us["read"]:
-  return f"美股只讀到 {us['healthy']}/{us['read']}"
-def _quotes(doc, now):
- done, total = doc["summary"]["quoted"], doc["summary"]["total_symbols"]
- ecb = cp.parse_iso_day(doc["fx"]["ecb_as_of"])
- if ecb is None or _weekdays_after(ecb, now.date()) > 4:
-  return f"匯率停在 {ecb or '無日期'}"
- if done * 2 < total:
-  return f"報價只有 {done}/{total}"
-def _company_facts(payload, now):
- run = payload["last_run"]
- if run["failed"] > max(run["fetched"], 20):
-  return f"{run['failed']} 家讀取失敗"
-def _news_feeds(payload, now):
- if not any(feed.get("status") == "OK" for feed in payload["sources"].values()):
-  return _PC['so0']
-def _revenue_month(payload, now):
- today = (now + timedelta(hours=8)).date()
- due = today.replace(day=1) - timedelta(days=1)
- if today.day <= 20:
-  due = due.replace(day=1) - timedelta(days=1)
- months = Counter(max(rows) for rows in payload["tw_months"].values() if rows)
- newest = months.most_common(1)[0][0] if months else "無月份"
- if newest < f"{due:%Y-%m}" or not months:
-  return f"停在 {newest}"
-def _holdings(doc, now):
- if doc["refresh_status"] != "COMPLETE":
-  return "13F 不完整"
- period = cp.parse_iso_day((doc.get("filing") or {}).get("period"))
- if period and (now.date() - period).days > 150:
-  return f"13F 停在 {period}"
-_RAT_MEMO: dict = {}
-def ratios(root, now):
- when = document(CACHE + "active_pool.json")(root, now)
- dbp, mp = pathlib.Path(root) / "data/cache/global_pit.sqlite", pathlib.Path(root) / "config/option-adr-map-v1.json"
- ro = store.open_runtime_store is _ORIG_OPEN
- mk = (os.path.abspath(dbp), *(cp.try_call(lambda q=q: (q.stat().st_mtime_ns, q.stat().st_size)) for q in (dbp, dbp.with_name(dbp.name + "-wal"), mp))) if ro and dbp.is_file() else None
- if mk is not None and mk in _RAT_MEMO:
-  off = _RAT_MEMO[mk]
+   f=collect.load_fresh_cache(root,name,now,ignore_age=True,merge_shards=False)
+   if M is not None:M[k]=f
+  if f is None:
+   aS(S(collect.cache_path(root,name))[D],now);raise ValueError(aF)
+  d=aS(f[D],now)
+  if check and(c:=check(f[O],now)):raise Problem(e,c,d)
+  return ba(f[O],a,d,now)
+ return b
+a4=store.open_runtime_store;a7={}
+def document(a,check=None,key=C):
+ def b(root,now):
+  p=Path(os.path.abspath(Path(root)/a))
+  if not p.is_file():raise FileNotFoundError(str(p))
+  f=cp.stat_memo(p,a7,16,cp.rjson)
+  if f is None:f=cp.rjson(p)
+  d=aS(f[key],now)
+  if check and(c:=check(f,now)):raise Problem(e,c,d)
+  return d
+ return b
+def estimates(root,now):
+ b=root/CACHE/x;c,d=cp.rjson(b),aX(b,now);e=(consensus.history_of(c,s)for s in consensus.registry_symbols(root/y));a=bi(t for h in e if h and(t:=cp.parse_utc_iso(h[-1].get(al))));return min(d,a[len(a)//2])if a else d
+def closes(*a):
+ def b(root,now):
+  f=[]
+  for c in a:
+   g,q=a_(root,c),MARKET_ZH[c]
+   if not g or not g.get(N):raise Problem(e,q+ao,None)
+   l,h=aS(g[C],now),prices.CLOSE_UTC[c];o=prices.last_session(h,now-a1,c);m=a9(g)
+   if prices.last_session(h,l,c)<o:raise Problem(j,f"{q}缺 {o:%m-%d} 收盤",l)
+   if m and(aR(p:=min(m),o)>aV.get(c,Z)or c==G and any(p<d<=o for d in _taiwan_days(root))):raise Problem(j,f"{q}停在 {p:%m-%d} 收盤",l)
+   i=[max((s[ah]for s in g[w]if s["id"]==t),default=None)for t,(r,_)in prices.FEEDS.items()if r==c]
+   if any(r is None or prices.last_session(h,aS(r,now),c)<o for r in i):raise Problem(j,f"{q}缺 {o:%m-%d} 官方清單",l)
+   f.append(l)
+  return min(f)
+ return b
+def taifex(root,now):
+ a=max((p for p in(root/f for f in TAIFEX_FILES)if p.is_file()),key=lambda p:p.stat().st_mtime,default=None)
+ if a is None:raise FileNotFoundError(TAIFEX_FILES[0])
+ b=aX(a,now);h=aU(k.get(ap)for k in cp.rjson(a)["items"])
+ if h is None:raise Problem(e,ao,b)
+ c=now if now.weekday()<5 else now.replace(hour=23,minute=59)-bh(now.weekday()-4);i=prices.last_session(510,c-a0);g=cp.try_do(lambda:_taiwan_days(root))or[i]
+ if any(h<d<=i and(d<max(g)or len(set(g))<2)for d in g):raise Problem(j,f"停在 {h:%m-%d}",b)
+ return b
+def aT(d,h):
+ b=cp.rjson(d/nonus_events.OUTPUT)[w];c=b.values()
+ if any(s["status"]=="OFF"for s in c):raise Problem(e,_PC['so1'],None)
+ if not all(s.get("at")for s in c):raise Problem(e,L,None)
+ f=cp.try_do(lambda:_taiwan_days(d));i,g={},{}
+ for k,s in b.items():
+  j=aS(s["at"],h);a=bool(f and s.get("reason")==ac and not any(j.date()<l<=h.date()-bh(2)for l in f));i[k]=aS(s["tried"],h)if a else j;g[k]=s.get("status")=="OK"or a
+ return i,g,min(i.values())
+def notices(root,now):return aT(root,now)[2]
+def aY(a,b):
+ c=a[aq][ae]["US"]
+ if not a[aM]or not c[ar]or c[aO]*2<c[ar]:return f"美股只讀到 {c['healthy']}/{c['read']}"
+def _quotes(doc,now):
+ b,a=doc[P]["quoted"],doc[P][ab];c=cp.parse_iso_day(doc["fx"][ax])
+ if c is None or aR(c,now.date())>4:return f"匯率停在 {c or'無日期'}"
+ if b*2<a:return f"報價只有 {b}/{a}"
+def aZ(a,b):
+ c=a[aC]
+ if c["failed"]>max(c[aN],20):return f"{c['failed']} 家讀取失敗"
+def a2(a,b):
+ if not any(c.get("status")=="OK"for c in a[w].values()):return _PC['so0']
+def _revenue_month(a,now):
+ d=(now+bh(hours=8)).date();e=d.replace(day=1)-bh(days=1)
+ if d.day<=20:e=e.replace(day=1)-bh(days=1)
+ b=Counter(max(f)for f in a[az].values()if f);c=b.most_common(1)[0][0]if b else"無月份"
+ if c<f"{e:%Y-%m}"or not b:return f"停在 {c}"
+def _holdings(doc,now):
+ if doc[V]!=aD:return aI
+ a=cp.parse_iso_day((doc.get("filing")or{}).get("period"))
+ if a and(now.date()-a).days>150:return f"13F 停在 {a}"
+aQ={}
+def ratios(root,now):
+ l=document(CACHE+Q)(root,now);t,D=Path(root)/B,Path(root)/A;E=store.open_runtime_store is a4;F=(os.path.abspath(t),*(cp.try_call(lambda q=q:(q.stat().st_mtime_ns,q.stat().st_size))for q in(t,t.with_name(t.name+"-wal"),D)))if E and t.is_file()else None
+ if F is not None and F in aQ:u=aQ[F]
  else:
-  conn = (sqlite3.connect(f"file:{dbp.as_posix()}?mode=ro", uri=True) if dbp.is_file() else None) if ro else store.open_runtime_store(root)
-  off = []
+  m=(sqlite3.connect(f"file:{t.as_posix()}?mode=ro",uri=True)if t.is_file()else None)if E else store.open_runtime_store(root);u=[]
   try:
-   listings = _rjson_cached(mp)["listings"] if conn else {}
-   syms = sorted({*listings, *(v["adr"] for v in listings.values())})
-   raw_rows, ccys = {}, set()
-   for sym in syms:
-    rs = [(d, p, *store._norm_ccy(c)) for d, p, c in conn.execute(_PC['soc'], (sym,))]
-    raw_rows[sym] = rs
-    ccys.update(b for _, _, b, _ in rs if b and b != "USD")
-   usd = {"USD": 1.0}
-   for c in ccys:
-    if r := conn.execute("SELECT usd_per_unit FROM fx_daily WHERE ccy=? ORDER BY rate_date DESC LIMIT 1", (c,)).fetchone():
-     usd[c] = r[0]
-   by_sym = {sym: {d: p * sc * usd.get(b, 0) for d, p, b, sc in rs} for sym, rs in raw_rows.items()}
-   for home, listing in listings.items():
-    share, adr = by_sym.get(home, {}), by_sym.get(listing["adr"], {})
-    steps = [adr[day] / (share[day] * listing["ratio"]) for day in sorted(share.keys() & adr.keys())[-3:] if share[day] and adr[day]]
-    lim = float(listing.get("max_premium") or 1.35)
-    if len(steps) >= 2 and (min(steps) > lim or max(steps) < 1 / lim):
-     off.append(f"{listing['adr']} 換股比例可能已改：設定 {listing['ratio']:g}，市價看約 {listing['ratio'] * steps[-1]:.2g}")
-  finally:
-   store.close_safely(conn)
-  if mk is not None:
-   if len(_RAT_MEMO) >= 8: _RAT_MEMO.clear()
-   _RAT_MEMO[mk] = tuple(off)
- if off:
-  raise Problem("fail", off[0] + (f"，另 {len(off) - 1} 檔" if off[1:] else ""), when)
- return when
-Check = namedtuple("Check", _PC['snz'])
-_SUB = {"quotes": _quotes, "option_chains": _option_chains, "company_facts": _company_facts, "revenue_month": _revenue_month, "news_feeds": _news_feeds, "holdings": _holdings}
-_READERS = {
- "closes": lambda a: closes(*a),
- "cached": lambda a: cached(a[0], _SUB.get(a[1]), a[2]),
- "doc": lambda a: document(a[0], _SUB.get(a[1])),
- "taifex": lambda _: taifex,
- "estimates": lambda _: estimates,
- "notices": lambda _: notices,
- "ratios": lambda _: ratios,
- }
-CHECKS = tuple(Check(c["s"], c["p"], tuple(c["l"]), _READERS[c["r"]](c.get("a")), c["h"], c["sc"]) for c in _CAT.get(_PC['sob']) or ())
-RIGHTS = {k: tuple(v) for k, v in (_CAT.get(_PC['sod']) or {}).items()}
-REVIEWS = dict(_CFG.get("reviews") or {})
-def run_lines(root, now):
- found = {}
- path = root / _PC['slp']
- for line in cp.try_do(lambda: path.read_text("utf-8", errors="replace"), "", OSError).splitlines():
-  when, phase, status, code = (line.split("\t") + ["", "", "", ""])[:4]
-  if phase == "collector":
-   name, _, code = code.partition(":")
-  elif phase == "step":
-   name, (status, _, code) = status, code.partition(":")
-  elif phase == "pool":
-   name, code = phase, code.removeprefix("pre:")
+   a=S(D)[aG]if m else{};n=bi({*a,*(v["adr"]for v in a.values())});f,o={},set()
+   for w in n:
+    G=[(d,p,*store._norm_ccy(c))for d,p,c in m.execute(_PC['soc'],(w,))];f[w]=G;o.update(b for _,_,b,_ in G if b and b!="USD")
+   x={"USD":1.0}
+   for c in o:
+    if r:=m.execute(i,(c,)).fetchone():x[c]=r[0]
+   h={I:{d:p*K*x.get(b,0)for d,p,b,K in J}for I,J in f.items()}
+   for s,g in a.items():
+    j,y=h.get(s,{}),h.get(g["adr"],{});k=[y[I]/(j[I]*g["ratio"])for I in bi(j.keys()&y.keys())[-3:]if j[I]and y[I]];z=float(g.get(ak)or 1.35)
+    if len(k)>=2 and(min(k)>z or max(k)<1/z):u.append(f"{g['adr']} 換股比例可能已改：設定 {g['ratio']:g}，市價看約 {g['ratio']*k[-1]:.2g}")
+  finally:store.close_safely(m)
+  if F is not None:
+   if len(aQ)>=8:aQ.clear()
+   aQ[F]=tuple(u)
+ if u:raise Problem(e,u[0]+(f"，另 {len(u)-1} 檔"if u[1:]else""),l)
+ return l
+bf=namedtuple("Check",_PC['snz']);bg={"quotes":_quotes,W:aY,X:aZ,aa:_revenue_month,an:a2,aB:_holdings};bb={"closes":lambda a:closes(*a),"cached":lambda a:cached(a[0],bg.get(a[1]),a[2]),"doc":lambda a:document(a[0],bg.get(a[1])),T:lambda _:taifex,aw:lambda _:estimates,aH:lambda _:notices,"ratios":lambda _:ratios,};CHECKS=tuple(bf(c["s"],c["p"],tuple(c["l"]),bb[c["r"]](c.get("a")),c["h"],c["sc"])for c in bd.get(_PC['sob'])or());RIGHTS={k:tuple(v)for k,v in(bd.get(_PC['sod'])or{}).items()};be=dict(_CFG.get(aK)or{})
+def a8(d,j):
+ b={};e=d/_PC['slp']
+ for f in cp.try_do(lambda:e.read_text(af,errors=aP),"",OSError).splitlines():
+  g,c,a,h=(f.split("\t")+["","","",""])[:4]
+  if c==ay:i,_,h=h.partition(":")
+  elif c=="step":i,(a,_,h)=a,h.partition(":")
+  elif c=="pool":i,h=c,h.removeprefix("pre:")
+  else:continue
+  g=cp.parse_utc_iso(g)
+  if g and g<=j+aW:b.setdefault(i,[]).append((g,a,h))
+ return b
+def _why(status,code):
+ a=f"{status}:{code}"
+ if U in a:return _PC['so1']
+ if b:=re.search(_PC['so6'],a):return"HTTP "+b[1]
+ if re.search(_PC['so2'],a):return"逾時"
+ if re.search(_PC['so3'],a):return"連線失敗"
+ return"沒有完成"
+def _judge(check,root,now,lines):
+ c=d=i=None
+ try:i=check.read(root,now)
+ except Problem as b:c,d,i=b.args
+ except FileNotFoundError:c,d=e,L
+ except Exception:c,d=e,_PC['so9']
+ g=[s for r in check.logs for s in lines.get(r,())if i is None or s[0]>i]
+ if check.logs==(ag,)and g and i is not None:
+  p=cp.try_call(lambda:aT(root,now),None,Exception)
+  if p is not None:
+   o,k,_=p;h=set(o)|set(nonus_events.RIGHTS)|set(nonus_events.SOURCE_OF.values())|{"AFM"}
+   def a(w):
+    r,_,u=w;v=[t.replace(I,J)for t in re.split(aA,u.replace(J,I))if t];s=[t for t in v if t in h];return bool(s)and all((t not in o)or(k.get(t)and o[t]>=r)for t in s)
+   g=[r for r in g if not a(r)]
+ f=bi(r for r in g if"FAILED"in r[1]or U in r[1]);l=len({f"{r[0]:%Y-%m-%dT%H}"for r in f})
+ if c is None and check.hours and now-i>bh(hours=check.hours):c,d=j,f"逾 {check.hours} 小時沒更新"
+ if f and(c==j or d==L):return e,i,f"{d}，失敗 {l} 次（{_why(*f[-1][1:])}）"
+ if c is None and l>=a6:return e,i,f"連續失敗 {l} 次（{_why(*f[-1][1:])}）"
+ if c==j and any(r[1].startswith(R)for r in g):d+="，主機忙"
+ if c is None and f:return"ok",i,f"最近失敗 {l} 次（{_why(*f[-1][1:])}），沿用上一版"
+ return c or"ok",i,d or""
+def expiries(root,today):
+ g,a={},{}
+ for i in collect.expiry_lines(root,today,a5):
+  if n:=re.fullmatch(_PC['soa'],i):b,j=-999999,[("file:"+n[1],e,_PC['soe'])]
   else:
-   continue
-  when = cp.parse_utc_iso(when)
-  if when and when <= now + CLOCK_SKEW:
-   found.setdefault(name, []).append((when, status, code))
- return found
-def _why(status, code):
- text = f"{status}:{code}"
- if "RIGHTS" in text:
-  return _PC['so1']
- if http := re.search(_PC['so6'], text):
-  return "HTTP " + http[1]
- if re.search(_PC['so2'], text):
-  return "逾時"
- if re.search(_PC['so3'], text):
-  return "連線失敗"
- return "沒有完成"
-def _judge(check, root, now, lines):
- status = reason = when = None
+   o,k,h=re.fullmatch(_PC['sof'],i).groups();b=int(k);c,l=(e,"已於")if b<0 else(am,"將於");j=[(p,c,f"使用權{l} {o} 到期"if p in RIGHTS else f"{be.get(p)or p+' 併購資料'}{l} {o} 到期")for p in h.split()]
+  for m,c,d in j:
+   for f in RIGHTS.get(m,("人工資料",)):
+    if f not in g or(RANK[c],-b)>(RANK[g[f][0]],-a[f]):g[f],a[f]=(c,d),b
+ return g
+def bc(b,f):
+ import retention,shutil,state_backup;c=shutil.disk_usage(b).free
+ if c<retention.LOW_DISK_BYTES:return e,f,f"磁碟只剩 {c>>30} GB"
+ a=state_backup.archives(Path(state_backup.load_config(b)["target"]),f);d=datetime.strptime(a[0].name[6:21],ad).replace(tzinfo=timezone.utc)if a else None;return("ok",d,"")if d and f-d<bh(3)else(e,d,_PC['so7'])
+def quiet(root,now):
+ c,f={},{};d=max((v[2]for v in source_silence._state(root).values()),default="")
+ for k,(g,l)in source_silence.silent(root,min(now,cp.parse_utc_iso(d+av)or now)).items():
+  a,_,h=k.partition("/");c.setdefault(a,[]).append((g==aj,l,h))
+ for a,e in c.items():
+  m,l,h=min(e);b=f"等 {len(e)} 個來源"if len(e)>1 else"";i=cp.try_do(lambda:aS(l+au,now),now,Exception);f[a]=j,f"{l[5:]} 起沒有{'新資料'if m else'回應'}：{h} {b}".strip(),i
+ return f
+def hs(root,now):
+ global M;root=Path(root);l,M=M,{}
  try:
-  when = check.read(root, now)
- except Problem as problem:
-  status, reason, when = problem.args
- except FileNotFoundError:
-  status, reason = "fail", "從未成功"
- except Exception:
-  status, reason = "fail", _PC['so9']
- since = [line for name in check.logs for line in lines.get(name, ()) if when is None or line[0] > when]
- failed = sorted(line for line in since if "FAILED" in line[1] or "RIGHTS" in line[1])
- runs = len({f"{line[0]:%Y-%m-%dT%H}" for line in failed})
- if status is None and check.hours and now - when > timedelta(hours=check.hours):
-  status, reason = "stale", f"逾 {check.hours} 小時沒更新"
- if failed and (status == "stale" or reason == "從未成功"):
-  return "fail", when, f"{reason}，失敗 {runs} 次（{_why(*failed[-1][1:])}）"
- if status is None and runs >= FAIL_RUNS:
-  return "fail", when, f"連續失敗 {runs} 次（{_why(*failed[-1][1:])}）"
- if status == "stale" and any(line[1].startswith("SKIPPED_DEADLINE") for line in since):
-  reason += "，主機忙"
- if status is None and failed:
-  return "ok", when, f"最近失敗 {runs} 次（{_why(*failed[-1][1:])}），沿用上一版"
- return status or "ok", when, reason or ""
-def expiries(root, today):
- found, best_days = {}, {}
- for line in collect.expiry_lines(root, today, SOON_DAYS):
-  if bad := re.fullmatch(_PC['soa'], line):
-   left_i, rows = -999999, [("file:" + bad[1], "fail", _PC['soe'])]
-  else:
-   day, left, names = re.fullmatch(_PC['sof'], line).groups()
-   left_i = int(left)
-   status, word = ("fail", "已於") if left_i < 0 else ("soon", "將於")
-   rows = [(name, status, f"使用權{word} {day} 到期" if name in RIGHTS else f"{REVIEWS.get(name) or name + ' 併購資料'}{word} {day} 到期")
-    for name in names.split()]
-  for name, status, reason in rows:
-   for source in RIGHTS.get(name, ("人工資料",)):
-    if source not in found or (RANK[status], -left_i) > (RANK[found[source][0]], -best_days[source]):
-     found[source], best_days[source] = (status, reason), left_i
- return found
-def computer(root, now):
- import retention, shutil, state_backup
- free = shutil.disk_usage(root).free
- if free < retention.LOW_DISK_BYTES:
-  return "fail", now, f"磁碟只剩 {free >> 30} GB"
- found = state_backup.archives(pathlib.Path(state_backup.load_config(root)["target"]), now)
- when = datetime.strptime(found[0].name[6:21], "%Y%m%dT%H%M%S").replace(tzinfo=timezone.utc) if found else None
- return ("ok", when, "") if when and now - when < timedelta(3) else ("fail", when, _PC['so7'])
-def quiet(root, now):
- found, rows = {}, {}
- asked = max((v[2] for v in source_silence._state(root).values()), default="")
- for key, (what, day) in source_silence.silent(root, min(now, cp.parse_utc_iso(asked + "T23:59:59Z") or now)).items():
-  source, _, feed = key.partition("/")
-  found.setdefault(source, []).append((what == "nothing new", day, feed))
- for source, feeds in found.items():
-  old, day, feed = min(feeds)
-  others = f"等 {len(feeds)} 個來源" if len(feeds) > 1 else ""
-  when = cp.try_do(lambda: _time(day + "T00:00:00Z", now), now, Exception)
-  rows[source] = "stale", f"{day[5:]} 起沒有{'新資料' if old else '回應'}：{feed} {others}".strip(), when
- return rows
-def hs(root, now):
- global _HS_CACHE
- root = pathlib.Path(root)
- prev, _HS_CACHE = _HS_CACHE, {}
- try:
-  lines, worst = run_lines(root, now), {}
-  for check in CHECKS:
-   status, when, reason = _judge(check, root, now, lines)
-   if reason and check.part != check.source and not reason.startswith(tuple(MARKET_ZH.values())):
-    reason = f"{check.part}：{reason}"
-   key = -RANK[status], not reason, when or datetime.min.replace(tzinfo=timezone.utc)
-   if check.source not in worst or key < worst[check.source][0]:
-    worst[check.source] = key, status, when, reason
-  if __import__("state_backup").is_production(root):
-   worst["主機"] = None, *cp.try_do(lambda: computer(root, now), ("fail", None, _PC['so9']), Exception)
-  ends = cp.try_do(lambda: expiries(root, now.date()), {}, Exception)
-  silent = cp.try_do(lambda: quiet(root, now), {}, Exception)
- finally:
-  _HS_CACHE = prev
- rows = []
- for source, (_, status, when, reason) in worst.items():
-  for found in (ends, silent):
-   if source in found and RANK[found[source][0]] > RANK[status]:
-    status, reason, *day = found[source]
-    when = day[0] if day else when
-  rows.append([source, status, when and f"{when:%Y-%m-%dT%H:%MZ}", reason])
- for limit in (40, 24, 16, 10, 0):
-  short = [row[:3] + ([row[3][:limit]] if row[3][:limit] else []) for row in rows]
-  if len(cp.compact_json(short).encode()) <= MAX_BYTES:
-   break
- return short
+  f,g=a8(root,now),{}
+  for h in CHECKS:
+   a,m,b=_judge(h,root,now,f)
+   if b and h.part!=h.source and not b.startswith(tuple(MARKET_ZH.values())):b=f"{h.part}：{b}"
+   p=-RANK[a],not b,m or datetime.min.replace(tzinfo=timezone.utc)
+   if h.source not in g or p<g[h.source][0]:g[h.source]=p,a,m,b
+  if __import__("state_backup").is_production(root):g["主機"]=None,*cp.try_do(lambda:bc(root,now),(e,None,_PC['so9']),Exception)
+  n=cp.try_do(lambda:expiries(root,now.date()),{},Exception);c=cp.try_do(lambda:quiet(root,now),{},Exception)
+ finally:M=l
+ o=[]
+ for d,(_,a,m,b)in g.items():
+  for i in(n,c):
+   if d in i and RANK[i[d][0]]>RANK[a]:
+    a,b,*q=i[d];m=q[0]if q else m
+  o.append([d,a,m and f"{m:%Y-%m-%dT%H:%MZ}",b])
+ for j in(40,24,16,10,0):
+  k=[s[:3]+([s[3][:j]]if s[3][:j]else[])for s in o]
+  if len(cp.compact_json(k).encode())<=MAX_BYTES:break
+ return k
 def main():
- parser = argparse.ArgumentParser(description=__doc__)
- parser.add_argument("--root", type=pathlib.Path, default=pathlib.Path(__file__).resolve().parents[1])
- parser.add_argument("--at", type=cp.parse_utc_iso, help=_PC['so8'])
- args = parser.parse_args()
- sys.stdout.reconfigure(encoding="utf-8")
- for row in hs(args.root, args.at or cp.utc_now()):
-  print("\t".join(str(cell) for cell in row))
-if __name__ == "__main__":
- main()
+ a=argparse.ArgumentParser();a.add_argument("--root",type=Path,default=Path(__file__).resolve().parents[1]);a.add_argument("--at",type=cp.parse_utc_iso,help=_PC['so8']);b=a.parse_args();sys.stdout.reconfigure(encoding=af)
+ for c in hs(b.root,b.at or cp.utc_now()):print("\t".join(str(d)for d in c))
+if __name__=="__main__":main()

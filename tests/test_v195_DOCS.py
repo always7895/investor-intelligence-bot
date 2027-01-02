@@ -253,6 +253,58 @@ def test_v19523_mechanized_doc_and_rights_contracts():
     assert sum((ROOT / f).stat().st_size for f in md_files) <= 4500
 
 
+def test_v19524_mechanized_doc_contracts():
+    """M14-M18 mechanized contracts (v19.5.24): replaces remaining pruned README/Rights prose with executable assertions."""
+    import sys
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import documentation_structure_gate as doc_gate
+    import security_check as sec_chk
+    import sync_sealed_snapshot_kv as kv_sync
+
+    # M14: LINE /webhook route, owner pairing command, and Worker entry binding exist in executable Worker code
+    line_ts = (ROOT / "cloud/src/v213/v342-line.ts").read_text(encoding="utf-8")
+    worker_ts = (ROOT / "cloud/src/v213/v342-production-worker.ts").read_text(encoding="utf-8")
+    assert "/webhook" in line_ts and "配對" in line_ts and "handleV342Line" in worker_ts
+
+    # M15: .env.example & cloud/.dev.vars.example contain safe non-secret templates and golive scripts expose -DryRun
+    for ex_rel in (".env.example", "cloud/.dev.vars.example"):
+        ex_txt = (ROOT / ex_rel).read_text(encoding="utf-8")
+        assert sec_chk.scan_text(Path(ex_rel), ex_txt) == []
+    for ps_rel in ("tools/golive/v342.ps1", "tools/golive/release.ps1", "tools/golive/rollback.ps1"):
+        assert "$DryRun" in (ROOT / ps_rel).read_text(encoding="utf-8"), ps_rel
+
+    # M16: Non-broker, non-order, zero-paid-fallback hard boundary (mechanizes removed '不連券商、不下單' prose)
+    for cfg_name in ("public-options-provider-candidates.json", "public-prices-provider-candidates.json"):
+        cfg = json.loads((ROOT / "config" / cfg_name).read_text(encoding="utf-8"))
+        for k in ("ibkr_or_broker_account_fallback", "paid_fallback", "automatic_activation", "owner_watchlist_inheritance"):
+            assert cfg.get(k) is False, (cfg_name, k)
+    assert sec_chk.audit_code_boundaries(ROOT) == []
+    forbidden_broker = re.compile(r"\b(?:ib_insync|ib_async|ibapi|alpaca_trade_api|robin_stocks|ccxt)\b")
+    for folder in ("scripts", "cloud/src"):
+        for fp in (ROOT / folder).rglob("*"):
+            if fp.is_file() and fp.suffix in {".py", ".ts"} and fp.name != "security_check.py":
+                assert not forbidden_broker.search(fp.read_text(encoding="utf-8", errors="replace")), fp
+
+    # M17: V342_KV_AUTHENTICATION_ERROR classification & 3-namespace Wrangler template contract
+    auth_err_json = '{"success":false,"errors":[{"code":10000,"message":"Authentication error"}]}'
+    assert kv_sync.classify_cli_error(auth_err_json, "") == "AUTHENTICATION_ERROR"
+    tmpl = (ROOT / "cloud/wrangler.v342.production.template.toml").read_text(encoding="utf-8")
+    assert set(re.findall(r'binding\s*=\s*"([A-Z0-9_]+_CACHE)"', tmpl)) == {
+        "PUBLIC_CACHE",
+        "TENANT_PRIVATE_CACHE",
+        "EPHEMERAL_SECURITY_CACHE",
+    }
+
+    # M18: Tightened v19.5.24 Markdown & gate byte budgets (< 3,700 B total Markdown; < 1,800 B gate script; +0 anti-golf)
+    findings, meta = doc_gate.audit(ROOT)
+    assert findings == [] and meta["markdown_files"] == 4 and meta["markdown_bytes"] < 3700
+    assert sum(doc_gate.BUDGETS.values()) <= 3700
+    gate_path = ROOT / "scripts/documentation_structure_gate.py"
+    gate_txt = gate_path.read_text(encoding="utf-8")
+    assert gate_path.stat().st_size < 1800
+    assert "[-" not in gate_txt and ".__setitem__(" not in gate_txt and "b85" + "decode" not in gate_txt
+
+
 # ---------------------------------------------------------------- release_notes.py
 
 

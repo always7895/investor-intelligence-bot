@@ -1,76 +1,10 @@
-#!/usr/bin/env python3
-"""Monthly protective put and bull call spread selection and validation."""
-from pathlib import Path
-import core_primitives as cp
-import public_options_provider_gate as gate
-
-RULES = cp.rjson(Path(__file__).resolve().parents[1] / "config/option-ideas-v1.json")
-NAMES = gate._a6[3:]
-_WIRE = lambda row, price, put, buy: [row["strike"], row["bid"], row["ask"], price(row, put, buy), row["delta"]]
-
-
-def _legs(rows, band, currency, liquid):
-    if not rows:
-        return "quote"
-    inside = [r for r in rows if band[0] <= r["delta_exact"] <= band[1]]
-    return liquid(inside, currency) or "liquid" if inside else "delta"
-
-
-def _put(puts, spot, currency, liquid, price):
-    rule = RULES[NAMES[0]]
-    legs = _legs(puts, rule["delta"], currency, liquid)
-    if isinstance(legs, str):
-        return {"unavailable": legs}
-    fits = [r for r in legs if price(r, True, True) <= rule["max_cost_of_price"] * spot + 1e-9]
-    if not fits:
-        return {"unavailable": "cost"}
-    best = min(fits, key=lambda r: (abs(r["delta_exact"] - rule["target"]), r["strike"]))
-    return {"put": _WIRE(best, price, True, True)}
-
-
-def _spread(calls, currency, liquid, price):
-    rule = RULES[NAMES[1]]
-    buys, sells = (_legs(calls, rule[k], currency, liquid) for k in ("buy_delta", "sell_delta"))
-    for legs in (buys, sells):
-        if isinstance(legs, str):
-            return {"unavailable": legs}
-    best = min(
-        (
-            (abs(b["delta_exact"] - rule["buy_target"]) + abs(s["delta_exact"] - rule["sell_target"]), b["strike"], s["strike"], b, s)
-            for b in buys
-            for s in sells
-            if b["strike"] < s["strike"]
-            and 0 < price(b, False, True) - price(s, False, False) <= rule["max_cost_of_width"] * (s["strike"] - b["strike"]) + 1e-9
-        ),
-        key=lambda x: x[:3],
-        default=None,
-    )
-    return {"buy": _WIRE(best[3], price, False, True), "sell": _WIRE(best[4], price, False, False)} if best else {"unavailable": "cost"}
-
-
-def choose(calls, puts, spot, days, currency, liquid, price):
-    if days < RULES["min_days"]:
-        return {name: {"unavailable": "days"} for name in NAMES}
-    return {NAMES[0]: _put(puts, spot, currency, liquid, price), NAMES[1]: _spread(calls, currency, liquid, price)}
-
-
-def check(name, block, spot, days, model, history):
-    rule, sides = RULES[name], gate._b4(model)
-    is_put = name == NAMES[0]
-    legs = [("put", rule["delta"], True, True)] if is_put else [("buy", rule["buy_delta"], False, True), ("sell", rule["sell_delta"], False, False)]
-    gate._req(set(block) == {leg[0] for leg in legs} and days >= RULES["min_days"], "IDEA_SHAPE")
-    checked = []
-    for key, band, put, buy in legs:
-        gate._req(isinstance(block[key], list) and len(block[key]) == 5, "IDEA_LEG_SHAPE")
-        old_vol = sides["puts" if put else "calls"][0] == "HISTORICAL_VOL"
-        row = {**dict(zip(("strike", "bid", "ask", "limit_price", "delta"), block[key])), "delta_basis": "HISTORICAL_VOL" if old_vol else "QUOTED_IV"}
-        checked.append(gate._c0(row, j=buy, h=spot, k=put, d=band, b="IDEA", n=days, g=model, f=history))
-        if not old_vol:
-            years = max(days, 1) / 365
-            ends = [gate._g7(spot, row["strike"], years, v, put) for v in gate._U(row, spot, years, put) or (None,)]
-            gate._req(None not in ends and min(ends) - 0.005 <= row["delta"] <= max(ends) + 0.005, "IDEA_DELTA")
-    if is_put:
-        gate._req(checked[0]["limit"] <= rule["max_cost_of_price"] * spot + 1e-9, "IDEA_COST")
-    else:
-        cost, width = checked[0]["limit"] - checked[1]["limit"], checked[1]["strike"] - checked[0]["strike"]
-        gate._req(0 < cost <= rule["max_cost_of_width"] * width + 1e-9, "IDEA_COST")
+import core_primitives as cp,public_options_provider_gate as g;A,B,C,D,E,G,H,I,J,K,L,M,N,O,P,Q,S,U,V,W,X,Y,Z,a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,b0=cp.py_cat("qt_oi");RULES,NAMES,bs_greeks,_0,T,F=cp.rjson(g.ROOT/U),g._a6[3:],g.bs_greeks,isinstance,True,False;_A,_B=NAMES;_W=lambda r,p,u,b:[r[C],r[P],r[Q],p(r,u,b),r[A]];_l=lambda r,b,c,f:V if not r else f(i,c)or W if(i:=[x for x in r if b[0]<=x[D]<=b[1]])else A
+def choose(c,p,s,d,y,f,w):
+ if d<RULES[J]:return{n:{B:X}for n in NAMES}
+ q,e=RULES[_A],RULES[_B];x,u,v=_l(p,q[A],y,f),_l(c,e[L],y,f),_l(c,e[M],y,f);j=_0(u,str)or _0(v,str);o={B:x}if _0(x,str)else{G:_W(min(z,key=lambda r:(abs(r[D]-q[Y]),r[C])),w,T,T)}if(z:=[r for r in x if w(r,T,T)<=q[K]*s+1e-9])else{B:E};m=None if j else min(((abs(x[D]-e[Z])+abs(t[D]-e[a0]),x[C],t[C],x,t)for x in u for t in v if x[C]<t[C]and 0<w(x,F,T)-w(t,F,F)<=e[N]*(t[C]-x[C])+1e-9),key=lambda t:t[:3],default=None);return{_A:o,_B:{B:u if _0(u,str)else v}if j else{H:_W(m[3],w,F,T),I:_W(m[4],w,F,F)}if m else{B:E}}
+def check(n,k,s,d,m,h):
+ r,z,i=RULES[n],g._b4(m),n==_A;l=[(G,r[A],T,T)]if i else[(H,r[L],F,T),(I,r[M],F,F)];g._req(set(k)=={x[0]for x in l}and d>=RULES[J],a1);q=[]
+ for x,b,u,p in l:
+  g._req(_0(k[x],list)and len(k[x])==5,a2);o=z[a3 if u else a4][0]==O;w={**dict(zip((C,P,Q,a6,A),k[x])),a7:O if o else a5};q.append(g._c0(w,j=p,h=s,k=u,d=b,b=a8,n=d,g=m,f=h))
+  if not o:y=max(d,1)/365;e=[g._g7(s,w[C],y,v,u)for v in g._U(w,s,y,u)or(None,)];g._req(None not in e and min(e)-.005<=w[A]<=max(e)+.005,a9)
+ g._req(q[0][S]<=r[K]*s+1e-9 if i else 0<q[0][S]-q[1][S]<=r[N]*(q[1][C]-q[0][C])+1e-9,b0)

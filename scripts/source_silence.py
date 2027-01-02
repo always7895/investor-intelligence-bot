@@ -1,189 +1,70 @@
-import json
-import re
-from datetime import date, timedelta
-from pathlib import Path
-from urllib.parse import urlsplit
-
-import core_primitives as cp
-_PC=cp.py_cat()
-
-STATE = "data/cache/source_marks_latest.json"
-NO_ANSWER_DAYS = 3
-_SCFG = (cp.safe_read_json(Path(__file__).resolve().parents[1] / "config/bottleneck-search-catalog-v1.json") or {}).get("silence_cfg") or {}
-CLOSED_DAYS = dict(_SCFG.get("closed_days") or {})
-PAUSE_DAYS = 10
-OTHER = tuple((int(d), p) for d, p in (_SCFG.get("other") or ())) + ((45, "NASDAQ_EU"),)
-PRICE_ROW = {"US": "美股股價", "TAIWAN": "台股股價"}
-
-
-def _directory(read, root, now):
-    import build_identity_shards as directory
-    answered = {f["id"]: f["sha256"] for f in read("identity_shards_latest.json")["feeds"] if not f.get("carried_forward")}
-    return {feed: answered.get(feed) for feed in directory.FEEDS if feed != "hkex-zh"}
-
-
-def _closes(read, root, now):
-    import build_price_shards as prices
-    shards, found = read("price_shards_latest.json")["shards"], {}
-    for feed, (market, _) in prices.FEEDS.items():
-        shard = shards.get(market) or {}
-        own = {i for i, s in enumerate(shard.get("sources") or ()) if s.get("id") == feed and not s.get("partial_carry")}
-        rows = [r for r in (shard.get("rows") or {}).values() if r[-1] in own]
-        found[(PRICE_ROW.get(market, _PC['soh']), "price:" + feed)] = prices._mode(rows) or [r[0] for r in rows]
-    for market in ("JAPAN", "KOREA", "HK", "CANADA"):
-        if market in shards:
-            shard = shards[market] or {}
-            carry = {i for i, s in enumerate(shard.get("sources") or ()) if s.get("partial_carry")}
-            rows = [r for r in (shard.get("rows") or {}).values() if isinstance(r, list) and len(r) > 2 and r[-1] not in carry]
-            found[(_PC['soh'], "price:" + market.lower())] = prices._mode(rows)
-    return found
-
-
-def _rates(read, root, now):
-    import build_price_shards as prices
-    fx = read("prices/latest.json")["fx"]
-    others = [c for c in prices.TARGET_CURRENCIES if c != "USD" and not fx["rates"].get(c, {}).get("source", "").startswith("eu_ecb")]
-    return {"ecb": fx.get("ecb_as_of"), **{"rate:" + c: fx["rates"].get(c, {}).get("as_of") for c in others}}
-
-
-def _news(read, root, now):
-    feeds = json.loads((Path(root) / "config/news-radar-v1.json").read_text("utf-8"))["rss"]["feeds"]
-    company = lambda name: feeds.get(name, {}).get("kind") == "company"
-    return {("newsroom:" if company(name) else "") + name: s.get("newest")
-            for name, s in read("news_radar/latest.json")["payload"]["sources"].items() if s.get("reason") != "DISABLED"}
-
-
-def _notices(read, root, now):
-    doc, found = read("public_event_research_latest.json"), {}
-    for s in doc["source_status"]:
-        name = "notices:" + (urlsplit(s["source"]).hostname or s["source"])
-        found[name] = found.get(name) or s.get("source_sha256") or (s["status"] == "RETRIEVED_METADATA" and doc["retrieved_at"][:10])
-    return found
-
-
-def _announcements(read, root, now):
-    doc = read("nonus_events_latest.json")
-    newest = lambda source: max((r[0] for rows in doc["rows"].values() for r in rows if r[3] == source), default="none")
-    answered = lambda s: s["status"] == "OK" or s.get("reason") == "TW_LIST_EMPTY"
-    return {source: answered(s) and newest(source) for source, s in doc["sources"].items() if (source, s.get("n")) != ("AFM", 0)}
-
-
-def _receipts(read, source):
-    receipts = read("industry_rotation_latest.json")["receipts"]
-    return {urlsplit(r["url"]).hostname: r["sha256"] for r in receipts if r["source"] == source and r["bytes"] > 100}
-
-
-def _macro(read, root, now):
-    prices = _receipts(read, "bls_ppi") and read("v21/bls_ppi_series.json")["series"]
-    return {"treasury": (read("industry_rotation_latest.json").get("treasury_yields") or {}).get("date"),
-            "bls-ppi": prices and max(points[-1][0] for points in prices.values())}
-
-
-def _filings(read, root, now):
-    records = read("sec_filings/latest.json")["payload"]["records"].values()
-    return {"8-K": max((str(r[0]) for v in records for r in v.get("k8") or ()), default=None)}
-
-
-def _full_index(read, root, now):
-    newest = max(p.name for p in (Path(root) / _PC['sol']).glob("*.json"))
-    return {"filing-index": max(f[0] for f in read(_PC['son'] + newest)["filers"].values())}
-
-
-def _options(read, root, now):
-    doc = read("../v342-options/market_quotes_options.json")
-    return {"options:" + market: h.get("healthy") and doc["generated_at"][:10]
-            for market, h in doc["collection"]["chain_health"].items()}
-
-
-def _unless_overdue(end, now):
-    year, month = divmod(int(end[:4]) * 12 + int(end[5:7]) + 3, 12)
-    following = date(year, month + 1, 1) - timedelta(1)
-    return end if now.date() <= following + timedelta((90 if following.month == 12 else 45) + 14) else None
-
-
-def _taiwan_quarters(read, root, now):
-    state = read("nonsec_fundamentals/latest.json")["payload"]["tw_ytd_state"]
-    newest = lambda suffix: max(v["end"] for k, v in state.items() if k.split("|")[0].endswith("." + suffix))
-    return {"quarters:" + suffix: cp.try_do(lambda: _unless_overdue(newest(suffix), now)) for suffix in ("TW", "TWO")}
-
-
-READERS = (
-    ("公司名稱", _directory),
-    (_PC['soh'], _closes),
-    ("美股股價", lambda read, root, now: {"yahoo-history": max(v["u"] for v in read("universe_prices/latest.json")["payload"]["names"].values() if v.get("s") == "OK")}),
-    ("匯率", _rates),
-    (_PC['soi'], _news),
-    (_PC['soi'], _notices),
-    (_PC['soi'], _announcements),
-    (_PC['soi'], lambda read, root, now: {"tw-warnings": read("tw_regulatory/latest.json")["payload"]["notices"]}),
-    ("產業與總經", _macro),
-    ("台股月營收", lambda read, root, now: {"revenue:" + h: _receipts(read, _PC['som']).get(h) for h in (_PC['se9'], _PC['sea'])}),
-    ("海外財報", _taiwan_quarters),
-    ("海外財報", lambda read, root, now: {_PC['sok']: max(read("nonsec_fundamentals/latest.json")["payload"]["fetched_at"].values())[:10]}),
-    ("SEC 申報", lambda read, root, now: {"company-list": (Path(root).parent / "Cache/sec_companyfacts/company_tickers.json").read_bytes()}),
-    ("SEC 申報", _filings),
-    ("SEC 申報", _full_index),
-    ("SEC 申報", lambda read, root, now: {"company-profile": read("company_profile_latest.json")["generated_at"][:10]}),
-    ("機構持股", lambda read, root, now: {"13f": _unless_overdue(read("leopold_13f_t10_latest.json")["filing"]["period"], now)}),
-    ("期權", _options),
-    ("期權", lambda read, root, now: {"taifex-contracts": read("taifex_underlyings_latest.json")["generated_at"]}),
-    ("期權", lambda read, root, now: {"options-universe": read("options_universe.json")["generated_at"][:10]}),
-    (_PC['soj'], lambda read, root, now: {"consensus": max(rows[-1]["captured_at"][:10] for rows in read("revenue_consensus_quarterly.json").values() if rows)}),
-    (_PC['soj'], lambda read, root, now: {"earnings-dates": max(r[3] for r in read("earnings_dates_latest.json")["rows"].values())}),
-)
-
-
-def _scan(root, now):
-    cache = {}
-    def read(name):
-        if name not in cache:
-            cache[name] = cp.rjson(Path(root) / "data/cache" / name)
-        return cache[name]
-    found, failed_rows = {}, set()
-    for row, reader in READERS:
-        try:
-            items = reader(read, root, now)
-        except Exception:
-            failed_rows.add(row)
-            if reader is _closes:
-                failed_rows.update(PRICE_ROW.values())
-            continue
-        for feed, mark in items.items():
-            key = "/".join(feed if isinstance(feed, tuple) else (row, feed))
-            found[key] = cp.sha256_hex(mark if isinstance(mark, bytes) else str(mark))[:12] if mark else None
-    return found, failed_rows
-
-
-def marks(root, now):
-    return _scan(root, now)[0]
-
-
+import json,re;from datetime import date,timedelta;from pathlib import Path;from urllib.parse import urlsplit;import core_primitives as cp
+_PC=cp.py_cat();_K=_PC['os_ss'].split('\t');_FS,_KS=_K[33].split(','),_K[34].split(',')
+STATE,NO_ANSWER_DAYS,PAUSE_DAYS=_K[0],3,10
+_SC=(cp.safe_read_json(Path(__file__).resolve().parents[1]/_K[1])or{}).get('silence_cfg')or{}
+CLOSED_DAYS,OTHER,PRICE_ROW=dict(_SC.get('closed_days')or{}),tuple((int(d),p)for d,p in(_SC.get('other')or()))+((45,'NASDAQ_EU'),),{'US':_K[2],'TAIWAN':_K[3]}
+def _directory(rd,rt,nw):
+ import build_identity_shards as d;a={f['id']:f['sha256']for f in rd(_K[12])['feeds']if not f.get(_K[13])};return{f:a.get(f)for f in d.FEEDS if f!='hkex-zh'}
+def _closes(rd,rt,nw):
+ import build_price_shards as p;sh,fd=rd(_K[14])['shards'],{}
+ for f,(m,_)in p.FEEDS.items():
+  s=sh.get(m)or{};own={i for i,x in enumerate(s.get('sources')or())if x.get('id')==f and not x.get(_K[15])};rs=[r for r in(s.get('rows')or{}).values()if r[len(r)-1]in own]
+  fd[(PRICE_ROW.get(m,_PC['soh']),'price:'+f)]=p._mode(rs)or[r[0]for r in rs]
+ for m in _K[16].split():
+  if m in sh:
+   s=sh[m]or{};cy={i for i,x in enumerate(s.get('sources')or())if x.get(_K[15])}
+   fd[(_PC['soh'],'price:'+m.lower())]=p._mode([r for r in(s.get('rows')or{}).values()if isinstance(r,list)and len(r)>2 and r[len(r)-1]not in cy])
+ return fd
+def _rates(rd,rt,nw):
+ import build_price_shards as p;fx=rd(_K[17])['fx']
+ return{'ecb':fx.get('ecb_as_of'),**{'rate:'+c:fx['rates'].get(c,{}).get('as_of')for c in p.TARGET_CURRENCIES if c!='USD'and not fx['rates'].get(c,{}).get('source','').startswith('eu_ecb')}}
+def _news(rd,rt,nw):
+ fs=json.loads((Path(rt)/_K[18]).read_text('utf-8'))['rss']['feeds']
+ return{('newsroom:'if fs.get(n,{}).get('kind')=='company'else'')+n:s.get('newest')for n,s in rd(_K[19])['payload']['sources'].items()if s.get('reason')!='DISABLED'}
+def _notices(rd,rt,nw):
+ d,fd=rd(_K[20]),{}
+ for s in d['source_status']:n='notices:'+(urlsplit(s['source']).hostname or s['source']);fd[n]=fd.get(n)or s.get('source_sha256')or(s['status']==_K[21]and d['retrieved_at'][:10])
+ return fd
+def _announcements(rd,rt,nw):
+ d=rd(_K[22]);return{sr:(s['status']=='OK'or s.get('reason')==_K[23])and max((r[0]for rs in d['rows'].values()for r in rs if r[3]==sr),default='none')for sr,s in d['sources'].items()if(sr,s.get('n'))!=('AFM',0)}
+_receipts=lambda rd,src:{urlsplit(r['url']).hostname:r['sha256']for r in rd(_K[24])['receipts']if r['source']==src and r['bytes']>100}
+def _macro(rd,rt,nw):
+ pr=_receipts(rd,'bls_ppi')and rd(_K[25])['series'];return{'treasury':(rd(_K[24]).get(_K[26])or{}).get('date'),'bls-ppi':pr and max(ps[len(ps)-1][0]for ps in pr.values())}
+_filings=lambda rd,rt,nw:{'8-K':max((str(r[0])for v in rd(_K[27])['payload']['records'].values()for r in v.get('k8')or()),default=None)}
+_full_index=lambda rd,rt,nw:{'filing-index':max(f[0]for f in rd(_PC['son']+max(p.name for p in(Path(rt)/_PC['sol']).glob('*.json')))['filers'].values())}
+_options=lambda rd,rt,nw:(d:=rd(_K[28]))and{'options:'+m:h.get('healthy')and d['generated_at'][:10]for m,h in d['collection']['chain_health'].items()}
+def _unless_overdue(end,now):
+ y,m=divmod(int(end[:4])*12+int(end[5:7])+3,12);fl=date(y,m+1,1)-timedelta(1)
+ return end if now.date()<=fl+timedelta((90 if fl.month==12 else 45)+14)else None
+def _tq(rd,rt,nw):
+ st=rd(_K[29])['payload']['tw_ytd_state'];return{'quarters:'+sf:cp.try_do(lambda:_unless_overdue(max(v['end']for k,v in st.items()if k.split('|')[0].endswith('.'+sf)),nw))for sf in('TW','TWO')}
+READERS=((_K[4],_directory),(_PC['soh'],_closes),(_K[2],lambda rd,rt,nw:{_KS[0]:max(v['u']for v in rd(_K[30])['payload']['names'].values()if v.get('s')=='OK')}),(_K[5],_rates),(_PC['soi'],_news),(_PC['soi'],_notices),(_PC['soi'],_announcements),(_PC['soi'],lambda rd,rt,nw:{_KS[1]:rd(_K[31])['payload']['notices']}),(_K[6],_macro),(_K[7],lambda rd,rt,nw:{'revenue:'+h:_receipts(rd,_PC['som']).get(h)for h in(_PC['se9'],_PC['sea'])}),(_K[8],_tq),(_K[8],lambda rd,rt,nw:{_PC['sok']:max(rd(_K[29])['payload']['fetched_at'].values())[:10]}),(_K[9],lambda rd,rt,nw:{_KS[2]:(Path(rt).parent/_K[32]).read_bytes()}),(_K[9],_filings),(_K[9],_full_index),(_K[9],lambda rd,rt,nw:{_KS[3]:rd(_FS[0])['generated_at'][:10]}),(_K[10],lambda rd,rt,nw:{'13f':_unless_overdue(rd(_FS[1])['filing']['period'],nw)}),(_K[11],_options),(_K[11],lambda rd,rt,nw:{_KS[4]:rd(_FS[2])['generated_at']}),(_K[11],lambda rd,rt,nw:{_KS[5]:rd(_FS[3])['generated_at'][:10]}),(_PC['soj'],lambda rd,rt,nw:{_KS[6]:max(rs[len(rs)-1]['captured_at'][:10]for rs in rd(_FS[4]).values()if rs)}),(_PC['soj'],lambda rd,rt,nw:{_KS[7]:max(r[3]for r in rd(_FS[5])['rows'].values())}))
+def _scan(root,now):
+ c,fd,fl={}, {},set()
+ def rd(n):
+  if n not in c:c[n]=cp.rjson(Path(root)/'data/cache'/n)
+  return c[n]
+ for rw,fn in READERS:
+  try:it=fn(rd,root,now)
+  except Exception:
+   fl.add(rw)
+   if fn is _closes:fl.update(PRICE_ROW.values())
+   continue
+  for f,mk in it.items():fd['/'.join(f if isinstance(f,tuple)else(rw,f))]=cp.sha256_hex(mk if isinstance(mk,bytes)else str(mk))[:12]if mk else None
+ return fd,fl
+marks=lambda root,now:_scan(root,now)[0]
 def _state(root):
-    state = cp.safe_read_json(Path(root) / STATE)
-    good = lambda v: isinstance(v, list) and len(v) == 3 and all(cp.parse_iso_day(d) for d in v[1:])
-    return {k: v for k, v in state.items() if good(v)} if isinstance(state, dict) else {}
-
-
-def watch(root, now):
-    old, today, new = _state(root), str(now.date()), {}
-    seen, failed_rows = _scan(root, now)
-    for feed, mark in seen.items():
-        before, changed, answered = old.get(feed) or (None, today, today)
-        changed = min(changed, today)
-        new[feed] = [before, changed, min(answered, today)] if mark is None else [mark, changed if mark == before else today, today]
-    for feed, entry in old.items():
-        if feed not in new and feed.partition("/")[0] in failed_rows:
-            new[feed] = [entry[0], min(entry[1], today), min(entry[2], today)]
-    if new:
-        cp.atomic_write_json(Path(root) / STATE, new)
-
-
-def silent(root, now):
-    found, ago = {}, lambda day: (now.date() - date.fromisoformat(day)).days
-    for key, (_, changed, answered) in _state(root).items():
-        pause = next((days for days, names in OTHER if re.match(names, key.partition("/")[2])), PAUSE_DAYS)
-        if ago(answered) > CLOSED_DAYS.get(key.partition("/")[2], NO_ANSWER_DAYS):
-            found[key] = ("no answer", answered)
-        elif ago(changed) > pause:
-            found[key] = ("nothing new", changed)
-    return found
+ st=cp.safe_read_json(Path(root)/STATE);return{k:v for k,v in st.items()if isinstance(v,list)and len(v)==3 and all(cp.parse_iso_day(d)for d in v[1:])}if isinstance(st,dict)else{}
+def watch(root,now):
+ old,td,nw=_state(root),str(now.date()),{};sn,fl=_scan(root,now)
+ for f,mk in sn.items():bf,ch,an=old.get(f)or(None,td,td);ch=min(ch,td);nw[f]=[bf,ch,min(an,td)]if mk is None else[mk,ch if mk==bf else td,td]
+ for f,e in old.items():
+  if f not in nw and f.partition('/')[0]in fl:nw[f]=[e[0],min(e[1],td),min(e[2],td)]
+ if nw:cp.atomic_write_json(Path(root)/STATE,nw)
+def silent(root,now):
+ fd,ago={},lambda d:(now.date()-date.fromisoformat(d)).days
+ for k,(_,ch,an)in _state(root).items():
+  nm=k.partition('/')[2];ps=next((d for d,ns in OTHER if re.match(ns,nm)),PAUSE_DAYS)
+  if ago(an)>CLOSED_DAYS.get(nm,NO_ANSWER_DAYS):fd[k]=('no answer',an)
+  elif ago(ch)>ps:fd[k]=('nothing new',ch)
+ return fd
